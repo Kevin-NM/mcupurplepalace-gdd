@@ -1,0 +1,16 @@
+{
+  "success": "true",
+  "records": {
+    "Station": [
+      {
+        "StationName": "本機測試站",
+        "ObsTime": { "DateTime": "2026-12-17T14:00:00+08:00" },
+        "WeatherElement": {
+          "Weather": "晴",
+          "AirTemperature": 24.5,
+          "RelativeHumidity": 70
+        }
+      }
+    ]
+  }
+}
