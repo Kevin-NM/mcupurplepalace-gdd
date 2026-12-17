@@ -1,4 +1,6 @@
 /work_report/
+/Starter/Assets/StreamingAssets/cwa_api_key.txt
+/Starter/Assets/StreamingAssets/cwa_api_key.txt.meta
 .env*
 *.key
 *.pem
