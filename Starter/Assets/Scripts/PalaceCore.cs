@@ -22,8 +22,6 @@ public class PalaceCore : MonoBehaviour, IClickable
     private Renderer[] visuals;
     private bool finished;
 
-    private CircuitPanel circuit;
-
     private void Awake()
     {
         hitsToDestroy = Mathf.Max(1, hitsToDestroy);
@@ -80,18 +78,7 @@ public class PalaceCore : MonoBehaviour, IClickable
     }
 
     private void RefreshInfo() =>
-        display?.SetInfo(palace == PalaceId.Info ? "迴路主機" : "感染核心",
-            palace == PalaceId.Info ? "左鍵接通電路" : $"點擊破壞 {HitsLeft}/{hitsToDestroy}", Purple);
-
-    private void OnGUI() => circuit?.Draw();
-    private void OnDisable() => circuit?.Close();
-
-    private void LateUpdate()
-    {
-        if (circuit == null || !circuit.IsOpen) return;
-        if (PlayerContext.Zone != palace) circuit.Close();
-        else if (circuit.Tick()) ApplyHit(true);
-    }
+        display?.SetInfo("感染核心", $"點擊破壞 {HitsLeft}/{hitsToDestroy}", Purple);
 
     private void Update()
     {
@@ -122,18 +109,7 @@ public class PalaceCore : MonoBehaviour, IClickable
     public void OnClick(Vector3 hitPoint)
     {
         if (!CanClick) return;
-        if (palace == PalaceId.Info)
-        {
-            circuit ??= new CircuitPanel();
-            circuit.Open();
-            return;
-        }
-        ApplyHit(false);
-    }
-
-    private void ApplyHit(bool complete)
-    {
-        HitsLeft = complete ? 0 : HitsLeft - 1;
+        HitsLeft--;
         IsDestroyed = HitsLeft == 0;
         RefreshInfo();
         lastHit = Time.time;
