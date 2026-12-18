@@ -15,7 +15,7 @@
 
 **接手時先核對進度。** 讀取最新的本機 `work_report/`，對照 `Starter/Assets/Scenes/Main.unity`、`Starter/Assets/Scripts/` 和文末「整合驗收清單」。以實際專案與測試結果為準，從第一個未完成項目接續。§4.2 是原始實作規格，已完成的腳本不必重新生成。
 
-**2026-12-18 進度（`cef075c`）**：已在 Unity Editor 的 Game 視窗直接操作，三座宮殿均驗過被抓重生、紙箱躲藏、三擊核心、返回與淨化，最後顯示 `ALL PURIFIED`。實體鍵鼠手感與獨立建置尚未驗證。下次先核對第 4 階段的驗收缺項，補齊後再做校園美術示範。
+**2026-12-18 進度**：第 4 階段已在 Unity 6000.3.27f1 驗證。先前 Game 視窗操作（`cef075c`）已走完三宮殿被抓、躲藏、三擊、返回、淨化及通關。Main 副本 Play Mode 已驗證校門本機看板、三棟感染標示，依序切換霧、雨、高溫、晴，規則、看板與效果開關均在 0.51 秒內更新。Windows x64 建置與背景啟動通過，獨立版完整遊玩和實體鍵鼠手感待測。接續第 5 階段 §4.1 校園入口示範。
 
 | 階段 | 工作與完成條件 |
 |---|---|
@@ -615,7 +615,7 @@ public class PalaceCore : MonoBehaviour, IClickable
 2. 改 `weather.json` 4 種天氣，各自 1 秒內生效（霧／雨／紅燈／看板文字）。
 3. 每棟：進門 → 被抓回起點 → 紙箱躲守衛 → 點核心 3 下 → 回門口 → 由下往上變色、轉綠。
 4. 3 棟完成 → 通關橫幅。
-5. 全專案搜尋 `Input.Get`、`LoadScene`、`NavMeshAgent`、`MeshCollider`、`LookAt`：應為 0 筆（`GameContracts.cs`、`Billboard.cs` 的註解除外）。
+5. 搜尋 Assets 內腳本的 `Input.Get`、`LoadScene`、`NavMeshAgent`、`MeshCollider`、`LookAt`。除 `GameContracts.cs`、`Billboard.cs` 的註解及 §4.2 要求的 `PalaceCore.FitCollider` 查找並停用舊模型碰撞器外，應為 0 筆。場景和 Prefab 應無 MeshCollider 元件。
 
 ### 附：.gitignore 追加
 ```
