@@ -6,7 +6,13 @@
 
 按 Play 後用 WASD 移動、Shift 奔跑、滑鼠轉向。Esc 釋放游標，左鍵重新鎖定。往正前方走可測試 20° 斜坡。
 
-主鏡頭的 B2 點擊系統會偵測準星前方 5 公尺內的物件，略過 Player 層和 Trigger。準星變黃時按左鍵可互動，重新鎖定游標的那一擊不會觸發互動。測試時需在目標或其父物件掛上實作 `IClickable` 的元件，並在目標使用非 Trigger 碰撞器。目前場景只有地面與斜坡，準星會保持白色。
+主鏡頭的 B2 點擊系統會偵測準星前方 5 公尺內的物件，略過 Player 層和 Trigger。準星變黃時按左鍵可互動，重新鎖定游標的那一擊不會觸發互動。測試時需在目標或其父物件掛上實作 `IClickable` 的元件，並在目標使用非 Trigger 碰撞器。目前大樓外牆沒有點擊功能，準星會保持白色。
+
+## P2 大樓淨化
+
+在 Main 按 Play，走上好漢坡。依序選取 `BLD_Info`、`BLD_Design`、`BLD_Dining`，在 Inspector 的 Building Infection 元件選單執行 **Test Purify**。每棟約 2 秒由下往上還原牆面和窗戶，紫燈熄滅，資訊牌標題轉綠並顯示「已淨化」。三棟完成後顯示「ALL PURIFIED」。門與核心尚未接入。
+
+大樓沿用 Floor 預製物件。Targets 留空時自動收集子物件的 MeshRenderer，Clean Material 留空會還原各材質槽。中文資訊牌勾選 Use System Font 使用微軟正黑體，其他平台可直接指定 Font。
 
 ## P1 天氣規則
 

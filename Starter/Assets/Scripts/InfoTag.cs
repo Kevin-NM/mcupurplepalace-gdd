@@ -12,6 +12,8 @@ public class InfoTag : MonoBehaviour, IInfoDisplay
     [Min(0.01f)] public float sizeMul = 1f;
     [Min(0)] public float showDistance = 0f;
     public TMP_FontAsset font;
+    [SerializeField] bool useSystemFont;
+    TMP_FontAsset systemFont;
 
     Transform anchor;
     Canvas canvas;
@@ -35,6 +37,8 @@ public class InfoTag : MonoBehaviour, IInfoDisplay
         background.raycastTarget = false;
         panel.AddComponent<Billboard>().lockY = false;
 
+        if (!font && useSystemFont)
+            systemFont = TMP_FontAsset.CreateFontAsset("Microsoft JhengHei", "Regular", 60);
         heading = CreateLabel("Title", 0.5f, 48);
         heading.fontStyle = FontStyles.Bold;
         description = CreateLabel("Body", 0, 36);
@@ -51,7 +55,7 @@ public class InfoTag : MonoBehaviour, IInfoDisplay
         rect.anchorMax = new Vector2(1, bottom + 0.5f);
         rect.offsetMin = rect.offsetMax = Vector2.zero;
         var text = rect.gameObject.AddComponent<TextMeshProUGUI>();
-        if (font) text.font = font;
+        if (font || systemFont) text.font = font ? font : systemFont;
         text.fontSize = size * sizeMul;
         text.alignment = TextAlignmentOptions.Center;
         text.raycastTarget = false;
@@ -85,6 +89,7 @@ public class InfoTag : MonoBehaviour, IInfoDisplay
     void OnDestroy()
     {
         if (anchor) Destroy(anchor.gameObject);
+        if (systemFont) Destroy(systemFont);
     }
 
     void Refresh()
