@@ -55,7 +55,23 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
         hud.Dispose();
     }
 
-    private void OnDisable() => CloseNow();
+    private Keyboard textKeyboard;
+    private bool typedE, typedEscape;
+
+    private void OnText(char c)
+    {
+        if (!Application.isFocused || textKeyboard.ctrlKey.isPressed || textKeyboard.altKey.isPressed) return;
+        if (!IsOpen && (c == 'e' || c == 'E')) typedE = true;
+        if (IsOpen && c == '\x1b') typedEscape = true;
+    }
+
+    private void OnDisable()
+    {
+        if (textKeyboard != null) textKeyboard.onTextInput -= OnText;
+        textKeyboard = null;
+        typedE = typedEscape = false;
+        CloseNow();
+    }
 
     private static readonly string[,] Hints = {
         { "車離開箭頭格時才會轉向", "找出端口正上方的轉彎點", "(2,2) 放向下箭頭" },
@@ -168,9 +184,18 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
     private void Update()
     {
         var keys = Keyboard.current;
+        if (keys != textKeyboard)
+        {
+            if (textKeyboard != null) textKeyboard.onTextInput -= OnText;
+            textKeyboard = keys;
+            if (keys != null) keys.onTextInput += OnText;
+        }
+        bool enter = typedE && keys != null && !keys.eKey.isPressed && !keys.eKey.wasReleasedThisFrame;
+        bool escape = typedEscape;
+        typedE = typedEscape = false;
         if (!IsOpen)
         {
-            if (keys != null && keys.eKey.wasPressedThisFrame && Cursor.lockState == CursorLockMode.Locked && CanClick) Open();
+            if (keys != null && (keys.eKey.wasPressedThisFrame || enter) && Cursor.lockState == CursorLockMode.Locked && CanClick) Open();
             return;
         }
         // F8 或傳送離開宮殿時立刻歸還鏡頭。
@@ -184,7 +209,7 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
         }
         if (keys != null)
         {
-            if (keys.escapeKey.wasPressedThisFrame) { Close(); return; }
+            if (keys.escapeKey.wasPressedThisFrame || escape) { Close(); return; }
             if (keys.digit1Key.wasPressedThisFrame) Select(PacketTool.Arrow);
             if (keys.digit2Key.wasPressedThisFrame) Select(PacketTool.Pad);
             if (keys.spaceKey.wasPressedThisFrame) ToggleRun();

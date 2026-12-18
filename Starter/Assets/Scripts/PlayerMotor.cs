@@ -20,7 +20,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
     private float verticalSpeed;
     private bool skipLook = true;
 
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
     // Some desktop clients deliver a character without any keyboard state change.
     private Keyboard textKeyboard;
     private char typed;
@@ -43,7 +43,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
 
     private void OnZoneChanged(PalaceId _) => ClearTap();
 
-    private void ApplyEditorTap(Keyboard keyboard, ref Vector3 input)
+    private void ApplyTextTap(Keyboard keyboard, ref Vector3 input)
     {
         if (keyboard != textKeyboard)
         {
@@ -69,13 +69,15 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
         {
             tapDirection = direction;
             tapRun = char.IsUpper(typed);
-            tapRemaining = 0.36f;
+            // Bound text-only movement even if walking is disabled or slowed.
+            tapRemaining = 1f / 3f;
         }
         typed = '\0';
         if (tapRemaining <= 0f) return;
         input = tapDirection;
         IsMoving = true;
         IsRunning = AllowRun && tapRun;
+        if (Time.deltaTime > tapRemaining) input *= tapRemaining / Time.deltaTime;
         tapRemaining -= Time.deltaTime;
     }
 #endif
@@ -83,7 +85,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
     private void OnApplicationFocus(bool focused)
     {
         skipLook = true;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
         ClearTap();
 #endif
     }
@@ -93,7 +95,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
         controller = GetComponent<CharacterController>();
         PlayerContext.Root = transform;
         PlayerContext.Motion = this;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
         PlayerContext.ZoneChanged += OnZoneChanged;
         GameEvents.PlayerCaught += OnZoneChanged;
 #endif
@@ -101,7 +103,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
 
     private void OnDisable()
     {
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
         PlayerContext.ZoneChanged -= OnZoneChanged;
         GameEvents.PlayerCaught -= OnZoneChanged;
         if (textKeyboard != null) textKeyboard.onTextInput -= OnText;
@@ -126,7 +128,14 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
 
     private void Update()
     {
-        if (PlayerContext.PanelOpen) return;
+        if (PlayerContext.PanelOpen)
+        {
+            skipLook = true;
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+            ClearTap();
+#endif
+            return;
+        }
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
         IsRunning = IsMoving = false;
@@ -138,7 +147,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
         if (Cursor.lockState != CursorLockMode.Locked)
         {
             skipLook = true;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
             ClearTap();
 #endif
             if (mouse != null && mouse.leftButton.wasPressedThisFrame) SetCursor(true);
@@ -148,7 +157,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
         if (mouse != null && !skipLook)
         {
             Vector2 delta = mouse.delta.ReadValue() * mouseSensitivity;
-#if UNITY_EDITOR
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
             // A cursor warp can arrive as a single large relative motion.
             if (delta.sqrMagnitude > 90f * 90f) delta = Vector2.zero;
 #endif
@@ -170,11 +179,11 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
             IsRunning = IsMoving && AllowRun && keyboard.shiftKey.isPressed;
         }
 
-#if UNITY_EDITOR
-        ApplyEditorTap(keyboard, ref input);
+#if UNITY_EDITOR || UNITY_STANDALONE_WIN
+        ApplyTextTap(keyboard, ref input);
 #endif
         float speed = (IsRunning ? runSpeed : walkSpeed) * SpeedMultiplier;
-        Vector3 velocity = transform.TransformDirection(input.normalized) * speed;
+        Vector3 velocity = transform.TransformDirection(Vector3.ClampMagnitude(input, 1f)) * speed;
         if (controller.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
         verticalSpeed += gravity * Time.deltaTime;
         velocity.y = verticalSpeed;
