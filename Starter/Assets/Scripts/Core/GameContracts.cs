@@ -76,6 +76,7 @@ public static class WeatherRules
 /// 目前玩家（任一 Rig）的共用入口。Rig 上的腳本在 OnEnable 註冊、OnDisable 取消。
 public static class PlayerContext
 {
+    public static bool PanelOpen { get; internal set; }
     public static Transform Root;            // 啟用中的 Rig 根物件（Tag = Player）
     public static IPlayerMotion Motion;
     public static IConcealment Concealment;
@@ -129,7 +130,7 @@ public static class PlayerContext
     static void ResetStatics()
     {
         Root = null; Motion = null; Concealment = null;
-        Zone = PalaceId.None; ZoneChanged = null;
+        PanelOpen = false; Zone = PalaceId.None; ZoneChanged = null;
     }
 }
 

@@ -126,6 +126,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
 
     private void Update()
     {
+        if (PlayerContext.PanelOpen) return;
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
         IsRunning = IsMoving = false;

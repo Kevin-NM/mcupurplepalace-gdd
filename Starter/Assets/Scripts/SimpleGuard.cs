@@ -178,6 +178,11 @@ public class SimpleGuard : MonoBehaviour
 
     private void Awake()
     {
+        if (palace == PalaceId.Info)
+        {
+            gameObject.SetActive(false);
+            return;
+        }
         if (body) bodyOrigin = body.transform.localPosition;
     }
 
