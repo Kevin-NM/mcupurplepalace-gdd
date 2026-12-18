@@ -281,7 +281,10 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
             host.gameObject.SetActive(i<q.Count && !game.Won);
             if(i>=q.Count) continue;
             var d = q.GetOrder(i);
-            tickets[i].text = d.Name + (i==0 && q.Second.HasValue ? "\n"+q.Second.Value.Name : "");
+            bool twoOrders = i == 0 && q.Second.HasValue;
+            // 教授兩張單共用耐心條，預留第二行，避免圖示遮住第一道菜。
+            ((RectTransform)host).sizeDelta = new Vector2(144, twoOrders ? 80 : 52);
+            tickets[i].text = twoOrders ? d.Name + "\n" + q.Second.Value.Name : d.Name;
             tickets[i].color = i==0 ? gold : Color.white;
             icons[i].rectTransform.localRotation = Quaternion.Euler(0,0,d.Kind==Order.Dish.Rice ? 45 : 0);
             icons[i].rectTransform.sizeDelta = d.Kind switch {
