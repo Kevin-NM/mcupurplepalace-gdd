@@ -17,8 +17,6 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
     float travel, finale, clock;
     Keyboard keys;
     char typed;
-    AudioSource speaker;
-    AudioClip good, bad;
 
     public bool CanClick => isActiveAndEnabled && !locked && !open && !PlayerContext.PanelOpen &&
         PlayerContext.Zone == PalaceId.Dining &&
@@ -29,9 +27,7 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         game = GetComponent<FoodPalaceManager>();
         view = Camera.main;
         screen = GameObject.Find("UI_Screen")?.GetComponent<Canvas>();
-        speaker = gameObject.AddComponent<AudioSource>();
-        good = Tone(880);
-        bad = Tone(196);
+        music = new DiningMusic(gameObject);
         BuildArt();
         BuildHud();
         game.Delivered += Deliver;
@@ -40,19 +36,21 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         TickArt(0,0);
     }
 
-    AudioClip Tone(int frequency)
+    void Deliver()
     {
-        var clip = AudioClip.Create("Bell", 4410, 1, 22050, false);
-        var data = new float[4410];
-        for (int i=0; i<data.Length; i++)
-            data[i] = .28f * Mathf.Sin(i * 2 * Mathf.PI * frequency / 22050) * (1 - i/4410f);
-        clip.SetData(data,0);
-        return clip;
+        ServeArt();
+        music.Serve();
+        cheer=.72f;
+        feedback.text=dishIndex==2 ? "啵！搖好啦" : dishIndex==0 ? "捏得漂亮！" : "好香啊！";
     }
-
-    void Deliver() { ServeArt(); speaker.PlayOneShot(good); }
-    void Wrong() => speaker.PlayOneShot(bad);
-    void Mistake(string reason) { FailArt(); Wrong(); }
+    void Wrong() => music.Fail();
+    void Mistake(string reason)
+    {
+        FailArt();
+        Wrong();
+        feedback.text = "哎呀！";
+        cheer=.5f;
+    }
     void TextKey(char c) { if (Application.isFocused) typed = char.ToLowerInvariant(c); }
 
     public void OnClick(Vector3 point)
@@ -60,6 +58,7 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         if (!CanClick) return;
         open = PlayerContext.PanelOpen = true;
         PlayerContext.Teleport(transform.TransformPoint(.9f,.05f,.6f),transform.eulerAngles.y);
+        if (!game.Lost) music.Open();
         home = view.transform.localPosition;
         rotation = view.transform.localRotation;
         if (screen) { wasEnabled = screen.enabled; screen.enabled = false; }
@@ -72,6 +71,7 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         if (!open || leaving) return;
         game.Pause();
         leaving = true;
+        scenery.gameObject.SetActive(false);
         hud.enabled = false;
     }
 
@@ -82,6 +82,7 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         if (game.Served < Order.Target) { Restore(); return; }
         finale = Order.Finale;
         WinArt();
+        music.Win();
     }
 
     void Restore()
@@ -92,6 +93,8 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         if (hud) hud.enabled = false;
         Cursor.lockState = CursorLockMode.Locked;
         Cursor.visible = false;
+        scenery.gameObject.SetActive(false);
+        music.Close();
         open = leaving = PlayerContext.PanelOpen = false;
         travel = 0;
         game.Pause();
@@ -100,6 +103,7 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
     void OnDisable()
     {
         Restore();
+        if (entrance) entrance.transform.parent.gameObject.SetActive(false);
         if (keys != null) keys.onTextInput -= TextKey;
         keys = null;
     }
@@ -113,16 +117,19 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
             game.Wrong -= Wrong;
         }
         DisposeArt();
+        if (entrance) Destroy(entrance.transform.parent.gameObject);
         if (hud) Destroy(hud.gameObject);
         if (circle) { Destroy(circle.texture); Destroy(circle); }
         if (font) Destroy(font);
-        if (good) Destroy(good);
-        if (bad) Destroy(bad);
+        music?.Dispose();
     }
 
     void LateUpdate()
     {
         if (!locked && game.Won) Lock();
+        bool hint = !open && !locked && PlayerContext.Zone==PalaceId.Dining;
+        entrance.transform.parent.gameObject.SetActive(hint);
+        if (hint) entrance.text = CanClick ? "按 E 或點櫃檯開始料理" : "三秒快廚    走近櫃檯";
         if (keys != Keyboard.current)
         {
             if (keys != null) keys.onTextInput -= TextKey;
@@ -151,6 +158,7 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
             if (leaving && travel == 0) Restore();
             return;
         }
+        if (!hud.enabled) scenery.gameObject.SetActive(true);
         hud.enabled = true;
         var mouse = Mouse.current;
         var button = mouse?.leftButton;
@@ -166,7 +174,10 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         else if (game.Lost)
         {
             if (input.down && RectTransformUtility.RectangleContainsScreenPoint(retry.rectTransform,mouse.position.ReadValue()))
+            {
                 game.Retry();
+                music.Open();
+            }
             else { DrawHud(); return; }
         }
         else
@@ -175,9 +186,13 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
             for (int i=0; i<3; i++)
                 if (key == '1'+i || keys?[(Key)((int)Key.Digit1+i)].wasPressedThisFrame == true)
                     input.station = i+1;
+            bool cooking=game.Cook.Active;
             game.Tick(dt,input);
+            if (!cooking && game.Cook.Active) music.Select();
+            if (game.Lost) music.Lose();
             if (game.Won) Lock();
         }
+        cheer = Mathf.Max(0,cheer-dt);
         clock += dt;
         TickArt(dt,input.dx);
         DrawHud();
@@ -204,6 +219,7 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
     TMP_Text Label(float x,float y,float w,float h,int size)
     {
         var bg = Panel(x,y,w,h,ink);
+        Style(bg,ink);
         var text = new GameObject("Caption",typeof(RectTransform),typeof(TextMeshProUGUI)).GetComponent<TextMeshProUGUI>();
         var r = text.rectTransform;
         r.SetParent(bg.transform,false);
@@ -211,13 +227,112 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         r.anchorMax = Vector2.one;
         r.sizeDelta = Vector2.zero;
         text.font = font;
+        text.fontStyle = FontStyles.Bold;
         text.fontSize = size;
         text.alignment = TextAlignmentOptions.Center;
         return text;
     }
 
+    // 九宮格伸縮的圓角貼紙，保留紙白邊與印刷陰影。
+    Sprite MakeTrim()
+    {
+        var tex = new Texture2D(64,64,TextureFormat.RGBA32,false);
+        for(int y=0;y<64;y++)
+            for(int x=0;x<64;x++)
+            {
+                float d=Vector2.Distance(new Vector2(x,y),new Vector2(31.5f,31.5f));
+                tex.SetPixel(x,y,new Color(1,1,1,Mathf.Clamp01(31.5f-d)));
+            }
+        tex.Apply();
+        return Sprite.Create(tex,new Rect(0,0,64,64),Vector2.one*.5f,100,0,
+            SpriteMeshType.FullRect,new Vector4(31,31,31,31));
+    }
+
+    void Style(Image bg,Color color)
+    {
+        bg.sprite = trim;
+        bg.type = Image.Type.Sliced;
+        bg.color = color;
+        var rim = bg.gameObject.AddComponent<Outline>();
+        rim.effectColor = new Color32(255,247,218,255);
+        rim.effectDistance = new Vector2(2.5f,2.5f);
+        var shadow = bg.gameObject.AddComponent<Shadow>();
+        shadow.effectColor = new Color32(67,24,39,130);
+        shadow.effectDistance = new Vector2(0,-5);
+    }
+
+    void FinishHud()
+    {
+        top.transform.parent.GetComponent<Image>().color = new Color32(188,55,39,255);
+        var placard=board.transform.parent;
+        placard.localRotation=Quaternion.Euler(0,0,3);
+        placard.GetComponent<Image>().color=new Color32(27,99,88,255);
+        Color[] dyes={new Color32(0,126,111,255),new Color32(204,65,34,255),new Color32(117,63,162,255)};
+        for(int i=0;i<3;i++)
+        {
+            Transform sticker=labels[i].transform.parent;
+            sticker.GetComponent<Image>().color=dyes[i];
+            sticker.localRotation=Quaternion.Euler(0,0,2*(1-i));
+        }
+        var cream=new Color32(255,242,204,255);
+        tip.transform.parent.GetComponent<Image>().color=cream;
+        tip.color=ink;
+        chef=Panel(0,.57f,106,106,Color.white,tip.transform.parent);
+        chef.sprite=people[5];
+        entrance=Label(.5f,.9f,480,62,26);
+        if (screen) entrance.transform.parent.SetParent(screen.transform,false);
+        entrance.transform.parent.gameObject.SetActive(false);
+        entrance.transform.parent.GetComponent<Image>().color = new Color32(178,58,31,255);
+        feedback=Label(.31f,.695f,246,62,29);
+        feedback.transform.parent.GetComponent<Image>().color=new Color32(224,69,42,255);
+        feedback.transform.parent.localRotation=Quaternion.Euler(0,0,7);
+        feedback.transform.parent.gameObject.SetActive(false);
+        for(int i=0;i<confetti.Length;i++)
+        {
+            var piece=Panel(.5f,.5f,12,24,i%4==3 ? gold : dyes[i%3]);
+            confetti[i]=piece;
+            piece.gameObject.SetActive(false);
+        }
+        victory=Label(.5f,.60f,546,108,54);
+        victory.text="完美出餐！";
+        victory.transform.parent.GetComponent<Image>().color=new Color32(210,57,34,255);
+        victory.transform.parent.gameObject.SetActive(false);
+    }
+
+    void AnimateHud()
+    {
+        victory.transform.parent.gameObject.SetActive(game.Won);
+        if(game.Won)
+        {
+            float f=1-finale/Order.Finale;
+            victory.transform.parent.localScale=Vector3.one*Mathf.Min(1,10*f)*(1+.08f*Mathf.Sin(f*18));
+            victory.transform.parent.localRotation=Quaternion.Euler(0,0,5);
+            for(int i=0;i<confetti.Length;i++)
+            {
+                var piece=confetti[i];
+                piece.gameObject.SetActive(true);
+                float x=(i%2==0 ? 1 : -1)*(.1f+(i%11)*.045f);
+                float y=.3f+f*(2.4f+i%7*.21f)-3.3f*f*f;
+                var r=piece.rectTransform;
+                r.anchorMin=r.anchorMax=new Vector2(.5f+x*f*1.7f,y);
+                r.localRotation=Quaternion.Euler(0,0,i*41+f*425);
+            }
+        }
+        var point = feedback.transform.parent;
+        point.gameObject.SetActive(cheer>0 && !game.Lost && !game.Won);
+        if (cheer>0) point.localScale=Vector3.one*(1+.13f*Mathf.Sin(cheer*15));
+        chef.rectTransform.localRotation=Quaternion.Euler(0,0,Mathf.Sin(clock*5)*6);
+        for(int i=0;i<3;i++)
+        {
+            bool highlight=game.Order.HasValue && i==(int)game.Order.Value.Kind &&
+                (game.Tutorial || game.Flash>0 || game.Cook.Active);
+            labels[i].transform.parent.localScale=Vector3.one*(highlight ? 1.08f+.04f*Mathf.Sin(clock*9) : 1);
+        }
+    }
+
     void BuildHud()
     {
+        trim = MakeTrim();
         font = TMP_FontAsset.CreateFontAsset("Microsoft JhengHei","Regular",60);
         hud = new GameObject("三秒快廚",typeof(Canvas),typeof(CanvasScaler)).GetComponent<Canvas>();
         hud.renderMode = RenderMode.ScreenSpaceOverlay;
@@ -244,9 +359,13 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
             patience[i] = Panel(.5f,0,120,6,gold,host);
             icons[i] = Panel(.5f,1,17,17,gold,host);
         }
-        pointer = Panel(.5f,.30f,10,32,gold);
+        pointer = Panel(.5f,.30f,12,32,gold);
         for(int i=-1;i<=1;i+=2)
-            Panel(.5f,0,10,24,gold,pointer.transform).rectTransform.localRotation = Quaternion.Euler(0,0,45*i);
+        {
+            var fin=Panel(.5f,0,11,24,gold,pointer.transform).rectTransform;
+            fin.anchoredPosition=new Vector2(7*i,3);
+            fin.localRotation=Quaternion.Euler(0,0,-45*i);
+        }
         var tex = new Texture2D(256,256,TextureFormat.RGBA32,false);
         for(int y=0;y<256;y++)
             for(int x=0;x<256;x++)
@@ -260,11 +379,13 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         zone = Panel(.5f,.5f,80,22,gold,bar.transform);
         marker = Panel(0,.5f,7,34,Color.white,bar.transform);
         retryLabel = Label(.5f,.5f,440,156,30);
+        FinishHud();
         retry = retryLabel.transform.parent.GetComponent<Image>();
     }
 
     void DrawHud()
     {
+        AnimateHud();
         var q = game.Queue;
         var cook = game.Cook;
         var order = game.Order.GetValueOrDefault();
@@ -286,9 +407,10 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
             ((RectTransform)host).sizeDelta = new Vector2(144, twoOrders ? 80 : 52);
             tickets[i].text = twoOrders ? d.Name + "\n" + q.Second.Value.Name : d.Name;
             tickets[i].color = i==0 ? gold : Color.white;
-            icons[i].rectTransform.localRotation = Quaternion.Euler(0,0,d.Kind==Order.Dish.Rice ? 45 : 0);
-            icons[i].rectTransform.sizeDelta = d.Kind switch {
-                Order.Dish.Rice => new Vector2(16,16), Order.Dish.Noodles => new Vector2(28,12), _ => new Vector2(13,24) };
+            icons[i].sprite=food[(int)d.Kind];
+            icons[i].color=Color.white;
+            icons[i].rectTransform.sizeDelta=new Vector2(44,44);
+            icons[i].rectTransform.anchoredPosition=new Vector2(0,14);
             float ratio = game.Tutorial ? 0 : Mathf.Clamp01(q.PatienceRatio(i));
             patience[i].rectTransform.sizeDelta = new Vector2(120*ratio,6);
             patience[i].color = Color.Lerp(Color.red,gold,ratio);
@@ -364,64 +486,96 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
 
     const int Paper = 0xfff6de, DarkInk = 0x382134;
 
-    Transform Guest(int i, int hair, int coat)
+    // 圖集依左至右、上至下切片，UI 和場景共用相同的紙卡。
+    readonly Sprite[] people = new Sprite[6], food = new Sprite[6];
+    Sprite windowPrint, shelves, trim;
+    Transform scenery;
+    DiningMusic music;
+    float cheer;
+    TMP_Text feedback;
+    Image chef;
+    TMP_Text entrance, victory;
+    readonly Image[] confetti = new Image[42];
+
+    static void Slice(string resource, Sprite[] deck, int seam)
     {
-        bool prof = i == 4;
-        var t = Group(transform, prof ? "Professor" : "Student",0,0,0);
-        Cut(t,Paper,0,.64f,0,.66f,.86f);
-        Cut(t,coat,0,.65f,.03f,.6f,.8f);
-        Cut(t,Paper,0,.91f,.06f,.18f,.18f,.02f,45);
-        Cut(t,prof ? 0xdf5135 : DarkInk,0,.76f,.08f,.07f,.33f);
-        Cut(t,Paper,0,1.22f,0,.68f,.65f,.06f,0,true);
-        Cut(t,hair,0,1.23f,.05f,.62f,.58f,.04f,0,true);
-        Cut(t,0xffca94,0,1.17f,.08f,.54f,.45f,.04f,0,true);
-        Cut(t,hair,0,1.38f,.11f,.53f,.14f,.04f,prof ? 0 : 6-i*5);
-        foreach (int side in new[]{-1,1})
+        var atlas = Resources.Load<Texture2D>(resource);
+        int width = atlas.width / 3;
+        int split = Mathf.RoundToInt(atlas.height * seam / 1024f);
+        for (int i = 0; i < deck.Length; i++)
         {
-            Cut(t,DarkInk,.17f*side,.14f,0,.18f,.28f);
-            Cut(t,0xffca94,.29f*side,.54f,.06f,.12f,.14f,.05f,0,true);
-            if (prof)
-            {
-                Cut(t,DarkInk,.12f*side,1.2f,.13f,.23f,.16f);
-                Cut(t,Paper,.12f*side,1.2f,.16f,.18f,.11f);
-                Cut(t,hair,.05f*side,1.08f,.14f,.12f,.05f,.03f,-side*20);
-            }
-            Cut(t,DarkInk,.12f*side,1.2f,.19f,.044f,.071f);
-            Cut(t,0xef856c,.17f*side,1.09f,.114f,.09f,.04f,.02f,0,true);
+            int row = i / 3;
+            var rect = new Rect(i%3 * width+1, row==0 ? atlas.height-split+1 : 1,
+                width-2, (row==0 ? split : atlas.height-split)-2);
+            deck[i] = Sprite.Create(atlas, rect, Vector2.one*.5f, width, 0, SpriteMeshType.FullRect);
         }
-        Cut(t,DarkInk,0,1.06f,.12f,.075f,.024f);
-        if (prof)
-        {
-            Cut(t,DarkInk,0,1.53f,0,.76f,.09f);
-            Cut(t,-1,.35f,1.4f,.03f,.032f,.24f);
-        }
-        t.gameObject.SetActive(false);
+    }
+
+    Transform Print(Transform parent, Sprite art, Vector3 at, float width, float height, float yaw=180)
+    {
+        Transform t = Group(parent,art.texture.name,at.x,at.y,at.z);
+        var sr = t.gameObject.AddComponent<SpriteRenderer>();
+        sr.sprite = art;
+        t.localScale = new Vector3(width/art.bounds.size.x,height/art.bounds.size.y,1);
+        t.localRotation = Quaternion.Euler(0,yaw,0);
         return t;
+    }
+
+    void Decorate()
+    {
+        Slice("KitchenGuests",people,512);
+        Slice("KitchenMenu",food,496);
+        var mural = Resources.Load<Texture2D>("KitchenWindows");
+        windowPrint = Sprite.Create(mural,new Rect(0,0,mural.width,mural.height),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
+        var rack = Resources.Load<Texture2D>("KitchenShelves");
+        shelves = Sprite.Create(rack,new Rect(0,0,rack.width,rack.height),Vector2.one*.5f,100,0,SpriteMeshType.FullRect);
+        Print(transform,windowPrint,new Vector3(0,2,5.28f),9.75f,4,0);
+        foreach (int side in new[]{-1,1})
+            Print(transform,shelves,new Vector3(4.38f*side,2,0),11.65f,4,90*side);
+        // 料理視角才展開後景，探索時完整露出原出口。
+        scenery = Print(transform,windowPrint,new Vector3(0,2,-4.73f),9.3f,4);
+        scenery.gameObject.SetActive(false);
+        for(int z=0;z<12;z++)
+            for(int x=0;x<10;x++)
+                Cut(transform,(x+z)%2==0 ? 0xffcb88 : 0xffe5b1,x-4.5f,.008f,z-5.5f,.996f,.014f,.996f);
+
+        for(int i=0;i<guests.Length;i++)
+        {
+            var guest = Group(transform,i==4 ? "Professor" : "Student",0,0,0);
+            guests[i]=guest;
+            Print(guest,people[i],new Vector3(0,.91f,0),1.34f,1.76f);
+            guest.gameObject.SetActive(false);
+        }
     }
 
     Vector3 DishOrigin(int i) => new Vector3(1.4f*(1-i),1.04f,2.1f);
 
     void BuildArt()
     {
-        guests[0] = Guest(0,DarkInk,0xdd4054);
-        guests[1] = Guest(1,0x894521,0x2ca795);
-        guests[2] = Guest(2,0xdf9539,0x5754a6);
-        guests[3] = Guest(3,0x612c59,0xe17a28);
-        guests[4] = Guest(4,0xd8d5e0,0x2f3966);
-
-        Cut(transform,0x883b2d,0,.46f,2.1f,4.05f,.92f,.67f);
+        Decorate();
+        Cut(transform,0xcb6530,0,.46f,2.1f,4.05f,.92f,.67f);
         Cut(transform,Paper,0,.92f,2.1f,4.18f,.09f,.76f);
         for (int j=-9;j<=9;j++)
-            Cut(transform,j%2==0 ? 0xe85829 : 0xffbb47,j*.21f,.51f,1.75f,.21f,.7f);
+        {
+            int tint = j%2==0 ? 0xff6040 : 0xffdf99;
+            Cut(transform,tint,j*.21f,.51f,1.75f,.21f,.7f);
+            Cut(transform,tint,j*.21f,.72f,2.451f,.21f,.34f);
+            Cut(transform,tint,j*.21f,.55f,2.457f,.21f,.21f,.04f,0,true);
+        }
+        Print(transform,people[5],new Vector3(0,.5f,1.70f),.79f,.79f,0);
         lamp = Cut(transform,-1,0,.89f,2.45f,4,.08f);
         lamp.gameObject.SetActive(false);
-        int[] colors = {0x23826d,0xd84633,0x923a75};
+        int[] colors = {0x23bf99,0xff6346,0x9760d9};
         for (int i=0;i<3;i++)
         {
             var origin = DishOrigin(i);
             var tray = Group(transform,"Tray",origin.x,.99f,2.1f);
             Cut(tray,Paper,0,0,0,1.17f,.06f,.73f);
             Cut(tray,colors[i],0,.02f,0,1.1f,.06f,.68f);
+            for(int j=-5;j<=5;j++)
+                Cut(tray,Paper,j*.094f,.052f,.30f,.05f,.006f,.015f);
+            var shade = Cut(tray,0x723938,0,.055f,0,.63f,.18f,.004f,0,true);
+            shade.localRotation=Quaternion.identity;
             var zone = tray.gameObject.AddComponent<BoxCollider>();
             zone.isTrigger = true;
             zone.center = new Vector3(0,.29f,0);
@@ -429,35 +583,15 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
             stations[i] = zone;
             meals[i] = Group(transform,"Dish",origin.x,origin.y,origin.z);
             mistakes[i] = Group(transform,"Spoiled",origin.x,origin.y,origin.z);
+            float size = i==2 ? .83f : .74f;
+            Print(meals[i],food[i],new Vector3(0,size*.46f,0),size,size);
+            Print(mistakes[i],food[i+3],new Vector3(0,.37f,0),.8f,.8f);
             mistakes[i].gameObject.SetActive(false);
         }
-        var rice = meals[0];
-        Cut(rice,Paper,0,.26f,0,.45f,.45f,.1f,45);
-        Cut(rice,Paper,0,.15f,0,.59f,.28f,.11f);
-        Cut(rice,0x173535,0,.12f,.07f,.22f,.23f);
-        Cut(rice,0xe63e32,0,.33f,.08f,.12f,.12f,.04f,0,true);
-        Cut(mistakes[0],0x8026ae,0,.24f,0,.48f,.48f,.3f);
-        var bowl = meals[1];
-        Cut(bowl,Paper,0,.18f,0,.69f,.35f,.12f,0,true);
-        Cut(bowl,0xe74732,0,.18f,.04f,.62f,.3f,.1f,0,true);
-        Cut(bowl,Paper,0,.32f,.02f,.7f,.08f,.16f);
-        strands = Group(bowl,"Noodles",0,.34f,0);
+        strands = Group(meals[1],"Noodles",0,.46f,.08f);
         for (int j=-2;j<=2;j++)
-            Cut(strands,0xffb020,j*.058f,.5f,0,.043f,1);
+            Cut(strands,0xffc134,j*.044f,.5f,0,.033f,1);
         Cut(strands,DarkInk,.13f,1,.06f,.59f,.042f);
-        Cut(mistakes[1],DarkInk,0,.23f,0,.68f,.41f,.14f,0,true);
-        for(int j=-1;j<=1;j++)
-            Cut(mistakes[1],0x714121,j*.14f,.42f,0,.07f,.3f,.05f,j*25);
-        var tea = meals[2];
-        Cut(tea,Paper,0,.26f,0,.39f,.51f,.12f);
-        Cut(tea,0xd79255,0,.26f,.06f,.34f,.46f);
-        Cut(tea,0xe54869,.08f,.59f,0,.06f,.28f,.05f,-12);
-        Cut(tea,Paper,0,.51f,0,.46f,.07f,.15f);
-        for(int j=0;j<7;j++)
-        {
-            Cut(tea,DarkInk,(j%4)*.077f-.114f+(j/4)*.03f,.09f+(j/4)*.074f,.1f,.062f,.062f,.02f,0,true);
-            Cut(mistakes[2],j%2==0 ? Paper : 0xfcd191,Mathf.Sin(j*2f)*.17f,.19f+j*.07f,.02f*j,.24f,.24f,.05f,0,true);
-        }
         for(int j=0;j<steam.Length;j++)
         {
             steam[j]=Cut(transform,j%3==0 ? Paper : -1,0,0,0,.1f,.1f,.03f,0,true);
@@ -490,7 +624,11 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
             guests[i].gameObject.SetActive(visible);
             if(!visible) continue;
             float slide=game.Tutorial ? 0 : game.Queue.Slide(slot);
-            guests[i].localPosition=new Vector3(-.7f-.75f*slot-.75f*slide,0,.9f-.55f*slot-.55f*slide);
+            float phase=clock*4+i;
+            float hop=slot==0 && cheer>0 ? .12f*Mathf.Abs(Mathf.Sin(cheer*10)) : 0;
+            guests[i].localPosition=new Vector3(-.83f-.99f*slot-.56f*slide,hop,.9f-.33f*slot-.55f*slide);
+            guests[i].localRotation=Quaternion.Euler(0,0,Mathf.Sin(phase)*(spoiled>=0 ? 8 : 2));
+            guests[i].localScale=new Vector3(1,1+.018f*Mathf.Sin(phase*2),1);
         }
         var cook=game.Cook;
         if(game.Order.HasValue) dishIndex=(int)game.Order.Value.Kind;
@@ -499,6 +637,7 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         bounce=Mathf.Max(0,bounce-dt);
         float squash=.24f*Mathf.Sin(bounce*Mathf.PI/.18f);
         lean=Mathf.Lerp(lean,cook.Active && dishIndex==2 ? Mathf.Clamp(-dx,-22,22) : 0,1-Mathf.Exp(-20*dt));
+        strands.gameObject.SetActive(cook.Active && dishIndex==1 && cook.Progress>0);
         strands.localScale=new Vector3(1,.11f+(cook.Active && dishIndex==1 ? cook.Progress*.49f : 0),1);
         if((cleaning-=dt)<=0) spoiled=-1;
         if((flight+=dt/.42f)>=1) flying=-1;
@@ -529,6 +668,11 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
 
     void DisposeArt()
     {
+        foreach(var sprite in people) if(sprite) Destroy(sprite);
+        foreach(var sprite in food) if(sprite) Destroy(sprite);
+        if(windowPrint) Destroy(windowPrint);
+        if(shelves) Destroy(shelves);
+        if(trim) { Destroy(trim.texture); Destroy(trim); }
         foreach(var ink in inks.Values) Destroy(ink);
         inks.Clear();
     }
