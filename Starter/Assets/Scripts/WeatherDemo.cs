@@ -63,11 +63,11 @@ public class WeatherDemo : MonoBehaviour
         var panel = new GameObject("Gate_WeatherBoard", typeof(RectTransform));
         var rect = (RectTransform)panel.transform;
         rect.SetParent(transform, false);
-        rect.position = new Vector3(-2.6f, 1.8f, 2);
-        rect.localScale = Vector3.one * 0.0025f;
+        rect.position = new Vector3(-1.81f, .76f, -.44f);
+        rect.localScale = Vector3.one * 0.00148f;
         rect.sizeDelta = new Vector2(1680, 180);
         panel.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
-        panel.AddComponent<Image>().color = new Color(0.08f, 0.04f, 0.16f, 0.95f);
+        panel.AddComponent<Image>().color = new Color(0.08f, 0.04f, 0.16f, 1f);
         panel.AddComponent<Billboard>();
         var label = new GameObject("Weather", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
         label.rectTransform.SetParent(rect, false);

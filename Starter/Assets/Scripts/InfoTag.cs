@@ -6,6 +6,7 @@ public class InfoTag : MonoBehaviour, IInfoDisplay
 {
     public const float CanvasScale = 0.005f;
     public string title;
+    [Range(0, 1)] public float backgroundOpacity = 0.6f;
     [TextArea] public string body;
     public Color accent = Color.white;
     public float heightOffset = 2f;
@@ -33,7 +34,7 @@ public class InfoTag : MonoBehaviour, IInfoDisplay
         canvas.renderMode = RenderMode.WorldSpace;
         rect.sizeDelta = new Vector2(400, 140) * sizeMul;
         var background = panel.AddComponent<Image>();
-        background.color = new Color(0, 0, 0, 0.6f);
+        background.color = new Color(0, 0, 0, backgroundOpacity);
         background.raycastTarget = false;
         panel.AddComponent<Billboard>().lockY = false;
 
