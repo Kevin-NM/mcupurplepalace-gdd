@@ -39,9 +39,10 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
     private void Awake()
     {
         hud = new PacketHud(transform);
-        hud.AddButton("箭頭", () => Select(PacketTool.Arrow), -330f);
-        hud.AddButton("跳板", () => Select(PacketTool.Pad), -60f);
-        hud.AddButton("RUN", ToggleRun, 260f);
+        hud.AddButton("箭頭", () => Select(PacketTool.Arrow), -354f);
+        hud.AddButton("跳板", () => Select(PacketTool.Pad), -118f);
+        hud.AddButton("RUN", ToggleRun, 354f);
+        hud.AddButton("提示", ShowHint, 118f);
         hud.Show(false);
         engine.Started += OnStarted;
         engine.Crashed += OnCrashed;
@@ -56,13 +57,41 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
 
     private void OnDisable() => CloseNow();
 
-    private void OnStarted() => hud.Say("封包傳送中", PacketHud.Calm);
-    private void OnCrashed(string reason) => hud.Say(reason, PacketHud.Alarm);
+    private static readonly string[,] Hints = {
+        { "車離開箭頭格時才會轉向", "找出端口正上方的轉彎點", "(2,2) 放向下箭頭" },
+        { "車離開開關後門仍會開著", "從開關下方繞回上排", "(1,2) 放向下箭頭" },
+        { "開關下一拍才生效", "讓白車往下繞，晚兩拍上橋", "(1,1) 放向下箭頭" },
+        { "跳板保留來車方向", "找兩條路線交會、又能跳過兩處雜訊的格子", "(1,2) 放跳板" }
+    };
+
+    private int HintTier => Mathf.Min(3, engine.Failures / 2);
+
+    private void ShowHint()
+    {
+        int stage = Array.IndexOf(PacketLevelData.Levels, engine.Board.Level);
+        if (stage < 0 || HintTier == 0 || engine.State != PacketRunState.Editing) return;
+        string hint = Hints[stage, HintTier - 1];
+        if (HintTier == 3) hint += "（左下角為 0,0，向右、向上數）";
+        hud.Say(hint, PacketHud.Good);
+    }
+
+    private void OnStarted()
+    {
+        hud.SetError("");
+        hud.Say("封包傳送中", PacketHud.Calm);
+    }
+
+    private void OnCrashed(string reason)
+    {
+        hud.SetError(reason);
+        hud.Say("檢查紅色標記，再調整道具", PacketHud.Calm);
+    }
 
     /// 換題或過關時由 InfoPalaceManager 更新標題與提示。
     public void Announce(string title, string message, bool good)
     {
         hud.SetTitle(title);
+        hud.SetError("");
         hud.Say(message, good ? PacketHud.Good : PacketHud.Calm);
         Selected = PacketTool.Arrow;
         Refresh();
@@ -161,8 +190,8 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
             if (keys.spaceKey.wasPressedThisFrame) ToggleRun();
             else if (keys.rKey.wasPressedThisFrame) StopRun();
         }
-        Point(Mouse.current);
         Refresh();
+        Point(Mouse.current);
     }
 
     private void LateUpdate()
@@ -220,7 +249,11 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
         hud.Say(message ?? engine.Board.Level.Hint, PacketHud.Calm);
     }
 
-    private void Select(PacketTool tool) => Selected = tool;
+    private void Select(PacketTool tool)
+    {
+        if (engine.State == PacketRunState.Editing && (tool != PacketTool.Pad || engine.Board.Level.Pads > 0))
+            Selected = tool;
+    }
 
     private void ToggleRun()
     {
@@ -241,6 +274,13 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
         hud.SetButton(0, "箭頭 ×" + arrows, Selected == PacketTool.Arrow, editing);
         hud.SetButton(1, "跳板 ×" + pads, Selected == PacketTool.Pad, editing && engine.Board.Level.Pads > 0);
         hud.SetButton(2, editing ? "RUN" : "STOP", true, engine.State != PacketRunState.Cleared);
+        hud.SetButton(3, HintTier == 0 ? "提示" : $"提示 {HintTier}/3", false, editing && HintTier > 0);
+        if (engine.State == PacketRunState.Running)
+        {
+            hud.SetBeat(engine.Sim.BeatNumber);
+            if (engine.Sim.Repeating) hud.Say("路線正在重複，按 STOP 回去調整", PacketHud.Alarm);
+        }
+        else if (editing) hud.SetBeat(0);
     }
 
     // 天氣只作機房情境，不影響解法。缺少氣象站或資料時照常遊玩。
@@ -284,7 +324,7 @@ internal sealed class PacketHud
     private readonly List<Button> buttons = new List<Button>();
     private readonly Canvas canvas;
     private readonly TMP_FontAsset font;
-    private readonly TMP_Text title, message, log;
+    private readonly TMP_Text title, message, log, error, beat;
 
     internal PacketHud(Transform owner)
     {
@@ -297,11 +337,17 @@ internal sealed class PacketHud
         var scaler = root.AddComponent<CanvasScaler>();
         scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scaler.referenceResolution = new Vector2(1920f, 1080f);
-        scaler.matchWidthOrHeight = 0.5f;
+        scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         var top = Panel(new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(980f, 124f));
         title = Text(top, new Vector2(0f, 28f), new Vector2(940f, 52f), 36f, TextAlignmentOptions.Center);
         title.color = Good;
+        beat = Text(top, new Vector2(382f, 28f), new Vector2(180f, 48f), 30f, TextAlignmentOptions.Center);
+        var feedback = Panel(new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(400f, 210f));
+        error = Text(feedback, Vector2.zero, new Vector2(354f, 184f), 29f, TextAlignmentOptions.Left);
+        error.textWrappingMode = TextWrappingModes.Normal;
+        error.color = Alarm;
+        SetError("");
         message = Text(top, new Vector2(0f, -26f), new Vector2(940f, 48f), 30f, TextAlignmentOptions.Center);
 
         var side = Panel(new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(400f, 210f));
@@ -365,8 +411,8 @@ internal sealed class PacketHud
     {
         var rect = Box(toolbar, label, Idle);
         rect.anchoredPosition = new Vector2(x, 26f);
-        rect.sizeDelta = new Vector2(250f, 72f);
-        var text = Text(rect, Vector2.zero, new Vector2(230f, 60f), 32f, TextAlignmentOptions.Center);
+        rect.sizeDelta = new Vector2(218f, 72f);
+        var text = Text(rect, Vector2.zero, new Vector2(208f, 60f), 32f, TextAlignmentOptions.Center);
         text.text = label;
         buttons.Add(new Button { Rect = rect, Face = rect.GetComponent<Image>(), Label = text, Press = press });
     }
@@ -395,11 +441,17 @@ internal sealed class PacketHud
         }
         pressed?.Press();
         foreach (Transform panel in canvas.transform)
-            if (RectTransformUtility.RectangleContainsScreenPoint((RectTransform)panel, at, null)) return true;
+            if (panel.gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint((RectTransform)panel, at, null)) return true;
         return false;
     }
 
     internal void SetTitle(string text) => title.text = text;
+    internal void SetBeat(int number) => beat.text = number == 0 ? "" : $"第 {number} 拍";
+    internal void SetError(string reason)
+    {
+        error.text = reason;
+        error.transform.parent.parent.gameObject.SetActive(reason.Length > 0);
+    }
     internal void SetLog(string text) { if (log.text != text) log.text = text; }
     internal void Say(string text, Color color) { message.text = text; message.color = color; }
     internal string Message => message.text;

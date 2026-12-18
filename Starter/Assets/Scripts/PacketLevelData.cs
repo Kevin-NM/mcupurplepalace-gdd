@@ -76,7 +76,7 @@ public static class PacketLevelData
             "S1(R), ., ., G, E1",
             "W, SW, ., W, W",
             "W, ., ., W, W"),
-        new PacketLevel("雙執行緒", "兩車同時出發。讓白車繞一段路，等青車展開光橋",
+        new PacketLevel("雙執行緒", "兩車同時出發。讓兩輛車安全抵達各自的端口",
             8, 0, "1,3D 1,2R 3,2U 3,3R 1,1D 1,0R 2,0U 2,1R",
             "S1(R), ., W, ., ., E1",
             "W, ., SW, ., W, W",

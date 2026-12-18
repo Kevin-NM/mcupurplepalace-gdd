@@ -200,7 +200,6 @@ public sealed class PacketSimEngine : MonoBehaviour
     public PacketBoard Board { get; private set; }
     public PacketSim Sim { get; private set; }
     public int Failures { get; private set; }
-    public string LastError { get; private set; } = "";
     public event Action Started, Cleared;
     public event Action<string> Crashed;
 
@@ -210,7 +209,6 @@ public sealed class PacketSimEngine : MonoBehaviour
     {
         Board = board;
         Failures = 0;
-        LastError = "";
         builder.Build(board.Level);
         builder.SyncProps(board);
         ResetRun();
@@ -220,7 +218,6 @@ public sealed class PacketSimEngine : MonoBehaviour
     {
         if (State != PacketRunState.Editing || Board == null || !isActiveAndEnabled) return;
         ResetRun();
-        LastError = "";
         builder.ClearTrace();
         State = PacketRunState.Running;
         Started?.Invoke();
@@ -284,8 +281,7 @@ public sealed class PacketSimEngine : MonoBehaviour
             {
                 State = PacketRunState.Crashed;
                 Failures++;
-                LastError = Sim.CrashText;
-                Crashed?.Invoke(LastError);
+                Crashed?.Invoke(Sim.CrashText);
                 yield return Wreck();
                 ResetRun();
                 yield break;
