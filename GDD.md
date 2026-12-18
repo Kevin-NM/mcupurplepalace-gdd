@@ -1,7 +1,7 @@
-# 《銘傳紫霧宮殿》GDD 與 AI 發包規格書 v1.0
+# 《銘傳紫霧宮殿》GDD 與 AI 發包規格書 v1.1
 
 > 非官方課堂作品。場景以銘傳大學桃園校區（龜山）為藍本做低模簡化。
-> 本文件＋`Starter/` 資料夾＝完整交付。`Starter/` 內的 3 個檔案已寫好，直接放進 Unity 專案：
+> `Starter/` 是現有 Unity 專案。下表列出最初的 3 個基礎檔案，完整進度見下方「開發順序與交接」。
 >
 > | 檔案 | 用途 | 狀態 |
 > |---|---|---|
@@ -10,6 +10,23 @@
 > | `Starter/Assets/StreamingAssets/weather.json` | 本機天氣測試檔（CWA 新版欄位） | 已完成 |
 
 ---
+
+## 開發順序與交接
+
+**接手時先核對進度。** 讀取最新的本機 `work_report/`，對照 `Starter/Assets/Scenes/Main.unity`、`Starter/Assets/Scripts/` 和文末「整合驗收清單」。以實際專案與測試結果為準，從第一個未完成項目接續。§4.2 是原始實作規格，已完成的腳本不必重新生成。
+
+**2026-12-18 進度（`cef075c`）**：已在 Unity Editor 的 Game 視窗直接操作，三座宮殿均驗過被抓重生、紙箱躲藏、三擊核心、返回與淨化，最後顯示 `ALL PURIFIED`。實體鍵鼠手感與獨立建置尚未驗證。下次先核對第 4 階段的驗收缺項，補齊後再做校園美術示範。
+
+| 階段 | 工作與完成條件 |
+|---|---|
+| 1. 核心功能 | 在灰盒場景完成移動、準星互動、門口傳送與紙箱偽裝。 |
+| 2. 遊戲玩法 | 串接守衛巡邏與偵測、天氣規則、核心受擊與建築淨化。 |
+| 3. 完整流程 | 三座宮殿都能進出、被抓重試、淨化並累計至通關。 |
+| 4. 測試與修正 | 依文末清單檢查天氣與互動，從校門正常遊玩至通關。先修正影響流程的問題，記錄測試環境與未測項目。 |
+| 5. 紙雕美術升級 | 先完成校園入口示範，確認第一人稱視角下的風格與可讀性，再把共用素材套用到三座宮殿。詳見 §4.1。 |
+| 6. 成品打磨 | 統一手帳式 UI、音效與動畫，檢查效能，重跑整合驗收與兩分鐘展示流程。 |
+
+前四階段保留灰盒，優先完成玩法。碰撞、觸發區、巡邏點與互動邏輯獨立於外觀，模型和 Sprite 優先放在可替換的子物件。重複使用的門窗、路燈與植被共用 Prefab 和材質，避免逐棟重做。
 
 ## 1. 企劃總覽
 
@@ -209,12 +226,21 @@ ClickSelector ──OnClick──► PalaceCore ──(第3下) RaiseCoreDestroy
 
 ## 4. 外包 AI 發包指令包
 
-### 4.1 給繪圖 AI：2D 紙片與貼圖清單
+### 4.1 紙雕美術方向與素材清單
+
+**成品目標：可愛的 2.5D 立體紙雕校園。** 保留第一人稱探索與低模 3D 空間，搭配白邊紙片角色。參考《紙片瑪利歐》的手作紙材與立體書層次，角色、建築、圖案與介面均採原創設計。以銘傳山坡校園的日常暖色襯托宮殿的神祕紫霧。
+
+- **校園入口示範**：從校門看上坡道，先做一段紙磚步道、扶手和一棟校舍立面。用厚紙板牆、凸窗框、分層招牌、剪紙樹叢與雲朵表現遠近，以暖光和柔和陰影凸顯紙張厚度。
+- **宮殿辨識**：資訊用螢幕與機櫃、設計用畫筆與畫架、學餐用餐具與餐桌。守衛沿用正背面紙片，加上輕微步行擺動，保留清楚的「？」與「！」。
+- **感染與淨化**：感染時以紫色紙晶、藤蔓和漂浮紙屑包圍入口。淨化時沿用由下往上的變色順序，紫霧散去、原色恢復、紙花展開。遵守 §1.5，以內建材質切換、燈光與動畫實作，不使用自訂 Shader。
+- **示範驗收**：在遊戲視角確認三棟入口、天氣看板與感染狀態易辨識，裝飾不擋準星、動線或守衛視線。先比較同一視角的感染與淨化效果，再批次製作其他素材。沿用可用素材，僅為缺少的角色與特殊插畫生圖，減少重複生成與截圖分析。
+
+#### 給繪圖 AI：2D 紙片與貼圖清單
 
 **共用風格前綴**（每張圖都貼在最前面）：
 ```
 paper cutout sticker style, thick white paper border around the subject, flat colors, simple shapes,
-low-detail retro PS1-era look, centered, isolated on plain pure white background, no shadow, no text, no watermark
+playful handmade papercraft, rounded silhouettes, subtle paper grain, centered, isolated on plain pure white background, no shadow, no text, no watermark
 ```
 角色要正背面一致：一次要「character sheet, front view and back view side by side」，再自己切成兩張。去背：Photopea（免費網頁）魔術棒＋羽化 1px，輸出透明 PNG。
 
@@ -229,7 +255,7 @@ low-detail retro PS1-era look, centered, isolated on plain pure white background
 | `box_overlay.png` | 1920×1080 | 紙箱內視角遮罩 | `view from inside a cardboard box, brown corrugated cardboard walls framing the screen edges, a horizontal peephole slit in the center` → 中央縫隙手動挖透明（或不用圖：UI 放 4 塊棕色 Image 圍邊，零美術） |
 | `icon_sun/fog/rain/heat.png` | 128² | 天氣看板圖示 | `weather icon: sun`／`fog`／`rain cloud`／`red thermometer, hot` |
 
-**貼圖**（改用這個前綴：`seamless tileable texture, top-down flat, low-res retro PS1 style, no text`；生成 1024 後縮成 128）：
+**貼圖**（改用這個前綴：`seamless tileable texture, top-down flat, layered colored paper, subtle paper fibers, simple shapes, no text`；保留 1024 原圖，依示範場景的觀看距離調整匯入尺寸）：
 
 | 檔名 | 用途 | Prompt |
 |---|---|---|
@@ -243,7 +269,7 @@ low-detail retro PS1-era look, centered, isolated on plain pure white background
 | `fx_purple_smoke.png` | 紫霧粒子（Additive，黑底即可） | `single soft round purple smoke puff on pure black background, not tileable` |
 | `fx_rain_streak.png` | 雨滴粒子（Additive） | `thin white vertical rain streak on pure black background, not tileable` |
 
-**Unity 匯入設定**：Sprite → Texture Type `Sprite (2D and UI)`、Filter `Point`、Compression `None`、Pixels Per Unit = 圖高 px ÷ 1.7（守衛約 1.7 m）。貼圖 → Wrap `Repeat`、Filter `Point`、Max Size `128`（PS1 感）。
+**Unity 匯入設定**：Sprite → Texture Type `Sprite (2D and UI)`、Compression `None`，守衛 Pixels Per Unit = 圖高 px ÷ 1.7（約 1.7 m）。平鋪貼圖 → Wrap `Repeat`。灰盒階段沿用現有像素素材與 `Point` 設定。紙雕示範先試 `Bilinear`，以白邊清晰、紙紋不閃爍為準。
 
 ### 4.2 給寫程式 AI：單檔發包
 
