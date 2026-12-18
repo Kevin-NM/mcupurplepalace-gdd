@@ -23,6 +23,18 @@ public class BoxDisguise : MonoBehaviour, IConcealment
     private float cooldown;
     private TMP_FontAsset systemFont;
     private IPlayerMotion slowedMotion;
+#if UNITY_EDITOR
+    private Keyboard textKeyboard;
+    private bool typedC;
+
+    private void OnText(char ch)
+    {
+        if ((ch == 'c' || ch == 'C') && Application.isFocused &&
+            Cursor.lockState == CursorLockMode.Locked &&
+            !textKeyboard.ctrlKey.isPressed && !textKeyboard.altKey.isPressed)
+            typedC = true;
+    }
+#endif
 
     private void Awake()
     {
@@ -39,6 +51,11 @@ public class BoxDisguise : MonoBehaviour, IConcealment
 
     private void OnDisable()
     {
+#if UNITY_EDITOR
+        if (textKeyboard != null) textKeyboard.onTextInput -= OnText;
+        textKeyboard = null;
+        typedC = false;
+#endif
         SetBox(false);
         if (ReferenceEquals(PlayerContext.Concealment, this)) PlayerContext.Concealment = null;
         if (heatBar) heatBar.gameObject.SetActive(false);
@@ -76,8 +93,20 @@ public class BoxDisguise : MonoBehaviour, IConcealment
     private void Update()
     {
         cooldown = Mathf.Max(0f, cooldown - Time.deltaTime);
-        if (Keyboard.current?.cKey.wasPressedThisFrame == true ||
-            Mouse.current?.rightButton.wasPressedThisFrame == true)
+        var keyboard = Keyboard.current;
+        bool toggle = keyboard?.cKey.wasPressedThisFrame == true ||
+            Mouse.current?.rightButton.wasPressedThisFrame == true;
+#if UNITY_EDITOR
+        if (keyboard != textKeyboard)
+        {
+            if (textKeyboard != null) textKeyboard.onTextInput -= OnText;
+            textKeyboard = keyboard;
+            if (keyboard != null) keyboard.onTextInput += OnText;
+        }
+        toggle |= typedC && keyboard != null && !keyboard.cKey.isPressed && !keyboard.cKey.wasReleasedThisFrame;
+        typedC = false;
+#endif
+        if (toggle)
             SetBox(!InBox);
 
         if (InBox)

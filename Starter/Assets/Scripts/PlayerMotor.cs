@@ -18,16 +18,96 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
     private CharacterController controller;
     private float pitch;
     private float verticalSpeed;
+    private bool skipLook = true;
+
+#if UNITY_EDITOR
+    // Some desktop clients deliver a character without any keyboard state change.
+    private Keyboard textKeyboard;
+    private char typed;
+    private Vector3 tapDirection;
+    private bool tapRun;
+    private float tapRemaining;
+
+    private void OnText(char ch)
+    {
+        if (Application.isFocused && Cursor.lockState == CursorLockMode.Locked &&
+            !textKeyboard.ctrlKey.isPressed && !textKeyboard.altKey.isPressed)
+            typed = ch;
+    }
+
+    private void ClearTap()
+    {
+        typed = '\0';
+        tapRemaining = 0f;
+    }
+
+    private void OnZoneChanged(PalaceId _) => ClearTap();
+
+    private void ApplyEditorTap(Keyboard keyboard, ref Vector3 input)
+    {
+        if (keyboard != textKeyboard)
+        {
+            if (textKeyboard != null) textKeyboard.onTextInput -= OnText;
+            textKeyboard = keyboard;
+            if (keyboard != null) keyboard.onTextInput += OnText;
+            ClearTap();
+        }
+        if (keyboard == null || input != Vector3.zero || keyboard.anyKey.wasPressedThisFrame)
+        {
+            ClearTap();
+            return;
+        }
+        Vector3 direction = char.ToLowerInvariant(typed) switch
+        {
+            'w' => Vector3.forward,
+            's' => Vector3.back,
+            'a' => Vector3.left,
+            'd' => Vector3.right,
+            _ => Vector3.zero
+        };
+        if (direction != Vector3.zero)
+        {
+            tapDirection = direction;
+            tapRun = char.IsUpper(typed);
+            tapRemaining = 0.36f;
+        }
+        typed = '\0';
+        if (tapRemaining <= 0f) return;
+        input = tapDirection;
+        IsMoving = true;
+        IsRunning = AllowRun && tapRun;
+        tapRemaining -= Time.deltaTime;
+    }
+#endif
+
+    private void OnApplicationFocus(bool focused)
+    {
+        skipLook = true;
+#if UNITY_EDITOR
+        ClearTap();
+#endif
+    }
 
     private void OnEnable()
     {
         controller = GetComponent<CharacterController>();
         PlayerContext.Root = transform;
         PlayerContext.Motion = this;
+#if UNITY_EDITOR
+        PlayerContext.ZoneChanged += OnZoneChanged;
+        GameEvents.PlayerCaught += OnZoneChanged;
+#endif
     }
 
     private void OnDisable()
     {
+#if UNITY_EDITOR
+        PlayerContext.ZoneChanged -= OnZoneChanged;
+        GameEvents.PlayerCaught -= OnZoneChanged;
+        if (textKeyboard != null) textKeyboard.onTextInput -= OnText;
+        textKeyboard = null;
+        ClearTap();
+#endif
         IsMoving = IsRunning = false;
         verticalSpeed = 0f;
         if (!ReferenceEquals(PlayerContext.Motion, this)) return;
@@ -56,17 +136,26 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
         }
         if (Cursor.lockState != CursorLockMode.Locked)
         {
+            skipLook = true;
+#if UNITY_EDITOR
+            ClearTap();
+#endif
             if (mouse != null && mouse.leftButton.wasPressedThisFrame) SetCursor(true);
             return;
         }
 
-        if (mouse != null)
+        if (mouse != null && !skipLook)
         {
             Vector2 delta = mouse.delta.ReadValue() * mouseSensitivity;
+#if UNITY_EDITOR
+            // A cursor warp can arrive as a single large relative motion.
+            if (delta.sqrMagnitude > 90f * 90f) delta = Vector2.zero;
+#endif
             transform.Rotate(0f, delta.x, 0f);
             pitch = Mathf.Clamp(pitch - delta.y, -pitchLimit, pitchLimit);
             if (cameraPivot) cameraPivot.localRotation = Quaternion.Euler(pitch, 0f, 0f);
         }
+        skipLook = false;
 
         if (!controller || !controller.enabled) return;
         Vector3 input = Vector3.zero;
@@ -80,6 +169,9 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
             IsRunning = IsMoving && AllowRun && keyboard.shiftKey.isPressed;
         }
 
+#if UNITY_EDITOR
+        ApplyEditorTap(keyboard, ref input);
+#endif
         float speed = (IsRunning ? runSpeed : walkSpeed) * SpeedMultiplier;
         Vector3 velocity = transform.TransformDirection(input.normalized) * speed;
         if (controller.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
