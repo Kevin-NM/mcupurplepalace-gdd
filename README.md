@@ -8,9 +8,15 @@
 
 主鏡頭的 B2 點擊系統會偵測準星前方 5 公尺內的物件，略過 Player 層和 Trigger。準星變黃時按左鍵可互動，重新鎖定游標的那一擊不會觸發互動。測試時需在目標或其父物件掛上實作 `IClickable` 的元件，並在目標使用非 Trigger 碰撞器。目前大樓外牆沒有點擊功能，準星會保持白色。
 
+## P3 宮殿門
+
+在 Main 按 Play，走向大樓正面的門，或在 5 公尺內用準星對準門板按左鍵。進入宮殿後轉身，走進或點擊出口即可回到原大樓前。所有門共用 0.75 秒傳送冷卻。三座宮殿目前是測試房，尚未放入守衛和核心。
+
+Editor 或 Development Build 可按 F8 模擬摧毀核心。每次依資訊、設計、學餐順序選第一座未完成的宮殿，與目前位置無關。約 1 秒後回到對應門外並封門，再過 0.6 秒啟動大樓淨化。
+
 ## P2 大樓淨化
 
-在 Main 按 Play，走上好漢坡。依序選取 `BLD_Info`、`BLD_Design`、`BLD_Dining`，在 Inspector 的 Building Infection 元件選單執行 **Test Purify**。每棟約 2 秒由下往上還原牆面和窗戶，紫燈熄滅，資訊牌標題轉綠並顯示「已淨化」。三棟完成後顯示「ALL PURIFIED」。門與核心尚未接入。
+在 Main 按 Play，走上好漢坡。依序選取 `BLD_Info`、`BLD_Design`、`BLD_Dining`，在 Inspector 的 Building Infection 元件選單執行 **Test Purify**。每棟約 2 秒由下往上還原牆面和窗戶，紫燈熄滅，資訊牌標題轉綠並顯示「已淨化」。三棟完成後顯示「ALL PURIFIED」。這個選單只測大樓效果，不會封門。
 
 大樓沿用 Floor 預製物件。Targets 留空時自動收集子物件的 MeshRenderer，Clean Material 留空會還原各材質槽。中文資訊牌勾選 Use System Font 使用微軟正黑體，其他平台可直接指定 Font。
 
