@@ -148,8 +148,11 @@ public class SimpleGuard : MonoBehaviour
             Vector3 goal = waypoints[next].position;
             goal.y = transform.position.y;
             if (!TurnTo(goal)) return;
+            Vector3 before = transform.position;
             transform.position = Vector3.MoveTowards(transform.position, goal,
                 patrolSpeed * speedMultiplier * Time.deltaTime);
+            stride += Vector3.Distance(before, transform.position) * 6f;
+            lift = 0.045f * Mathf.Abs(Mathf.Sin(stride));
             if (transform.position != goal) return;
             wait = waitAtPoint;
         }
@@ -169,6 +172,15 @@ public class SimpleGuard : MonoBehaviour
         if (suspiciousIcon) suspiciousIcon.SetActive(State != GuardState.Patrol && !alert);
     }
 
+    private Vector3 bodyOrigin;
+    private float stride;
+    private float lift;
+
+    private void Awake()
+    {
+        if (body) bodyOrigin = body.transform.localPosition;
+    }
+
     private void LateUpdate()
     {
         if (!body || PlayerContext.Zone != palace) return;
@@ -176,6 +188,8 @@ public class SimpleGuard : MonoBehaviour
         if (!cam) return;
         Vector3 toCamera = cam.transform.position - transform.position;
         toCamera.y = 0;
+        body.transform.localPosition = bodyOrigin + Vector3.up * lift;
+        lift = Mathf.MoveTowards(lift, 0f, Time.deltaTime * 0.4f);
         body.sprite = Vector3.Dot(transform.forward, toCamera) >= 0 ? frontSprite : backSprite;
     }
 
