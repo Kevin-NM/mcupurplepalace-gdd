@@ -28,7 +28,7 @@ public sealed class DiningMusic : System.IDisposable
 
     public void Open()
     {
-        if (!band || band.isPlaying) return;
+        if (PalaceMusic.HasDiningTrack || !band || band.isPlaying) return;
         if (paused) band.UnPause();
         else band.Play();
         paused = false;

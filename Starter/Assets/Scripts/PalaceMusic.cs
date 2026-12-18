@@ -1,0 +1,103 @@
+using System;
+using System.Collections;
+using System.IO;
+using UnityEngine;
+using UnityEngine.Networking;
+
+/// 僅從本機目錄載入，原聲帶不經 Unity 匯入或打包。
+public sealed class PalaceMusic : MonoBehaviour
+{
+    const float Volume = .28f;
+    const float FadeSeconds = .38f;
+    AudioSource source;
+    string directory;
+    Coroutine switching;
+    public static bool HasDiningTrack { get; private set; }
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+    static void Install()
+    {
+        HasDiningTrack = false;
+        // Player 可與 LocalMusic 並排，也支援工作區的 Starter 和 local_test/建置目錄。
+        var root = Directory.GetParent(Application.dataPath);
+        for (int i = 0; root != null && i < 3; i++, root = root.Parent)
+        {
+            string path = Path.Combine(root.FullName, "LocalMusic");
+            if (!Directory.Exists(path)) continue;
+            var player = new GameObject("Palace Music").AddComponent<PalaceMusic>();
+            player.directory = path;
+            break;
+        }
+    }
+
+    void Start()
+    {
+        source = gameObject.AddComponent<AudioSource>();
+        source.playOnAwake = false;
+        source.loop = true;
+        source.spatialBlend = 0;
+        PlayerContext.ZoneChanged += Change;
+        Change(PlayerContext.Zone);
+    }
+
+    void Change(PalaceId zone)
+    {
+        if (switching != null) StopCoroutine(switching);
+        string name = zone == PalaceId.None ? "Lobby" : zone.ToString();
+        string file = Path.Combine(directory, name + ".ogg");
+        bool exists = File.Exists(file);
+        HasDiningTrack = zone == PalaceId.Dining && exists;
+        switching = StartCoroutine(SwitchTrack(name, exists ? file : null));
+    }
+
+    IEnumerator SwitchTrack(string track, string path)
+    {
+        if (source.clip)
+        {
+            yield return Fade(0);
+            source.Stop();
+            Destroy(source.clip);
+            source.clip = null;
+        }
+        if (path == null) yield break;
+        using var request = UnityWebRequestMultimedia.GetAudioClip(new Uri(path).AbsoluteUri, AudioType.OGGVORBIS);
+        ((DownloadHandlerAudioClip)request.downloadHandler).streamAudio = true;
+        yield return request.SendWebRequest();
+        if (request.result != UnityWebRequest.Result.Success)
+        {
+            HasDiningTrack = false;
+            Debug.LogWarning($"[PalaceMusic] {track} 無法載入：{request.error}");
+            yield break;
+        }
+        var clip = DownloadHandlerAudioClip.GetContent(request);
+        if (!clip || clip.loadState == AudioDataLoadState.Failed)
+        {
+            HasDiningTrack = false;
+            if (clip) Destroy(clip);
+            Debug.LogWarning($"[PalaceMusic] {track} 解碼失敗");
+            yield break;
+        }
+        clip.name = track;
+        source.clip = clip;
+        source.volume = 0;
+        source.Play();
+        Debug.Log($"[PalaceMusic] {track} ({clip.length:F1}s)");
+        yield return Fade(Volume);
+    }
+
+    IEnumerator Fade(float target)
+    {
+        while (source.volume != target)
+        {
+            source.volume = Mathf.MoveTowards(source.volume, target, Volume * Time.unscaledDeltaTime / FadeSeconds);
+            yield return null;
+        }
+    }
+
+    void OnDestroy()
+    {
+        PlayerContext.ZoneChanged -= Change;
+        HasDiningTrack = false;
+        if (source && source.clip) Destroy(source.clip);
+    }
+}

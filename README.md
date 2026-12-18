@@ -72,3 +72,9 @@ Editor 或 Development Build 可按 F8 模擬摧毀核心。每次依資訊、�
 從起點看向斜坡，可見「HaoHan / 20° ramp」。繞行時牌面應朝向鏡頭，頭部距牌中心超過 12 公尺時隱藏。示範使用 TMP 預設 Liberation Sans，中文內容請在 `font` 指定包含所需字形的 TMP 字型資產。
 
 在物件根節點掛上 `InfoTag`，用 `heightOffset` 設定相對原點的世界高度，`sizeMul` 調整尺寸，`showDistance = 0` 取消距離限制。呼叫 `SetInfo(title, body, accent)` 可更新內容。`SetVisible(false)` 會持續隱藏，直到呼叫 `SetVisible(true)` 恢復距離判斷。
+
+### 本機分區配樂
+
+專案根目錄的 `LocalMusic/` 可放自備的 Ogg Vorbis 檔案。室外校園讀取 `Lobby.ogg`，資訊、設計、餐飲分別讀取 `Info.ogg`、`Design.ogg`、`Dining.ogg`。進出宮殿時會淡出、換曲再淡入。沒有餐飲曲目時，櫃檯沿用原創《午餐鐘》。操作音效獨立播放。
+
+Windows 版由執行檔所在資料夾開始，向上最多兩層尋找第一個 `LocalMusic/`。本機曲目與 `Originals/` 備份不納入 Git，也不會隨 Unity 建置打包。更換曲目後重新啟動遊戲即可。
