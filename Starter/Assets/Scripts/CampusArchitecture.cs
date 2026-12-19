@@ -3,7 +3,7 @@ using TMPro;
 using UnityEngine;
 
 // Main 校園的世界座標。裝飾按紙色合併，只有可接觸的結構保留碰撞。
-public sealed class CampusArchitecture : MonoBehaviour
+public sealed partial class CampusArchitecture : MonoBehaviour
 {
     readonly Dictionary<Color, List<CombineInstance>> batches = new();
     readonly List<Mesh> meshes = new();
@@ -35,6 +35,7 @@ public sealed class CampusArchitecture : MonoBehaviour
         Plaza(palette);
         Entrance();
         CampusLoop(palette);
+        Streetscape(palette);
         foreach (var entry in batches)
         {
             var mesh = new Mesh { name = "Campus paper" };
@@ -48,6 +49,8 @@ public sealed class CampusArchitecture : MonoBehaviour
             palette.Tint(part.AddComponent<MeshRenderer>(), entry.Key);
         }
         batches.Clear();
+        foreach(var patch in paving) Destroy(patch);
+        paving.Clear();
     }
 
     void Box(Color color, float x,float y,float z, float w,float h,float d,
@@ -150,6 +153,7 @@ public sealed class CampusArchitecture : MonoBehaviour
             offset = hall.position - heading * new Vector3(x,0,z);
         }
         Align("BLD_Info",-8,13);
+        SideWindows(-8,13,4);
         Plaque(-8,9.96f,"S   資訊大樓",glass);
         // S 棟資訊走廊：連續遮陽肋板與沿立柱轉折的電路。
         Box(navy,-8,5.78f,10.62f,5.85f,.25f,1.12f);
@@ -174,6 +178,7 @@ public sealed class CampusArchitecture : MonoBehaviour
         }
 
         Align("BLD_Design",0,16);
+        DesignGallery();
         Plaque(0,12.96f,"M   設計大樓",gold);
         // M 棟：雙層山折、谷折在正面拼成 M，切邊用淺色卡紙。
         for(int i=0;i<4;i++)
@@ -196,6 +201,7 @@ public sealed class CampusArchitecture : MonoBehaviour
         }
 
         Align("BLD_Dining",8,13);
+        SideWindows(8,13,3);
         Plaque(8,9.96f,"U   第二餐廳",brick);
         // U 棟：兩側窗口的摺邊遮棚與屋頂蒸氣碗。
         for(int side=-1;side<=1;side+=2)
@@ -225,10 +231,10 @@ public sealed class CampusArchitecture : MonoBehaviour
         // Kenney Nature Kit，樹冠和樹幹共用原點，壓薄深度做出紙雕輪廓。
         var tree = new GameObject(model).transform;
         tree.SetParent(campus,false);
-        tree.position = new Vector3(x,0,z);
+        tree.position = new Vector3(x,Grade(z),z);
         var leaves = Part("Leaves",foliage);
         Part("Bark",navy);
-        float scale = height / leaves.bounds.max.y;
+        float scale = height / (leaves.bounds.max.y-tree.position.y);
         tree.localScale = new Vector3(scale,scale,scale*.42f);
         var trunk = tree.gameObject.AddComponent<BoxCollider>();
         trunk.center = Vector3.up * (.8f/scale);
@@ -322,21 +328,24 @@ public sealed class CampusArchitecture : MonoBehaviour
     };
     void CampusLoop(WeatherDemo palette)
     {
+        Hillside();
         var road=Road;
         for(int i=1;i<road.Length;i++)
         {
             var d=road[i]-road[i-1];
             var mid=(road[i]+road[i-1])*.5f;
             Frame(mid.x,mid.y,Mathf.Atan2(d.x,d.y)*Mathf.Rad2Deg);
-            Box(stone,0,-.03f,0,4.4f,.08f,d.magnitude+1.1f);
+            Pave(stone,0,0,4.4f,d.magnitude+1.1f,.01f);
             for(int side=-1;side<=1;side+=2)
-                Box(cream,side*1.86f,.012f,0,.12f,.008f,d.magnitude+.48f);
+                Pave(brick,side*2.14f,0,.18f,d.magnitude+.64f,.014f);
+            for(int side=-1;side<=1;side+=2)
+                Pave(cream,side*1.86f,0,.12f,d.magnitude+.48f,.02f);
             for(float t=1;t<d.magnitude;t+=2)
-                Box(gold,0,.013f,t-d.magnitude*.5f,.09f,.01f,.8f);
+                Pave(gold,0,t-d.magnitude*.5f,.09f,.8f,.021f);
         }
         Frame();
-        Box(stone,-8,-.03f,38,16,.073f,2.4f);
-        Box(stone,-8,-.03f,24,21,.073f,2.4f);
+        Pave(stone,-8,38,16,2.4f,.007f);
+        Pave(stone,-8,24,21,2.4f,.007f);
         Box(stone,-8.5f,-.03f,-3,17,.073f,3);
         Box(stone,-17,-.03f,-1.5f,4.4f,.08f,3);
         SportsField();
@@ -353,6 +362,7 @@ public sealed class CampusArchitecture : MonoBehaviour
         Block(11,12,90,10,5,4,"BB   社會科學大樓");
         Block(-6.5f,31,0,9,7,2,"R   體育館");
         Block(-7.5f,45,0,8,5,4,"Q   應兆紀念圖書館",true);
+        offset.y=Grade(45);
         for(int side=-1;side<=1;side+=2)
         {
             // 攤開的書頁在兩條路上都能辨識。
@@ -361,21 +371,8 @@ public sealed class CampusArchitecture : MonoBehaviour
                     2.34f,.13f,1.9f,roll:side*(12+page*6));
             Box(gold,-7.5f+side*1.13f,7.45f,42.12f,2.34f,.08f,.06f,roll:side*18);
         }
-        // 明園木平台和通往圖書館的階紋。
-        for(int i=0;i<20;i++)
-            Box(i%2==0?brick:stone,-7.5f,.014f,39.25f+i*.16f,7.9f,.025f,.154f);
-        for(int side=-1;side<=1;side+=2)
-        {
-            float x=-7.5f+side*3;
-            Box(cream,x,1.6f,42.1f,.38f,3.2f,.4f,true);
-            Box(green,x,.24f,40,1.34f,.48f,.67f);
-            Tree(palette,"tree_oak",x,40,3.35f,green);
-            Bench(x,38.95f);
-        }
-        Box(navy,-7.5f,3.24f,42,7,.16f,1.26f);
-        Box(gold,-7.5f,3.35f,42,7.2f,.09f,1.4f);
-        Label("明　園",cream,-7.5f,2.89f,41.39f,2,.4f);
-        Box(green,-7.5f,2.88f,41.49f,2.28f,.58f,.1f);
+        Garden();
+        Frame();
 
         // 側門和操場兩端的路標。
         Box(brick,-19.65f,1.18f,.2f,2.1f,2.36f,2,true);
@@ -385,14 +382,14 @@ public sealed class CampusArchitecture : MonoBehaviour
         Guide(3.3f,8,0,"S 資訊大樓　↑","U 第二餐廳　↑");
         Guide(1.1f,35.9f,0,"M 設計大樓　←","Q 圖書館　↑");
         Guide(-12.5f,40,0,"M 設計大樓　←","U 第二餐廳　→");
-        Guide(-17.6f,48,180,"M 設計大樓　→","側門　↑");
+        Guide(-16.94f,50.15f,180,"M 設計大樓　→","側門　↑");
         Guide(-2.6f,48,180,"U 第二餐廳　←","S 資訊大樓　↑");
         for(int i=0;i<4;i++)
         {
             Tree(palette,"tree_default",-2.9f,7+i*5,3.5f,green);
             Tree(palette,"tree_oak",-13,6+i*5,4.1f,i%2==0?green:brick);
         }
-        for(int i=0;i<3;i++) Bench(-2+i*.8f,10+i*5);
+
     }
 
     void Bench(float x,float z)
@@ -405,11 +402,16 @@ public sealed class CampusArchitecture : MonoBehaviour
     void Guide(float x,float z,float yaw,string first,string second)
     {
         Frame(x,z,yaw);
+        offset.y=Grade(z);
         Box(navy,0,1.24f,0,.09f,2.48f,.09f,true);
         Box(gold,0,2.47f,0,2.32f,.08f,.14f);
         Box(green,0,1.96f,0,2.26f,.98f,.1f);
         Label(first,cream,0,2.18f,-.06f,2.12f,.34f);
         Label(second,cream,0,1.73f,-.06f,2.12f,.34f);
+        Frame(x,z,yaw+180);
+        offset.y=Grade(z);
+        Label("銘傳大學",cream,0,2.18f,-.06f,2.12f,.34f);
+        Label("桃 園 校 區",cream,0,1.73f,-.06f,2.12f,.28f);
         Frame();
     }
 
@@ -421,10 +423,31 @@ public sealed class CampusArchitecture : MonoBehaviour
             Frame(-6,26,90*i);
             float length=i%2==0?50:76;
             float z=i%2==0?37.6f:24.6f;
+            // 外圍牆跟隨各段高度。
+            if(i%2==0) offset.y=Grade(Point(0,0,z).z);
+            if(i%2!=0)
+            {
+                float start=-12;
+                for(int k=0;k<=Breaks.Length;k++)
+                {
+                    float end=k<Breaks.Length?Breaks[k]:64;
+                    float x=Point(0,0,z).x, mid=(start+end)*.5f;
+                    float run=end-start, rise=Grade(end)-Grade(start);
+                    float pitch=-Mathf.Atan2(rise,run)*Mathf.Rad2Deg;
+                    float span=Mathf.Sqrt(run*run+rise*rise);
+                    Frame(x,mid);
+                    offset.y=Grade(mid);
+                    Box(brick,0,.46f,0,.59f,1.3f,span+.09f,true,pitch);
+                    Box(green,0,1.35f,0,.75f,.56f,span+.09f,slope:pitch);
+                    start=end;
+                    Frame(-6,26,90*i);
+                }
+                continue;
+            }
             Box(brick,0,.55f,z,length,1.1f,.58f,true);
             Box(green,0,1.25f,z,length,.55f,.75f);
             for(int j=0;j<length/3;j++)
-                Box(i%2==0?green:new Color32(60,132,95,255),j*3-length/2+1.5f,1.65f,z,
+                Box(green,j*3-length/2+1.5f,1.65f,z,
                     2.95f,.7f+.35f*(j%3),.74f);
         }
         Frame();
@@ -433,6 +456,7 @@ public sealed class CampusArchitecture : MonoBehaviour
     void BasketballCourt()
     {
         Frame(-21,33.6f);
+        offset.y=Grade(33.6f);
         Box(brick,0,0,0,6.4f,.03f,6.8f);
         Box(cream,0,.023f,0,5.8f,.01f,.06f);
         for(int side=-1;side<=1;side+=2)
@@ -485,12 +509,15 @@ public sealed class CampusArchitecture : MonoBehaviour
     {
         float height=floors*1.68f;
         Frame(x,z,yaw);
-        Box(brick,0,height/2,0,width,height,depth,true);
+        offset.y=Grade(z);
+        float baseDepth=Grade(z)-Grade(z-(yaw==0?depth:width)*.5f);
+        Box(brick,0,(height-baseDepth)/2,0,width,height+baseDepth,depth,true);
         Box(red,0,height+.1f,0,width+.45f,.22f,depth+.45f);
         Box(cream,0,height-.07f,0,width+.23f,.1f,depth+.23f);
         for(int face=0;face<4;face++)
         {
             Frame(x,z,yaw+90*face);
+            offset.y=Grade(z);
             float w=face%2==0?width:depth;
             float front=-(face%2==0?depth:width)*.5f;
             int bays=Mathf.FloorToInt(w/1.32f);
@@ -508,13 +535,15 @@ public sealed class CampusArchitecture : MonoBehaviour
             }
         }
         Frame(x,z,yaw);
+        offset.y=Grade(z);
         float f=-depth*.5f;
+        Facade(title,width,f,height,floors);
         Box(navy,0,1.18f,f-.16f,2.6f,2.36f,.19f);
         for(int j=-1;j<=1;j+=2) Box(glass,j*.59f,1.06f,f-.28f,1.09f,2,.08f);
         Box(cream,0,2.3f,f-.32f,3.5f,.12f,.62f);
         float signY=library?5.05f:2.77f;
-        Box(red,0,signY,f-.17f,4.02f,.73f,.18f);
-        Label(title,cream,0,signY,f-.28f,3.87f,.44f);
+        if(!library) Box(red,0,signY,f-.43f,4.02f,.73f,.18f);
+        Label(title,library?gold:cream,0,signY,f-(library ? .61f : .55f),3.87f,.44f);
         Frame();
     }
 
