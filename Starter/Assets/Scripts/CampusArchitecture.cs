@@ -44,11 +44,11 @@ public sealed class CampusArchitecture : MonoBehaviour
     }
 
     void Box(Color color, float x,float y,float z, float w,float h,float d,
-        bool solid = false, float slope = 0)
+        bool solid = false, float slope = 0, float roll = 0)
     {
         var center = new Vector3(x,y,z);
         var size = new Vector3(w,h,d);
-        var rotation = Quaternion.Euler(slope,0,0);
+        var rotation = Quaternion.Euler(slope,0,roll);
         if (!batches.TryGetValue(color, out var parts)) batches[color] = parts = new();
         parts.Add(new CombineInstance { mesh = cube, transform = Matrix4x4.TRS(center,rotation,size) });
         if (!solid) return;
@@ -126,9 +126,85 @@ public sealed class CampusArchitecture : MonoBehaviour
             Tree(palette,"tree_oak",s*3.75f,8.55f,4.2f,new Color32(64,151,115,255));
             Tree(palette,"tree_default",s*10,-1,5.6f,new Color32(228,137,77,255));
         }
-        Box(navy,0,4.2f,12.96f,3.35f,.64f,.08f);
-        Box(gold,0,3.88f,12.95f,3.4f,.05f,.1f);
-        Label("M   設計大樓",cream,0,4.2f,12.90f,3.1f,.46f);
+        PalaceFronts();
+    }
+
+    void PalaceFronts()
+    {
+        // 外框與感染牆面分開合批，淨化前後都保留棟別與入口輪廓。
+        void Plaque(float x,float z,string name,Color accent)
+        {
+            Box(cream,x,4.2f,z,3.66f,.82f,.1f);
+            Box(navy,x,4.2f,z-.08f,3.55f,.71f,.1f);
+            Box(accent,x,3.85f,z-.15f,3.55f,.075f,.08f);
+            Label(name,cream,x,4.2f,z-.15f,3.27f,.48f);
+        }
+        Plaque(-8,9.96f,"S   資訊大樓",glass);
+        Plaque(0,12.96f,"M   設計大樓",gold);
+        Plaque(8,9.96f,"U   第二餐廳",brick);
+
+        // S 棟資訊走廊：連續遮陽肋板與沿立柱轉折的電路。
+        Box(navy,-8,5.78f,10.62f,5.85f,.25f,1.12f);
+        Box(cream,-8,5.96f,10.62f,6,.12f,1.2f);
+        for(int i=-5;i<=5;i++)
+        {
+            float x=-8+i*.51f;
+            Box(green,x,5.15f,10.6f,.115f,1,.58f);
+            Box(cream,x,5.15f,10.29f,.12f,1,.05f);
+        }
+        for(int side=-1;side<=1;side+=2)
+        {
+            float x=-8+side*2.46f;
+            Box(navy,x,2.85f,10.5f,.58f,5.7f,.51f);
+            for(int i=-1;i<=1;i++)
+            {
+                float pin=x+i*.16f;
+                float h=2.9f+i*side*.57f;
+                Box(glass,pin,h/2,10.21f,.046f,h,.05f);
+                Box(cream,pin,h,10.19f,.12f,.12f,.06f);
+            }
+        }
+
+        // M 棟：雙層山折、谷折在正面拼成 M，切邊用淺色卡紙。
+        for(int i=0;i<4;i++)
+        {
+            float x=(i-1.5f)*1.58f;
+            float angle=i%2==0?30:-30;
+            Box(i%2==0?brick:red,x,8.68f,14.12f,1.85f,.34f,2.5f,roll:angle);
+            Box(cream,x,8.68f,12.82f,1.87f,.36f,.12f,roll:angle);
+            Box(gold,x,8.68f,12.74f,1.81f,.17f,.06f,roll:angle);
+        }
+        for(int side=-1;side<=1;side+=2)
+        {
+            float x=side*2.59f;
+            Box(cream,x,5.55f,13.56f,.51f,5.42f,.48f);
+            for(int i=0;i<5;i++)
+            {
+                Color swatch=i switch {0=>red,1=>brick,2=>gold,3=>green,_=>glass};
+                Box(swatch,x,3.52f+i,13.26f,.4f,.86f,.15f,roll:side*10);
+            }
+        }
+
+        // U 棟：兩側窗口的摺邊遮棚與屋頂蒸氣碗。
+        for(int side=-1;side<=1;side+=2)
+            for(int i=0;i<5;i++)
+            {
+                float x=8+side*(1.24f+i*.41f);
+                Color stripe=i%2==0?brick:cream;
+                Box(stripe,x,3.1f,10.27f,.408f,.12f,1.58f,slope:-18);
+                Box(stripe,x,2.74f,9.53f,.408f,.27f,.12f);
+                Box(gold,x,2.59f,9.53f,.41f,.045f,.14f);
+            }
+        Box(red,8,4.92f,10.51f,6.32f,.32f,1.17f);
+        Box(cream,8,5.11f,10.51f,6.45f,.1f,1.25f);
+        for(int i=0;i<5;i++)
+            Box(i==3?brick:cream,8,5.24f+i*.14f,10.22f,.91f+i*.36f,.145f,.24f);
+        for(int i=-1;i<=1;i++)
+        {
+            float x=8+i*.46f;
+            Box(gold,x,6.19f,10.22f,.11f,.43f,.15f,roll:-24);
+            Box(cream,x,6.55f,10.22f,.11f,.43f,.15f,roll:24);
+        }
     }
 
     void Tree(WeatherDemo palette,string model,float x,float z,float height,Color foliage)
