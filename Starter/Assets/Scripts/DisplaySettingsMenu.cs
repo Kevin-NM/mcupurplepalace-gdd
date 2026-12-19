@@ -5,6 +5,9 @@ using UnityEngine.InputSystem;
 public sealed class DisplaySettingsMenu : MonoBehaviour
 {
     const string Preference = "Display.WindowWidth";
+    const string VolumeKey = "Audio.MasterVolume";
+    int volume;
+    bool draggingVolume, displayChanged;
     static readonly int[] Widths = { 960, 1280, 1600, 1920, 2560 };
     bool open, cursorVisible;
     bool settings, resume, audioPaused;
@@ -25,6 +28,7 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
 
     void Start()
     {
+        AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, AudioListener.volume));
         Pause();
 #if UNITY_STANDALONE && !UNITY_EDITOR
         // Explicit launch options take priority for automated runs.
@@ -56,7 +60,12 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
         if (keys == null) return;
         if (open)
         {
-            int count = page > 0 ? 2 : settings ? Available+3 : title ? 3 : 2;
+            if (settings && focus == 0)
+            {
+                if (keys.leftArrowKey.wasPressedThisFrame) { volume = Mathf.Max(0, volume-5); return; }
+                if (keys.rightArrowKey.wasPressedThisFrame) { volume = Mathf.Min(100, volume+5); return; }
+            }
+            int count = page > 0 ? 2 : settings ? Available+4 : title ? 3 : 2;
             if (keys.downArrowKey.wasPressedThisFrame || keys.rightArrowKey.wasPressedThisFrame)
                 focus = (focus+1)%count;
             if (keys.upArrowKey.wasPressedThisFrame || keys.leftArrowKey.wasPressedThisFrame)
@@ -156,7 +165,9 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
     {
         settings = !settings;
         focus = 0;
+        draggingVolume = displayChanged = false;
         if (!settings) return;
+        volume = Mathf.RoundToInt(AudioListener.volume * 100);
         selection = 0;
         if (!Screen.fullScreen)
             foreach (int w in Widths)
@@ -204,7 +215,7 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
             Text(new Rect(left,y-156,232,78), "紫霧宮殿", 54, Paper, true);
             Text(new Rect(left,y-84,232,30), "M I N G   C H U A N", 13, Gold, true);
             if (Button(0,new Rect(left,y-18,232,52),"開始遊戲")) Advance();
-            else if (Button(1,new Rect(left,y+48,232,46),"顯示設定")) ToggleSettings();
+            else if (Button(1,new Rect(left,y+48,232,46),"遊戲設定")) ToggleSettings();
             else if (Button(2,new Rect(left,y+108,232,46),"離開遊戲")) Application.Quit();
             Text(new Rect(left,y+180,232,28), "↑ ↓  選擇     Enter  確認", 14, Paper);
             return;
@@ -227,39 +238,82 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
         else if (Button(1,new Rect(x+188,y+198,172,44),page == 3 ? "出發！" : "下一頁")) Advance();
     }
 
+    void VolumeSlider(float x, float y)
+    {
+        var mouse = Mouse.current;
+        float start = x-90, width = 238;
+        if (mouse != null)
+        {
+            Vector2 p = mouse.position.ReadValue();
+            p = new Vector2(p.x, Screen.height-p.y) / GUI.matrix.m00;
+            if (!mouse.leftButton.isPressed) draggingVolume = false;
+            if (new Rect(start-10,y-19,width+20,38).Contains(p))
+            {
+                if (mouse.delta.ReadValue().sqrMagnitude > 0) focus = 0;
+                if (mouse.leftButton.wasPressedThisFrame) draggingVolume = true;
+            }
+            if (draggingVolume)
+            {
+                focus = 0;
+                volume = Mathf.RoundToInt(100 * Mathf.Clamp01((p.x-start)/width));
+            }
+        }
+        Color accent = focus == 0 ? Gold : Mint;
+        Text(new Rect(x-228,y-20,124,40),"主音量  ← →",17,accent,true);
+        Fill(new Rect(start,y-3,width,6),Teal);
+        float value = width * volume / 100f;
+        if (value > 0) Fill(new Rect(start,y-3,value,6),accent);
+        Fill(new Rect(start+value-5,y-11,10,22),Paper);
+        Text(new Rect(x+164,y-20,64,40),volume == 0 ? "靜音" : volume+"%",17,accent,true);
+    }
+
     void Sheet(float x, float y)
     {
         if (title) Cover(x,y);
         Fill(new Rect(0,0,x*2,y*2),Shade);
-        float h = settings ? 224 : 156;
+        float h = settings ? 248 : 156;
         Fill(new Rect(x-263,y-h+7,540,h*2),Shade);
         Fill(new Rect(x-270,y-h,540,h*2),Paper);
         Fill(new Rect(x-261,y-h+9,522,h*2-18),Ink);
         Fill(new Rect(x-226,y-h-5,40,66),Teal);
         Text(new Rect(x-226,y-h+6,40,48),"◆",18,Gold);
         Text(new Rect(x-180,y-h+18,360,26),"銘傳大學   /   桃園校區",14,Mint);
-        Text(new Rect(x-180,y-h+44,360,46),settings ? "顯示設定" : "遊戲暫停",30,Paper,true);
+        Text(new Rect(x-180,y-h+44,360,46),settings ? "遊戲設定" : "遊戲暫停",30,Paper,true);
         if (!settings)
         {
             if (Button(0,new Rect(x-158,y-30,316,52),"繼續遊戲    Esc")) Close();
-            else if (Button(1,new Rect(x-158,y+40,316,52),"顯示設定    F10")) ToggleSettings();
+            else if (Button(1,new Rect(x-158,y+40,316,52),"遊戲設定    F10")) ToggleSettings();
             return;
         }
-        Text(new Rect(x-220,y-134,440,30),$"目前   {Screen.width} × {Screen.height}",15,Gold);
-        if (Button(0,new Rect(x-224,y-96,448,40),"無邊框全螢幕",selection==0)) selection=0;
+        VolumeSlider(x,y-134);
+        Text(new Rect(x-220,y-106,440,30),$"目前   {Screen.width} × {Screen.height}",15,Gold);
+        if (Button(1,new Rect(x-224,y-70,448,40),"無邊框全螢幕",selection==0))
+        {
+            displayChanged = true;
+            selection = 0;
+        }
         int count=Available;
         for (int i=0;i<count;i++)
         {
             int w=Widths[i];
-            if (Button(i+1,new Rect(x-224+i%2*232,y-44+i/2*51,216,40),
-                $"視窗 {w} × {w*9/16}",selection==w)) selection=w;
+            if (Button(i+2,new Rect(x-224+i%2*232,y-20+i/2*49,216,40),
+                $"視窗 {w} × {w*9/16}",selection==w))
+            {
+                displayChanged = true;
+                selection = w;
+            }
         }
-        Fill(new Rect(x-224,y+117,448,1),Gold);
-        if (Button(count+1,new Rect(x-224,y+138,216,48),"返回   Esc")) ToggleSettings();
-        else if (Button(count+2,new Rect(x+8,y+138,216,48),"套用並儲存"))
+        Fill(new Rect(x-224,y+136,448,1),Gold);
+        if (Button(count+2,new Rect(x-224,y+158,216,48),"返回   Esc")) ToggleSettings();
+        else if (Button(count+3,new Rect(x+8,y+158,216,48),"套用並儲存"))
         {
-            Apply(selection);
-            PlayerPrefs.SetInt(Preference,selection);
+            if (displayChanged)
+            {
+                Apply(selection);
+                PlayerPrefs.SetInt(Preference,selection);
+            }
+            AudioListener.volume = volume / 100f;
+            PlayerPrefs.SetFloat(VolumeKey, AudioListener.volume);
             PlayerPrefs.Save();
             ToggleSettings();
         }
