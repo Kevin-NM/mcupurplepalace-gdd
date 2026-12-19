@@ -131,7 +131,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
     private void Update()
     {
         IsRunning = IsMoving = false;
-        if (PlayerContext.PanelOpen)
+        if (PlayerContext.PanelOpen || PurificationDirector.Playing || DebugWeatherToggle.Visible)
         {
             stride = 0f;
             skipLook = true;

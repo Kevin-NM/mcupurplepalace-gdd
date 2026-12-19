@@ -37,6 +37,7 @@ public class BuildingInfection : MonoBehaviour
 
     void Awake()
     {
+        if (!GetComponent<PurificationDirector>()) gameObject.AddComponent<PurificationDirector>();
         if (targets == null || targets.Length == 0)
             targets = GetComponentsInChildren<MeshRenderer>(true);
 
@@ -103,6 +104,7 @@ public class BuildingInfection : MonoBehaviour
     {
         StopTransition();
         IsPurified = false;
+        GetComponent<PurificationDirector>()?.SetStudents(false);
         announced = false;
         foreach (var building in buildings)
             if (building.winBanner) building.winBanner.SetActive(false);
@@ -134,7 +136,8 @@ public class BuildingInfection : MonoBehaviour
         float start = Time.time;
         for (int i = 0; i < ordered.Length; i++)
         {
-            float due = start + purifyDuration * (i + 1) / ordered.Length;
+            float duration = PurificationDirector.Playing ? .72f : purifyDuration;
+            float due = start + duration * (i + 1) / ordered.Length;
             while (Time.time < due) yield return null;
             Apply(ordered[i], cleanMaterial);
         }
@@ -145,6 +148,7 @@ public class BuildingInfection : MonoBehaviour
     void Finish()
     {
         IsPurified = true;
+        GetComponent<PurificationDirector>().SetStudents(true);
         if (infectionLight) infectionLight.enabled = false;
         if (infectionFx) infectionFx.SetActive(false);
         sign?.SetInfo(displayName, "已淨化", cleanColor);

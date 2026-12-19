@@ -92,7 +92,7 @@ public class BoxDisguise : MonoBehaviour, IConcealment
 
     private void Update()
     {
-        if (PlayerContext.PanelOpen) return;
+        if (PlayerContext.PanelOpen || PurificationDirector.Playing || DebugWeatherToggle.Visible) return;
         cooldown = Mathf.Max(0f, cooldown - Time.deltaTime);
         var keyboard = Keyboard.current;
         bool toggle = keyboard?.cKey.wasPressedThisFrame == true ||

@@ -14,6 +14,7 @@ public class WeatherDemo : MonoBehaviour
     void Awake()
     {
         var hub = GetComponent<WeatherRuleHub>();
+        if (!GetComponent<DebugWeatherToggle>()) gameObject.AddComponent<DebugWeatherToggle>();
         if (!hub.rainFx) hub.rainFx = CreateRain();
         if (hub.weatherDisplays == null || hub.weatherDisplays.Length == 0)
             hub.weatherDisplays = new TMP_Text[] { CreateBoard() };
@@ -80,7 +81,63 @@ public class WeatherDemo : MonoBehaviour
         label.enableAutoSizing = true;
         label.fontSizeMin = 18;
         label.fontSizeMax = 54;
+        var sign = Instantiate(panel, transform);
+        sign.name = "好漢坡";
+        sign.transform.position = new Vector3(1.85f, 1.1f, .35f);
+        sign.transform.localScale = Vector3.one * .00087f;
+        sign.GetComponentInChildren<TMP_Text>().text = "好漢坡　↑";
+        sign.AddComponent<BoxCollider>().size = new Vector3(1680, 220, 60);
+        var hint = sign.AddComponent<CampusBubbleInteractable>();
+        hint.height = .42f;
+        hint.message = "爬完這一坡，今天的體育學分算我請！";
+        var poster = Instantiate(sign, transform);
+        poster.name = "Campus Poster";
+        poster.transform.position = new Vector3(-2.1f, 1.35f, 2.6f);
+        poster.transform.localScale = Vector3.one * .0012f;
+        poster.GetComponent<Image>().color = new Color(.08f,.37f,.36f);
+        poster.GetComponentInChildren<TMP_Text>().text = "攝影社招新｜尋找校園的顏色";
+        poster.GetComponent<CampusBubbleInteractable>().message = "徵求一張沒有紫霧的畢業照。";
+        CreateDog();
+        label.gameObject.AddComponent<CampusWeatherBoard>().label = label;
         return label;
+    }
+
+    void CreateDog()
+    {
+        var dog = new GameObject("Campus Dog");
+        dog.transform.SetParent(transform, false);
+        dog.transform.position = new Vector3(1.4f, 0, -1.65f);
+        var hit = dog.AddComponent<BoxCollider>();
+        hit.center = Vector3.up * .38f;
+        hit.size = new Vector3(.62f,.76f,1);
+        var hint = dog.AddComponent<CampusBubbleInteractable>();
+        hint.height = 1;
+        hint.message = "汪！你也在等下課鐘嗎？";
+        Color fur = new Color(.9f,.57f,.24f);
+        Part(new Vector3(0,.29f,.1f), new Vector3(.43f,.4f,.64f), fur);
+        Part(new Vector3(0,.53f,-.19f), Vector3.one*.49f, fur);
+        Part(new Vector3(0,.47f,-.4f), new Vector3(.27f,.18f,.16f), Color.white);
+        Part(new Vector3(0,.5f,-.48f), Vector3.one*.08f, Color.black);
+        Part(new Vector3(0,.49f,.37f), new Vector3(.12f,.34f,.13f), Color.white);
+        for (int i = -1; i <= 1; i += 2)
+        {
+            Part(new Vector3(i*.1f,.59f,-.403f), Vector3.one*.055f, Color.black);
+            Part(new Vector3(i*.22f,.59f,-.18f), new Vector3(.12f,.3f,.18f), fur*.55f);
+            for (int j = -1; j <= 1; j += 2)
+                Part(new Vector3(i*.13f,.13f,.1f+j*.17f), new Vector3(.14f,.26f,.14f), fur);
+        }
+
+        void Part(Vector3 position, Vector3 size, Color color)
+        {
+            var part = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+            part.transform.SetParent(dog.transform, false);
+            part.transform.localPosition = position;
+            part.transform.localScale = size;
+            part.GetComponent<Collider>().enabled = false;
+            var properties = new MaterialPropertyBlock();
+            properties.SetColor("_BaseColor", color);
+            part.GetComponent<Renderer>().SetPropertyBlock(properties);
+        }
     }
 
     void OnDestroy()

@@ -16,6 +16,14 @@ public sealed class PalaceMusic : MonoBehaviour
     };
     const float FadeSeconds = .38f;
     AudioSource source;
+    AudioLowPassFilter lobby;
+    float initialCutoff;
+
+    public void OpenLobby(float progress)
+    {
+        if (lobby && lobby.enabled)
+            lobby.cutoffFrequency = Mathf.Lerp(initialCutoff, 22000, progress);
+    }
     string directory;
     Coroutine switching;
     public static bool HasDiningTrack { get; private set; }
@@ -39,6 +47,7 @@ public sealed class PalaceMusic : MonoBehaviour
     void Start()
     {
         source = gameObject.AddComponent<AudioSource>();
+        lobby = gameObject.AddComponent<AudioLowPassFilter>();
         source.playOnAwake = false;
         source.loop = true;
         source.spatialBlend = 0;
@@ -48,6 +57,9 @@ public sealed class PalaceMusic : MonoBehaviour
 
     void Change(PalaceId zone)
     {
+        lobby.enabled = zone == PalaceId.None;
+        initialCutoff = BuildingInfection.PurifiedCount > 0 ? 9000 : 1600;
+        lobby.cutoffFrequency = initialCutoff;
         if (switching != null) StopCoroutine(switching);
         string name = zone == PalaceId.None ? "Lobby" : zone.ToString();
         string file = Path.Combine(directory, name + ".ogg");

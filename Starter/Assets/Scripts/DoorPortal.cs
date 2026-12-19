@@ -126,7 +126,8 @@ public class DoorPortal : MonoBehaviour, IClickable
 
     private IEnumerator Purify()
     {
-        yield return new WaitForSeconds(purifyDelay);
+        // Keep completion independent of the camera and optional visual effects.
+        yield return new WaitForSeconds(PurificationDirector.Begin(palace) ? .48f : purifyDelay);
         pendingPurification = false;
         GameEvents.RaisePalacePurified(palace);
     }

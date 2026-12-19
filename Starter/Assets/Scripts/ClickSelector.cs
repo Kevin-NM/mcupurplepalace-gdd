@@ -32,7 +32,8 @@ public class ClickSelector : MonoBehaviour
     // 等移動腳本處理完 Esc、重新鎖定及視角旋轉，再以本幀鏡頭投射。
     private void LateUpdate()
     {
-        bool locked = Cursor.lockState == CursorLockMode.Locked;
+        bool locked = Cursor.lockState == CursorLockMode.Locked &&
+            !PurificationDirector.Playing && !DebugWeatherToggle.Visible;
         bool ready = locked && wasLocked;
         wasLocked = locked;
         if (!ready || !view || !view.isActiveAndEnabled ||

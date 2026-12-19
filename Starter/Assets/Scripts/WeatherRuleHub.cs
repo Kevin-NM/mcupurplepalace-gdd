@@ -5,7 +5,6 @@ using System.Globalization;
 using System.IO;
 using System.Text;
 using UnityEngine;
-using UnityEngine.InputSystem;
 using UnityEngine.Networking;
 
 public class WeatherSnapshot
@@ -99,15 +98,15 @@ public class WeatherRuleHub : MonoBehaviour
         ReloadNow();
     }
 
+    public void CyclePreview()
+    {
+        preview = (preview + 1) % 5;
+        ApplySnapshot(observed);
+    }
+
     void Update()
     {
-        var keyboard = Keyboard.current;
-        if (keyboard != null && keyboard.f6Key.wasPressedThisFrame)
-        {
-            preview = (preview + 1) % 5;
-            ApplySnapshot(observed);
-        }
-        if (local != useLocalFile || (keyboard != null && keyboard.f5Key.wasPressedThisFrame))
+        if (local != useLocalFile)
             ReloadNow();
         else if (Time.unscaledTime >= nextPoll && pending == null)
             Poll(false);
@@ -296,9 +295,12 @@ public class WeatherRuleHub : MonoBehaviour
             ? t.ToString("HH:mm", culture) : "--";
         string temp = float.IsNaN(s.temperature) ? "--" : s.temperature.ToString("0.0", culture);
         string humidity = float.IsNaN(s.humidity) ? "--" : s.humidity.ToString("0", culture);
-        string text = $"{Label(s.stationName)} {time}｜{temp}°C 濕度 {humidity}%｜{Label(s.weather)}\n"
-            + $"{WeatherRules.Current.summary}｜來源：{SourceStatus}";
+        string text = $"{Label(s.stationName)} {time}｜{temp}°C 濕度 {humidity}%｜{Label(s.weather)}";
         foreach (var display in weatherDisplays)
-            if (display) display.text = text;
+            if (display)
+            {
+                if (display.TryGetComponent(out CampusWeatherBoard board)) board.Show(s);
+                else display.text = text;
+            }
     }
 }
