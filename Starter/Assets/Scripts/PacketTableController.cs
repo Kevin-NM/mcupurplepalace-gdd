@@ -22,6 +22,7 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
     public PacketTool Selected { get; private set; } = PacketTool.Arrow;
 
     private PacketHud hud;
+    private PacketSounds sounds;
     private Camera view;
     private Vector3 restPosition;
     private Quaternion restRotation;
@@ -38,6 +39,7 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
 
     private void Awake()
     {
+        sounds = new PacketSounds(gameObject);
         hud = new PacketHud(transform);
         hud.AddButton("箭頭", () => Select(PacketTool.Arrow), -354f);
         hud.AddButton("跳板", () => Select(PacketTool.Pad), -118f);
@@ -46,12 +48,15 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
         hud.Show(false);
         engine.Started += OnStarted;
         engine.Crashed += OnCrashed;
+        engine.Cleared += OnCleared;
     }
 
     private void OnDestroy()
     {
         engine.Started -= OnStarted;
         engine.Crashed -= OnCrashed;
+        engine.Cleared -= OnCleared;
+        sounds.Dispose();
         hud.Dispose();
     }
 
@@ -93,14 +98,21 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
 
     private void OnStarted()
     {
+        if (IsOpen) sounds.Send();
         hud.SetError("");
         hud.Say("封包傳送中", PacketHud.Calm);
     }
 
     private void OnCrashed(string reason)
     {
+        if (IsOpen) sounds.Crash();
         hud.SetError(reason);
         hud.Say("檢查紅色標記，再調整道具", PacketHud.Calm);
+    }
+
+    private void OnCleared()
+    {
+        if (IsOpen) sounds.Delivered();
     }
 
     /// 換題或過關時由 InfoPalaceManager 更新標題與提示。
@@ -270,6 +282,7 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
 
     private void Edited(string message)
     {
+        sounds.Edit();
         builder.SyncProps(engine.Board);
         hud.Say(message ?? engine.Board.Level.Hint, PacketHud.Calm);
     }
