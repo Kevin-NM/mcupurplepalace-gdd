@@ -12,7 +12,7 @@ public class WeatherDemo : MonoBehaviour
 
     void Start()
     {
-        if (GameObject.Find("Slope_HaoHan"))
+        if (GameObject.Find("Outdoor"))
             gameObject.AddComponent<CampusArchitecture>().Build(this, boardFont ? boardFont : systemFont);
     }
 
@@ -69,12 +69,12 @@ public class WeatherDemo : MonoBehaviour
         var panel = new GameObject("Gate_WeatherBoard", typeof(RectTransform));
         var rect = (RectTransform)panel.transform;
         rect.SetParent(transform, false);
-        rect.position = new Vector3(-1.81f, .76f, -.44f);
-        rect.localScale = Vector3.one * 0.00148f;
+        rect.position = new Vector3(3.73f, .43f, -1.08f);
+        rect.localScale = Vector3.one * 0.00134f;
         rect.sizeDelta = new Vector2(1680, 180);
         panel.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
         panel.AddComponent<Image>().color = new Color(0.08f, 0.04f, 0.16f, 1f);
-        panel.AddComponent<Billboard>();
+
         var label = new GameObject("Weather", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
         label.rectTransform.SetParent(rect, false);
         label.rectTransform.sizeDelta = new Vector2(1620, 150);
@@ -87,15 +87,16 @@ public class WeatherDemo : MonoBehaviour
         label.fontSizeMin = 18;
         label.fontSizeMax = 80;
         var sign = Instantiate(panel, transform);
-        sign.name = "好漢坡";
+        sign.AddComponent<Billboard>();
+        sign.name = "桃園校區導覽";
         sign.transform.position = new Vector3(1.85f, 1.1f, .35f);
         sign.transform.localScale = Vector3.one * .00087f;
         sign.GetComponentInChildren<TMP_Text>().fontSizeMax = 122;
-        sign.GetComponentInChildren<TMP_Text>().text = "好漢坡　↑";
+        sign.GetComponentInChildren<TMP_Text>().text = "M 設計大樓　↑";
         sign.AddComponent<BoxCollider>().size = new Vector3(1680, 220, 60);
         var hint = sign.AddComponent<CampusBubbleInteractable>();
         hint.height = .42f;
-        hint.message = "爬完這一坡，今天的體育學分算我請！";
+        hint.message = "沿圓環直走到設計大樓，左邊是資訊，右邊是餐廳。";
         var poster = Instantiate(sign, transform);
         poster.name = "Campus Poster";
         poster.transform.position = new Vector3(-1.55f, 1.75f, 2.6f);

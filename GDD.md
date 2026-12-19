@@ -81,7 +81,7 @@ Main
 ├─ UI_Screen    Canvas(Overlay)：Crosshair, WeatherHUD(TMP), BoxOverlay, HeatBar, BoxStatus(TMP), CaughtFlash, WinBanner
 ├─ Outdoor (Y=0)
 │   ├─ Gate_WeatherBoard       校門氣象總看板（World Canvas + TMP，接到 WeatherRuleHub.weatherDisplays）
-│   ├─ Slope_HaoHan            好漢坡（旋轉方塊 ≤20°，BoxCollider）
+│   ├─ CampusArchitecture      桃園校區入口圓環與林蔭步道（執行時生成）
 │   ├─ BLD_Info     BuildingInfection + InfoTag      └─ Door_Info   DoorPortal(Entrance) + BoxCollider(isTrigger)
 │   │                                                └─ Return_Info（門外 3 m，Z 軸朝向大樓）
 │   ├─ BLD_Design   …同上
@@ -319,7 +319,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
 - 移動：WASD 取得方向（相對 transform），Shift 且 AllowRun 時用 runSpeed，乘 SpeedMultiplier；重力：isGrounded 且下落時 vy = -2；CharacterController.Move 一次完成。
 - IsMoving = 輸入向量長度 > 0.1；IsRunning = IsMoving && Shift && AllowRun。
 - 不做跳躍。
-驗收：俯仰停在 ±80°；在 20° 斜坡（好漢坡）可正常上下；PlayerContext.Teleport 後視角方向等於傳送點方向。
+驗收：俯仰停在 ±80°；從桃園校區入口沿圓環可到達三座宮殿；PlayerContext.Teleport 後視角方向等於傳送點方向。
 ```
 
 #### B2｜ClickSelector.cs（中心射線點擊）

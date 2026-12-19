@@ -23,7 +23,7 @@ public sealed class CampusArchitecture : MonoBehaviour
         cube = sample.GetComponent<MeshFilter>().sharedMesh;
         sample.SetActive(false);
         Destroy(sample);
-        Terrace();
+        Plaza(palette);
         Entrance();
         for (int side = -1; side <= 1; side += 2)
         {
@@ -77,54 +77,151 @@ public sealed class CampusArchitecture : MonoBehaviour
         label.text = text;
     }
 
-    void Terrace()
+    void Plaza(WeatherDemo palette)
     {
-        // 20 度坡面頂點在 z=9.527，y=3.420。平台與斜面齊平。
-        Box(stone,0,1.71f,13.765f,5,3.42f,8.48f,true);
-        Box(brick,0,1.70f,16.5f,6.5f,3.4f,6,true);
-        for (int s=-1;s<=1;s+=2)
+        // 同心紙層與地面共用碰撞，保留中央直行及左右分流。
+        var sample = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
+        var disk = sample.GetComponent<MeshFilter>().sharedMesh;
+        sample.SetActive(false);
+        Destroy(sample);
+        void Layer(Color color, float diameter, float top)
         {
-            Box(navy,s*3.6f,3.96f,11.6f,.12f,1.08f,4.2f,true);
-            Box(gold,s*3.6f,4.52f,11.6f,.18f,.09f,4.22f);
-            Box(navy,s*2.39f,2.23f,4.65f,.09f,1.04f,10.1f,true,-20);
-            // 外側階梯與中央坡道共用頂部平台。
-            for(int i=0;i<20;i++)
-            {
-                float h=(i+1)*.171f;
-                Box(stone,s*3,h/2,.265f+i*.475f,1.16f,h,.475f,true);
-                Box(cream,s*3,h,.04f+i*.475f,1.16f,.025f,.06f);
-            }
-            Box(brick,s*3.04f,1.71f,11.53f,1.1f,3.42f,4.05f,true);
-            Box(gold,s*3.6f,2.7f,4.55f,.1f,.1f,10.15f,true,-20);
-            for(int i=0;i<=10;i++)
-                Box(navy,s*3.6f,.6f+i*.342f,.01f+i*.95f,.065f,1.05f,.065f);
+            if (!batches.TryGetValue(color, out var parts)) batches[color] = parts = new();
+            parts.Add(new CombineInstance {
+                mesh = disk,
+                transform = Matrix4x4.TRS(new Vector3(0,top-.04f,5), Quaternion.identity,
+                    new Vector3(diameter,.04f,diameter))
+            });
         }
-        for(int i=0;i<6;i++) Box(cream,0,3.423f,9.65f+i*.64f,4.6f,.005f,.025f);
+
+
+        Box(stone,0,-.03f,7,4,.072f,14);
+        Box(stone,0,-.03f,5,18,.08f,2.6f);
+        Layer(brick,9,.016f);
+        Layer(cream,8.6f,.021f);
+        Layer(stone,8.25f,.026f);
+        Layer(gold,5,.031f);
+        Layer(green,4.65f,.036f);
+        Layer(cream,3.9f,.041f);
+        Layer(red,3.65f,.046f);
+        for(int i=0;i<8;i++)
+        {
+            var turn = Quaternion.Euler(0,45*i,0);
+            var center = new Vector3(0,.012f,5) + turn * Vector3.forward * .86f;
+            batches[cream].Add(new CombineInstance {
+                mesh = disk,
+                transform = Matrix4x4.TRS(center,turn,new Vector3(.51f,.04f,1.14f))
+            });
+        }
+        Layer(gold,.79f,.058f);
+        GateClock(disk);
+        for(int s=-1;s<=1;s+=2)
+        {
+            Box(stone,s*8,-.03f,8.6f,2,.076f,5);
+            Box(cream,s*1.9f,.009f,11.5f,.09f,.012f,4.8f);
+            for(int i=0;i<7;i++)
+                Box(cream,s*8,.012f,6.6f+i*.6f,1.9f,.008f,.038f);
+            Tree(palette,"tree_oak",s*5.7f,-3.6f,4.8f,green);
+            Tree(palette,"tree_default",s*3.65f,2.05f,3.5f,new Color32(154,186,89,255));
+            Tree(palette,"tree_oak",s*3.75f,8.55f,4.2f,new Color32(64,151,115,255));
+            Tree(palette,"tree_default",s*10,-1,5.6f,new Color32(228,137,77,255));
+        }
+        Box(navy,0,4.2f,12.96f,3.35f,.64f,.08f);
+        Box(gold,0,3.88f,12.95f,3.4f,.05f,.1f);
+        Label("M   設計大樓",cream,0,4.2f,12.90f,3.1f,.46f);
+    }
+
+    void Tree(WeatherDemo palette,string model,float x,float z,float height,Color foliage)
+    {
+        // Kenney Nature Kit，樹冠和樹幹共用原點，壓薄深度做出紙雕輪廓。
+        var tree = new GameObject(model).transform;
+        tree.SetParent(campus,false);
+        tree.position = new Vector3(x,0,z);
+        var leaves = Part("Leaves",foliage);
+        Part("Bark",navy);
+        float scale = height / leaves.bounds.max.y;
+        tree.localScale = new Vector3(scale,scale,scale*.42f);
+        var trunk = tree.gameObject.AddComponent<BoxCollider>();
+        trunk.center = Vector3.up * (.8f/scale);
+        trunk.size = new Vector3(.36f,1.6f,.84f)/scale;
+
+        Renderer Part(string suffix,Color color)
+        {
+            var prefab = Resources.Load<GameObject>("Taoyuan/"+model+suffix);
+            var part = Instantiate(prefab,tree,false).GetComponentInChildren<MeshRenderer>();
+            palette.Tint(part,color);
+            return part;
+        }
     }
 
     void Entrance()
     {
-        for (int row=0; row<6; row++)
+        for (int row=0; row<10; row++)
             for (int col=-3; col<=3; col++)
-                Box((row+col)%2==0 ? stone : cream,col*.91f,.002f,-4.52f-row*.91f,.9f,.008f,.9f);
-        Box(red,0,4.68f,0,10.4f,1.28f,.66f);
-        Box(navy,0,5.38f,0,11.1f,.19f,1.1f);
-        Box(gold,0,4.06f,0,10.5f,.08f,.74f);
-        Box(cream,0,5.23f,0,10.72f,.08f,.84f);
-        Label("銘　傳　大　學",cream,0,4.82f,-.345f,6.5f,.68f);
-        Label("M I N G   C H U A N   U N I V E R S I T Y",cream,0,4.31f,-.345f,6,.26f);
+                Box((row+col)%2==0 ? stone : cream,col*.91f,.002f,-.52f-row*.91f,.9f,.008f,.9f);
+        // 龜山校門的黑石校名牆，兩端用逐層退縮的紅磚收邊。
+        Color ink = new Color32(33,38,45,255);
+        Color brass = new Color32(255,213,114,255);
+        Box(brick,-4.42f,1,0,4.52f,2,.74f,true);
+        Box(ink,-4.42f,1.33f,-.4f,4.46f,1.52f,.16f);
+        Box(stone,-4.42f,2.11f,-.02f,4.6f,.08f,.98f);
+        Label("銘 傳 大 學",brass,-4.42f,1.56f,-.49f,4.05f,.74f);
+        Label("MING CHUAN UNIVERSITY",brass,-4.42f,.94f,-.49f,3.98f,.32f);
         for(int s=-1;s<=1;s+=2)
         {
-            float x=s*4.62f;
-            Box(brick,x,2,0,.82f,4,.82f,true);
-            Box(cream,x,.32f,0,1.04f,.64f,1.04f,true);
-            Box(cream,x,3.92f,0,1.04f,.24f,1.04f);
-            Box(navy,x,2.22f,-.44f,.54f,2.75f,.08f);
-            Label(s<0?"資\n訊\n學\n院":"學\n生\n餐\n廳",cream,x,2.2f,-.5f,.4f,2.4f);
-            Label("◆",gold,s*3.72f,4.66f,-.35f,.5f,.54f);
-            for(int i=0;i<8;i++)
-                Box(stone,s*2.3f,.008f,-.6f-i*.91f,.12f,.016f,.78f);
+            float x=-4.42f+s*2.38f;
+            for(int i=0;i<13;i++)
+                Box(i%3==0?red:brick,x,.09f+i*.18f,0,.43f,.17f,1.06f);
+            Box(stone,x,2.36f,0,.55f,.09f,1.15f);
         }
+        for(int i=0;i<14;i++)
+            Box(i%3==0?green:new Color32(92,151,82,255),-6.72f+i*.35f,.28f,-.72f,.36f,.52f,.51f);
+
+        // 警衛亭的磚裙、轉角玻璃和雙層簷口。
+        Box(brick,3.73f,.56f,0,2.42f,1.12f,2,true);
+        Box(navy,3.73f,1.85f,0,2.36f,1.46f,1.93f,true);
+        for(int i=-1;i<=1;i++)
+        {
+            Box(glass,3.73f+i*.77f,1.85f,-.98f,.7f,1.28f,.06f);
+            Box(glass,2.54f,1.85f,i*.61f,.05f,1.28f,.54f);
+        }
+        Box(cream,3.73f,1.13f,0,2.58f,.09f,2.16f);
+        Box(cream,3.73f,2.6f,0,2.94f,.12f,2.53f);
+        Box(red,3.73f,2.77f,0,3.05f,.23f,2.66f);
+        Box(navy,3.73f,2.91f,0,3.08f,.07f,2.7f);
+        Box(brick,3.73f,3.12f,0,.7f,.42f,.55f);
+        Label("桃 園 校 區",cream,3.73f,.86f,-1.02f,2.18f,.35f);
+        for(int i=-3;i<=3;i++)
+            Box(cream,i*.51f,.012f,-3.6f,.29f,.01f,1.8f);
+    }
+
+    void GateClock(Mesh disk)
+    {
+        Vector3 center = new Vector3(3.73f,3.64f,-.36f);
+        if (!batches.ContainsKey(navy)) batches[navy] = new();
+        void Face(Color color,float diameter,float depth)
+        {
+            batches[color].Add(new CombineInstance {
+                mesh=disk, transform=Matrix4x4.TRS(center+Vector3.back*depth,
+                    Quaternion.Euler(90,0,0),new Vector3(diameter,.06f,diameter))
+            });
+        }
+        void Mark(float angle,float radius,float length,float width,float depth)
+        {
+            var rotation=Quaternion.Euler(0,0,-angle);
+            var position=center+rotation*Vector3.up*radius+Vector3.back*depth;
+            batches[navy].Add(new CombineInstance {
+                mesh=cube,transform=Matrix4x4.TRS(position,rotation,new Vector3(width,length,.024f))
+            });
+        }
+        Face(navy,1.54f,0);
+        Face(gold,1.43f,.05f);
+        Face(cream,1.34f,.08f);
+        for(int i=0;i<12;i++) Mark(i*30,.56f,i%3==0?.14f:.07f,.045f,.16f);
+        // 3:25，銘傳校慶。
+        Mark(102.5f,.15f,.34f,.076f,.18f);
+        Mark(150,.22f,.5f,.045f,.21f);
+        Face(gold,.13f,.23f);
     }
 
     void Wing(int s)

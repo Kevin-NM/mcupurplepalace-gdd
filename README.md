@@ -46,7 +46,7 @@ Editor 或 Development Build 可按 F8 模擬摧毀核心。每次依資訊、�
 
 ## P2 大樓淨化
 
-在 Main 按 Play，走上好漢坡。依序選取 `BLD_Info`、`BLD_Design`、`BLD_Dining`，在 Inspector 的 Building Infection 元件選單執行 **Test Purify**。每棟約 2 秒由下往上還原牆面和窗戶，紫燈熄滅，資訊牌標題轉綠並顯示「已淨化」。三棟完成後顯示「ALL PURIFIED」。這個選單只測大樓效果，不會封門。
+在 Main 按 Play，穿過桃園校區入口圓環。依序選取 `BLD_Info`、`BLD_Design`、`BLD_Dining`，在 Inspector 的 Building Infection 元件選單執行 **Test Purify**。每棟約 2 秒由下往上還原牆面和窗戶，紫燈熄滅，資訊牌標題轉綠並顯示「已淨化」。三棟完成後顯示「ALL PURIFIED」。這個選單只測大樓效果，不會封門。
 
 大樓沿用 Floor 預製物件。Targets 留空時自動收集子物件的 MeshRenderer，Clean Material 留空會還原各材質槽。中文資訊牌勾選 Use System Font 使用微軟正黑體，其他平台可直接指定 Font。
 
