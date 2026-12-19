@@ -29,6 +29,7 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
     void Start()
     {
         AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, AudioListener.volume));
+        FindFirstObjectByType<PalaceMusic>()?.SetTitle(true);
         Pause();
 #if UNITY_STANDALONE && !UNITY_EDITOR
         // Explicit launch options take priority for automated runs.
@@ -119,6 +120,7 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
     {
         if (!open) return;
         resume = false;
+        if (title) FindFirstObjectByType<PalaceMusic>()?.SetTitle(false);
         title = settings = false;
         page = 0;
         Time.timeScale = previousScale;

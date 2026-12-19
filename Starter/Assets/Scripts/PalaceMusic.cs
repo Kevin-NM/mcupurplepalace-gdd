@@ -11,6 +11,7 @@ public sealed class PalaceMusic : MonoBehaviour
     static float TrackGain(string track) => track switch
     {
         "Info" => .27f,
+        "Title" => .122f, // -10.7 LUFS before gain
         "Lobby" => .20f,
         _ => .174f
     };
@@ -26,6 +27,14 @@ public sealed class PalaceMusic : MonoBehaviour
     }
     string directory;
     Coroutine switching;
+    bool title;
+
+    public void SetTitle(bool active)
+    {
+        if (title == active) return;
+        title = active;
+        if (source) Change(PlayerContext.Zone);
+    }
     public static bool HasDiningTrack { get; private set; }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -57,11 +66,12 @@ public sealed class PalaceMusic : MonoBehaviour
 
     void Change(PalaceId zone)
     {
-        lobby.enabled = zone == PalaceId.None;
+        bool playTitle = title && File.Exists(Path.Combine(directory, "Title.ogg"));
+        lobby.enabled = !playTitle && zone == PalaceId.None;
         initialCutoff = BuildingInfection.PurifiedCount > 0 ? 9000 : 1600;
         lobby.cutoffFrequency = initialCutoff;
         if (switching != null) StopCoroutine(switching);
-        string name = zone == PalaceId.None ? "Lobby" : zone.ToString();
+        string name = playTitle ? "Title" : zone == PalaceId.None ? "Lobby" : zone.ToString();
         string file = Path.Combine(directory, name + ".ogg");
         bool exists = File.Exists(file);
         HasDiningTrack = zone == PalaceId.Dining && exists;
@@ -96,6 +106,7 @@ public sealed class PalaceMusic : MonoBehaviour
             yield break;
         }
         clip.name = track;
+        source.ignoreListenerPause = track == "Title";
         source.clip = clip;
         source.volume = 0;
         source.Play();

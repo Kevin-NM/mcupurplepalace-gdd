@@ -75,7 +75,7 @@ Editor 或 Development Build 可按 F8 模擬摧毀核心。每次依資訊、�
 
 ### 本機分區配樂
 
-專案根目錄的 `LocalMusic/` 可放自備的 Ogg Vorbis 檔案。室外校園讀取 `Lobby.ogg`，資訊、設計、餐飲分別讀取 `Info.ogg`、`Design.ogg`、`Dining.ogg`。進出宮殿時會淡出、換曲再淡入。沒有餐飲曲目時，櫃檯沿用原創《午餐鐘》。操作音效獨立播放。
+專案根目錄的 `LocalMusic/` 可放自備的 Ogg Vorbis 檔案。主畫面、主畫面設定與開場漫畫循環播放 `Title.ogg`，未放置時維持靜音。室外校園讀取 `Lobby.ogg`，資訊、設計、餐飲分別讀取 `Info.ogg`、`Design.ogg`、`Dining.ogg`。進出宮殿時會淡出、換曲再淡入。沒有餐飲曲目時，櫃檯沿用原創《午餐鐘》。操作音效獨立播放。
 
 Windows 版由執行檔所在資料夾開始，向上最多兩層尋找第一個 `LocalMusic/`。本機曲目與 `Originals/` 備份不納入 Git，也不會隨 Unity 建置打包。更換曲目後重新啟動遊戲即可。
 
