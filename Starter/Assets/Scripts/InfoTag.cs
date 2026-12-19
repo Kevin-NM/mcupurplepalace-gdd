@@ -18,6 +18,7 @@ public class InfoTag : MonoBehaviour, IInfoDisplay
 
     Transform anchor;
     Canvas canvas;
+    Sprite trim;
     TextMeshProUGUI heading, description;
     bool visible = true;
 
@@ -34,7 +35,10 @@ public class InfoTag : MonoBehaviour, IInfoDisplay
         canvas.renderMode = RenderMode.WorldSpace;
         rect.sizeDelta = new Vector2(400, 140) * sizeMul;
         var background = panel.AddComponent<Image>();
-        background.color = new Color(0, 0, 0, backgroundOpacity);
+        trim = PaperTrim.Create();
+        background.sprite = trim;
+        background.type = Image.Type.Sliced;
+        background.color = new Color(.12f, .065f, .22f, backgroundOpacity);
         background.raycastTarget = false;
         panel.AddComponent<Billboard>().lockY = false;
 
@@ -70,7 +74,7 @@ public class InfoTag : MonoBehaviour, IInfoDisplay
         this.accent = accent;
         if (!heading) return;
         heading.text = title;
-        heading.color = accent;
+        heading.color = Color.Lerp(accent, Color.white, .32f);
         description.text = body;
     }
 
@@ -90,6 +94,7 @@ public class InfoTag : MonoBehaviour, IInfoDisplay
     void OnDestroy()
     {
         if (anchor) Destroy(anchor.gameObject);
+        if (trim) { Destroy(trim.texture); Destroy(trim); }
         if (systemFont) Destroy(systemFont);
     }
 

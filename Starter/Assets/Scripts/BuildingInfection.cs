@@ -79,7 +79,11 @@ public class BuildingInfection : MonoBehaviour
 
     void ShowBanner()
     {
-        if (winBanner) winBanner.SetActive(true);
+        if (!winBanner) return;
+        // The passport supplies the localized celebration while the banner remains the scene's completion flag.
+        var legacy = winBanner.GetComponentInChildren<TMPro.TMP_Text>(true);
+        if (legacy && FindFirstObjectByType<CampusPassport>()) legacy.enabled = false;
+        winBanner.SetActive(true);
     }
 
     void Apply(Renderer target, Material material)

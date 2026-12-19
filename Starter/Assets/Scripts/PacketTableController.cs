@@ -41,7 +41,7 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
         hud = new PacketHud(transform);
         hud.AddButton("箭頭", () => Select(PacketTool.Arrow), -354f);
         hud.AddButton("跳板", () => Select(PacketTool.Pad), -118f);
-        hud.AddButton("RUN", ToggleRun, 354f);
+        hud.AddButton("執行", ToggleRun, 354f);
         hud.AddButton("提示", ShowHint, 118f);
         hud.Show(false);
         engine.Started += OnStarted;
@@ -248,7 +248,7 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
         if (!left && !right) return;
         if (!editing)
         {
-            if (engine.State == PacketRunState.Running) hud.Say("執行中不能改道具，先按 STOP", PacketHud.Alarm);
+            if (engine.State == PacketRunState.Running) hud.Say("先按「停止」，就能重新鋪路", PacketHud.Alarm);
             return;
         }
         if (left) Use(cell, usable);
@@ -298,12 +298,12 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
         int arrows = engine.Board.Left(PacketTool.Arrow), pads = engine.Board.Left(PacketTool.Pad);
         hud.SetButton(0, "箭頭 ×" + arrows, Selected == PacketTool.Arrow, editing);
         hud.SetButton(1, "跳板 ×" + pads, Selected == PacketTool.Pad, editing && engine.Board.Level.Pads > 0);
-        hud.SetButton(2, editing ? "RUN" : "STOP", true, engine.State != PacketRunState.Cleared);
+        hud.SetButton(2, editing ? "執行" : "停止", true, engine.State != PacketRunState.Cleared);
         hud.SetButton(3, HintTier == 0 ? "提示" : $"提示 {HintTier}/3", false, editing && HintTier > 0);
         if (engine.State == PacketRunState.Running)
         {
             hud.SetBeat(engine.Sim.BeatNumber);
-            if (engine.Sim.Repeating) hud.Say("路線正在重複，按 STOP 回去調整", PacketHud.Alarm);
+            if (engine.Sim.Repeating) hud.Say("封包在繞圈！按「停止」調整路線", PacketHud.Alarm);
         }
         else if (editing) hud.SetBeat(0);
     }
@@ -365,7 +365,8 @@ internal sealed class PacketHud
         scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
 
         var top = Panel(new Vector2(0.5f, 1f), new Vector2(0f, -24f), new Vector2(980f, 124f));
-        title = Text(top, new Vector2(0f, 28f), new Vector2(940f, 52f), 36f, TextAlignmentOptions.Center);
+        CampusPassport.Badge(top, 0, new Vector2(-422f, 9f), 118f);
+        title = Text(top, new Vector2(0f, 28f), new Vector2(568f, 52f), 36f, TextAlignmentOptions.Center);
         title.color = Good;
         beat = Text(top, new Vector2(382f, 28f), new Vector2(180f, 48f), 30f, TextAlignmentOptions.Center);
         var feedback = Panel(new Vector2(1f, 1f), new Vector2(-24f, -24f), new Vector2(400f, 210f));
@@ -373,7 +374,7 @@ internal sealed class PacketHud
         error.textWrappingMode = TextWrappingModes.Normal;
         error.color = Alarm;
         SetError("");
-        message = Text(top, new Vector2(0f, -26f), new Vector2(940f, 48f), 30f, TextAlignmentOptions.Center);
+        message = Text(top, new Vector2(50f, -26f), new Vector2(810f, 48f), 30f, TextAlignmentOptions.Center);
 
         var side = Panel(new Vector2(0f, 1f), new Vector2(24f, -24f), new Vector2(400f, 210f));
         log = Text(side, Vector2.zero, new Vector2(360f, 186f), 24f, TextAlignmentOptions.Left);
@@ -387,11 +388,15 @@ internal sealed class PacketHud
 
     private readonly RectTransform toolbar;
 
-    private static RectTransform Box(Transform parent, string name, Color color)
+    private readonly Sprite trim = PaperTrim.Create();
+
+    private RectTransform Box(Transform parent, string name, Color color)
     {
         var rect = (RectTransform)new GameObject(name, typeof(RectTransform)).transform;
         rect.SetParent(parent, false);
         var image = rect.gameObject.AddComponent<Image>();
+        image.sprite = trim;
+        image.type = Image.Type.Sliced;
         image.color = color;
         image.raycastTarget = false;
         return rect;
@@ -461,6 +466,10 @@ internal sealed class PacketHud
             if (over) face = Color.Lerp(face, Color.white, 0.3f);
             if (!button.Enabled) face = new Color(face.r * 0.45f, face.g * 0.45f, face.b * 0.5f, 1f);
             button.Face.color = face;
+            float lift = over ? (click ? -4f : 5f) : 0f;
+            var glyph = button.Label.rectTransform;
+            glyph.anchoredPosition = Vector2.MoveTowards(glyph.anchoredPosition,
+                Vector2.up * lift, 85f * Time.unscaledDeltaTime);
             button.Label.color = button.Active && button.Enabled ? Ink : Calm;
             if (over && click) pressed = button;
         }
@@ -481,5 +490,13 @@ internal sealed class PacketHud
     internal void Say(string text, Color color) { message.text = text; message.color = color; }
     internal string Message => message.text;
     internal void Show(bool on) { if (canvas) canvas.enabled = on; }
-    internal void Dispose() { if (font) UnityEngine.Object.Destroy(font); }
+    internal void Dispose()
+    {
+        if (font) UnityEngine.Object.Destroy(font);
+        if (trim)
+        {
+            UnityEngine.Object.Destroy(trim.texture);
+            UnityEngine.Object.Destroy(trim);
+        }
+    }
 }

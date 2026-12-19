@@ -17,7 +17,11 @@ public class ClickSelector : MonoBehaviour
     private Camera view;
     private bool wasLocked;
 
-    private void Awake() => view = GetComponent<Camera>();
+    private void Awake()
+    {
+        view = GetComponent<Camera>();
+        if (!GetComponent<CampusPassport>()) gameObject.AddComponent<CampusPassport>();
+    }
 
     private void OnDisable()
     {

@@ -36,6 +36,7 @@ public sealed class PacketBoardBuilder : MonoBehaviour
     private PacketLevel level;
     private float openness, scrapAge;
     private bool open;
+    private readonly Transform[] runningLights = new Transform[2];
 
     private float Floor => CellSize * 0.2f;
 
@@ -105,6 +106,17 @@ public sealed class PacketBoardBuilder : MonoBehaviour
         Shape(cube, table, new Vector3(0f, 0.73f, 0f), new Vector3(2.4f, 0.2f, 1.9f), Violet);
         Shape(cube, table, new Vector3(0f, 0.835f, 0f), new Vector3(2.46f, 0.02f, 1.96f), Cream);
         Shape(cube, table, new Vector3(0f, 0.85f, 0f), new Vector3(2.34f, 0.02f, 1.84f), Ink);
+
+        // Keep the running lights outside the largest playable sheet.
+        for (int i = 0; i < runningLights.Length; i++)
+        {
+            float x = i == 0 ? -1.147f : 1.147f;
+            Shape(cube, table, new Vector3(x,.864f,0), new Vector3(.014f,.008f,1.66f), Teal);
+            for (int j = -3; j <= 3; j++)
+                Shape(disc, table, new Vector3(x,.87f,j*.264f), new Vector3(.037f,.004f,.037f), Lilac);
+            runningLights[i] = Shape(disc, table, new Vector3(x,.88f,0), new Vector3(.048f,.005f,.048f),
+                i == 0 ? Cyan : Amber, true);
+        }
 
         Anchor = Node("CameraAnchor", transform, Vector3.zero);
         Anchor.localRotation = Quaternion.Euler(cameraPitch, 0f, 0f);
@@ -458,6 +470,12 @@ public sealed class PacketBoardBuilder : MonoBehaviour
     private void Update()
     {
         float dt = Time.deltaTime;
+        for (int i = 0; i < runningLights.Length; i++)
+        {
+            var point = runningLights[i].localPosition;
+            point.z = .792f * Mathf.Sin(Time.time * 1.8f + i * Mathf.PI);
+            runningLights[i].localPosition = point;
+        }
         openness = Mathf.MoveTowards(openness, open ? 1f : 0f, dt / MotionTime);
         float s = Mathf.SmoothStep(0f, 1f, openness);
         foreach (var m in movers)

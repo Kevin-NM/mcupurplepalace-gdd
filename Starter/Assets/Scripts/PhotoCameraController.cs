@@ -251,6 +251,7 @@ public sealed class PhotoCameraController : MonoBehaviour
             Paper(Card(3,7,286,370),shadow,16*u);
             Paper(Card(0,0,286,370),cream,16*u);
             GUI.DrawTexture(Card(15,16,256,144),last.Image);
+            if (Passed) CampusPassport.Sticker(Card(222,-16,70,70), 1);
             Paper(Card(76,-12,134,30),Passed ? mint : pink,15*u);
             Text(Card(76,-12,134,30),Passed ? "拍攝成功" : "再試一張",ink,17*u);
             int total = Mathf.RoundToInt(score.Total * Mathf.SmoothStep(0,1,(age-.15f)/.35f));

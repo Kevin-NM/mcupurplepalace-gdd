@@ -233,21 +233,6 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         return text;
     }
 
-    // 九宮格伸縮的圓角貼紙，保留紙白邊與印刷陰影。
-    Sprite MakeTrim()
-    {
-        var tex = new Texture2D(64,64,TextureFormat.RGBA32,false);
-        for(int y=0;y<64;y++)
-            for(int x=0;x<64;x++)
-            {
-                float d=Vector2.Distance(new Vector2(x,y),new Vector2(31.5f,31.5f));
-                tex.SetPixel(x,y,new Color(1,1,1,Mathf.Clamp01(31.5f-d)));
-            }
-        tex.Apply();
-        return Sprite.Create(tex,new Rect(0,0,64,64),Vector2.one*.5f,100,0,
-            SpriteMeshType.FullRect,new Vector4(31,31,31,31));
-    }
-
     void Style(Image bg,Color color)
     {
         bg.sprite = trim;
@@ -295,6 +280,7 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         }
         victory=Label(.5f,.60f,546,108,54);
         victory.text="完美出餐！";
+        CampusPassport.Badge(victory.transform.parent, 2, new Vector2(-244, 14), 130);
         victory.transform.parent.GetComponent<Image>().color=new Color32(210,57,34,255);
         victory.transform.parent.gameObject.SetActive(false);
     }
@@ -332,7 +318,7 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
 
     void BuildHud()
     {
-        trim = MakeTrim();
+        trim = PaperTrim.Create();
         font = TMP_FontAsset.CreateFontAsset("Microsoft JhengHei","Regular",60);
         hud = new GameObject("三秒快廚",typeof(Canvas),typeof(CanvasScaler)).GetComponent<Canvas>();
         hud.renderMode = RenderMode.ScreenSpaceOverlay;
