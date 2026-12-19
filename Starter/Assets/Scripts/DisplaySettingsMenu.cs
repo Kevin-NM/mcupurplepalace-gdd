@@ -11,9 +11,9 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
     bool title = true;
     int page;
     static readonly string[] Story = {
-        "早八的鐘響了。校門口的小熊卻一直咬著你的書包。",
-        "牠往山上一指。紫霧吞掉了三棟樓，護照上的印章也消失了！",
-        "「汪！」小熊把護照塞給你。修好網路、拍下奇景、端出料理，找回三枚印章！"
+        "早八前，小熊從成功木棧道跑下來，嘴裡叼著一架紙飛機。",
+        "攤開一看，紙上只有一行字。『別上山，紫霧來了！』",
+        "三枚印章飛出了護照！快去資訊、設計和餐飲宮殿找回它們。"
     };
     float previousScale;
     CursorLockMode previous;
@@ -56,29 +56,35 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
         if (keys == null) return;
         if (open)
         {
+            int count = page > 0 ? 2 : settings ? Available+3 : title ? 3 : 2;
+            if (keys.downArrowKey.wasPressedThisFrame || keys.rightArrowKey.wasPressedThisFrame)
+                focus = (focus+1)%count;
+            if (keys.upArrowKey.wasPressedThisFrame || keys.leftArrowKey.wasPressedThisFrame)
+                focus = (focus+count-1)%count;
+            activate = keys.enterKey.wasPressedThisFrame;
             if (page > 0)
             {
                 if (keys.escapeKey.wasPressedThisFrame) resume = true;
-                else if (keys.spaceKey.wasPressedThisFrame || keys.enterKey.wasPressedThisFrame) Advance();
+                else if (keys.spaceKey.wasPressedThisFrame) Advance();
                 return;
             }
             if (keys.escapeKey.wasPressedThisFrame)
             {
-                if (settings) settings = false;
+                if (settings) ToggleSettings();
                 else if (!title) resume = true;
             }
-            else if (keys.f10Key.wasPressedThisFrame) settings = !settings;
-            else if (title && !settings && keys.enterKey.wasPressedThisFrame) Advance();
+            else if (keys.f10Key.wasPressedThisFrame) ToggleSettings();
             return;
         }
         if (!(keys.f10Key.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame) || PlayerContext.PanelOpen ||
             DebugWeatherToggle.Visible || PurificationDirector.Playing) return;
-        settings = keys.f10Key.wasPressedThisFrame;
         Pause();
+        if (keys.f10Key.wasPressedThisFrame) ToggleSettings();
     }
 
     void Advance()
     {
+        focus = 1;
         if (++page > Story.Length) Close();
     }
 
@@ -93,11 +99,7 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
         open = PlayerContext.PanelOpen = true;
-        selection = 0;
-        if (!Screen.fullScreen)
-            foreach (int w in Widths)
-                if (w <= MaxWidth && Mathf.Abs(w - Screen.width) < Mathf.Abs(selection - Screen.width))
-                    selection = w;
+        focus = 0;
     }
 
     void LateUpdate() { if (resume) Close(); }
@@ -117,62 +119,163 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
         Cursor.visible = cursorVisible;
     }
 
-    bool Button(Rect rect, string text, bool selected)
+    Texture2D cover, comic;
+    int focus;
+    bool activate;
+    static readonly Color Paper = new Color32(255, 244, 212, 255);
+    static readonly Color Gold = new Color32(255, 199, 98, 255);
+    static readonly Color Teal = new Color32(24, 96, 92, 255);
+    static readonly Color Shade = new Color32(21, 19, 48, 196);
+
+    static void Fill(Rect r, Color c)
     {
-        GUI.color = selected ? Mint : new Color(.32f, .25f, .43f);
-        GUI.DrawTexture(rect, Texture2D.whiteTexture);
+        GUI.color = c;
+        GUI.DrawTexture(r, Texture2D.whiteTexture);
         GUI.color = Color.white;
-        label.normal.textColor = selected ? Ink : Color.white;
-        return GUI.Button(rect, text, label);
+    }
+
+    void Text(Rect r, string s, int size, Color color, bool bold = false)
+    {
+        label.fontSize = size;
+        label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
+        label.normal.textColor = color;
+        GUI.Label(r, s, label);
+    }
+
+    int Available
+    {
+        get
+        {
+            int count = 0;
+            foreach (int w in Widths) if (w <= MaxWidth) count++;
+            return count;
+        }
+    }
+
+    void ToggleSettings()
+    {
+        settings = !settings;
+        focus = 0;
+        if (!settings) return;
+        selection = 0;
+        if (!Screen.fullScreen)
+            foreach (int w in Widths)
+                if (w <= MaxWidth && Mathf.Abs(w - Screen.width) < Mathf.Abs(selection - Screen.width))
+                    selection = w;
+    }
+
+    bool Button(int id, Rect r, string text, bool chosen = false)
+    {
+        var mouse = Mouse.current;
+        Vector2 p = mouse == null ? Vector2.zero : mouse.position.ReadValue();
+        bool hover = r.Contains(new Vector2(p.x, Screen.height-p.y) / GUI.matrix.m00);
+        if (hover && mouse != null && mouse.delta.ReadValue().sqrMagnitude > 0) focus = id;
+        bool hot = focus == id;
+        bool hit = (hot && activate) || (hover && mouse != null && mouse.leftButton.wasPressedThisFrame);
+        if (hit) activate = false;
+        if (hot) r.x += 4;
+        var shadow = r;
+        shadow.y += 4;
+        Fill(shadow, Shade);
+        Fill(r, hot ? Gold : chosen ? Teal : Paper);
+        var ink = chosen && !hot ? Paper : Ink;
+        Fill(new Rect(r.x+6, r.y+5, 2, r.height-10), hot ? Ink : chosen ? Gold : Teal);
+        Text(r, text, 18, ink, hot || chosen);
+        if (hot || chosen)
+            Text(new Rect(r.xMax-31, r.y, 25, r.height), chosen ? "◆" : "›", 20, ink, true);
+        return hit;
+    }
+
+    void Cover(float x, float y)
+    {
+        Fill(new Rect(0,0,x*2,y*2), Ink);
+        if (!cover) cover = Resources.Load<Texture2D>("TaoyuanCover");
+        if (cover) GUI.DrawTexture(new Rect(0,0,x*2,y*2), cover, ScaleMode.ScaleToFit);
     }
 
     void Introduction(float x, float y)
     {
-        GUI.color = new Color(.12f, .05f, .21f, page == 2 ? .74f : .36f);
-        GUI.DrawTexture(new Rect(0, 0, x*2, y*2), Texture2D.whiteTexture);
+        Cover(x,y);
         if (page == 0)
         {
-            GUI.color = Ink;
-            GUI.DrawTexture(new Rect(x-440, y-190, 344, 380), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            CampusPassport.Sticker(new Rect(x-316, y-176, 96, 96), 3);
-            label.fontSize = 36;
-            label.normal.textColor = new Color(1, .94f, .75f);
-            GUI.Label(new Rect(x-438, y-76, 340, 56), "銘傳紫霧宮殿", label);
-            label.fontSize = 20;
-            if (Button(new Rect(x-400, y+4, 264, 50), "開始遊戲", true)) Advance();
-            if (Button(new Rect(x-400, y+64, 264, 46), "顯示設定", false)) settings = true;
-            if (Button(new Rect(x-400, y+120, 264, 46), "離開遊戲", false)) Application.Quit();
+            float left = x-424;
+            Text(new Rect(left,y-202,232,30), "銘 傳 大 學   /   桃 園 校 區", 15, Mint, true);
+            Fill(new Rect(left+12,y-163,208,1), Gold);
+            Text(new Rect(left,y-156,232,78), "紫霧宮殿", 54, Paper, true);
+            Text(new Rect(left,y-84,232,30), "M I N G   C H U A N", 13, Gold, true);
+            if (Button(0,new Rect(left,y-18,232,52),"開始遊戲")) Advance();
+            else if (Button(1,new Rect(left,y+48,232,46),"顯示設定")) ToggleSettings();
+            else if (Button(2,new Rect(left,y+108,232,46),"離開遊戲")) Application.Quit();
+            Text(new Rect(left,y+180,232,28), "↑ ↓  選擇     Enter  確認", 14, Paper);
             return;
         }
-        GUI.color = Color.white;
-        if (page == 1) CampusPassport.Sticker(new Rect(x-410, y-154, 232, 232), 3);
-        else for (int i = 0; i < 3; i++)
+        Fill(new Rect(0,0,x*2,y*2), Shade);
+        if (!comic) comic = Resources.Load<Texture2D>("TaoyuanStory");
+        for (int i=0; i<3; i++)
         {
-            GUI.color = page == 2 ? new Color(.61f,.43f,.82f,.68f) : Color.white;
-            CampusPassport.Sticker(new Rect(x-292+200*i, y-142+(i==1 ? -44 : 0), 184, 184), i);
+            bool current = i == page-1;
+            Rect r = new Rect(x-360+i*244,y-240+(current ? 0 : 12),232,366);
+            Fill(r,current ? Gold : Paper);
+            Rect photo = new Rect(r.x+5,r.y+5,222,356);
+            if (comic) GUI.DrawTextureWithTexCoords(photo,comic,new Rect(i/3f+.006f,.035f,.321f,.93f));
+            if (i >= page) Fill(photo, new Color(.12f,.10f,.23f,.98f));
+            else if (!current) Fill(photo,Shade);
+            Text(new Rect(r.x+12,r.y+10,48,38),"0"+(i+1),18,Paper,true);
         }
-        GUI.color = Ink;
-        GUI.DrawTexture(new Rect(x-430, y+98, 860, 150), Texture2D.whiteTexture);
-        GUI.color = Color.white;
-        label.normal.textColor = Color.white;
-        GUI.Label(new Rect(x-420, y+108, 840, 54), Story[page-1], label);
-        label.normal.textColor = Mint;
-        GUI.Label(new Rect(x-80, y+178, 160, 46), $"{page}  /  {Story.Length}", label);
-        if (Button(new Rect(x-406, y+178, 164, 46), "跳過   Esc", false)) Close();
-        if (Button(new Rect(x+242, y+178, 164, 46), page == Story.Length ? "出發！" : "下一頁", true)) Advance();
+        Text(new Rect(x-430,y+148,860,42),Story[page-1],20,Paper,true);
+        if (Button(0,new Rect(x-360,y+198,172,44),"跳過   Esc")) Close();
+        else if (Button(1,new Rect(x+188,y+198,172,44),page == 3 ? "出發！" : "下一頁")) Advance();
+    }
+
+    void Sheet(float x, float y)
+    {
+        if (title) Cover(x,y);
+        Fill(new Rect(0,0,x*2,y*2),Shade);
+        float h = settings ? 224 : 156;
+        Fill(new Rect(x-263,y-h+7,540,h*2),Shade);
+        Fill(new Rect(x-270,y-h,540,h*2),Paper);
+        Fill(new Rect(x-261,y-h+9,522,h*2-18),Ink);
+        Fill(new Rect(x-226,y-h-5,40,66),Teal);
+        Text(new Rect(x-226,y-h+6,40,48),"◆",18,Gold);
+        Text(new Rect(x-180,y-h+18,360,26),"銘傳大學   /   桃園校區",14,Mint);
+        Text(new Rect(x-180,y-h+44,360,46),settings ? "顯示設定" : "遊戲暫停",30,Paper,true);
+        if (!settings)
+        {
+            if (Button(0,new Rect(x-158,y-30,316,52),"繼續遊戲    Esc")) Close();
+            else if (Button(1,new Rect(x-158,y+40,316,52),"顯示設定    F10")) ToggleSettings();
+            return;
+        }
+        Text(new Rect(x-220,y-134,440,30),$"目前   {Screen.width} × {Screen.height}",15,Gold);
+        if (Button(0,new Rect(x-224,y-96,448,40),"無邊框全螢幕",selection==0)) selection=0;
+        int count=Available;
+        for (int i=0;i<count;i++)
+        {
+            int w=Widths[i];
+            if (Button(i+1,new Rect(x-224+i%2*232,y-44+i/2*51,216,40),
+                $"視窗 {w} × {w*9/16}",selection==w)) selection=w;
+        }
+        Fill(new Rect(x-224,y+117,448,1),Gold);
+        if (Button(count+1,new Rect(x-224,y+138,216,48),"返回   Esc")) ToggleSettings();
+        else if (Button(count+2,new Rect(x+8,y+138,216,48),"套用並儲存"))
+        {
+            Apply(selection);
+            PlayerPrefs.SetInt(Preference,selection);
+            PlayerPrefs.Save();
+            ToggleSettings();
+        }
     }
 
     void OnGUI()
     {
+        if (Event.current.type != EventType.Repaint || Screen.width < 1 || Screen.height < 1) return;
         if (!open && (PlayerContext.PanelOpen || DebugWeatherToggle.Visible || PurificationDirector.Playing)) return;
         if (label == null)
         {
-            font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC" }, 24);
-            label = new GUIStyle(GUIStyle.none) { font = font, fontSize = 20, alignment = TextAnchor.MiddleCenter };
+            font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC" }, 32);
+            label = new GUIStyle(GUIStyle.none) { font = font, alignment = TextAnchor.MiddleCenter };
         }
         float scale = Mathf.Min(Screen.width / 960f, Screen.height / 540f);
-        float cx = Screen.width / scale / 2, cy = Screen.height / scale / 2;
+        float x = Screen.width / scale / 2, y = Screen.height / scale / 2;
         var matrix = GUI.matrix;
         var color = GUI.color;
         int depth = GUI.depth;
@@ -180,52 +283,14 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
         GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
         if (!open)
         {
-            GUI.color = Ink;
-            var hint = new Rect(cx * 2 - 154, 16, 138, 38);
-            GUI.DrawTexture(hint, Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            label.normal.textColor = Color.white;
-            GUI.Label(hint, "Esc　暫停", label);
+            var hint = new Rect(x*2-132,18,114,34);
+            Fill(hint,Shade);
+            Fill(new Rect(hint.x,18,3,34),Gold);
+            Text(hint,"Esc   暫停",16,Paper);
         }
-        else if (title && !settings) Introduction(cx, cy);
-        else if (!settings)
-        {
-            GUI.color = new Color(0, 0, 0, .55f);
-            GUI.DrawTexture(new Rect(0, 0, cx * 2, cy * 2), Texture2D.whiteTexture);
-            GUI.color = Ink;
-            GUI.DrawTexture(new Rect(cx-190, cy-130, 380, 260), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            label.normal.textColor = Color.white;
-            GUI.Label(new Rect(cx-150, cy-106, 300, 42), "遊戲暫停", label);
-            if (Button(new Rect(cx-150, cy-38, 300, 54), "繼續遊戲   Esc", true)) Close();
-            if (Button(new Rect(cx-150, cy+34, 300, 54), "顯示設定   F10", false)) settings = true;
-        }
-        else
-        {
-            GUI.color = new Color(0, 0, 0, .55f);
-            GUI.DrawTexture(new Rect(0, 0, cx * 2, cy * 2), Texture2D.whiteTexture);
-            GUI.color = Ink;
-            GUI.DrawTexture(new Rect(cx-270, cy-210, 540, 420), Texture2D.whiteTexture);
-            GUI.color = Color.white;
-            label.normal.textColor = Color.white;
-            GUI.Label(new Rect(cx-250, cy-190, 500, 44), $"顯示設定　目前 {Screen.width} × {Screen.height}", label);
-            if (Button(new Rect(cx-230, cy-130, 460, 46), "無邊框全螢幕", selection == 0)) selection = 0;
-            for (int i = 0; i < Widths.Length; i++)
-            {
-                int w = Widths[i];
-                if (w > MaxWidth) break;
-                if (Button(new Rect(cx-230+i%2*236, cy-70+i/2*54, 224, 44),
-                    $"視窗 {w} × {w*9/16}", selection == w)) selection = w;
-            }
-            if (Button(new Rect(cx-230, cy+126, 224, 52), "返回   Esc", false)) settings = false;
-            if (Button(new Rect(cx+6, cy+126, 224, 52), "套用並儲存", true))
-            {
-                Apply(selection);
-                PlayerPrefs.SetInt(Preference, selection);
-                PlayerPrefs.Save();
-                settings = false;
-            }
-        }
+        else if (title && !settings) Introduction(x,y);
+        else Sheet(x,y);
+        activate = false;
         GUI.depth = depth;
         GUI.matrix = matrix;
         GUI.color = color;
