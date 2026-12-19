@@ -35,9 +35,7 @@ public sealed class PurificationDirector : MonoBehaviour
         group.transform.SetParent(transform, false);
         for (int i = -1; i <= 1; i += 2)
         {
-            var feet = building.palace == PalaceId.Design
-                ? new Vector3(i*1.65f, 3.3f, -6.75f)
-                : new Vector3(i*1.22f, 0, -3.1f);
+            var feet = new Vector3(i*1.22f, 0, -3.1f);
             var tint = clean ? (i < 0 ? new Color(.2f,.85f,.74f) : new Color(1,.55f,.2f))
                              : new Color(.43f,.37f,.52f);
             Part(PrimitiveType.Capsule, feet + Vector3.up*.43f, new Vector3(.38f,.43f,.38f), tint);
@@ -120,8 +118,7 @@ public sealed class PurificationDirector : MonoBehaviour
         var origin = view.position;
         var wide = origin - transform.forward * 3.4f;
         var start = view.rotation;
-        var center = focus ? focus.position : transform.TransformPoint(new Vector3(0,
-            building.palace == PalaceId.Design ? 3.5f : 1.9f, -2.95f));
+        var center = focus ? focus.position : transform.TransformPoint(new Vector3(0, 1.9f, -2.95f));
         var aim = Quaternion.LookRotation(center - wide);
         float begin = Time.time;
         bool burst = false;

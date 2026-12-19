@@ -2,7 +2,6 @@ using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
-// Main 場景尚未有校門和宮殿，僅補上未指定的展示物件。
 [RequireComponent(typeof(WeatherRuleHub))]
 public class WeatherDemo : MonoBehaviour
 {
@@ -10,6 +9,12 @@ public class WeatherDemo : MonoBehaviour
     public TMP_FontAsset boardFont;
     TMP_FontAsset systemFont;
     Material drops;
+
+    void Start()
+    {
+        if (GameObject.Find("Slope_HaoHan"))
+            gameObject.AddComponent<CampusArchitecture>().Build(this, boardFont ? boardFont : systemFont);
+    }
 
     void Awake()
     {
