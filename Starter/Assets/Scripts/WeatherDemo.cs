@@ -80,11 +80,12 @@ public class WeatherDemo : MonoBehaviour
         label.textWrappingMode = TextWrappingModes.NoWrap;
         label.enableAutoSizing = true;
         label.fontSizeMin = 18;
-        label.fontSizeMax = 54;
+        label.fontSizeMax = 80;
         var sign = Instantiate(panel, transform);
         sign.name = "好漢坡";
         sign.transform.position = new Vector3(1.85f, 1.1f, .35f);
         sign.transform.localScale = Vector3.one * .00087f;
+        sign.GetComponentInChildren<TMP_Text>().fontSizeMax = 122;
         sign.GetComponentInChildren<TMP_Text>().text = "好漢坡　↑";
         sign.AddComponent<BoxCollider>().size = new Vector3(1680, 220, 60);
         var hint = sign.AddComponent<CampusBubbleInteractable>();
@@ -92,7 +93,7 @@ public class WeatherDemo : MonoBehaviour
         hint.message = "爬完這一坡，今天的體育學分算我請！";
         var poster = Instantiate(sign, transform);
         poster.name = "Campus Poster";
-        poster.transform.position = new Vector3(-2.1f, 1.35f, 2.6f);
+        poster.transform.position = new Vector3(-1.55f, 1.75f, 2.6f);
         poster.transform.localScale = Vector3.one * .0012f;
         poster.GetComponent<Image>().color = new Color(.08f,.37f,.36f);
         poster.GetComponentInChildren<TMP_Text>().text = "攝影社招新｜尋找校園的顏色";
@@ -134,10 +135,17 @@ public class WeatherDemo : MonoBehaviour
             part.transform.localPosition = position;
             part.transform.localScale = size;
             part.GetComponent<Collider>().enabled = false;
-            var properties = new MaterialPropertyBlock();
-            properties.SetColor("_BaseColor", color);
-            part.GetComponent<Renderer>().SetPropertyBlock(properties);
+            Tint(part.GetComponent<Renderer>(), color);
         }
+    }
+
+    // Runtime primitives otherwise use the built-in pipeline's default material.
+    internal void Tint(Renderer target, Color color)
+    {
+        if (rainMaterial) target.sharedMaterial = rainMaterial;
+        var properties = new MaterialPropertyBlock();
+        properties.SetColor("_BaseColor", color);
+        target.SetPropertyBlock(properties);
     }
 
     void OnDestroy()

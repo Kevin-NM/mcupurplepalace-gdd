@@ -47,7 +47,12 @@ public sealed class DebugWeatherToggle : MonoBehaviour
         if (!font) font = Font.CreateDynamicFontFromOSFont("Microsoft JhengHei", 16);
         var previousFont = GUI.skin.font;
         if (font) GUI.skin.font = font;
-        GUILayout.BeginArea(new Rect(Screen.width-350, 12, 338, 164), GUI.skin.box);
+        var panel = new Rect(Screen.width-350, 12, 338, 164);
+        var tint = GUI.color;
+        GUI.color = new Color(.08f, .05f, .15f, .96f);
+        GUI.DrawTexture(panel, Texture2D.whiteTexture);
+        GUI.color = tint;
+        GUILayout.BeginArea(panel, GUI.skin.box);
         GUILayout.Label(hub.SourceStatus + "\n" + WeatherRules.Current.summary);
         GUILayout.Label("F1 收起");
         if (GUILayout.Button("F5 重新讀取")) hub.ReloadNow();

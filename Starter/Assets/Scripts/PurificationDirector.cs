@@ -11,12 +11,15 @@ public sealed class PurificationDirector : MonoBehaviour
     public static bool Playing => active != null;
     Transform view;
     Quaternion original;
+    Vector3 originalPosition;
+    WeatherDemo demo;
     Vector3 rest;
     BuildingInfection building;
 
     void Start()
     {
         building = GetComponent<BuildingInfection>();
+        demo = FindFirstObjectByType<WeatherDemo>();
         if (!infectedStudents && !restoredStudents)
         {
             infectedStudents = Students(false);
@@ -32,7 +35,9 @@ public sealed class PurificationDirector : MonoBehaviour
         group.transform.SetParent(transform, false);
         for (int i = -1; i <= 1; i += 2)
         {
-            var feet = new Vector3(i*1.22f, building.palace == PalaceId.Design ? 3 : 0, -3.1f);
+            var feet = building.palace == PalaceId.Design
+                ? new Vector3(i*1.65f, 3.3f, -6.75f)
+                : new Vector3(i*1.22f, 0, -3.1f);
             var tint = clean ? (i < 0 ? new Color(.2f,.85f,.74f) : new Color(1,.55f,.2f))
                              : new Color(.43f,.37f,.52f);
             Part(PrimitiveType.Capsule, feet + Vector3.up*.43f, new Vector3(.38f,.43f,.38f), tint);
@@ -50,10 +55,7 @@ public sealed class PurificationDirector : MonoBehaviour
             part.transform.SetParent(group.transform, false);
             part.transform.localPosition = pos;
             part.transform.localScale = size;
-            var block = new MaterialPropertyBlock();
-            block.SetColor("_BaseColor", color);
-            block.SetColor("_Color", color);
-            part.GetComponent<Renderer>().SetPropertyBlock(block);
+            if (demo) demo.Tint(part.GetComponent<Renderer>(), color);
         }
     }
 
@@ -75,24 +77,24 @@ public sealed class PurificationDirector : MonoBehaviour
         var fx = new GameObject("Violet Mist");
         fx.transform.position = center;
         var ps = fx.AddComponent<ParticleSystem>();
-        ps.Stop();
+        ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var main = ps.main;
-        main.startColor = new Color(.68f,.32f,.94f,.72f);
-        main.startSize = .32f;
+        main.loop = false;
+        main.startSize = new ParticleSystem.MinMaxCurve(.09f, .32f);
         main.startSpeed = 2;
         main.startLifetime = .85f;
         var emission = ps.emission;
         emission.enabled = false;
         var shape = ps.shape;
         shape.shapeType = ParticleSystemShapeType.Sphere;
-        var fade = ps.colorOverLifetime;
-        fade.enabled = true;
-        var gradient = new Gradient();
-        gradient.SetKeys(new[] { new GradientColorKey(Color.white,0), new GradientColorKey(Color.white,1) },
-            new[] { new GradientAlphaKey(1,0), new GradientAlphaKey(0,1) });
-        fade.color = gradient;
-        var demo = FindFirstObjectByType<WeatherDemo>();
-        if (demo && demo.rainMaterial) ps.GetComponent<Renderer>().sharedMaterial = demo.rainMaterial;
+        var size = ps.sizeOverLifetime;
+        size.enabled = true;
+        size.size = new ParticleSystem.MinMaxCurve(1, AnimationCurve.EaseInOut(0,1,1,0));
+        var renderer = ps.GetComponent<ParticleSystemRenderer>();
+        if (demo) demo.Tint(renderer, new Color(.76f,.38f,1));
+        renderer.renderMode = ParticleSystemRenderMode.Mesh;
+        renderer.mesh = Resources.GetBuiltinResource<Mesh>("Sphere.fbx");
+        ps.Play();
         ps.Emit(70);
         Destroy(fx, 1.2f);
     }
@@ -114,10 +116,13 @@ public sealed class PurificationDirector : MonoBehaviour
         active = this;
         view = Camera.main.transform;
         original = view.localRotation;
+        originalPosition = view.localPosition;
+        var origin = view.position;
+        var wide = origin - transform.forward * 3.4f;
         var start = view.rotation;
         var center = focus ? focus.position : transform.TransformPoint(new Vector3(0,
-            building.palace == PalaceId.Design ? 5 : 2, -2.6f));
-        var aim = Quaternion.LookRotation(center - view.position);
+            building.palace == PalaceId.Design ? 3.5f : 1.9f, -2.95f));
+        var aim = Quaternion.LookRotation(center - wide);
         float begin = Time.time;
         bool burst = false;
         var music = FindFirstObjectByType<PalaceMusic>();
@@ -128,6 +133,7 @@ public sealed class PurificationDirector : MonoBehaviour
                 float t = Time.time - begin;
                 float weight = Mathf.SmoothStep(0,1,Mathf.Min(t/.34f,(1.8f-t)/.32f));
                 view.rotation = Quaternion.Slerp(start, aim, weight);
+                if (!burst || t > 1.45f) view.position = Vector3.Lerp(origin, wide, weight);
                 if (!burst && t >= .34f)
                 {
                     burst = true;
@@ -149,7 +155,7 @@ public sealed class PurificationDirector : MonoBehaviour
     void Release()
     {
         if (active != this) return;
-        if (view) view.localRotation = original;
+        if (view) view.SetLocalPositionAndRotation(originalPosition, original);
         active = null;
     }
 
