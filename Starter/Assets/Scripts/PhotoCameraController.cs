@@ -40,12 +40,14 @@ public sealed class PhotoCameraController : MonoBehaviour
     float originalFov, sensitivity, nextShot, flashUntil, cardUntil;
     PhotoShot last;
     Font font;
+    Texture2D stickers;
     GUIStyle label;
     const float Aspect = 16f / 9;
 
     void Awake()
     {
         view = GetComponent<Camera>();
+        stickers = Resources.Load<Texture2D>("GalleryCast");
         motor = GetComponentInParent<PlayerMotor>();
         worldClicks = GetComponent<ClickSelector>();
         blockers = ~LayerMask.GetMask("UI", "Player");
@@ -213,8 +215,11 @@ public sealed class PhotoCameraController : MonoBehaviour
         }
         var guide = new Rect(w/2-286*u, 18*u, 572*u, 69*u);
         Paper(new Rect(guide.x,guide.y+5*u,guide.width,guide.height),shadow,23*u);
-        Paper(guide,ink,23*u);
-        Text(guide, Guide, cream, 20*u);
+        Paper(guide,cream,23*u);
+        Text(guide, Guide, ink, 20*u);
+        if (stickers)
+            GUI.DrawTextureWithTexCoords(new Rect(guide.x-33*u,guide.y+3*u,78*u,62*u),
+                stickers,new Rect(.5f,.06f,.5f,.4f));
         Paper(new Rect(22*u,21*u,152*u,48*u),ink,24*u);
         Text(new Rect(27*u,21*u,65*u,48*u),"展出",cream,18*u);
         for(int i=0;i<3;i++)

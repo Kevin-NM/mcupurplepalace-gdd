@@ -5,6 +5,7 @@ public sealed class GalleryFrameDisplay : MonoBehaviour
     public Renderer photoSurface;
     public Light glow;
     public TextMesh plaque;
+    internal GameObject placeholder;
     public bool HasPhoto => image;
     Texture2D image;
     MaterialPropertyBlock panel;
@@ -20,6 +21,7 @@ public sealed class GalleryFrameDisplay : MonoBehaviour
         }
         if (image && image != photo) Destroy(image);
         image = photo;
+        if (placeholder) placeholder.SetActive(false);
         panel ??= new MaterialPropertyBlock();
         panel.SetTexture("_BaseMap", image);
         panel.SetColor("_BaseColor", Color.white);
@@ -36,6 +38,7 @@ public sealed class GalleryFrameDisplay : MonoBehaviour
     {
         if (image) Destroy(image);
         image = null;
+        if (placeholder) placeholder.SetActive(true);
         panel?.Clear();
         if (photoSurface) photoSurface.SetPropertyBlock(null);
         if (plaque) plaque.text = "";

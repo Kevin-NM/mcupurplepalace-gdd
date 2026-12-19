@@ -4,17 +4,23 @@ using UnityEngine;
 /// 三層紙片疊色，碰撞只留在展品與機關根節點。
 public sealed class GalleryBuilder : MonoBehaviour
 {
-    const int Ink = 0x332149, Plum = 0x75356E, Pink = 0xED3680, Cream = 0xFFF0C9,
-        Mint = 0x49DCCF, Gold = 0xFFBC48, Lilac = 0xBA9AFB, Red = 0xF72948;
+    const int Ink = 0x263356, Plum = 0x118D9F, Pink = 0xED3680, Cream = 0xFFF0C9,
+        Mint = 0x49DCCF, Gold = 0xFFBC48, Lilac = 0xFF9557, Red = 0xF72948;
     readonly Dictionary<int, Material> palette = new();
     Mesh cube, disc, print;
     Font font;
+    Shader paperShader;
+    Material lettering;
+    Texture2D cast;
+    readonly List<Material> papers = new();
 
     public static void Build(DesignGalleryManager g) => g.gameObject.AddComponent<GalleryBuilder>().Assemble(g);
 
     void OnDestroy()
     {
+        Font.textureRebuilt -= RefreshLettering;
         foreach (var material in palette.Values) Destroy(material);
+        foreach (var paper in papers) Destroy(paper);
         if (font) Destroy(font);
     }
 
@@ -77,119 +83,140 @@ public sealed class GalleryBuilder : MonoBehaviour
         cube = Shape(PrimitiveType.Cube);
         disc = Shape(PrimitiveType.Cylinder);
         print = Shape(PrimitiveType.Quad);
+        paperShader = Resources.Load<Shader>("GalleryPaper");
+        cast = Resources.Load<Texture2D>("GalleryCast");
+        DressRoom();
         font = Font.CreateDynamicFontFromOSFont(new[]{"Microsoft JhengHei","PingFang TC","Noto Sans CJK TC"},64);
+        if (font)
+        {
+            // Default TextMesh draws over the subjects even when it is behind them.
+            lettering = Paper(null,Color.white);
+            lettering.SetFloat("_Lettering",1);
+            Font.textureRebuilt += RefreshLettering;
+            RefreshLettering(font);
+        }
         Cut(transform,Red,0,.012f,-3.8f,8.6f,.02f,.11f);
         for (int i=-4; i<=4; i++)
             Cut(transform,Cream,i,.024f,-3.8f,.045f,.012f,.22f);
 
-        g.paperMan = Exhibit("沉思的紙人","把紙人移到畫面中央",-2.6f,.85f,2.1f,.87f,1.7f);
+        g.paperMan = Exhibit("沉思的紙人","把紙人移到畫面中央",-2.6f,.85f,2.1f,1.12f,1.7f);
         g.cat = Exhibit("聚光燈下的跳躍紙貓","按下毛球彈射器，等牠跳起來再拍",-.52f,.8f,2,.98f,.9f);
         g.butterfly = Exhibit("起飛的紙蝶","紙蝶還在休息，先啟動右側電風扇",2.6f,.95f,2.2f,1.3f,.9f);
         Plinth(0,2,2.2f,.35f);
         Plinth(2.6f,2.2f,1.4f,.5f);
-        Portrait(g.paperMan.transform);
-        Kitten(g.cat.transform);
-        Wings(g.butterfly.transform);
+        Mat(-2.6f,.012f,2.1f,1.82f,1.23f,Pink);
+        Mat(-2.6f,.018f,2.1f,1.72f,1.13f,Cream);
+        Mat(-2.6f,.024f,2.1f,1.08f,.48f,0xAB736B);
+        Mat(2.6f,.507f,2.2f,.88f,.38f,0xAB736B);
+        Cast(g);
         foreach (var s in new[]{g.paperMan,g.cat,g.butterfly})
             s.boundsRenderers = s.GetComponentsInChildren<Renderer>();
 
         g.frames = new[]{Frame(-3.1f,2.4f),Frame(3.1f,2.4f),Frame(0,3.2f)};
         Machines(g);
-        // A warm paper garland above the prints, clear of the sight lines.
-        for (int i = -8; i <= 8; i++)
+        g.spotlight.pool = Mat(0,.357f,2,2.11f,.88f,Gold);
+    }
+
+    void RefreshLettering(Font rebuilt)
+    {
+        if (rebuilt == font && lettering) lettering.SetTexture("_BaseMap",font.material.mainTexture);
+    }
+
+    GameObject Mat(float x,float y,float z,float width,float depth,int color)
+    {
+        var mat = Cut(transform,color,x,y,z,width,depth,.004f,0,true);
+        mat.transform.localRotation = Quaternion.identity;
+        return mat.gameObject;
+    }
+
+    Material Paper(Texture2D art, Color tint)
+    {
+        var material = new Material(paperShader);
+        papers.Add(material);
+        material.SetColor("_BaseColor", tint);
+        if (art) material.SetTexture("_BaseMap", art);
+        return material;
+    }
+
+    Transform Sheet(Transform parent, Material material, Vector3 position, float width, float height)
+    {
+        var t = Node(parent,"Paper",position.x,position.y,position.z);
+        t.localScale = new Vector3(width,height,1);
+        t.gameObject.AddComponent<MeshFilter>().sharedMesh = print;
+        t.gameObject.AddComponent<MeshRenderer>().sharedMaterial = material;
+        return t;
+    }
+
+    void DressRoom()
+    {
+        // The old hall combines the dark tiles and wall reliefs into a single mesh.
+        var oldHall = transform.parent.Find("DesignHall");
+        if (oldHall) oldHall.GetComponent<MeshRenderer>().enabled = false;
+        var sky = Paper(Resources.Load<Texture2D>("GallerySky"),Color.white);
+        var floor = Paper(null,new Color32(255,236,191,255));
+        floor.SetFloat("_Pattern",1);
+        Sheet(transform,floor,new Vector3(0,.004f,0),10,12).localRotation = Quaternion.Euler(90,0,0);
+        Sheet(transform,Paper(null,new Color32(255,249,218,255)),new Vector3(0,3.99f,0),10,12)
+            .localRotation = Quaternion.Euler(90,0,0);
+        foreach (int sign in new[]{-1,1})
         {
-            float y = 3.55f + .13f * Mathf.Cos(i * .78f);
-            Cut(transform,Cream,i*.55f,y,5.29f,.57f,.027f,.02f,-10*Mathf.Sin(i*.78f));
-            Cut(transform,i%3 == 0 ? Mint : i%3 == 1 || i%3 == -1 ? Gold : Pink,
-                i*.55f,y-.13f,5.27f,.21f,.21f,.035f,45);
+            Sheet(transform,sky,new Vector3(0,2,sign*5.49f),9.7f,4);
+            for (int half=-1;half<=1;half+=2)
+                Sheet(transform,sky,new Vector3(sign*4.55f,2,half*2.75f),5.51f,4)
+                    .localRotation = Quaternion.Euler(0,sign*90,0);
+            Cut(transform,Plum,sign*4.54f,.09f,0,.11f,.18f,11);
+            Cut(transform,Gold,sign*4.54f,.2f,0,.12f,.04f,11);
         }
+    }
+
+    // Atlas UVs are normalized so Unity can resize the texture on import.
+    Transform Standee(Transform pivot, Texture2D atlas, Rect uv, float x, float w, float h, float y = 0)
+    {
+        var card = Node(pivot,"Cutout",x,y,0);
+        var face = Paper(atlas,Color.white);
+        face.SetTextureScale("_BaseMap",uv.size);
+        face.SetTextureOffset("_BaseMap",uv.position);
+        var edge = new Material(face);
+        papers.Add(edge);
+        edge.SetColor("_BaseColor",new Color(.45f,.32f,.24f));
+        for(int i=-1;i<=1;i++)
+            Sheet(card,i!=0 ? face : edge,new Vector3(0,0,i*.012f),w,h);
+        return card;
+    }
+
+    void Cast(DesignGalleryManager g)
+    {
+        var poses = Resources.Load<Texture2D>("GalleryPoses");
+        var motion = Resources.Load<Texture2D>("GalleryMotion");
+        var artist = g.paperMan.transform;
+        g.paperMan.SetFrames(
+            Standee(artist,cast,new Rect(.051f,.491f,.391f,.509f),0,1.3f,1.7f),
+            Standee(artist,motion,new Rect(.095f,.517f,.29f,.48f),0,1.04f,1.7f),
+            Standee(artist,poses,new Rect(.085f,.502f,.355f,.498f),0,1.22f,1.7f),
+            Standee(artist,poses,new Rect(.583f,.502f,.35f,.498f),0,1.2f,1.7f),
+            Standee(artist,motion,new Rect(.59f,.517f,.292f,.48f),0,1.03f,1.7f));
+        var cat = g.cat.transform;
+        g.cat.SetFrames(
+            Standee(cat,poses,new Rect(.08f,.027f,.36f,.46f),0,.74f,.94f),
+            Standee(cat,poses,new Rect(.536f,.04f,.414f,.442f),0,.82f,.88f,-.01f),
+            Standee(cat,motion,new Rect(.09f,.008f,.33f,.5f),0,.76f,1.14f),
+            Standee(cat,cast,new Rect(.52f,.493f,.45f,.504f),0,.84f,.92f),
+            Standee(cat,motion,new Rect(.513f,.083f,.452f,.36f),0,.97f,.78f,-.06f));
+        var b = g.butterfly;
+        b.leftWing = Node(b.transform,"Left fold",0,0,0);
+        b.rightWing = Node(b.transform,"Right fold",0,0,0);
+        Standee(b.leftWing,cast,new Rect(0,.036f,.25f,.424f),-.3025f,.605f,1);
+        Standee(b.rightWing,cast,new Rect(.25f,.036f,.244f,.424f),.295f,.59f,1);
     }
 
     void Plinth(float x,float z,float w,float h)
     {
         var t = Node(transform,"Plinth",x,0,z);
         Hitbox(t,w,h,.94f,h/2);
-        Cut(t,Plum,0,h/2,0,w-.08f,h,.91f);
+        Cut(t,Plum,0,(h-.08f)/2,0,w-.08f,h-.08f,.91f);
         Cut(t,Gold,0,h-.09f,0,w,.04f,.94f);
         Cut(t,Cream,0,h-.035f,0,w,.07f,.94f);
         for(int i=-2;i<=2;i++) Cut(t,Pink,i*w/6,.13f,-.46f,.1f,.1f,.02f,45);
-    }
-
-    void Portrait(Transform t)
-    {
-        foreach(int side in new[]{-1,1})
-        {
-            Cut(t,Ink,side*.15f,-.59f,0,.15f,.5f,.19f);
-            Cut(t,Plum,side*.18f,-.79f,-.04f,.23f,.12f,.28f);
-        }
-        Cut(t,Pink,0,-.09f,0,.54f,.69f,.24f);
-        Cut(t,Gold,0,.12f,-.13f,.32f,.32f,.04f,45);
-        var head = Node(t,"Beret",-.04f,.45f,0);
-        t.GetComponent<PhotoSubject>().head = head;
-        head.localRotation = Quaternion.Euler(0,0,9);
-        Cut(head,Ink,0,.01f,0,.6f,.58f,.22f,0,true);
-        Cut(head,Cream,.03f,-.03f,-.08f,.49f,.44f,.15f,0,true);
-        Cut(head,Plum,-.04f,.21f,-.08f,.72f,.21f,.19f,0,true);
-        Cut(head,Pink,-.1f,.31f,-.08f,.1f,.1f,.1f,45);
-        foreach(int side in new[]{-1,1}) Cut(head,Ink,.06f+side*.105f,0,-.17f,.07f,.024f,.02f,side*12);
-        foreach(int side in new[]{-1,1}) Cut(head,0xFF926E,.04f+side*.151f,-.069f,-.17f,.091f,.042f,.012f,0,true);
-        Cut(head,Plum,.061f,-.092f,-.17f,.047f,.043f,.012f,0,true);
-        Cut(t,Plum,0,-.15f,-.19f,.77f,.16f,.12f,-7);
-        Cut(t,Plum,.24f,.01f,-.21f,.16f,.4f,.13f,28);
-        Cut(t,Cream,.14f,.21f,-.23f,.15f,.16f,.12f,0,true);
-    }
-
-    void Kitten(Transform t)
-    {
-        var cat = t.GetComponent<PhotoSubject>();
-        cat.tail = Node(t,"Tail",-.25f,-.36f,.06f);
-        Cut(cat.tail,Gold,-.09f,.2f,0,.16f,.48f,.12f,24);
-        Cut(cat.tail,Cream,-.19f,.42f,0,.16f,.17f,.12f,0,true);
-        Cut(t,Gold,0,-.21f,0,.59f,.47f,.24f,0,true);
-        Cut(t,Pink,0,-.13f,-.12f,.54f,.12f,.04f,-8);
-        foreach(int side in new[]{-1,1})
-        {
-            var paw = Cut(t,Cream,side*.19f,-.36f,-.12f,.19f,.18f,.15f,0,true);
-            if (side < 0) cat.leftPaw = paw.transform;
-            else cat.rightPaw = paw.transform;
-            Cut(t,Gold,side*.24f,.26f,0,.26f,.26f,.16f,45);
-            Cut(t,Pink,side*.24f,.26f,-.09f,.14f,.14f,.03f,45);
-        }
-        Cut(t,Gold,0,.11f,-.06f,.77f,.47f,.18f,0,true);
-        for(int i=-1;i<=1;i++) Cut(t,0xDE6027,i*.084f,.289f,-.16f,.043f,.08f,.02f,i*18,true);
-        Cut(t,Mint,.03f,-.143f,-.17f,.11f,.11f,.03f,45);
-        foreach(int side in new[]{-1,1})
-        {
-            Cut(t,Ink,side*.17f,.13f,-.16f,.085f,.11f,.03f,0,true);
-            Cut(t,Cream,side*.17f-.01f,.15f,-.18f,.03f,.03f,.01f,0,true);
-            Cut(t,0xFF745C,side*.24f,.052f,-.163f,.101f,.047f,.015f,0,true);
-            Cut(t,Cream,side*.058f,.025f,-.17f,.14f,.12f,.05f,0,true);
-            for(int i=-1;i<=1;i++) Cut(t,Plum,side*.35f,.037f+i*.045f,-.16f,.2f,.013f,.02f,side*i*14);
-        }
-        Cut(t,Ink,0,.07f,-.21f,.051f,.051f,.02f,45);
-    }
-
-    void Wings(Transform t)
-    {
-        foreach(int side in new[]{-1,1})
-        {
-            var wing = Node(t,"Wing",0,0,0);
-            var butterfly = t.GetComponent<PhotoSubject>();
-            if (side < 0) butterfly.leftWing = wing;
-            else butterfly.rightWing = wing;
-            wing.localRotation = Quaternion.Euler(0,-side*18,0);
-            Cut(wing,Plum,side*.33f,.16f,0,.72f,.42f,.07f,side*31,true);
-            Cut(wing,Pink,side*.32f,.16f,-.04f,.61f,.32f,.04f,side*31,true);
-            Cut(wing,Cream,side*.43f,.23f,-.07f,.17f,.17f,.02f,45);
-            Cut(wing,Lilac,side*.24f,-.18f,.01f,.49f,.39f,.08f,-side*38,true);
-            Cut(wing,Mint,side*.26f,-.21f,-.05f,.2f,.2f,.05f,45);
-            // Matching reverse-side inlays remain visible while spinning.
-            Cut(wing,Mint,side*.32f,.16f,.04f,.61f,.32f,.04f,side*31,true);
-            Cut(wing,Cream,side*.43f,.23f,.07f,.17f,.17f,.02f,45);
-            Cut(wing,Gold,side*.26f,-.21f,.05f,.2f,.2f,.05f,45);
-            Cut(wing,Gold,side*.082f,.28f,0,.03f,.29f,.03f,-side*26);
-        }
-        Cut(t,Ink,0,0,-.02f,.13f,.61f,.17f,0,true);
     }
 
     GalleryFrameDisplay Frame(float x,float w)
@@ -197,26 +224,33 @@ public sealed class GalleryBuilder : MonoBehaviour
         var t = Node(transform,"Print",x,1.98f,5.4f);
         float h = w*9/16;
         var f = t.gameObject.AddComponent<GalleryFrameDisplay>();
-        Cut(t,Plum,0,0,.065f,w+.21f,h+.21f,.06f);
-        Cut(t,Gold,0,0,.03f,w+.14f,h+.14f,.04f);
-        // The cube's rear UVs invert a print. A front-facing quad preserves the shot.
-        f.photoSurface = Cut(t,Ink,0,0,0,w,h,1);
-        f.photoSurface.GetComponent<MeshFilter>().sharedMesh = print;
+        Cut(t,Plum,0,0,.065f,w+.23f,h+.23f,.06f);
+        Cut(t,Cream,0,0,.03f,w+.17f,h+.17f,.04f);
+        var blank = Paper(null, new Color32(255,225,155,255));
+        f.photoSurface = Sheet(t,blank,Vector3.zero,w,h).GetComponent<Renderer>();
+        f.placeholder = Node(t,"Awaiting print",0,0,-.02f).gameObject;
+        var camera = Paper(cast,Color.white);
+        camera.SetTextureScale("_BaseMap",new Vector2(.5f,.4f));
+        camera.SetTextureOffset("_BaseMap",new Vector2(.5f,.06f));
+        Sheet(f.placeholder.transform,camera,Vector3.zero,h*.52f,h*.42f);
+        foreach (int side in new[]{-1,1})
+            Cut(t,Pink,side*w*.45f,h*.5f,-.03f,.37f,.105f,.02f,-side*25);
         f.glow = Node(t,"Glow",0,0,-.48f).gameObject.AddComponent<Light>();
         f.glow.color = new Color(1,.19f,.54f);
         f.glow.range = 2;
         f.glow.intensity = 3;
         f.glow.enabled = false;
-        float y = -h/2-.29f;
-        Cut(t,Ink,0,y,0,1.51f,.3f,.07f);
+        float y = h/2+.29f;
+        Cut(t,Plum,0,y,0,1.51f,.3f,.07f);
         f.plaque = Node(t,"Caption",0,y,-.046f).gameObject.AddComponent<TextMesh>();
         f.plaque.anchor = TextAnchor.MiddleCenter;
         f.plaque.characterSize = .03f;
         f.plaque.fontSize = 64;
+        f.plaque.text = x<0 ? "01   紙蝶" : x>0 ? "02   紙貓" : "03   大合照";
         if(font)
         {
             f.plaque.font = font;
-            f.plaque.GetComponent<Renderer>().sharedMaterial = font.material;
+            f.plaque.GetComponent<Renderer>().sharedMaterial = lettering;
         }
         return f;
     }

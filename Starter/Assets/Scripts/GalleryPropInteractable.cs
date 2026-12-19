@@ -12,6 +12,7 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
     public Transform[] path;
     public Renderer indicator;
     public Light beam;
+    internal GameObject pool;
     public float windup, duration = 6f, arcHeight = 1.1f;
     public GalleryPropInteractable requires;
     public bool Unlocked { get; set; }
@@ -26,6 +27,7 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
     Quaternion rest, aligned;
     float started, length;
     bool initialized, finale, onRight;
+    float landUntil;
     static readonly Color Off = new(.23f, .17f, .26f);
     Color lastColor;
     MaterialPropertyBlock tint;
@@ -58,6 +60,8 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
         }
         subject.transform.SetLocalPositionAndRotation(home, rest);
         subject.Pose(0);
+        subject.ShowFrame(0);
+        landUntil = 0;
         subject.SetPerforming(false, kind == GalleryPropKind.YarnLauncher ? CatHint : null);
     }
 
@@ -84,6 +88,7 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
         if (mover)
             mover.localRotation = Quaternion.AngleAxis(-60 * (1 - amount), Vector3.up) * aligned;
         IsReady = amount >= 1;
+        if (pool) pool.SetActive(IsReady);
     }
 
     void Update()
@@ -101,15 +106,25 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
                 indicator.SetPropertyBlock(tint);
             }
         }
-        if (!IsActive) return;
+        if (!IsActive)
+        {
+            if (kind == GalleryPropKind.MasterConsole && PlayerContext.Zone == PalaceId.Design)
+                subject.FaceViewer(0);
+            if (landUntil > 0 && Time.time >= landUntil)
+            {
+                landUntil = 0;
+                subject.ShowFrame(0);
+            }
+            return;
+        }
         float t = Time.time - started - (finale ? 0 : windup);
         if (t < 0)
         {
             if (kind == GalleryPropKind.YarnLauncher)
             {
                 float crouch = Mathf.SmoothStep(0, 1, 1 + t / windup);
-                subject.Pose(t, 0, crouch);
-                subject.transform.localPosition = CatPosition(onRight ? 1 : 0) - Vector3.up * (.108f * crouch);
+                subject.ShowFrame(1);
+                subject.transform.localPosition = CatPosition(onRight ? 1 : 0) - Vector3.up * (.018f * crouch);
                 if (yarn) {
                     yarn.gameObject.SetActive(true);
                     yarn.localPosition = Vector3.up * (.58f + .035f * Mathf.Sin(t * 35));
@@ -129,7 +144,8 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
             else if (kind == GalleryPropKind.YarnLauncher)
             {
                 if (!finale) onRight = !onRight;
-                subject.Pose(0);
+                subject.ShowFrame(4);
+                landUntil = Time.time + .32f;
                 subject.transform.SetLocalPositionAndRotation(CatPosition(onRight ? 1 : 0), rest);
                 subject.SetPerforming(false, CatHint);
                 if (yarn) yarn.gameObject.SetActive(false);
@@ -157,22 +173,24 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
             case GalleryPropKind.YarnLauncher:
                 float phase = finale ? Mathf.PingPong(t / duration, 1) : t / length;
                 float x = onRight ? 1 - phase : phase;
-                subject.Pose(t, 4*x*(1-x));
+                float progress = finale ? Mathf.Repeat(t / duration,1) : phase;
+                subject.ShowFrame(progress < .28f ? 2 : progress < .9f ? 3 : 4);
                 subject.transform.localPosition = CatPosition(x) + Vector3.up * (4 * arcHeight * x * (1 - x));
                 subject.transform.localRotation = rest * Quaternion.AngleAxis((.5f - x) * 30, Vector3.forward);
                 if (yarn)
                 {
                     yarn.gameObject.SetActive(true);
-                    yarn.position = subject.transform.position - subject.transform.parent.forward * .4f + Vector3.up * .38f;
+                    yarn.position = subject.transform.position - subject.transform.parent.forward * .4f
+                        + Vector3.up * .57f + Vector3.right * (.27f * (onRight ? -1 : 1));
                     yarn.Rotate(0, 0, 360 * Time.deltaTime);
                 }
                 subject.SetPerforming(finale || (requires && requires.IsReady), CatHint);
                 break;
             case GalleryPropKind.MasterConsole:
-                subject.Pose(t);
                 subject.transform.localPosition = home + Vector3.up * (.22f * Mathf.Sin(t * Mathf.PI / 2) * Mathf.Sin(t * Mathf.PI / 2));
                 subject.transform.localRotation = rest * Quaternion.AngleAxis(t * 90, Vector3.up);
                 subject.SetPerforming(true);
+                subject.FaceViewer(t);
                 break;
         }
     }
