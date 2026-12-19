@@ -4,7 +4,11 @@
 
 用 Unity Hub 加入 `Starter/`，使用 Unity 6000.3.27f1 開啟，等待套件解析後載入 `Assets/Scenes/Main.unity`。
 
-按 Play 後用 WASD 移動、Shift 奔跑、滑鼠轉向。Esc 釋放游標，左鍵重新鎖定。往正前方走可測試 20° 斜坡。
+按 Play 後用 WASD 移動、Shift 奔跑、滑鼠轉向。Esc 釋放游標，左鍵重新鎖定。在室外按住 **M** 顯示校園地圖與所在方向，放開關閉。
+
+從正門沿足球場右側前進，依序到 S 資訊大樓、U 第二餐廳。繞過 Q 應兆紀念圖書館後，沿另一側到 M 設計大樓與側門。明園前和足球場北端有橫向步道。除三座宮殿外，其他建築為外景。
+
+校園動線參考[桃園行政處校園平面圖](https://taoyuan.mcu.edu.tw/feature/)與 Foxfire 的地圖資料（© [OpenStreetMap contributors](https://www.openstreetmap.org/copyright)，ODbL 1.0）。本作重新繪製路線、壓縮距離並簡化建築外觀與高度。
 
 主鏡頭的 B2 點擊系統會偵測準星前方 3.6 公尺內的物件，略過 Player 層和 Trigger。準星變黃時按左鍵可互動，重新鎖定游標的那一擊不會觸發互動。測試時需在目標或其父物件掛上實作 `IClickable` 的元件，並在目標使用非 Trigger 碰撞器。目前大樓外牆沒有點擊功能，準星會保持白色。
 

@@ -91,6 +91,14 @@ public sealed class CampusPassport : MonoBehaviour
         float cx = Screen.width / scale / 2, cy = Screen.height / scale / 2;
         if (PlayerContext.Zone == PalaceId.None)
         {
+            if (PlayerContext.Root && UnityEngine.InputSystem.Keyboard.current?.mKey.isPressed == true)
+            {
+                CampusMap(cx,cy);
+                GUI.matrix = saved;
+                return;
+            }
+            Pill(new Rect(20,96,164,34),Ink);
+            Caption(new Rect(20,96,164,34),"按住 M　校園地圖",16,Cream);
             float age = Time.time - stampTime;
             Pill(new Rect(20,20,300,70), Ink);
             Caption(new Rect(28,20,100,70), $"淨化 {count}/3", 19, Cream);
@@ -127,6 +135,52 @@ public sealed class CampusPassport : MonoBehaviour
             Caption(prompt, "左鍵 / E　"+action, 19, Cream);
         }
         GUI.matrix = saved;
+    }
+
+    void CampusMap(float cx,float cy)
+    {
+        Vector2 Map(float x,float z) => new(cx+(x+7)*8,cy+(24-z)*8);
+        var paper=new Rect(cx-258,cy-341,516,682);
+        GUI.DrawTexture(paper,Texture2D.whiteTexture,ScaleMode.StretchToFill,true,0,Ink,0,24);
+        Caption(new Rect(cx-230,cy-333,460,40),"銘傳大學　桃園校區",24,Cream);
+        var road=CampusArchitecture.Road;
+        for(int i=1;i<road.Length;i++)
+        {
+            Vector2 a=road[i-1],b=road[i];
+            int steps=Mathf.CeilToInt(Vector2.Distance(a,b)*2);
+            for(int j=0;j<=steps;j++)
+            {
+                var v=Vector2.Lerp(a,b,(float)j/steps);
+                var p=Map(v.x,v.y);
+                Pill(new Rect(p.x-6,p.y-6,12,12),Cream);
+            }
+        }
+        void Tag(float x,float z,string name,int palace=-1)
+        {
+            var p=Map(x,z);
+            var rect=new Rect(p.x-53,p.y-15,106,30);
+            bool clean=palace>=0 && collected[palace];
+            Pill(rect,clean?Mint:palace<0?new Color(.26f,.31f,.4f):new Color(.56f,.28f,.68f));
+            Caption(rect,name,16,clean?Ink:Cream);
+        }
+        Tag(-7,57,"P 觀光語文");
+        Tag(-24,44,"M 設計",1);
+        Tag(13,32,"S 資訊",0);
+        Tag(9,45,"U 第二餐廳",2);
+        Tag(-7.5f,45,"Q 圖書館");
+        Tag(-7.5f,40,"明園");
+        Tag(-6,31,"R 體育館");
+        Tag(-8,14,"足球場");
+        Tag(-17,-1,"側門");
+        Tag(0,-1,"正門");
+        var pos=PlayerContext.Root.position;
+        var dot=Map(pos.x,pos.z);
+        var facing=PlayerContext.Root.forward;
+        Pill(new Rect(dot.x-10,dot.y-10,20,20),Ink);
+        Pill(new Rect(dot.x-7,dot.y-7,14,14),Mint);
+        Pill(new Rect(dot.x+facing.x*13-3,dot.y-facing.z*13-3,6,6),Mint);
+        Caption(new Rect(cx-246,cy+276,492,32),"薄荷綠圓點是你的位置　·　放開 M 返回",17,Mint);
+        Caption(new Rect(cx-246,cy+307,492,25),"© OpenStreetMap contributors · ODbL 1.0",14,Cream);
     }
 
     void Finale(float cx, float t)

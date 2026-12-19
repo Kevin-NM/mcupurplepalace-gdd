@@ -92,11 +92,11 @@ public class WeatherDemo : MonoBehaviour
         sign.transform.position = new Vector3(1.85f, 1.1f, .35f);
         sign.transform.localScale = Vector3.one * .00087f;
         sign.GetComponentInChildren<TMP_Text>().fontSizeMax = 122;
-        sign.GetComponentInChildren<TMP_Text>().text = "M 設計大樓　↑";
+        sign.GetComponentInChildren<TMP_Text>().text = "S 資訊 · U 二餐 ↑";
         sign.AddComponent<BoxCollider>().size = new Vector3(1680, 220, 60);
         var hint = sign.AddComponent<CampusBubbleInteractable>();
         hint.height = .42f;
-        hint.message = "沿圓環直走到設計大樓，左邊是資訊，右邊是餐廳。";
+        hint.message = "正門沿右路先到資訊大樓，再到二餐。繞過圖書館，往側門方向就是設計大樓。";
         var poster = Instantiate(sign, transform);
         poster.name = "Campus Poster";
         poster.transform.position = new Vector3(-1.55f, 1.75f, 2.6f);

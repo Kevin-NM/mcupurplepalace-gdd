@@ -25,7 +25,7 @@ public sealed class PaperBloom : MonoBehaviour
         if (!clean)
         {
             float phase = Time.time * 1.6f + (int)building.palace;
-            flecks.position = origin + new Vector3(.08f * Mathf.Cos(phase), .18f * Mathf.Sin(phase), 0);
+            flecks.position = origin + building.transform.rotation * new Vector3(.08f * Mathf.Cos(phase), .18f * Mathf.Sin(phase), 0);
             if (progress == 0) return;
             left.gameObject.SetActive(false);
             right.gameObject.SetActive(false);
@@ -42,7 +42,8 @@ public sealed class PaperBloom : MonoBehaviour
         progress = Mathf.Min(1, progress + Time.deltaTime * 1.5f);
         float scale = Mathf.SmoothStep(0, 1, progress);
         left.localScale = right.localScale = Vector3.one * scale;
-        left.localRotation = Quaternion.Euler(0, 0, (1 - scale) * 45);
-        right.localRotation = Quaternion.Inverse(left.localRotation);
+        var tilt = Quaternion.Euler(0, 0, (1 - scale) * 45);
+        left.rotation = building.transform.rotation * tilt;
+        right.rotation = building.transform.rotation * Quaternion.Inverse(tilt);
     }
 }
