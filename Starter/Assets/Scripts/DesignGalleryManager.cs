@@ -18,6 +18,7 @@ public sealed class DesignGalleryManager : MonoBehaviour
     GalleryPropInteractable[] props;
     PhotoSubject[][] targets;
     ClickSelector selector;
+    GallerySounds sounds;
     bool inside;
     float completedAt;
     Color initialFog;
@@ -26,6 +27,7 @@ public sealed class DesignGalleryManager : MonoBehaviour
     void Start()
     {
         GalleryBuilder.Build(this);
+        sounds = new GallerySounds(gameObject);
         paperMan.idleHint = null;
         props = new[] { fan, spotlight, yarnLauncher, console };
         targets = new[] { new[] { paperMan }, new[] { butterfly }, new[] { cat },
@@ -45,6 +47,7 @@ public sealed class DesignGalleryManager : MonoBehaviour
 
     void OnDestroy()
     {
+        sounds?.Dispose();
         PlayerContext.ZoneChanged -= ChangeZone;
         GameEvents.CoreDestroyed -= OnCompleted;
         if (photo)
@@ -67,6 +70,7 @@ public sealed class DesignGalleryManager : MonoBehaviour
     {
         if (inside == (zone == PalaceId.Design)) return;
         inside = zone == PalaceId.Design;
+        if (!inside) sounds.Stop();
         if (inside) disabledInside = Array.FindAll(FindObjectsByType<BoxDisguise>(FindObjectsSortMode.None), box => box.enabled);
         foreach (var item in disabledInside)
             if (item) item.enabled = !inside;
@@ -84,6 +88,7 @@ public sealed class DesignGalleryManager : MonoBehaviour
 
     void Activate(GalleryPropInteractable prop)
     {
+        sounds.Activate();
         if (prop == console)
             foreach (var actor in props) actor.Play(finaleSeconds, true);
         else prop.Play(prop.duration, false);
@@ -92,12 +97,16 @@ public sealed class DesignGalleryManager : MonoBehaviour
     void Judge(PhotoShot shot)
     {
         if (!inside || Stage == GalleryStage.Completed) return;
+        bool passed = Stage == GalleryStage.Tutorial ? shot.Score.Base >= tutorialPass :
+            shot.Score.Base >= stagePass && shot.Score.Moment != 0;
+        photo.Passed = passed;
+        sounds.Shot(passed, passed && Stage == GalleryStage.Finale);
+        if (!passed) return;
         if (Stage == GalleryStage.Tutorial)
         {
-            if (shot.Score.Base >= tutorialPass) Advance(GalleryStage.Butterfly);
+            Advance(GalleryStage.Butterfly);
             return;
         }
-        if (shot.Score.Base < stagePass || shot.Score.Moment == 0) return;
         photo.KeepPhoto();
         frames[(int)Stage - 1].Show(shot.Image, shot.Caption);
         if (Stage == GalleryStage.Finale) GameEvents.RaiseCoreDestroyed(PalaceId.Design);
@@ -107,6 +116,8 @@ public sealed class DesignGalleryManager : MonoBehaviour
     void Advance(GalleryStage next)
     {
         Stage = next;
+        photo.Prints = Mathf.Clamp((int)next - 1, 0, 3);
+        photo.Remaining = 0;
         ResetStage();
         StageChanged?.Invoke(next);
     }
@@ -135,6 +146,9 @@ public sealed class DesignGalleryManager : MonoBehaviour
             RenderSettings.fogEndDistance = Mathf.Lerp(initialDistance, 100, t);
             return;
         }
+        var active = Stage == GalleryStage.Finale ? console : Stage == GalleryStage.Cat ? yarnLauncher : fan;
+        photo.Remaining = active.Remaining;
+        photo.Window = active.duration;
         photo.Prompt = selector.Hovered switch
         {
             GalleryPropInteractable prop when prop.CanClick => "E  /  左鍵   " + prop.prompt,

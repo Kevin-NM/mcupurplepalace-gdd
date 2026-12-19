@@ -95,6 +95,14 @@ public sealed class GalleryBuilder : MonoBehaviour
 
         g.frames = new[]{Frame(-3.1f,2.4f),Frame(3.1f,2.4f),Frame(0,3.2f)};
         Machines(g);
+        // A warm paper garland above the prints, clear of the sight lines.
+        for (int i = -8; i <= 8; i++)
+        {
+            float y = 3.55f + .13f * Mathf.Cos(i * .78f);
+            Cut(transform,Cream,i*.55f,y,5.29f,.57f,.027f,.02f,-10*Mathf.Sin(i*.78f));
+            Cut(transform,i%3 == 0 ? Mint : i%3 == 1 || i%3 == -1 ? Gold : Pink,
+                i*.55f,y-.13f,5.27f,.21f,.21f,.035f,45);
+        }
     }
 
     void Plinth(float x,float z,float w,float h)
@@ -117,12 +125,15 @@ public sealed class GalleryBuilder : MonoBehaviour
         Cut(t,Pink,0,-.09f,0,.54f,.69f,.24f);
         Cut(t,Gold,0,.12f,-.13f,.32f,.32f,.04f,45);
         var head = Node(t,"Beret",-.04f,.45f,0);
+        t.GetComponent<PhotoSubject>().head = head;
         head.localRotation = Quaternion.Euler(0,0,9);
         Cut(head,Ink,0,.01f,0,.6f,.58f,.22f,0,true);
         Cut(head,Cream,.03f,-.03f,-.08f,.49f,.44f,.15f,0,true);
         Cut(head,Plum,-.04f,.21f,-.08f,.72f,.21f,.19f,0,true);
         Cut(head,Pink,-.1f,.31f,-.08f,.1f,.1f,.1f,45);
         foreach(int side in new[]{-1,1}) Cut(head,Ink,.06f+side*.105f,0,-.17f,.07f,.024f,.02f,side*12);
+        foreach(int side in new[]{-1,1}) Cut(head,0xFF926E,.04f+side*.151f,-.069f,-.17f,.091f,.042f,.012f,0,true);
+        Cut(head,Plum,.061f,-.092f,-.17f,.047f,.043f,.012f,0,true);
         Cut(t,Plum,0,-.15f,-.19f,.77f,.16f,.12f,-7);
         Cut(t,Plum,.24f,.01f,-.21f,.16f,.4f,.13f,28);
         Cut(t,Cream,.14f,.21f,-.23f,.15f,.16f,.12f,0,true);
@@ -130,21 +141,28 @@ public sealed class GalleryBuilder : MonoBehaviour
 
     void Kitten(Transform t)
     {
-        Cut(t,Gold,-.34f,-.16f,.06f,.16f,.48f,.12f,24);
-        Cut(t,Cream,-.44f,.06f,.06f,.16f,.17f,.12f,0,true);
+        var cat = t.GetComponent<PhotoSubject>();
+        cat.tail = Node(t,"Tail",-.25f,-.36f,.06f);
+        Cut(cat.tail,Gold,-.09f,.2f,0,.16f,.48f,.12f,24);
+        Cut(cat.tail,Cream,-.19f,.42f,0,.16f,.17f,.12f,0,true);
         Cut(t,Gold,0,-.21f,0,.59f,.47f,.24f,0,true);
         Cut(t,Pink,0,-.13f,-.12f,.54f,.12f,.04f,-8);
         foreach(int side in new[]{-1,1})
         {
-            Cut(t,Cream,side*.19f,-.36f,-.12f,.19f,.18f,.15f,0,true);
+            var paw = Cut(t,Cream,side*.19f,-.36f,-.12f,.19f,.18f,.15f,0,true);
+            if (side < 0) cat.leftPaw = paw.transform;
+            else cat.rightPaw = paw.transform;
             Cut(t,Gold,side*.24f,.26f,0,.26f,.26f,.16f,45);
             Cut(t,Pink,side*.24f,.26f,-.09f,.14f,.14f,.03f,45);
         }
         Cut(t,Gold,0,.11f,-.06f,.77f,.47f,.18f,0,true);
+        for(int i=-1;i<=1;i++) Cut(t,0xDE6027,i*.084f,.289f,-.16f,.043f,.08f,.02f,i*18,true);
+        Cut(t,Mint,.03f,-.143f,-.17f,.11f,.11f,.03f,45);
         foreach(int side in new[]{-1,1})
         {
             Cut(t,Ink,side*.17f,.13f,-.16f,.085f,.11f,.03f,0,true);
             Cut(t,Cream,side*.17f-.01f,.15f,-.18f,.03f,.03f,.01f,0,true);
+            Cut(t,0xFF745C,side*.24f,.052f,-.163f,.101f,.047f,.015f,0,true);
             Cut(t,Cream,side*.058f,.025f,-.17f,.14f,.12f,.05f,0,true);
             for(int i=-1;i<=1;i++) Cut(t,Plum,side*.35f,.037f+i*.045f,-.16f,.2f,.013f,.02f,side*i*14);
         }
@@ -156,12 +174,19 @@ public sealed class GalleryBuilder : MonoBehaviour
         foreach(int side in new[]{-1,1})
         {
             var wing = Node(t,"Wing",0,0,0);
+            var butterfly = t.GetComponent<PhotoSubject>();
+            if (side < 0) butterfly.leftWing = wing;
+            else butterfly.rightWing = wing;
             wing.localRotation = Quaternion.Euler(0,-side*18,0);
             Cut(wing,Plum,side*.33f,.16f,0,.72f,.42f,.07f,side*31,true);
             Cut(wing,Pink,side*.32f,.16f,-.04f,.61f,.32f,.04f,side*31,true);
             Cut(wing,Cream,side*.43f,.23f,-.07f,.17f,.17f,.02f,45);
             Cut(wing,Lilac,side*.24f,-.18f,.01f,.49f,.39f,.08f,-side*38,true);
             Cut(wing,Mint,side*.26f,-.21f,-.05f,.2f,.2f,.05f,45);
+            // Matching reverse-side inlays remain visible while spinning.
+            Cut(wing,Mint,side*.32f,.16f,.04f,.61f,.32f,.04f,side*31,true);
+            Cut(wing,Cream,side*.43f,.23f,.07f,.17f,.17f,.02f,45);
+            Cut(wing,Gold,side*.26f,-.21f,.05f,.2f,.2f,.05f,45);
             Cut(wing,Gold,side*.082f,.28f,0,.03f,.29f,.03f,-side*26);
         }
         Cut(t,Ink,0,0,-.02f,.13f,.61f,.17f,0,true);

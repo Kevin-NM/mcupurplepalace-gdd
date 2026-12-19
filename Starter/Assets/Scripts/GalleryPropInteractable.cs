@@ -17,6 +17,7 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
     public bool Unlocked { get; set; }
     public bool IsActive { get; private set; }
     public bool IsReady { get; private set; }
+    public float Remaining => IsActive ? Mathf.Max(0, length + (finale ? 0 : windup) - (Time.time - started)) : 0;
     public bool CanClick => isActiveAndEnabled && Unlocked && !IsActive && !IsReady &&
                             PlayerContext.Zone == PalaceId.Design;
     public event Action<GalleryPropInteractable> Activated;
@@ -56,6 +57,7 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
             return;
         }
         subject.transform.SetLocalPositionAndRotation(home, rest);
+        subject.Pose(0);
         subject.SetPerforming(false, kind == GalleryPropKind.YarnLauncher ? CatHint : null);
     }
 
@@ -101,7 +103,20 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
         }
         if (!IsActive) return;
         float t = Time.time - started - (finale ? 0 : windup);
-        if (t < 0) return;
+        if (t < 0)
+        {
+            if (kind == GalleryPropKind.YarnLauncher)
+            {
+                float crouch = Mathf.SmoothStep(0, 1, 1 + t / windup);
+                subject.Pose(t, 0, crouch);
+                subject.transform.localPosition = CatPosition(onRight ? 1 : 0) - Vector3.up * (.108f * crouch);
+                if (yarn) {
+                    yarn.gameObject.SetActive(true);
+                    yarn.localPosition = Vector3.up * (.58f + .035f * Mathf.Sin(t * 35));
+                }
+            }
+            return;
+        }
         if (t >= length)
         {
             IsActive = false;
@@ -114,6 +129,7 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
             else if (kind == GalleryPropKind.YarnLauncher)
             {
                 if (!finale) onRight = !onRight;
+                subject.Pose(0);
                 subject.transform.SetLocalPositionAndRotation(CatPosition(onRight ? 1 : 0), rest);
                 subject.SetPerforming(false, CatHint);
                 if (yarn) yarn.gameObject.SetActive(false);
@@ -125,6 +141,7 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
         switch (kind)
         {
             case GalleryPropKind.Fan:
+                subject.Pose(t);
                 if (mover) mover.localRotation = aligned * Quaternion.AngleAxis(720 * t, Vector3.forward);
                 float lift = Mathf.SmoothStep(0, 1, Mathf.Min(t, length - t) * 2);
                 Vector3 orbit = new(.46f * Mathf.Sin(t * 3), .95f + .14f * Mathf.Sin(t * 5), .25f * Mathf.Cos(t * 3));
@@ -140,6 +157,7 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
             case GalleryPropKind.YarnLauncher:
                 float phase = finale ? Mathf.PingPong(t / duration, 1) : t / length;
                 float x = onRight ? 1 - phase : phase;
+                subject.Pose(t, 4*x*(1-x));
                 subject.transform.localPosition = CatPosition(x) + Vector3.up * (4 * arcHeight * x * (1 - x));
                 subject.transform.localRotation = rest * Quaternion.AngleAxis((.5f - x) * 30, Vector3.forward);
                 if (yarn)
@@ -151,6 +169,7 @@ public sealed class GalleryPropInteractable : MonoBehaviour, IClickable
                 subject.SetPerforming(finale || (requires && requires.IsReady), CatHint);
                 break;
             case GalleryPropKind.MasterConsole:
+                subject.Pose(t);
                 subject.transform.localPosition = home + Vector3.up * (.22f * Mathf.Sin(t * Mathf.PI / 2) * Mathf.Sin(t * Mathf.PI / 2));
                 subject.transform.localRotation = rest * Quaternion.AngleAxis(t * 90, Vector3.up);
                 subject.SetPerforming(true);
