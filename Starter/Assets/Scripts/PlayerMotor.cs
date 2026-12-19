@@ -120,7 +120,11 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
         SetCursor(false);
     }
 
-    private void Start() => SetCursor(true);
+    private void Start()
+    {
+        SetCursor(true);
+        gameObject.AddComponent<DisplaySettingsMenu>();
+    }
 
     private static void SetCursor(bool locked)
     {
