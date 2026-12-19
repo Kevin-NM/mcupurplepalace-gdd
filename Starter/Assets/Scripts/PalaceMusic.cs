@@ -7,7 +7,13 @@ using UnityEngine.Networking;
 /// 僅從本機目錄載入，原聲帶不經 Unity 匯入或打包。
 public sealed class PalaceMusic : MonoBehaviour
 {
-    const float Volume = .28f;
+    // Local mixes measured at -15.1 / -17.6 / -13.8 LUFS. Aim for about -29 LUFS.
+    static float TrackGain(string track) => track switch
+    {
+        "Info" => .27f,
+        "Lobby" => .20f,
+        _ => .174f
+    };
     const float FadeSeconds = .38f;
     AudioSource source;
     string directory;
@@ -82,14 +88,15 @@ public sealed class PalaceMusic : MonoBehaviour
         source.volume = 0;
         source.Play();
         Debug.Log($"[PalaceMusic] {track} ({clip.length:F1}s)");
-        yield return Fade(Volume);
+        yield return Fade(TrackGain(track));
     }
 
     IEnumerator Fade(float target)
     {
+        float rate = Mathf.Abs(source.volume - target) / FadeSeconds;
         while (source.volume != target)
         {
-            source.volume = Mathf.MoveTowards(source.volume, target, Volume * Time.unscaledDeltaTime / FadeSeconds);
+            source.volume = Mathf.MoveTowards(source.volume, target, rate * Time.unscaledDeltaTime);
             yield return null;
         }
     }

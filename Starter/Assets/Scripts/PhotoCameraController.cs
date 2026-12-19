@@ -25,6 +25,7 @@ public sealed class PhotoCameraController : MonoBehaviour
     public LayerMask blockers = ~0;
     public float maxFov = 60f, minFov = 25f, fovPerNotch = 3f, shutterCooldown = .6f;
     public bool IsRaised { get; private set; }
+    float zoomTarget;
     public Func<PhotoSubject[]> Subjects;
     public Func<string> Caption;
     public Func<bool> WeatherKnown;
@@ -105,7 +106,7 @@ public sealed class PhotoCameraController : MonoBehaviour
         {
             IsRaised = true;
             originalFov = view.fieldOfView;
-            view.fieldOfView = maxFov;
+            zoomTarget = view.fieldOfView = maxFov;
             if (motor) sensitivity = motor.mouseSensitivity;
             restoreClicks = worldClicks && worldClicks.enabled;
             if (worldClicks) worldClicks.enabled = false;
@@ -113,7 +114,9 @@ public sealed class PhotoCameraController : MonoBehaviour
         }
         float wheel = mouse.scroll.ReadValue().y;
         float steps = Mathf.Abs(wheel) >= 120 ? wheel / 120 : Math.Sign(wheel);
-        view.fieldOfView = Mathf.Clamp(view.fieldOfView - steps * fovPerNotch, minFov, maxFov);
+        zoomTarget = Mathf.Clamp(zoomTarget - steps * fovPerNotch, minFov, maxFov);
+        view.fieldOfView = Mathf.MoveTowards(view.fieldOfView, zoomTarget,
+            Mathf.Max(fovPerNotch, 1f) * Time.deltaTime / .075f);
         if (motor) motor.mouseSensitivity = sensitivity * view.fieldOfView / maxFov;
     }
 

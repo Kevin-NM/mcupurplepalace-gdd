@@ -18,6 +18,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
     private CharacterController controller;
     private float pitch;
     private float verticalSpeed;
+    private float stride;
     private bool skipLook = true;
 
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
@@ -111,6 +112,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
         ClearTap();
 #endif
         IsMoving = IsRunning = false;
+        stride = 0f;
         verticalSpeed = 0f;
         if (!ReferenceEquals(PlayerContext.Motion, this)) return;
         PlayerContext.Motion = null;
@@ -128,8 +130,10 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
 
     private void Update()
     {
+        IsRunning = IsMoving = false;
         if (PlayerContext.PanelOpen)
         {
+            stride = 0f;
             skipLook = true;
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
             ClearTap();
@@ -138,14 +142,15 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
         }
         var keyboard = Keyboard.current;
         var mouse = Mouse.current;
-        IsRunning = IsMoving = false;
         if (keyboard != null && keyboard.escapeKey.wasPressedThisFrame)
         {
+            stride = 0f;
             SetCursor(false);
             return;
         }
         if (Cursor.lockState != CursorLockMode.Locked)
         {
+            stride = 0f;
             skipLook = true;
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
             ClearTap();
@@ -182,7 +187,9 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
         ApplyTextTap(keyboard, ref input);
 #endif
-        float speed = (IsRunning ? runSpeed : walkSpeed) * SpeedMultiplier;
+        // Immediate walking and braking, with a short blend when Shift changes.
+        stride = IsMoving && AllowRun ? Mathf.MoveTowards(stride, IsRunning ? 1f : 0f, Time.deltaTime / .12f) : 0f;
+        float speed = Mathf.Lerp(walkSpeed, runSpeed, stride) * SpeedMultiplier;
         Vector3 velocity = transform.TransformDirection(Vector3.ClampMagnitude(input, 1f)) * speed;
         if (controller.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
         verticalSpeed += gravity * Time.deltaTime;

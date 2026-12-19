@@ -6,14 +6,14 @@ internal sealed class GallerySounds : System.IDisposable
     const int Rate = 24000;
     readonly AudioSource source;
     readonly AudioClip shutter, start, print, win, tick;
-    double nextShutter;
+    double nextShutter, nextActivation;
 
     public GallerySounds(GameObject host)
     {
         source = host.AddComponent<AudioSource>();
         source.playOnAwake = false;
         source.spatialBlend = 0;
-        source.volume = .38f;
+        source.volume = .26f;
         shutter = Make("Double shutter", .18f, true, 1350, 860);
         start = Make("Wind up", .34f, false, 440, 660);
         tick = Make("Score", .25f, false, 523, 659);
@@ -43,14 +43,23 @@ internal sealed class GallerySounds : System.IDisposable
         return clip;
     }
 
-    public void Activate() => source.PlayOneShot(start);
+    public void Activate()
+    {
+        double now = AudioSettings.dspTime;
+        if (now < nextActivation) return;
+        nextActivation = now + .18;
+        source.PlayOneShot(start);
+    }
     public void Shot(bool success, bool finale)
     {
         // Prevent overlapping clicks if captures are triggered outside the input loop.
         double now = AudioSettings.dspTime;
-        if (now < nextShutter && !success) return;
-        nextShutter = now + .18;
-        source.PlayOneShot(shutter);
+        if (now >= nextShutter)
+        {
+            nextShutter = now + .18;
+            source.PlayOneShot(shutter, .72f);
+        }
+        else if (!success) return;
         source.clip = finale ? win : success ? print : tick;
         source.PlayDelayed(.16f);
     }

@@ -15,8 +15,8 @@ public sealed class DiningMusic : System.IDisposable
         fx = host.AddComponent<AudioSource>();
         band.playOnAwake = fx.playOnAwake = false;
         band.loop = true;
-        band.volume = .46f;
-        fx.volume = .74f;
+        band.volume = .41f;
+        fx.volume = .40f;
         var score = new Score();
         band.clip = loop = score.LunchBell();
         pick = score.Chime("Pick", 1100, 79, 86);
@@ -44,9 +44,23 @@ public sealed class DiningMusic : System.IDisposable
         if (fx) fx.Stop();
     }
 
-    public void Select() => fx.PlayOneShot(pick, .7f);
-    public void Serve() => fx.PlayOneShot(served);
-    public void Fail() => fx.PlayOneShot(mistake);
+    double nextPick;
+    public void Select()
+    {
+        double now = AudioSettings.dspTime;
+        if (now < nextPick) return;
+        nextPick = now + .12;
+        fx.PlayOneShot(pick, .65f);
+    }
+
+    public void Serve() => Feedback(served);
+    public void Fail() => Feedback(mistake);
+
+    void Feedback(AudioClip clip)
+    {
+        fx.Stop();
+        fx.PlayOneShot(clip);
+    }
     public void Win() => Finish(victory);
     public void Lose() => Finish(closing);
 
@@ -54,8 +68,7 @@ public sealed class DiningMusic : System.IDisposable
     {
         paused = false;
         band.Stop();
-        fx.Stop();
-        fx.PlayOneShot(clip);
+        Feedback(clip);
     }
 
     public void Dispose()
