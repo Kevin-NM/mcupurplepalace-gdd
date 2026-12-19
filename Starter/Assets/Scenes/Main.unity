@@ -4607,7 +4607,7 @@ MonoBehaviour:
   mode: 0
   palaceSpawn: {fileID: 1314594592}
   outdoorReturn: {fileID: 87937537}
-  returnDelay: 1
+  returnDelay: 3
   purifyDelay: 0.6
   caughtFlash: {fileID: 0}
 --- !u!65 &594304161
@@ -6775,7 +6775,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!4 &870421263
 Transform:
   m_ObjectHideFlags: 0
@@ -7003,7 +7003,7 @@ BoxCollider:
   m_LayerOverridePriority: 0
   m_IsTrigger: 1
   m_ProvidesContacts: 0
-  m_Enabled: 1
+  m_Enabled: 0
   serializedVersion: 3
   m_Size: {x: 1.9, y: 2.4, z: 1}
   m_Center: {x: 0, y: 1.2, z: 0}
@@ -7165,14 +7165,14 @@ MonoBehaviour:
   palace: 2
   displayName: "\u8A2D\u8A08\u5927\u6A13"
   infectedMaterial: {fileID: 2100000, guid: 5b9c5a730458ebe4f97ac4a3150fd5c8, type: 2}
-  cleanMaterial: {fileID: 0}
+  cleanMaterial: {fileID: 2100000, guid: d3f1c5d86f6f4b809b0950fec5ecf2d0, type: 2}
   targets: []
   infectionLight: {fileID: 1289347440}
   infectionFx: {fileID: 660743242}
   purifyDuration: 2
   winBanner: {fileID: 0}
   infectedColor: {r: 0.75, g: 0.35, b: 1, a: 1}
-  cleanColor: {r: 0.3, g: 1, b: 0.45, a: 1}
+  cleanColor: {r: 1, g: 0.2, b: 0.65, a: 1}
 --- !u!114 &986046548
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -9893,7 +9893,7 @@ Transform:
   m_GameObject: {fileID: 1314594591}
   serializedVersion: 2
   m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
-  m_LocalPosition: {x: 0, y: 0.05, z: -2}
+  m_LocalPosition: {x: 0, y: 0.05, z: -3.8}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
@@ -11531,6 +11531,7 @@ Transform:
   - {fileID: 870421263}
   - {fileID: 572501478}
   - {fileID: 1012561023}
+  - {fileID: 6300100002}
   m_Father: {fileID: 0}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &1565869353
@@ -15448,6 +15449,53 @@ Transform:
   m_CorrespondingSourceObject: {fileID: 7537633978303691880, guid: 9c86e57187f963a46a7fcc4d1d32bd05, type: 3}
   m_PrefabInstance: {fileID: 2141922900}
   m_PrefabAsset: {fileID: 0}
+--- !u!1 &6300100001
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 6300100002}
+  - component: {fileID: 6300100003}
+  m_Layer: 0
+  m_Name: PhotoGallery
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &6300100002
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6300100001}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 0, y: 0, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 1552241835}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
+--- !u!114 &6300100003
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 6300100001}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 63fa20a9424446d79f973276f6d00f1e, type: 3}
+  m_Name:
+  m_EditorClassIdentifier: Assembly-CSharp::DesignGalleryManager
+  tutorialPass: 450
+  stagePass: 700
+  finaleSeconds: 12
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0

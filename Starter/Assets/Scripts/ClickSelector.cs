@@ -41,7 +41,8 @@ public class ClickSelector : MonoBehaviour
 
         var mouse = Mouse.current;
         SelectTarget(hit.collider.transform, hit.point,
-            mouse != null && mouse.leftButton.wasPressedThisFrame);
+            (mouse != null && mouse.leftButton.wasPressedThisFrame) ||
+            (Keyboard.current != null && Keyboard.current.eKey.wasPressedThisFrame));
     }
 
     private void SelectTarget(Transform node, Vector3 point, bool clicked)
