@@ -2,6 +2,14 @@
 
 以銘傳桃園校區為藍本、由天氣改變潛行規則的 Unity 課堂作品。設計與實作規格見 [GDD](GDD.md)。
 
+## Windows 最新版
+
+在專案根目錄雙擊 `Release/PurplePalace.exe`。請保留旁邊的 `PurplePalace_Data/`、UnityPlayer.dll 和其他執行檔相依項目。本機音樂沿用根目錄的 `LocalMusic/`。
+
+更新版本時先關閉遊戲，在 Unity 選 **Purple Palace → Build Windows Release**。建置成功後，同一路徑就是新版本。原始碼變更後需重新建置，Release 目錄不納入 Git。自動建置可用 Unity 參數 `-batchmode -quit -projectPath "<專案根目錄>/Starter" -executeMethod PurplePalaceBuild.WindowsRelease`。
+
+## Unity 開發與操作
+
 用 Unity Hub 加入 `Starter/`，使用 Unity 6000.3.27f1 開啟，等待套件解析後載入 `Assets/Scenes/Main.unity`。
 
 按 Play 後用 WASD 移動、Shift 奔跑、滑鼠轉向。Esc 釋放游標，左鍵重新鎖定。在室外按住 **M** 顯示校園地圖與所在方向，放開關閉。
