@@ -3,6 +3,7 @@ using System.Collections;
 using TMPro;
 using UnityEngine;
 using MingChuan.Level04_Soccer;
+using MingChuan.Level05_Gym;
 using MingChuan.Level14_Garden;
 using MingChuan.Level17_FinalBoss;
 
@@ -45,7 +46,7 @@ namespace MingChuan.CampusCore
             new(ZoneId.Design,"M 設計大樓",0,-24,44,true),
             new(ZoneId.Dining,"U 第二餐廳",2,9,45,true),
             new(ZoneId.Soccer,"中央足球場",1,-8,14,true),
-            new(ZoneId.Gym,"R 體育館",1,-6.5f,31),
+            new(ZoneId.Gym,"R 體育館",1,-6.5f,31,true),
             new(ZoneId.Library,"Q 應兆紀念圖書館",0,-7.5f,45),
             new(ZoneId.Tourism,"P 觀光語文大樓",0,-5,57),
             new(ZoneId.Technology,"AA 科技大樓",0,8,24),
@@ -196,6 +197,7 @@ namespace MingChuan.CampusCore
             switch(z.id)
             {
                 case ZoneId.Soccer: session.AddComponent<CurveBallGame>().Begin(Finish); break;
+                case ZoneId.Gym: session.AddComponent<GymPalaceManager>().Begin(Finish); break;
                 case ZoneId.Garden: session.AddComponent<SeasonGardenGame>().Begin(Finish); break;
                 case ZoneId.Gate: session.AddComponent<FogBossGame>().Begin(Finish); break;
                 default: Finish(false); break;
