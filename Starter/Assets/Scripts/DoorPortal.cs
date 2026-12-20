@@ -19,7 +19,7 @@ public class DoorPortal : MonoBehaviour, IClickable
     public GameObject caughtFlash;
 
     public bool IsCompleted { get; private set; }
-    public bool CanClick => isActiveAndEnabled && (mode == PortalMode.Exit || !IsCompleted);
+    public bool CanClick => isActiveAndEnabled && (mode == PortalMode.Exit || !pendingPurification && !PurificationDirector.Playing);
 
     private static readonly Dictionary<PalaceId, DoorPortal> entrances = new();
     private static float nextTeleport;
@@ -83,7 +83,16 @@ public class DoorPortal : MonoBehaviour, IClickable
     public void EnterPalace()
     {
         if (mode == PortalMode.Entrance && CanClick && !returning)
+        {
+            if (IsCompleted && Time.time >= nextTeleport)
+            {
+                if (palace == PalaceId.Info) FindFirstObjectByType<InfoPalaceManager>()?.Replay();
+                if (palace == PalaceId.Design) FindFirstObjectByType<DesignGalleryManager>()?.Replay();
+                if (palace == PalaceId.Dining) FindFirstObjectByType<CafeteriaCounterController>()?.Replay();
+                IsCompleted = false;
+            }
             Travel(palaceSpawn, palace);
+        }
     }
 
     public void ExitToOutdoor()

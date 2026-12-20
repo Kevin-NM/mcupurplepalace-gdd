@@ -120,6 +120,13 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
         SetCursor(false);
     }
 
+    public void ResetPitch()
+    {
+        pitch = verticalSpeed = 0;
+        skipLook = true;
+        if (cameraPivot) cameraPivot.localRotation = Quaternion.identity;
+    }
+
     private void Start()
     {
         SetCursor(true);

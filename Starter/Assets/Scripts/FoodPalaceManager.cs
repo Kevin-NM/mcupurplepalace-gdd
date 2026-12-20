@@ -76,6 +76,15 @@ public sealed class FoodPalaceManager : MonoBehaviour
 
     public void Pause() => Cook.Cancel();
 
+    public void Replay()
+    {
+        Won = false;
+        Lost = true;
+        Retry();
+        TutorialIndex = 0;
+        Queue.ShowLesson(0);
+    }
+
     public void Retry()
     {
         if (!Lost || Won) return;

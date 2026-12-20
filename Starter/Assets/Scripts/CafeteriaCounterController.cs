@@ -75,6 +75,12 @@ public sealed class CafeteriaCounterController : MonoBehaviour, IClickable
         hud.enabled = false;
     }
 
+    public void Replay()
+    {
+        locked = false;
+        game.Replay();
+    }
+
     public void Lock()
     {
         locked = true;

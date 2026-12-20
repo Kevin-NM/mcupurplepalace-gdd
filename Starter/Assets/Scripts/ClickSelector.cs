@@ -20,6 +20,8 @@ public class ClickSelector : MonoBehaviour
     private void Awake()
     {
         view = GetComponent<Camera>();
+        if (!GetComponent<MingChuan.CampusCore.CampusZoneRegistry>())
+            gameObject.AddComponent<MingChuan.CampusCore.CampusZoneRegistry>();
         if (!GetComponent<CampusPassport>()) gameObject.AddComponent<CampusPassport>();
     }
 
@@ -32,7 +34,7 @@ public class ClickSelector : MonoBehaviour
     // 等移動腳本處理完 Esc、重新鎖定及視角旋轉，再以本幀鏡頭投射。
     private void LateUpdate()
     {
-        bool locked = Cursor.lockState == CursorLockMode.Locked &&
+        bool locked = !PlayerContext.PanelOpen && Cursor.lockState == CursorLockMode.Locked &&
             !PurificationDirector.Playing && !DebugWeatherToggle.Visible;
         bool ready = locked && wasLocked;
         wasLocked = locked;

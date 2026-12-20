@@ -66,6 +66,8 @@ public sealed class DesignGalleryManager : MonoBehaviour
         return rules.fog ? "霧中顯影" : rules.rain ? "雨聲伴奏" : rules.hot ? "熱浪曝光" : "晴光洋紅";
     }
 
+    public void Replay() => Advance(GalleryStage.Tutorial);
+
     void ChangeZone(PalaceId zone)
     {
         if (inside == (zone == PalaceId.Design)) return;

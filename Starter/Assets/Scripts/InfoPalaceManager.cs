@@ -33,6 +33,14 @@ public sealed class InfoPalaceManager : MonoBehaviour
         Load(0);
     }
 
+    public void Replay()
+    {
+        Completed = false;
+        table.Unlock();
+        sign?.SetInfo("封包指令台", "按 E 或左鍵操作", Cyan);
+        Load(0);
+    }
+
     private void Load(int stage)
     {
         Stage = stage;

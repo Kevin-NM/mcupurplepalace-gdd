@@ -2,7 +2,7 @@ using UnityEngine;
 using UnityEngine.InputSystem;
 
 [DefaultExecutionOrder(-200)]
-public sealed class DisplaySettingsMenu : MonoBehaviour
+public sealed partial class DisplaySettingsMenu : MonoBehaviour
 {
     const string Preference = "Display.WindowWidth";
     const string VolumeKey = "Audio.MasterVolume";
@@ -16,7 +16,7 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
     static readonly string[] Story = {
         "早八前，小熊從成功木棧道跑下來，嘴裡叼著一架紙飛機。",
         "攤開一看，紙上只有一行字。『別上山，紫霧來了！』",
-        "三枚印章飛出了護照！快去資訊、設計和餐飲宮殿找回它們。"
+        "按 M 找出五處紫霧，淨化後到正門迎戰期中期末巨獸！"
     };
     float previousScale;
     CursorLockMode previous;
@@ -61,12 +61,13 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
         if (keys == null) return;
         if (open)
         {
+            if (browsing) { BrowseInput(keys); return; }
             if (settings && focus == 0)
             {
                 if (keys.leftArrowKey.wasPressedThisFrame) { volume = Mathf.Max(0, volume-5); return; }
                 if (keys.rightArrowKey.wasPressedThisFrame) { volume = Mathf.Min(100, volume+5); return; }
             }
-            int count = page > 0 ? 2 : settings ? Available+4 : title ? 3 : 2;
+            int count = page > 0 ? 2 : settings ? Available+4 : title || Outdoors ? 4 : 2;
             if (keys.downArrowKey.wasPressedThisFrame || keys.rightArrowKey.wasPressedThisFrame)
                 focus = (focus+1)%count;
             if (keys.upArrowKey.wasPressedThisFrame || keys.leftArrowKey.wasPressedThisFrame)
@@ -114,7 +115,7 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
 
     void LateUpdate() { if (resume) Close(); }
     void OnDisable() => Close();
-    void OnDestroy() { if (font) Destroy(font); }
+    void OnDestroy() { ReleaseSlots(); if (font) Destroy(font); }
 
     void Close()
     {
@@ -217,9 +218,10 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
             Text(new Rect(left,y-156,232,78), "紫霧宮殿", 54, Paper, true);
             Text(new Rect(left,y-84,232,30), "M I N G   C H U A N", 13, Gold, true);
             if (Button(0,new Rect(left,y-18,232,52),"開始遊戲")) Advance();
-            else if (Button(1,new Rect(left,y+48,232,46),"遊戲設定")) ToggleSettings();
-            else if (Button(2,new Rect(left,y+108,232,46),"離開遊戲")) Application.Quit();
-            Text(new Rect(left,y+180,232,28), "↑ ↓  選擇     Enter  確認", 14, Paper);
+            else if (Button(1,new Rect(left,y+42,232,42),"讀取進度")) Browse(false);
+            else if (Button(2,new Rect(left,y+92,232,42),"遊戲設定")) ToggleSettings();
+            else if (Button(3,new Rect(left,y+142,232,42),"離開遊戲")) Application.Quit();
+            Text(new Rect(left,y+192,232,28), "↑ ↓  選擇     Enter  確認", 14, Paper);
             return;
         }
         Fill(new Rect(0,0,x*2,y*2), Shade);
@@ -273,7 +275,7 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
     {
         if (title) Cover(x,y);
         Fill(new Rect(0,0,x*2,y*2),Shade);
-        float h = settings ? 248 : 156;
+        float h = settings ? 248 : Outdoors ? 205 : 156;
         Fill(new Rect(x-263,y-h+7,540,h*2),Shade);
         Fill(new Rect(x-270,y-h,540,h*2),Paper);
         Fill(new Rect(x-261,y-h+9,522,h*2-18),Ink);
@@ -285,6 +287,8 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
         {
             if (Button(0,new Rect(x-158,y-30,316,52),"繼續遊戲    Esc")) Close();
             else if (Button(1,new Rect(x-158,y+40,316,52),"遊戲設定    F10")) ToggleSettings();
+            else if (Outdoors && Button(2,new Rect(x-158,y+110,152,46),"儲存進度")) Browse(true);
+            else if (Outdoors && Button(3,new Rect(x+6,y+110,152,46),"讀取進度")) Browse(false);
             return;
         }
         VolumeSlider(x,y-134);
@@ -344,6 +348,7 @@ public sealed class DisplaySettingsMenu : MonoBehaviour
             Fill(new Rect(hint.x,18,3,34),Gold);
             Text(hint,"Esc   暫停",16,Paper);
         }
+        else if (browsing) Album(x,y);
         else if (title && !settings) Introduction(x,y);
         else Sheet(x,y);
         activate = false;

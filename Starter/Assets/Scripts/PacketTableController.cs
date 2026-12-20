@@ -125,6 +125,7 @@ public sealed class PacketTableController : MonoBehaviour, IClickable
         Refresh();
     }
 
+    public void Unlock() => Locked = false;
     public void Lock() => Locked = true;
 
     public void OnClick(Vector3 hitPoint)

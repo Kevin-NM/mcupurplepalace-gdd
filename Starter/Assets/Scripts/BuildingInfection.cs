@@ -152,7 +152,7 @@ public class BuildingInfection : MonoBehaviour
         if (infectionLight) infectionLight.enabled = false;
         if (infectionFx) infectionFx.SetActive(false);
         sign?.SetInfo(displayName, "已淨化", cleanColor);
-        if (announced || PurifiedCount != TotalCount) return;
+        if (MingChuan.CampusCore.CampusZoneRegistry.Instance || announced || PurifiedCount != TotalCount) return;
         announced = true;
         GameEvents.RaiseAllPurified();
     }
