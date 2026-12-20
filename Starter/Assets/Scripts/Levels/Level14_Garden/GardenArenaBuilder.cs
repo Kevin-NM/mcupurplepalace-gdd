@@ -1,143 +1,200 @@
-using TMPro;
-using UnityEngine;
-using UnityEngine.UI;
-
 namespace MingChuan.Level14_Garden
 {
 public sealed partial class SeasonGardenGame
 {
-    static Color Tint(string hex)
-    {
-        ColorUtility.TryParseHtmlString("#"+hex, out var c);
-        return c;
-    }
+    // All sprite anchors are bottom centre. Ink zero is transparent.
+    static readonly int[] FurInk = {
+        0,0x391F30,0x88412C,0xC57039,0xEFAC55,0xFFDD98,0xF58468,
+        0xFFF8D7,0xB52643,0xFD4343
+    };
+    static readonly string[] Front = {
+        "..1111....1111..",
+        ".14433111133441.",
+        ".14623444432641.",
+        ".12344444444321.",
+        "..1343333333321.",
+        ".143333333333321",
+        ".133113333113321",
+        ".133715555173321",
+        ".136655115566321",
+        "..1235555553321.",
+        "...12233333221.."
+    };
+    static readonly string[] Back = {
+        "..1111....1111..",
+        ".14433111133441.",
+        ".14323444432341.",
+        ".12344444444321.",
+        "..1344333333321.",
+        ".143333333333321",
+        ".133333333333321",
+        ".133333333333221",
+        ".123333333332221",
+        "..1223333332221.",
+        "...12222222221.."
+    };
+    static readonly string[] Profile = {
+        "..1111....1111..",
+        ".14433111133441.",
+        ".14623444432221.",
+        ".12344444444321.",
+        "..1343333333321.",
+        "..1433333333331.",
+        "..1333333311331.",
+        "..13333333715511",
+        "..12333366555511",
+        "...123333355551.",
+        "....1222333321.."
+    };
+    static readonly string[] Scarf = {
+        "..1189999999981.",
+        ".1999188888811..",
+        ".18113435555321.",
+        ".11.12335555321.",
+        ".....122333221.."
+    };
 
-    Transform Group(string title, Vector3 position)
+    void Bear(int x,int y,int facing,int frame)
     {
-        var t = new GameObject(title).transform;
-        t.SetParent(transform,false);
-        t.localPosition = position;
-        return t;
-    }
-
-    Transform Paper(Vector3 at, Vector3 size, string hex, Transform parent = null,
-        PrimitiveType shape = PrimitiveType.Cube)
-    {
-        var item = GameObject.CreatePrimitive(shape);
-        item.GetComponent<Collider>().enabled = false;
-        item.transform.SetParent(parent ? parent : transform,false);
-        item.transform.localPosition = at;
-        item.transform.localScale = size;
-        if (!paints.TryGetValue(hex,out var paint))
+        bool side=facing==1 || facing==2;
+        bool flip=facing==1 || (!side && frame==2);
+        var head=side?Profile:facing==3?Back:Front;
+        int left=x-8, top=y-18;
+        void Stamp(string line,int row)
         {
-            paint = new Material(Resources.Load<Material>("GardenPaper"));
-            paint.SetColor("_BaseColor",Tint(hex));
-            paint.SetFloat("_Smoothness",0);
-            paints.Add(hex,paint);
-        }
-        item.GetComponent<Renderer>().sharedMaterial = paint;
-        return item.transform;
-    }
-
-    void BuildHud()
-    {
-        var canvas = Group("Garden HUD",Vector3.zero).gameObject.AddComponent<Canvas>();
-        canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-        canvas.sortingOrder = 500;
-        var scaler = canvas.gameObject.AddComponent<CanvasScaler>();
-        scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution = new Vector2(1280,720);
-        var band = new GameObject("Ribbon",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
-        band.transform.SetParent(canvas.transform,false);
-        band.color = new Color32(22,52,62,236);
-        band.rectTransform.anchorMin = band.rectTransform.anchorMax = new Vector2(.5f,1);
-        band.rectTransform.sizeDelta = new Vector2(720,74);
-        band.rectTransform.anchoredPosition = new Vector2(0,-50);
-        for(int i=0;i<4;i++)
-        {
-            var ribbon=new GameObject("Season",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
-            ribbon.rectTransform.SetParent(band.transform,false);
-            ribbon.rectTransform.sizeDelta=new Vector2(180,4);
-            ribbon.rectTransform.anchoredPosition=new Vector2(-270+180*i,-37);
-            ribbon.color=Tint(colors[i]);
-        }
-        hud = new GameObject("Guide",typeof(RectTransform),typeof(TextMeshProUGUI)).GetComponent<TMP_Text>();
-        hud.transform.SetParent(band.transform,false);
-        hud.rectTransform.sizeDelta = band.rectTransform.sizeDelta;
-        if (!font) { font = TMP_FontAsset.CreateFontAsset("Microsoft JhengHei","Regular",60); ownsFont = true; }
-        if (font) hud.font = font;
-        hud.fontSize = 21;
-        hud.alignment = TextAlignmentOptions.Center;
-    }
-
-    void BuildGarden()
-    {
-        Paper(new(0,-.5f,3),new(20,1,6),"A9C579");
-        foreach(int side in new[]{-1,1})
-        {
-            Paper(new(8*side,-.5f,12),new(4,1,12),"A9C579");
-            for(int n=0;n<6;n++)
+            for(int i=0;i<line.Length;i++)
             {
-                float x = side*10.6f, z = 1+n*3;
-                BlossomTree(x,z,n);
+                if(line[i]!='.') Dot(left+(flip?15-i:i),top+row,FurInk[line[i]-'0']);
             }
         }
-        canopy = paints["FEB3CD"];
-        water = Paper(new(0,-.35f,12),new(12,.25f,12),"349DAC");
-        ice = Paper(new(0,-.05f,12),new(12,.1f,12),"C4F7FF");
-        Paper(new(7,1.5f,5),new(3,3,2),"827688");
-        Paper(new(7,2.96f,5),new(3.15f,.15f,2.12f),"77AB60");
-        for(int j=0;j<5;j++)
+        RectPx(x-5,y-1,11,1,0x544040);
+        for(int i=0;i<head.Length;i++) Stamp(head[i],i);
+        for(int i=0;i<Scarf.Length;i++) Stamp(Scarf[i],10+i);
+        if(facing==3)
         {
-            Rock(new(5.62f,0,4.18f+.43f*j),new(.53f,1.6f+.22f*j,.49f),"859AA1");
-            Rock(new(5.51f,1.47f+.22f*j,4.18f+.43f*j),new(.5f,.24f,.48f),"679E55");
+            RectPx(x-1,y-6,4,3,0x88412C);
+            RectPx(x,y-5,2,2,0xEFAC55);
         }
-        for(int j=0;j<11;j++)
+        if(side)
         {
-            float x=-5.1f+j*.94f;
-            Rock(new(x,.02f,5.96f),new(.54f,.1f,.21f),"92A97A");
-            if(j%3!=0) Rock(new(x,.16f,5.92f),new(.08f,.11f,.08f),"FFCE74");
+            Stamp("....1231333231..",13);
+            Stamp(".....12123221...",14);
         }
-        for(int j=0;j<12;j++)
-            Paper(new(.5f*j,-.035f,1+.12f*Mathf.Sin(j)),new(.59f,.05f,.67f),"EACCA4",null,PrimitiveType.Cylinder);
-        stairs = Group("Vines",new(7,0,1));
-        for(int i=0;i<10;i++)
+        Stamp(".....12222221...",15);
+        if(frame==0)
         {
-            float h = .3f*(i+1);
-            Paper(new(0,h,.15f+i*.3f),new(2.14f,.055f,.33f),"FFDBAB",stairs);
-            Paper(new(0,h/2,.15f+i*.3f),new(2,h,.3f),i%2==0?"EE789D":"FFBDD0",stairs);
+            Stamp("....1332112331..",16);
+            Stamp("....1111..1111..",17);
         }
-        Paper(new(0,-.3f,8),new(2.4f,1,2),"C4AC96");
-        Paper(new(0,-.2f,11.5f),new(2.4f,1,2.4f),"747888");
-        lift = Group("Lotus",new(0,.3f,11.5f));
-        Paper(new(0,-.08f,0),new(2.4f,.08f,2.4f),"78DA74",lift,PrimitiveType.Cylinder);
-        Paper(new(0,3.6f,15),new(4,.4f,3),"BB544E");
-        Landscape();
-        foreach(int s in new[]{-1,1})
+        else
         {
-            Paper(new(s*1.7f,3,14),new(.25f,7,.25f),"A73546");
-            Paper(new(8+s*1.3f,1.4f,12),new(.25f,3,.25f),"B53946");
-        }
-        Paper(new(8,3,12),new(3.7f,.35f,.7f),"524260");
-        gate = Paper(new(8,1.4f,12),new(2.5f,2.8f,.3f),"773A86");
-        Paper(new(-8,.04f,12),new(2,.08f,2),"FFCB4A");
-        leaves = Group("Leaves",new(-8,0,12));
-        for(int i=0;i<30;i++)
-            Paper(new(Mathf.Sin(i)*.64f,i*.041f,Mathf.Cos(i)*.55f),new(.72f,.035f,.53f),
-                i%2==0?"E47839":"FFAA35",leaves).localRotation = Quaternion.Euler(i,42*i,10);
-        BlossomTree(-6,4,4);
-        Paper(new(-5,.08f,4),new(2,.08f,2),"FFD480",null,PrimitiveType.Cylinder);
-        for(int i=0;i<4;i++)
-        {
-            flowers[i] = Group("Bloom",targets[i]);
-            for(int j=0;j<5;j++)
-            {
-                var q = Quaternion.Euler(0,0,72*j);
-                Paper(q*Vector3.up*.32f,new(.35f,.55f,.18f),colors[i],flowers[i],PrimitiveType.Sphere).localRotation=q;
-            }
-            Paper(Vector3.zero,Vector3.one*.37f,"FFD480",flowers[i],PrimitiveType.Sphere);
+            bool stride=side && frame==2;
+            Stamp(stride?"......1213331...":"...13331..1221..",16);
+            Stamp(stride?"........11111...":"...11111..1111..",17);
         }
     }
 
+    static readonly int[] BloomShade={0xAC225E,0x304BAB,0xC34021,0x0B7658};
+    static readonly int[] BloomMid={0xFF669E,0x56B4FF,0xFF8638,0x31E5A2};
+    static readonly int[] BloomTip={0xFFD9E5,0xB8F5FF,0xFFF198,0xD1FFAB};
+    static readonly string[] Petals={
+        "....kk.kk....",
+        "...kttkttk...",
+        "...ktmmmmtk..",
+        ".kkkmmmmmkkk.",
+        "kttmmkkkmmtmk",
+        "ktmmkwyykmmmk",
+        ".kmmkyygkmmk.",
+        "ktmmkgggkmmmk",
+        "ktmmmkkkmmmmk",
+        ".kkkmmmmmkkk.",
+        "...ktmmmmtk..",
+        "...kmmkmmk...",
+        "....kk.kk...."
+    };
+
+    void Flower(int x,int y,int index)
+    {
+        for(int j=0;j<Petals.Length;j++)
+        for(int i=0;i<Petals[j].Length;i++)
+        {
+            int c=Petals[j][i] switch {
+                'k'=>BloomShade[index], 'm'=>BloomMid[index], 't'=>BloomTip[index],
+                'w'=>0xFFFFFF, 'y'=>0xFFEF65, 'g'=>0xEC9A22, _=>0
+            };
+            if(c!=0) Dot(x-6+i,y-13+j,c);
+        }
+    }
+
+    void Pavilion(int x,int y)
+    {
+        const int dark=0x33253B, red=0xA82B3B, vermilion=0xED5140, gold=0xFFBD50;
+        void B(int dx,int dy,int w,int h,int c)=>RectPx(x+dx,y-28+dy,w,h,c);
+        B(-17,23,34,4,dark);
+        B(-16,24,32,2,0xAD6060);
+        B(-16,23,32,1,0xFF9863);
+        B(-7,24,14,4,dark);
+        B(-6,24,12,1,0xFFD095);
+        B(-6,26,12,1,0xFF9568);
+        B(-15,12,30,4,dark);
+        B(-14,13,28,2,red);
+        B(-7,12,14,4,0x49334D);
+        B(-6,13,12,1,gold);
+        for(int half=0;half<2;half++)
+        {
+            void Pair(int offset,int row,int w,int h,int color)=>
+                B(half==0?offset:-offset-w,row,w,h,color);
+            Pair(10,14,4,10,dark);
+            Pair(11,15,2,8,red);
+            Pair(11,16,1,6,vermilion);
+            Pair(10,16,4,1,gold);
+            Pair(10,22,4,1,gold);
+            Pair(6,19,5,4,dark);
+            Pair(6,19,5,1,vermilion);
+            Pair(7,20,1,3,red);
+            Pair(9,20,1,3,red);
+            Pair(16,11,1,9,red);
+            Pair(14,14,5,4,dark);
+            Pair(15,13,3,6,red);
+            Pair(15,14,3,3,vermilion);
+            Pair(16,14,1,3,gold);
+            Pair(15,17,3,1,gold);
+            for(int i=0;i<21;i++)
+            {
+                int edge=i<16?12:12-(i-15)*(i-15)/5;
+                int peak=i<10?2+i*2/3:i<16?8:edge-2;
+                Pair(i,peak,1,edge-peak+2,dark);
+                Pair(i,peak+1,1,edge-peak,i%4==1?0x478999:0x244F70);
+                Pair(i,peak,1,1,i%3==0?0xFFDE7C:gold);
+                Pair(i,edge,1,1,0x60B9B6);
+                Pair(i,edge+1,1,1,dark);
+            }
+        }
+        B(-2,1,4,2,dark);
+        B(-1,0,2,4,gold);
+        B(-1,1,1,1,0xFFFFBD);
+    }
+
+    void Altar(int x,int y,bool ready)
+    {
+        int rim=ready?0xFFCD39:0xA8887C;
+        for(int j=0;j<15;j++)
+        {
+            int k=System.Math.Abs(j-7);
+            int w=12-(k*k/7);
+            RectPx(x-w,y-18+j,w*2,4,0x47334C);
+            RectPx(x-w+1,y-17+j,w*2-2,2,0x87505A);
+            RectPx(x-w+1,y-18+j,w*2-2,1,rim);
+            if(k<6) RectPx(x-w+3,y-18+j,w*2-6,1,ready?0xFFF0A8:0x59425B);
+        }
+        for(int i=0;i<4;i++)
+        {
+            int px=x+(i==1?5:i==3?-5:0),py=y-11+(i==0?-4:i==2?4:0);
+            RectPx(px-2,py-1,4,2,BloomMid[i]);
+            RectPx(px-1,py-2,2,4,BloomMid[i]);
+            Dot(px-1,py-1,BloomTip[i]);
+        }
+        RectPx(x-1,y-12,2,2,0xFFED85);
+    }
 }
 }
