@@ -1,4 +1,4 @@
-// Additive light shapes. _Mode 0 soft card, 1 moon shaft, 2 lantern cone, 3 ghost track, 4 dust, 5 flame, 6 night sky, 7 halo
+// Additive light shapes. _Mode 0 soft card, 1 moon shaft, 2 lantern cone, 3 ghost track, 4 dust, 5 flame, 6 night sky, 7 halo, 8 picture, 9 streak
 Shader "Library/Glow"
 {
     Properties
@@ -82,6 +82,8 @@ Shader "Library/Glow"
                     col *= .78; col += smoothstep(1.35, 1.2, m) * half3(2.2,2.3,2.0) + .35 / (1 + m * m * .35) * half3(.6,.8,1.2);
                     col = lerp(half3(.012,.024,.07), col, smoothstep(hill - .05, hill + .05, q.y));
                 }
+                else if (_Mode == 8) col = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _Color.rgb;
+                else if (_Mode == 9) { k = smoothstep(0, .5, i.uv.y) * smoothstep(1, .5, i.uv.y) * i.color.a; col *= i.color.rgb; }
                 return half4(col * k, 0);
             }
             ENDHLSL

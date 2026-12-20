@@ -79,7 +79,7 @@ save('LibWall',base*(1-m[...,None])+gold*m[...,None])
 # runner rug, 1:3
 W,H=512,1536; im=Image.new('RGB',(W*2,H*2),(104,30,62)); d=ImageDraw.Draw(im)
 def rr(i,c,r=0): d.rounded_rectangle((i,i,W*2-i,H*2-i),r,fill=c)
-rr(14,(222,170,86)); rr(34,(64,32,84)); 
+rr(14,(222,170,86)); rr(34,(64,32,84));
 for k in range(0,H*2,76):
     for X in (84,W*2-84): d.polygon([(X,k-30),(X+26,k),(X,k+30),(X-26,k)],fill=(222,170,86)); d.ellipse((X-8,k-8,X+8,k+8),fill=(156,44,72))
 for k in range(0,W*2,76):
@@ -176,3 +176,32 @@ def book(d,s):
     d.rounded_rectangle((48*s,22*s,212*s,234*s),18*s,fill=(255,255,255,255)); d.rectangle((72*s,22*s,82*s,234*s),fill=(180,180,180,255)); d.rounded_rectangle((104*s,60*s,188*s,108*s),8*s,fill=(170,170,170,255)); d.rectangle((60*s,208*s,208*s,222*s),fill=(225,225,225,255))
 hud('LibBookIcon',book)
 hud('LibCard',lambda d,s:d.rounded_rectangle((0,0,63*s,63*s),26*s,fill=(255,255,255,255)),64)
+
+# ---------- levels 04 and 05 ----------
+N=1024; g=poster(noise(N,N,14,14,5),5); blade=noise(N,N,150,60,2); stripe=(np.floor(np.arange(N)/N*4)%2)[:,None]*np.ones((1,N))
+save('LibPitch',mix((.055,.30,.15),(.11,.44,.20),np.clip(stripe*.62+(g-.5)*.8+(blade-.5)*.5+.16,0,1)))
+N=1024; im=np.zeros((N,N,3)); P=16; w=N//P
+for i in range(P):
+    y=int(R.integers(0,N)); cuts=sorted(((y+int(c*N))%N) for c in (0,.3,.62))
+    col=np.zeros((N,3)); tone=[np.array(mix((.78,.50,.26),(.95,.72,.42),np.array([[v]]))[0,0]) for v in R.random(3)]
+    for k in range(3):
+        a,b=cuts[k],cuts[(k+1)%3]; idx=np.arange(a,b if b>a else b+N)%N; col[idx]=tone[k]; col[np.arange(a,a+3)%N]*=.55
+    im[:,i*w:(i+1)*w]=col[:,None]; im[:,i*w:i*w+2]*=.62; im[:,i*w+2:i*w+5]*=1.08
+save('LibCourt',im*(.84+.28*poster(noise(N,N,5,48,4),5))[...,None])
+W,H=1024,512; u=(np.arange(W)+.5)/W*2*np.pi; v=((np.arange(H)+.5)/H-.5)*np.pi; U,V_=np.meshgrid(u,-v); D=np.dstack([np.cos(U)*np.cos(V_),np.sin(V_),np.sin(U)*np.cos(V_)])
+ax=[(0,1,0)]+[(.8944*math.cos(i*math.pi*.4),.4472,.8944*math.sin(i*math.pi*.4)) for i in range(5)]
+dots=np.sort(np.abs(np.dstack([D@np.array(a) for a in ax])),axis=2); m=dots[...,-1]; seam=np.abs(dots[...,-1]-dots[...,-2])
+f=np.ones((H,W,3))*np.array((.95,.94,.88)); f[seam<.012]=(.55,.56,.62); f[m>.925]=(.45,.45,.52); f[m>.935]=(.07,.07,.16); save('LibFootball',f*(.9+.14*noise(H,W,12,24,3))[...,None])
+b=np.ones((H,W,3))*np.array((.86,.36,.10)); lon=(U%(2*np.pi)); line=(np.abs(D[...,1])<.022)|(np.abs(D[...,0])<.022)|(np.abs(np.abs(D[...,2])-.62-.22*D[...,1]**2*0)<.018); b*=(.84+.26*(R.random((H//4,W//4)).repeat(4,0).repeat(4,1)>.5))[...,None]**.5; b[line]=(.10,.05,.07); save('LibBasket',b)
+H,W=512,1024; y=np.linspace(1,0,H)[:,None]*np.ones((1,W)); cl=poster(noise(H,W,7,5,5),5); sky=mix((.62,.16,.34),(.045,.05,.17),np.clip(y*1.5-.05,0,1)**.65); sky+=((cl>.5)*np.clip(cl-.45,0,1)*np.clip(1-y*1.1,0,1)*1.1)[...,None]*np.array((.75,.26,.30)); st=(R.random((H,W))>.9992)*np.clip(y*2-.7,0,1); sky+=st[...,None]*.9; save('LibDusk',sky)
+sky=mix((.72,.90,1.0),(.22,.56,.94),y); cl=noise(H,W,5,4,5); puff=np.clip((cl-.52)*9,0,1); sky=sky*(1-puff[...,None])+mix((.80,.88,.98),(1,1,1),np.clip((cl-.55)*6,0,1))*puff[...,None]; save('LibDay',sky)
+yy,xx=np.mgrid[-1:1:256j,-1:1:256j]; q=np.sqrt(xx**2+yy**2); a=np.clip(1-np.abs(q-.78)/.10,0,1)+np.clip(1-np.abs(q-.45)/.05,0,1)*.5; save('LibRing',np.dstack([a]*3),a)
+an=np.arctan2(yy,xx); spike=.50+.40*np.abs(((an*7/np.pi)%2)-1)**.8; a=np.clip((spike-q)*14,0,1); save('LibBurst',np.dstack([a]*3),a)
+
+def poly(d,s,p,c): d.polygon([(x*s,y*s) for x,y in p],fill=c)
+def heart(d,s): d.ellipse((24*s,44*s,136*s,156*s),fill=(255,255,255,255)); d.ellipse((120*s,44*s,232*s,156*s),fill=(255,255,255,255)); poly(d,s,[(33,128),(223,128),(128,226)],(255,255,255,255)); d.ellipse((56*s,70*s,90*s,104*s),fill=(255,255,255,150))
+def starry(d,s): poly(d,s,[(128+(118 if i%2==0 else 58)*math.sin(i*math.pi/5),136-(118 if i%2==0 else 58)*math.cos(i*math.pi/5)) for i in range(10)],(255,255,255,255))
+def coin(d,s): d.ellipse((18*s,18*s,238*s,238*s),fill=(176,92,26,255)); d.ellipse((30*s,30*s,226*s,226*s),fill=(255,186,58,255)); d.ellipse((52*s,52*s,204*s,204*s),outline=(206,116,32,255),width=9*s); d.line((128*s,56*s,128*s,200*s),fill=(206,116,32,255),width=9*s); d.line((56*s,128*s,200*s,128*s),fill=(206,116,32,255),width=9*s)
+def flag(d,s): d.rectangle((62*s,24*s,80*s,236*s),fill=(255,255,255,255)); poly(d,s,[(80,32),(214,66),(80,128)],(255,255,255,255))
+def shield(d,s): poly(d,s,[(128+116*math.cos(math.pi/8+k*math.pi/4),128+116*math.sin(math.pi/8+k*math.pi/4)) for k in range(8)],(255,255,255,255)); poly(d,s,[(128+(62 if i%2==0 else 28)*math.sin(i*math.pi/5),130-(62 if i%2==0 else 28)*math.cos(i*math.pi/5)) for i in range(10)],(120,120,120,255))
+for n_,f_ in (('LibHeart',heart),('LibStar',starry),('LibCoin',coin),('LibFlag',flag),('LibShield',shield)): hud(n_,f_)

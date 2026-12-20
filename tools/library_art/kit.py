@@ -6,7 +6,7 @@ PI = math.pi
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 MATS = {n: bpy.data.materials.new('Lib' + n) for n in
-        ('Wood', 'Floor', 'Wall', 'Rug', 'Books', 'Cloth', 'Portrait', 'Plain', 'Brass', 'Glow', 'Shiny')}
+        ('Wood', 'Floor', 'Wall', 'Rug', 'Books', 'Cloth', 'Portrait', 'Plain', 'Brass', 'Glow', 'Shiny', 'Pitch', 'Court', 'Football', 'Basket')}
 MI = list(MATS)
 GOLD = (.95, .60, .20); MAHO = (.36, .135, .115); PLUM = (.27, .13, .25); INK = (.075, .05, .12); CREAM = (.88, .76, .56)
 TEAL = (.13, .19, .21)
@@ -91,7 +91,7 @@ class Mesh:
                 f.append(q); uv.append([((t % m) / n * 1.2, prof[t // m][1] * .55) for t in q])
         s.add(v, f, uv, mat, col)
 
-    def ball(s, c, r, mat='Plain', col=CREAM, n=20, bot=-1, rot=None, fn=None):
+    def ball(s, c, r, mat='Plain', col=CREAM, n=20, bot=-1, rot=None, fn=None, uvm=0):
         r = r if hasattr(r, '__len__') else (r,) * 3; k = n // 2; v = []; f = []; uv = []; c = Vector(c)
         R = Euler(rot).to_matrix() if rot else Matrix.Identity(3); a0 = math.asin(bot)
         for j in range(k + 1):
@@ -105,7 +105,9 @@ class Mesh:
                 q = [j * n + i, j * n + (i + 1) % n, (j + 1) * n + (i + 1) % n, (j + 1) * n + i]
                 if j == 0 and bot == -1: q = [q[0], q[2], q[3]]
                 elif j == k - 1: q = [q[0], q[1], q[2]]
-                f.append(q); uv.append([((t % n) / n * 2, (t // n) / k) for t in q])
+                f.append(q)
+                if uvm: uv.append([((i + (t % n != i)) / n, (t // n) / k) for t in q])  # one clean wrap for printed balls
+                else: uv.append([((t % n) / n * 2, (t // n) / k) for t in q])
         s.add(v, f, uv, mat, col)
 
     def tube(s, pts, rad, mat='Brass', col=GOLD, n=10, caps=True):
@@ -280,6 +282,9 @@ def bake(o):
     me.color_attributes['Tint'].data.foreach_set('color', c); me.color_attributes.remove(me.color_attributes['AO']); me.color_attributes.active_color = me.color_attributes['Tint']
 
 
+def group(o): return 'Owl' if o.name[:3] == 'Owl' else o.name.split('_')[0] if '_' in o.name and 'Glove' not in o.name else o.name
+
+
 def finish(name):
     sc.render.engine = 'CYCLES'; sc.cycles.samples = 24; sc.render.bake.target = 'VERTEX_COLORS'
     try:
@@ -293,7 +298,7 @@ def finish(name):
     for o in still: bake(o)
     for o in still: o.hide_render = True
     for o in dyn:
-        for q in dyn: q.hide_render = not (q is o or (q.name[:3] == 'Owl' and o.name[:3] == 'Owl' and 'Lid' not in q.name))
+        for q in dyn: q.hide_render = not (q is o or ('Lid' not in q.name and 'Dizzy' not in q.name and group(q) == group(o)))
         bake(o)
     for o in objs:
         o.hide_render = False; mi = [p.material_index for p in o.data.polygons]; used = sorted(set(mi)); ms = [o.data.materials[i] for i in used]

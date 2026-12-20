@@ -1,5 +1,5 @@
 using System;
-using MingChuan.CampusCore;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -7,19 +7,23 @@ using UnityEngine.UI;
 
 namespace MingChuan.Level05_Gym
 {
+/// 05 R 體育館《地板是紫霧》。彈簧、籃框、翻面板與大籃球組成的接力賽道。
 public sealed class GymPalaceManager : MonoBehaviour
 {
     public event Action OnLevelCleared, OnLevelExited;
+    static readonly Color navy=new(.09f,.17f,.38f), cream=new(1,.97f,.88f,.96f), orange=new(1,.45f,.14f), green=new(.36f,1,.58f);
     Action<bool> done;
     GymCourseBuilder course;
     GymParkourMotor runner;
-    TMP_Text status, hint, message;
-    Sprite plaque;
+    StageHud hud;
     AudioSource speaker;
-    readonly AudioClip[] sounds = new AudioClip[5];
-    readonly bool[] scored = new bool[3];
-    int checkpoint, points;
-    float resetAt, winAt, noticeUntil;
+    readonly Dictionary<string,AudioClip> clips=new();
+    readonly bool[] scored=new bool[3];
+    readonly Image[] stars=new Image[3], hoops=new Image[3];
+    TMP_Text coinText, flagText;
+    Image coinIcon;
+    int checkpoint, points, coins, starCount, chain;
+    float resetAt, winAt, coinPop, chainTime;
     bool finalRing, ended;
 
     public void Begin(Action<bool> finish)
@@ -34,91 +38,79 @@ public sealed class GymPalaceManager : MonoBehaviour
         transform.position=new(1500,100,0);
         course=gameObject.AddComponent<GymCourseBuilder>();
         course.BuildCourse();
-        var player=new GameObject("Relay");
+        var player=new GameObject("Relay",typeof(CharacterController));
         player.transform.SetParent(transform,false);
         runner=player.AddComponent<GymParkourMotor>();
+        runner.Build(course);
         speaker=gameObject.AddComponent<AudioSource>();
-        sounds[0]=PaperChime.Make("Bounce",.32f,false,330,554,880);
-        sounds[1]=PaperChime.Make("Net",.28f,true,1320,1760,2093);
-        sounds[2]=PaperChime.Make("Crack",.23f,true,180,100,65);
-        sounds[3]=PaperChime.Make("Flag",.42f,false,659,988,1318);
-        sounds[4]=PaperChime.Make("Victory",1.45f,false,523,659,784,1046,1318);
+        speaker.spatialBlend=0;
+        Sounds();
         runner.Bounced=super=>{
-            speaker.PlayOneShot(sounds[0]);
-            if(super) Notice("超級彈跳　＋25%",.55f);
+            Play("bounce",super?1.25f:1);
+            PaintedStage.Burst(course.dust,runner.transform.position,10);
+            if(super) hud.Shout("超級彈跳！",orange,.7f);
         };
+        runner.Jumped=()=>{
+            Play("jump");
+            PaintedStage.Burst(course.dust,runner.transform.position,5);
+            // 翻面板只在該段賽道翻動。
+            float z=runner.transform.localPosition.z;
+            if(z>85 && z<115.5f) { course.Flip(); Play("flip",course.blueTurn?1.2f:.9f); }
+        };
+        runner.Landed=()=>PaintedStage.Burst(course.dust,runner.transform.position,6);
         Hud();
+        course.Raise(0);
         RetryLevel();
-        if(WeatherRules.Current.rain) Notice("室外濕滑，還好室內有冷氣！",3);
+        hud.Shout("接力開始！",orange,1.3f);
+        if(WeatherRules.Current.rain) Invoke(nameof(Rain),1.6f);
     }
+
+    void Rain() => hud.Shout("室外濕滑，還好室內有冷氣！",Color.white,1.6f);
+
+    void Sounds()
+    {
+        void Add(string n,float s,Func<float,float,float> w) => clips[n]=StageSound.Make(n,s,w);
+        Add("jump",.20f,(t,n)=>StageSound.Slide(t,330,760,.2f)*Mathf.Exp(-t*9)*.35f);
+        Add("bounce",.42f,(t,n)=>(StageSound.Slide(t,210,940,.42f)*.5f+.2f*StageSound.Sine(90,t))*Mathf.Exp(-t*6));
+        Add("coin",.36f,(t,n)=>(StageSound.Pluck(t,0,988,18)+StageSound.Pluck(t,.065f,1318,9))*.28f);
+        Add("star",1.0f,(t,n)=>(StageSound.Pluck(t,0,784,6)+StageSound.Pluck(t,.09f,988,6)+StageSound.Pluck(t,.18f,1175,6)+StageSound.Pluck(t,.27f,1568,3.5f))*.26f);
+        Add("hoop",.55f,(t,n)=>n*Mathf.Exp(-t*12)*.7f+(StageSound.Pluck(t,.02f,1046,8)+StageSound.Pluck(t,.10f,1568,7))*.25f);
+        Add("flag",.8f,(t,n)=>(StageSound.Pluck(t,0,659,6)+StageSound.Pluck(t,.1f,880,6)+StageSound.Pluck(t,.2f,1318,4))*.28f);
+        Add("flip",.16f,(t,n)=>(StageSound.Slide(t,480,820,.16f)*.3f+n*.4f)*Mathf.Exp(-t*22));
+        Add("crack",.35f,(t,n)=>n*(Mathf.Sin(t*120)>0?1.2f:.3f)*Mathf.Exp(-t*10));
+        Add("bonk",.4f,(t,n)=>StageSound.Slide(t,260,80,.4f)*Mathf.Exp(-t*9)*.9f);
+        Add("fall",.6f,(t,n)=>StageSound.Slide(t,700,110,.6f)*.3f*(1-t/.6f)+n*.5f*Mathf.Max(0,t-.3f));
+        Add("win",2.0f,(t,n)=>(StageSound.Pluck(t,0,523,4)+StageSound.Pluck(t,.12f,659,4)+StageSound.Pluck(t,.24f,784,4)+StageSound.Pluck(t,.36f,1046,4)+StageSound.Pluck(t,.54f,880,4)+StageSound.Pluck(t,.72f,1046,2))*.24f);
+    }
+
+    void Play(string name,float pitch=1) { speaker.pitch=pitch; speaker.PlayOneShot(clips[name],.55f); }
 
     void Hud()
     {
-        var canvas=new GameObject("Relay HUD",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
-        canvas.transform.SetParent(transform,false);
-        var c=canvas.GetComponent<Canvas>();
-        c.renderMode=RenderMode.ScreenSpaceOverlay;
-        c.sortingOrder=500;
-        var scaler=canvas.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution=new(1280,720);
-        scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
-        var font=CampusZoneRegistry.Instance.Font;
-        var tile=new Texture2D(64,64,TextureFormat.RGBA32,false);
-        for(int j=0;j<64;j++)
-            for(int i=0;i<64;i++)
-            {
-                float r=Vector2.Distance(new(i,j),new(31.5f,31.5f));
-                Color color=r>31?Color.clear:r>28?Color.white:r>25?new Color32(42,89,118,255):
-                    j>=32?new Color32(255,252,234,248):new Color32(249,234,201,248);
-                tile.SetPixel(i,j,color);
-            }
-        tile.Apply();
-        plaque=Sprite.Create(tile,new(0,0,64,64),new(.5f,.5f),100,0,SpriteMeshType.FullRect,new(30,30,30,30));
-        TMP_Text Label(float y,float width,int size,Color color)
-        {
-            var bar=new GameObject("Strip",typeof(RectTransform),typeof(Image)).GetComponent<Image>();
-            bar.transform.SetParent(canvas.transform,false);
-            bar.rectTransform.sizeDelta=new(width,size+28);
-            bar.rectTransform.anchoredPosition=new(0,y);
-            bar.sprite=plaque;
-            bar.type=Image.Type.Sliced;
-            var drop=bar.gameObject.AddComponent<Shadow>();
-            drop.effectColor=new Color32(19,36,64,130);
-            drop.effectDistance=new(0,-4);
-            var t=new GameObject("Label",typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-            t.transform.SetParent(bar.transform,false);
-            t.rectTransform.sizeDelta=bar.rectTransform.sizeDelta;
-            t.alignment=TextAlignmentOptions.Center;
-            t.font=font;
-            t.fontSize=size;
-            t.color=color;
-            t.fontStyle=FontStyles.Bold;
-            return t;
-        }
-        status=Label(293,292,24,new Color32(34,66,108,255));
-        var panel=(RectTransform)status.transform.parent;
-        panel.sizeDelta=status.rectTransform.sizeDelta=new(292,96);
-        panel.anchoredPosition=new(-472,293);
-        hint=Label(-310,940,23,new Color32(34,66,108,255));
-        message=Label(0,440,23,new Color32(165,57,20,255));
-        ((RectTransform)message.transform.parent).anchoredPosition=new(397,309);
-        message.transform.parent.gameObject.SetActive(false);
-    }
-
-    void Notice(string text,float duration=1.1f)
-    {
-        noticeUntil=Time.time+duration;
-        message.text=text;
-        message.transform.parent.gameObject.SetActive(true);
+        hud=new GameObject("Relay HUD",typeof(RectTransform)).AddComponent<StageHud>();
+        hud.transform.SetParent(transform,false);
+        hud.Build(cream,navy,"WASD 移動　滑鼠轉向　空白鍵跳躍（輕按小跳）　V 切換視角　R 回旗幟　Esc 離開");
+        var card=hud.Picture("LibCard",null,new(0,1),new(112,-46),new(184,60),cream);
+        coinIcon=hud.Picture("LibCoin",card.transform,new(0,.5f),new(36,0),new(48,48),Color.white);
+        coinText=hud.Text("0",card.transform,new(0,.5f),new(116,0),new(110,50),32,navy);
+        coinText.fontStyle=FontStyles.Bold;
+        card=hud.Picture("LibCard",null,new(0,1),new(112,-112),new(184,52),cream);
+        hud.Picture("LibFlag",card.transform,new(0,.5f),new(36,0),new(38,38),new Color(.10f,.66f,.62f));
+        flagText=hud.Text("1 / 5",card.transform,new(0,.5f),new(116,0),new(110,44),25,navy);
+        flagText.fontStyle=FontStyles.Bold;
+        card=hud.Picture("LibCard",null,Vector2.one,new(-112,-46),new(184,60),cream);
+        for(int i=0;i<3;i++) stars[i]=hud.Picture("LibStar",card.transform,Vector2.one*.5f,new((i-1)*54,0),new(46,46),new Color(.72f,.74f,.80f));
+        card=hud.Picture("LibCard",null,Vector2.one,new(-112,-112),new(184,52),cream);
+        for(int i=0;i<3;i++) hoops[i]=hud.Picture("LibRing",card.transform,Vector2.one*.5f,new((i-1)*54,0),new(46,46),new Color(.72f,.74f,.80f));
     }
 
     public void RetryLevel()
     {
         if(ended || winAt>0) return;
-        resetAt=noticeUntil=0;
+        resetAt=0;
         finalRing=false;
         foreach(var d in course.decks) d.ResetPlatform();
+        course.ResetFlip();
         runner.TeleportToCheckpoint(course.flags[checkpoint]);
         Cursor.lockState=CursorLockMode.Locked;
         Cursor.visible=false;
@@ -129,10 +121,14 @@ public sealed class GymPalaceManager : MonoBehaviour
         if(ended) return;
         var k=Keyboard.current;
         if(k!=null && k.escapeKey.wasPressedThisFrame) { Complete(winAt>0); return; }
-        course.Animate(winAt>0 ? Time.time-winAt : -1);
+        float dt=Mathf.Min(Time.deltaTime,.05f);
+        course.Animate(winAt>0?Time.time-winAt:-1,dt);
+        Hoard(dt);
+        hud.Tick(dt);
         if(winAt>0)
         {
-            if(Time.time-winAt>=3) Complete(true);
+            hud.dark=Time.time-winAt>4.4f;
+            if(Time.time-winAt>=5) Complete(true);
             return;
         }
         if(k!=null && k.rKey.wasPressedThisFrame) RetryLevel();
@@ -141,71 +137,127 @@ public sealed class GymPalaceManager : MonoBehaviour
             if(Time.time>=resetAt) RetryLevel();
             return;
         }
-        if(Time.time>=noticeUntil && message.transform.parent.gameObject.activeSelf)
-            message.transform.parent.gameObject.SetActive(false);
-        float dt=Time.deltaTime;
-        foreach(var d in course.decks)
-            if(d.Tick(dt)) speaker.PlayOneShot(sounds[2],.55f);
+        foreach(var d in course.decks) if(d.Tick(dt)) Play("crack");
         Physics.SyncTransforms();
         Vector3 before=runner.transform.localPosition;
         runner.Tick(dt);
         Vector3 p=runner.transform.localPosition;
-        if(p.y<=0 || Mathf.Abs(p.x)>10 || p.z < -4 || p.z>103)
+        if(p.y<=0 || Mathf.Abs(p.x)>11 || p.z<-5 || p.z>course.finish.localPosition.z+2)
         {
-            resetAt=Time.time+.35f;
-            Notice("跌入紫霧　・　回到旗幟",.35f);
+            resetAt=Time.time+.5f;
+            Play("fall");
+            PaintedStage.Burst(course.goo,runner.transform.position,36);
+            hud.Shout("噗通！",new Color(.80f,.50f,1),.5f);
             return;
         }
-        if(checkpoint<3 && runner.Ground && (checkpoint!=1 || points==3))
-        {
-            Vector3 offset=p-course.flags[checkpoint+1].localPosition;
-            if(Mathf.Abs(offset.y)<.25f && Mathf.Abs(offset.z)<3.5f)
-            {
-                checkpoint++;
-                speaker.PlayOneShot(sounds[3]);
-                Notice("接力旗　"+checkpoint+"　已記錄");
-            }
-        }
+        Checkpoints(p);
+        Hoops(before,p);
+        Rollers(p);
+        Tips(p);
+        Vector3 hit=p+Vector3.up-course.finish.localPosition;
+        if(finalRing && !runner.Ground && hit.z>=-1.1f && hit.z<.8f && Mathf.Abs(hit.x)<4.4f && Mathf.Abs(hit.y)<3) Win();
+    }
+
+    void Checkpoints(Vector3 p)
+    {
+        if(checkpoint>=4 || !runner.Ground || checkpoint==1 && points<3) return;
+        Vector3 offset=p-course.flags[checkpoint+1].localPosition;
+        if(Mathf.Abs(offset.y)>=.25f || Mathf.Abs(offset.z)>=3.5f) return;
+        checkpoint++;
+        course.Raise(checkpoint);
+        Play("flag");
+        hud.Shout("接力旗 "+(checkpoint+1),new Color(.45f,1,.92f),.9f);
+    }
+
+    void Hoops(Vector3 before,Vector3 p)
+    {
         for(int i=0;i<4;i++)
         {
             Vector3 center=course.rings[i].localPosition;
             if(before.z>=center.z || p.z<center.z || runner.Ground) continue;
             Vector3 chest=Vector3.Lerp(before,p,(center.z-before.z)/(p.z-before.z))+Vector3.up;
-            if(Vector3.Distance(chest,center)>(i==3?3.1f:2.25f)) continue;
-            if(i==3) finalRing=checkpoint==3;
-            else
-            {
-                if(!scored[i]) { scored[i]=true; points++; }
-                course.lift.unlocked=points==3;
-                runner.Accelerate();
-            }
+            if(Vector3.Distance(chest,center)>(i==3?3.2f:2.35f)) continue;
+            runner.View.Leap(.5f);
             course.Score(i);
-            speaker.PlayOneShot(sounds[1]);
-            Notice(i==3 ? "碰到橘色計分板！" : points==3 ? "三環完成　・　升降台啟動" : "穿環　"+points+" / 3",.8f);
+            Play("hoop",1+.12f*i);
+            if(i==3) { finalRing=checkpoint==4; hud.Shout("撞下大按鈕！",orange,1.2f); continue; }
+            if(!scored[i]) { scored[i]=true; points++; }
+            course.lift.unlocked=points==3;
+            runner.Accelerate();
+            hud.Shout(points==3?"灌籃！升降台啟動":$"灌籃！ {points} / 3",orange,.9f);
         }
-        status.text=$"<color=#bc411b>05</color>　體育館　{p.y:F1} m\n旗幟 {checkpoint}/3　穿環 <color=#bc411b>{points}/3</color>";
-        hint.text=checkpoint switch {
-            0=>"WASD 移動　滑鼠轉向　空白鍵跳躍　橘墊自動彈跳　V 視角　R 回旗幟　Esc 離開",
-            1 when p.z>=40=>points<3 ? "還有漏掉的環！按 R 回旗幟補穿，已得分的環會保留" : "站在金色升降台，升到頂再往前走",
-            1=>"對準金環向前跑　落地前輕按空白鍵可超跳　R 回旗幟",
-            2=>"紫橋踩上 0.9 秒後崩塌　空白鍵跳過間隙，瞄準藍色移動台　R 回旗幟",
-            _=>"直衝金色彈簧，穿過巨環後在空中撞擊 05 計分板！"
-        };
-        Vector3 hit=p+Vector3.up-course.finish.localPosition;
-        if(finalRing && !runner.Ground && hit.z>=-.8f && hit.z<.6f && Mathf.Abs(hit.x)<4 && Mathf.Abs(hit.y)<2.5f)
+    }
+
+    void Rollers(Vector3 p)
+    {
+        foreach(var r in course.rollers)
         {
-            winAt=Time.time;
-            speaker.PlayOneShot(sounds[4]);
-            course.ClearPurpleFogFloor();
-            runner.TeleportToCheckpoint(course.finish);
-            runner.transform.localPosition=new(0,10,103);
-            runner.transform.localRotation=Quaternion.Euler(0,180,0);
-            runner.GetComponent<GymRunnerView>().celebrating=true;
-            course.finish.gameObject.SetActive(false);
-            status.text="<color=#bc411b>05</color>　體育館\n旗幟 3/3　穿環 3/3";
-            Notice("接力完成　・　體育館已淨化",3);
-            hint.text="紫霧散去，準備返回校園";
+            Vector3 d=p+Vector3.up*.8f-r.body.localPosition;
+            if(d.sqrMagnitude>1.5f*1.5f || runner.Staggered) continue;
+            runner.Knock(new Vector3(Mathf.Sign(d.x+.01f)*3.2f,0,-5.5f));
+            Play("bonk");
+            PaintedStage.Burst(course.shine,runner.transform.position+Vector3.up,10);
+            hud.Shout("碰！",Color.white,.45f);
         }
+    }
+
+    void Hoard(float dt)
+    {
+        Vector3 chest=runner.transform.localPosition+Vector3.up*.9f;
+        chainTime-=dt;
+        coinPop=Mathf.MoveTowards(coinPop,0,dt*4);
+        foreach(var c in course.pickups)
+        {
+            float reach=c.star?1.5f:1.05f;
+            if(c.taken || (c.home-chest).sqrMagnitude>reach*reach) continue;
+            c.taken=true; c.pop=1;
+            PaintedStage.Burst(course.shine,c.body.position,c.star?30:5);
+            if(c.star) { starCount++; Play("star"); hud.Shout("找到綠星！",green,1); continue; }
+            coins++;
+            chain=chainTime>0?Mathf.Min(chain+1,12):0;
+            chainTime=1.1f; coinPop=1;
+            Play("coin",1+.045f*chain);
+        }
+        coinText.text=coins.ToString();
+        coinIcon.rectTransform.localScale=Vector3.one*(1+.3f*coinPop);
+        flagText.text=$"{checkpoint+1} / 5";
+        for(int i=0;i<3;i++)
+        {
+            stars[i].color=i<starCount?new Color(.20f,.82f,.42f):new Color(.72f,.74f,.80f);
+            hoops[i].color=scored[i]?new Color(1,.50f,.10f):new Color(.72f,.74f,.80f);
+        }
+    }
+
+    void Tips(Vector3 p)
+    {
+        hud.Say(checkpoint switch {
+            0=>"踩上橘色彈簧墊會自動彈起",
+            1 when p.z>=40=>points<3?"還有漏掉的籃框，按 R 回旗幟補灌":"站上金色升降台",
+            1=>"彈起來穿過籃框灌籃，落地瞬間按空白鍵會彈更高",
+            2 when p.z>75=>"藍色平台左右移動，看準再跳",
+            2=>"紫色板踩了會掉，別停下來",
+            3=>"每跳一次，紅板和藍板就會翻面",
+            _ when p.z<139=>"等大籃球滾開再衝過去",
+            _=>"踩金色彈簧，穿過大籃框，撞下紅按鈕！"
+        });
+    }
+
+    void Win()
+    {
+        winAt=Time.time;
+        Play("win");
+        PaintedStage.Burst(course.shine,course.finish.position+Vector3.back,60);
+        course.ClearPurpleFogFloor();
+        runner.TeleportToCheckpoint(course.finish);
+        runner.transform.localPosition=course.finish.localPosition+new Vector3(0,-1.98f,2.2f);
+        runner.transform.localRotation=Quaternion.Euler(0,180,0);
+        runner.View.Snap();
+        runner.View.celebrating=true;
+        course.finish.GetChild(0).gameObject.SetActive(false);
+        hud.Flash(new Color(1,1,1,.7f));
+        hud.shoutHeight=236;
+        hud.Shout("接力完成！",orange,3.4f);
+        hud.Say($"體育館已淨化　金幣 {coins} / {course.Coins}　綠星 {starCount} / 3");
     }
 
     public void ExitLevel()=>Complete(winAt>0);
@@ -217,10 +269,6 @@ public sealed class GymPalaceManager : MonoBehaviour
         done?.Invoke(won);
     }
 
-    void OnDestroy()
-    {
-        foreach(var clip in sounds) if(clip) Destroy(clip);
-        if(plaque) { Destroy(plaque.texture); Destroy(plaque); }
-    }
+    void OnDestroy() { foreach(var c in clips.Values) Destroy(c); }
 }
 }

@@ -2,11 +2,9 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
-using UnityEngine.Rendering.Universal;
-using Object=UnityEngine.Object;
 
 /// 建立館舍、夜色、月光和燭火。座標與模型一起由 LibraryLayout.json 提供。
-internal sealed class LibraryHall : MonoBehaviour
+internal sealed class LibraryHall : PaintedStage
 {
     [Serializable] internal struct Solid { public float x0,z0,x1,z1; }
     [Serializable] internal struct Slot { public Vector3 p; public float yaw; public int shelf; }
@@ -31,160 +29,17 @@ internal sealed class LibraryHall : MonoBehaviour
     internal Transform[] portraitEyes;
     internal float warmth;
 
-    readonly Dictionary<string,Material> paints=new();
-    readonly List<Object> owned=new();
     readonly List<(Light light,float power,float seed)> candles=new();
     readonly List<(Light light,float power)> chandelier=new();
-    GameObject model;
     Transform pendulum, chain;
     Material flame;
     Light moon;
-    Texture2D soft;
     float lit;
-
-    internal Material Glow(float mode,Color color,Texture mask=null)
-    {
-        var m=new Material(Resources.Load<Shader>("LibraryGlow"));
-        m.SetFloat("_Mode",mode);
-        m.SetColor("_Color",color);
-        if(mask) m.SetTexture("_BaseMap",mask);
-        owned.Add(m);
-        return m;
-    }
-
-    internal Material Own(Material m)
-    {
-        var copy=new Material(m);
-        owned.Add(copy);
-        return copy;
-    }
-
-    internal Material Paint(string name)
-    {
-        if(paints.TryGetValue(name,out var m)) return m;
-        m=new Material(Resources.Load<Shader>("LibrarySurface"));
-        var map=Resources.Load<Texture2D>(name);
-        if(map) m.SetTexture("_BaseMap",map);
-        (float spec,float gloss,float metal,float emit)=name switch
-        {
-            "LibBrass" => (1.5f,38,1,0),
-            "LibFloor" => (.34f,46,0,0),
-            "LibWood" => (.20f,22,0,0),
-            "LibBooks" => (.22f,26,0,0),
-            "LibShiny" => (1.1f,90,0,0),
-            "LibGlow" => (0,20,0,1.5f),
-            "LibCloth" => (.05f,8,0,0),
-            "LibPortrait" => (.25f,30,0,.03f),
-            _ => (.07f,14,0,0f)
-        };
-        m.SetFloat("_Spec",spec);
-        m.SetFloat("_Gloss",gloss);
-        m.SetFloat("_Metal",metal);
-        m.SetFloat("_Emit",emit);
-        m.SetFloat("_Rim",metal>0?.22f:.6f);
-        owned.Add(m);
-        return paints[name]=m;
-    }
-
-    /// 把模型零件放進沒有旋轉的支點，方便用關卡座標操作。
-    internal Transform Take(string name,Transform parent=null)
-    {
-        var part=Find(name);
-        var pivot=new GameObject(name+" pivot").transform;
-        pivot.SetParent(transform,false);
-        pivot.position=part.position;
-        part.SetParent(pivot,true);
-        if(parent) pivot.SetParent(parent,true);
-        return pivot;
-    }
-
-    internal Transform Copy(string name,Transform parent)
-    {
-        var part=Instantiate(Find(name).gameObject);
-        part.name=name;
-        var t=part.transform;
-        t.rotation=Find(name).rotation;
-        t.localScale=Find(name).lossyScale;
-        part.SetActive(true);
-        var pivot=new GameObject(name+" pivot").transform;
-        t.SetParent(pivot,true);
-        t.localPosition=Vector3.zero;
-        pivot.SetParent(parent,false);
-        return pivot;
-    }
-
-    Transform Find(string name)
-    {
-        foreach(var t in GetComponentsInChildren<Transform>(true)) if(t.name==name) return t;
-        throw new MissingReferenceException("Library model has no part named "+name);
-    }
-
-    internal static void Shadows(Transform t,bool on)
-    {
-        foreach(var r in t.GetComponentsInChildren<Renderer>(true)) r.shadowCastingMode=on?ShadowCastingMode.TwoSided:ShadowCastingMode.Off;
-    }
-
-    internal Light Lamp(string name,LightType type,Vector3 p,Color color,float power,float range,Transform parent=null)
-    {
-        var l=new GameObject(name).AddComponent<Light>();
-        l.transform.SetParent(parent?parent:transform,false);
-        l.transform.localPosition=p;
-        l.type=type;
-        l.color=color;
-        l.intensity=power;
-        l.range=range;
-        l.shadows=LightShadows.None;
-        return l;
-    }
-
-    internal static void Sharp(Light l)
-    {
-        l.shadows=LightShadows.Soft;
-        l.gameObject.AddComponent<UniversalAdditionalLightData>(); // 預設就是最高階陰影解析度
-    }
-
-    internal GameObject Card(string name,Mesh mesh,Material m,Transform parent=null)
-    {
-        var g=new GameObject(name,typeof(MeshFilter),typeof(MeshRenderer));
-        g.transform.SetParent(parent?parent:transform,false);
-        g.GetComponent<MeshFilter>().sharedMesh=mesh;
-        var r=g.GetComponent<MeshRenderer>();
-        r.sharedMaterial=m;
-        r.shadowCastingMode=ShadowCastingMode.Off;
-        r.receiveShadows=false;
-        return g;
-    }
-
-    internal Transform Halo(Transform parent,Color color)
-    {
-        var t=Card("Aura",Sheet(new(-.5f,-.5f,0),new(.5f,-.5f,0),new(.5f,.5f,0),new(-.5f,.5f,0)),Glow(7,color,soft),parent).transform;
-        return t;
-    }
-
-    internal Mesh Sheet(Vector3 a,Vector3 b,Vector3 c,Vector3 d)
-    {
-        var m=new Mesh{name="Sheet",vertices=new[]{a,b,c,d},uv=new[]{new Vector2(0,0),new(1,0),new(1,1),new(0,1)},
-            colors=new[]{Color.white,Color.white,Color.white,Color.white},triangles=new[]{0,1,2,0,2,3}};
-        m.RecalculateNormals();
-        m.RecalculateBounds();
-        owned.Add(m);
-        return m;
-    }
 
     internal void Build()
     {
         plan=JsonUtility.FromJson<Plan>(Resources.Load<TextAsset>("LibraryLayout").text);
-        soft=Resources.Load<Texture2D>("LibSoft");
-        model=Instantiate(Resources.Load<GameObject>("LibraryHall"),transform);
-        model.transform.localPosition=Vector3.zero;
-        model.transform.localRotation=Quaternion.Euler(0,180,0)*model.transform.localRotation;
-        foreach(var r in model.GetComponentsInChildren<Renderer>())
-        {
-            var m=r.sharedMaterials;
-            for(int i=0;i<m.Length;i++) m[i]=Paint(m[i].name);
-            r.sharedMaterials=m;
-            r.shadowCastingMode=ShadowCastingMode.TwoSided;
-        }
+        Load("LibraryHall");
         var curtain=Find("Curtains").GetComponent<Renderer>();
         var cloth=curtain.sharedMaterials;
         for(int i=0;i<cloth.Length;i++) if(cloth[i]==Paint("LibCloth")) { cloth[i]=Own(cloth[i]); cloth[i].SetFloat("_Sway",.09f); }
@@ -286,7 +141,7 @@ internal sealed class LibraryHall : MonoBehaviour
         portraitEyes=new[]{Take("PortraitEyeL",portrait),Take("PortraitEyeR",portrait)};
         pendulum=Take("Pendulum");
         chain=Take("Chandelier");
-        foreach(var name in new[]{"PaperStep","PaperWad","Peeker","PeekEye","PeekPupil"}) Find(name).gameObject.SetActive(false);
+        Hide("PaperStep","PaperWad","Peeker","PeekEye","PeekPupil");
     }
 
     void Dust()
@@ -322,9 +177,8 @@ internal sealed class LibraryHall : MonoBehaviour
     void Ambient()
     {
         float w=warmth;
-        Shader.SetGlobalVector("_LibSky",Vector4.Lerp(new(.092f,.128f,.290f),new(.36f,.28f,.26f),w));
-        Shader.SetGlobalVector("_LibGround",Vector4.Lerp(new(.076f,.050f,.128f),new(.26f,.16f,.14f),w));
-        Shader.SetGlobalVector("_LibFog",Vector4.Lerp(new(.030f,.046f,.135f,.030f),new(.22f,.14f,.12f,.010f),w));
+        Air(Color.Lerp(new Color(.092f,.128f,.290f),new Color(.36f,.28f,.26f),w),Color.Lerp(new Color(.076f,.050f,.128f),new Color(.26f,.16f,.14f),w),
+            Color.Lerp(new Color(.030f,.046f,.135f),new Color(.22f,.14f,.12f),w),Mathf.Lerp(.030f,.010f,w),Color.clear,0);
     }
 
     void Update()
@@ -388,6 +242,4 @@ internal sealed class LibraryHall : MonoBehaviour
             }
         return p;
     }
-
-    void OnDestroy() { foreach(var o in owned) Destroy(o); }
 }

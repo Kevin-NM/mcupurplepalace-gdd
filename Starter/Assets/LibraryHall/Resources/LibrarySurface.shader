@@ -43,6 +43,7 @@ Shader "Library/Surface"
             #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile _ _ADDITIONAL_LIGHTS
             #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
@@ -68,6 +69,16 @@ Shader "Library/Surface"
                 half3 sum = albedo * lerp(_LibGround.rgb, _LibSky.rgb, N.y * .5 + .5) * ao * ao * (1 - .72 * _Metal);
                 half3 specTint = lerp(half3(1,1,1), albedo * 1.6, _Metal);
 
+                if (_LibSun.r + _LibSun.g + _LibSun.b > .001)
+                {
+                    // direction and shadow map come from the campus sun, colour and shadow depth from the level
+                    Light s = GetMainLight(TransformWorldToShadowCoord(i.world));
+                    half shade = saturate(1 - (1 - s.shadowAttenuation) / max(_MainLightShadowParams.x, .05));
+                    shade = lerp(1, lerp(shade, 1, GetMainLightShadowFade(i.world)), _LibSun.a);
+                    half nl = dot(N, s.direction), d = smoothstep(-.12, .62, nl);
+                    half k = pow(saturate(dot(N, SafeNormalize(s.direction + V))), _Gloss) * _Spec * saturate(nl * 4);
+                    sum += _LibSun.rgb * shade * (albedo * d * lerp(ao, 1, .5) + specTint * k * lerp(saturate(dot(albedo, 1.6)), 1, _Metal) * .6);
+                }
                 InputData inputData = (InputData)0;
                 inputData.positionWS = i.world;
                 inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.position);

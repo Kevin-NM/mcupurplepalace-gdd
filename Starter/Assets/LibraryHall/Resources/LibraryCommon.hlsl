@@ -1,6 +1,7 @@
 #ifndef LIBRARY_COMMON
 #define LIBRARY_COMMON
 float4 _LibSky, _LibGround, _LibFog;      // fog.a = density
+float4 _LibSun;                           // rgb, a = shadow depth. black in candle-lit rooms
 float4 _LibLampPos, _LibLampDir, _LibLampOn; // pos.w range, dir.w cosine of the beam edge, on.x focus, on.y idle glow
 
 float LibBeam(float3 p)
