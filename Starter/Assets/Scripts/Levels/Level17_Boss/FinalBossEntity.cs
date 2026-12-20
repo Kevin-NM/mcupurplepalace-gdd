@@ -4,7 +4,7 @@ using TMPro;
 using UnityEngine.InputSystem;
 namespace MingChuan.Level17_FinalBoss
 {
-internal sealed class FinalBossEntity
+internal sealed partial class FinalBossEntity
 {
     readonly Transform root, body, mask, left, right, core, veil;
     readonly Dictionary<Color,Material> paper = new();
@@ -50,23 +50,27 @@ internal sealed class FinalBossEntity
         source = arena.gameObject.AddComponent<AudioSource>();
         source.playOnAwake = false;
         body = Group("期末巨獸",new(0,0,17.5f));
-        Fold(new(0,4,0),new(4,4,2),Plum,body).localRotation = Quaternion.Euler(0,0,45);
-        Fold(new(0,7,0),new(5,3,2.5f),Plum,body);
-        mask = Fold(new(0,7,-1.3f),new(5,2.65f,.2f),new Color(1,.88f,.75f),body);
+        BuildNight();
+        mask = Scholar();
         core = Fold(new(0,4,-1.3f),Vector3.one*1.5f,Gold,body);
         Transform Hand(int side)
         {
-            Fold(new(side*2,8,0),new(1,3,1),Violet,body).localRotation = Quaternion.Euler(0,0,-side*28);
-            Fold(new(side*1.1f,7,-1.55f),new(1.5f,.4f,.15f),Color.red,body).localRotation = Quaternion.Euler(0,0,side*22);
-            var hand = Fold(new(side*4,4,0),new(2,2,2),Plum,body);
-            for (int i=-1;i<=1;i++) Fold(new(i*.33f,-.5f,-.25f),new(.28f,.7f,.6f),Violet,hand);
+            var hand = Orb(new(side*4,4,0),new(2.2f,2,1.75f),Ink,body);
+            Orb(new(0,.04f,-.08f),new(.94f,.88f,.94f),Plum,hand);
+            for (int i=-1;i<=1;i++)
+            {
+                Orb(new(i*.28f,-.23f,-.35f),new(.32f,.62f,.45f),Iris,hand);
+                Orb(new(i*.28f,-.46f,-.48f),new(.18f,.28f,.2f),Cream,hand);
+            }
+            Fold(new(0,.13f,-.55f),new(.19f,.23f,.06f),Gold,hand).localRotation=Quaternion.Euler(0,0,45);
             return hand;
         }
         left = Hand(-1);
         right = Hand(1);
         veil = Group("龜山濃霧",new(0,4,14));
-        for(int i=0;i<12;i++)
-            Fold(new(0,i*.8f-4,0),new(12,.58f,.1f),new Color(.57f,.48f,.79f),veil);
+        for(int i=0;i<26;i++)
+            Orb(new(4.1f*Mathf.Sin(i*2.4f),i*.34f-3.65f,0),new(4.6f,1.6f,.6f),
+                i%2==0?Iris:Plum,veil);
     }
 
     public void Tick(float time,float dt,bool hidden,bool exposed,int phase)
@@ -79,6 +83,7 @@ internal sealed class FinalBossEntity
         recoil = Mathf.Max(0,recoil-dt*3);
         slam = Mathf.Max(0,slam-dt*2);
         body.localPosition = new(0,Mathf.Sin(time*3)*.21f+recoil,17.5f+recoil);
+        body.localRotation=Quaternion.Euler(-recoil*12,Mathf.Sin(time*2)*6,Mathf.Sin(time)*2);
         core.localRotation = Quaternion.Euler(0,time*100,45);
         left.localPosition = new(-4,4+Mathf.Sin(time*4)-slam*2.5f,0);
         right.localPosition = new(4,4-Mathf.Sin(time*4)-slam*2.5f,0);

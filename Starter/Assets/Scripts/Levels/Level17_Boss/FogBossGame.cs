@@ -14,6 +14,8 @@ public sealed class FogBossGame : MonoBehaviour
     BossArenaInteractables arena;
     Transform eye;
     TMP_Text status, hint, aim, sign;
+    RectTransform hpBar;
+    readonly UnityEngine.UI.Image[] pips=new UnityEngine.UI.Image[5];
     int phase, health, hits;
     float yaw, pitch, jump, time, immunity, stun, charge, finale;
     bool active, wet;
@@ -62,6 +64,7 @@ public sealed class FogBossGame : MonoBehaviour
         var scale=canvas.gameObject.AddComponent<UnityEngine.UI.CanvasScaler>();
         scale.uiScaleMode=UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
         scale.referenceResolution=new Vector2(1280,720);
+        scale.screenMatchMode=UnityEngine.UI.CanvasScaler.ScreenMatchMode.Expand;
         if(!font)
         {
             foreach(var sample in FindObjectsByType<TMP_Text>(FindObjectsSortMode.None))
@@ -84,8 +87,33 @@ public sealed class FogBossGame : MonoBehaviour
             label.raycastTarget=false;
             return label;
         }
-        status=Label(.91f,25);
-        hint=Label(.10f,25);
+        UnityEngine.UI.Image Panel(float x,float y,float w,float h,Color c)
+        {
+            var p=new GameObject("Ribbon",typeof(RectTransform)).AddComponent<UnityEngine.UI.Image>();
+            p.transform.SetParent(canvas.transform,false);
+            p.rectTransform.anchoredPosition=new(x,y);
+            p.rectTransform.sizeDelta=new(w,h);
+            p.color=c;
+            p.raycastTarget=false;
+            return p;
+        }
+        Color dark=new Color32(25,16,54,230);
+        Panel(0,309,590,72,dark);
+        Panel(0,280,560,8,new Color32(74,45,93,255));
+        hpBar=Panel(-280,280,560,8,FinalBossEntity.Gold).rectTransform;
+        hpBar.pivot=new(0,.5f);
+        Panel(-482,309,220,56,dark);
+        for(int i=0;i<5;i++)
+        {
+            pips[i]=Panel(-562+i*40,309,21,21,Color.white);
+            pips[i].transform.localRotation=Quaternion.Euler(0,0,45);
+        }
+        Panel(0,-297,800,79,dark);
+        Panel(-398,-297,6,79,FinalBossEntity.Gold);
+        status=Label(.5f,24);
+        status.rectTransform.anchoredPosition=new(0,315);
+        hint=Label(.5f,23);
+        hint.rectTransform.anchoredPosition=new(0,-297);
         aim=Label(.5f,38);
         sign=boss.Group("正門校名",new(0,10,19.38f)).gameObject.AddComponent<TextMeshPro>();
         if(font) sign.font=font;
@@ -118,6 +146,7 @@ public sealed class FogBossGame : MonoBehaviour
     {
         if(immunity>0) return;
         health--;
+        if(health>=0 && health<pips.Length) pips[health].color=new Color32(86,63,113,255);
         immunity=1.3f;
         boss.Sound(0);
     }
@@ -179,7 +208,10 @@ public sealed class FogBossGame : MonoBehaviour
         aim.text=attacks.Ready ? "<color=#7C186E>+</color>" : arena.Exposed ? "<color=#311443>+</color>" : "+";
         status.color=immunity>.9f ? Color.red : Color.white;
         int hp=phase==1 ? 100-17*hits : phase==2 ? 66-hits*33/5 : 33;
-        status.text=$"正門   /   期中期末巨獸   {hp}%      第 {phase} 階段      <color=#FF99B8>生命 {health} / 5</color>\n<size=19>WASD 移動    空白鍵跳躍    滑鼠瞄準    R 重試    Esc 返校</size>";
+        hpBar.localScale=new(hp*.01f,1,1);
+        for(int i=0;i<pips.Length;i++)
+            pips[i].color=i<health?new Color32(255,102,143,255):new Color32(86,63,113,255);
+        status.text=$"<color=#FFC956>17</color>   期中期末巨獸    /    第 {phase} 階段    {hp}%\n<size=16>WASD 移動    空白鍵跳躍    滑鼠瞄準    R 重試    Esc 返校</size>";
         if(phase==1)
         {
             hint.text=attacks.Ready ? "左鍵！反彈金球" : $"跳過紫環、閃開紫球   /   瞄準 5 公尺內的金球按左鍵反彈   {hits} / 2";
@@ -227,6 +259,7 @@ public sealed class FogBossGame : MonoBehaviour
             if(charge>=2.5f)
             {
                 finale=.001f;
+                hpBar.localScale=Vector3.zero;
                 status.text=aim.text="";
                 hint.text="七彩紙飛機，發射！";
             }

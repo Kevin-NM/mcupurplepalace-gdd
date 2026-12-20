@@ -75,7 +75,7 @@ public sealed partial class CurveBallGame : MonoBehaviour
     {
         mode=Mode.Aim;
         charge=bend=0;
-        ball.GetComponent<Renderer>().sharedMaterial=Paint(White);
+        ball.GetComponent<Renderer>().sharedMaterial=footballPrint;
     }
     void Cue(string msg,float pitch)
     {
@@ -237,13 +237,14 @@ public sealed partial class CurveBallGame : MonoBehaviour
                 break;
         }
         ball.gameObject.SetActive(mode!=Mode.Ready);
+        AnimatePitch();
         mark.localPosition=new(lateral,.08f,.48f);
         ring.localPosition=new(lateral,.06f,2.65f);
         ring.gameObject.SetActive(GoldBall && mode==Mode.Incoming);
         target.gameObject.SetActive(mode==Mode.Aim);
         foreach(var dot in dots) dot.enabled=mode==Mode.Aim;
         string progress=phase<2?$"{(phase==0?"教學・木板":"人牆・護盾")}  {3-remaining} / 3":$"{(Rage?"狂暴":"守門員")}  HP {hp}    生命 {lives}";
-        score.text=$"04   曲球破防     |     {progress}     |     R 重試    Esc 離開"+(wind?"\n龜山側風輔助：左彎弧度 +10%":"");
+        score.text=$"<color=#FFCC61>04   曲球破防</color>     /     {progress}     /     <size=19>R 重試    Esc 離開</size>"+(wind?"\n龜山側風輔助：左彎弧度 +10%":"");
         string tip=mode switch
         {
             Mode.Won=>"中央足球場已淨化！",
@@ -266,6 +267,9 @@ public sealed partial class CurveBallGame : MonoBehaviour
 
     void OnDestroy()
     {
+        foreach(var print in prints) Destroy(print);
+        foreach(var ink in inks) Destroy(ink);
+        if(meter) Destroy(meter.sprite);
         foreach(var material in palette.Values) Destroy(material);
         if(kick) Destroy(kick);
     }

@@ -17,7 +17,7 @@ public sealed partial class SeasonGardenGame : MonoBehaviour
     readonly Transform[] flowers = new Transform[4], rain = new Transform[80];
     readonly Vector3[] targets = { new(7,3,5), new(0,.2f,8), new(8,0,13), new(0,3.8f,15) };
     readonly string[] colors = { "FF91B7","62DC99","FF913C","BBEAFF" };
-    readonly string[] skies = { "FFDFE9","A7ECFF","FFE4A4","D1E1FF" };
+    readonly string[] skies = { "B8E4F5","83D8EF","FFDDA7","C4D6F6" };
     Camera eye;
     AudioSource sound;
     TMP_Text hud;
@@ -72,6 +72,8 @@ public sealed partial class SeasonGardenGame : MonoBehaviour
         eye.backgroundColor = Tint(skies[next]);
         glow.color = Tint(skies[next]);
         canopy.SetColor("_BaseColor",Tint(colors[next]));
+        paints["FFC9CA"].SetColor("_BaseColor",Tint(colors[next])*.72f);
+        paints["A9C579"].SetColor("_BaseColor",Tint(new[]{"94C77F","63B579","D4AD65","D8E9F6"}[next]));
         ice.gameObject.SetActive(next==3);
         stairs.gameObject.SetActive(next==0);
         leaves.gameObject.SetActive(next!=2 && !opened);
@@ -105,7 +107,7 @@ public sealed partial class SeasonGardenGame : MonoBehaviour
     {
         feet = new Vector3(0,0,1);
         vy = pitch = wet = 0;
-        yaw = collected==0 ? 80 : 0;
+        yaw = collected==0 ? 32 : 0;
         riding = false;
         grounded = true;
         eye.transform.localPosition = feet+Vector3.up*1.5f;
@@ -141,6 +143,7 @@ public sealed partial class SeasonGardenGame : MonoBehaviour
     void Update()
     {
         if (!running) return;
+        AnimateLake();
         var k = Keyboard.current;
         if (k?.escapeKey.wasPressedThisFrame==true) { ExitLevel(); return; }
         float dt = Mathf.Min(Time.deltaTime,.05f);
@@ -177,7 +180,7 @@ public sealed partial class SeasonGardenGame : MonoBehaviour
         for(int i=collected;i<4;i++)
         {
             flowers[i].localPosition = targets[i]+Vector3.up*(1+.15f*Mathf.Sin(Time.time*3));
-            flowers[i].Rotate(0,80*Time.deltaTime,0);
+            flowers[i].rotation=eye.transform.rotation*Quaternion.Euler(0,0,Time.time*24);
         }
         Vector3 west = new(-8,0,12), altar = new(-5,0,4);
         if (collected==2 && !opened && season==2 && grounded && Vector3.Distance(feet,west)<1)
@@ -214,8 +217,8 @@ public sealed partial class SeasonGardenGame : MonoBehaviour
             _=>"返回岸邊櫻花祭壇（可按 R）" };
         float angle = Mathf.DeltaAngle(yaw,Mathf.Atan2(aim.x-feet.x,aim.z-feet.z)*Mathf.Rad2Deg);
         string direction = Mathf.Abs(angle)<15 ? "前方" : angle>0 ? "右轉" : "左轉";
-        hud.text=$"明園   /   <color=#{colors[season]}>{("春夏秋冬")[season]}季</color>    花瓣 {collected} / 4      {hint}     {direction} {Vector3.Distance(feet,aim):F1} m\n"+
-            "<size=19>1 春    2 夏    3 秋    4 冬    /    滾輪換季       WASD 移動    空白鍵跳躍    R 回岸    Esc 離開</size>";
+        hud.text=$"<color=#{colors[season]}>明園・{("春夏秋冬")[season]}</color>   花瓣 {collected} / 4    {hint}   <color=#FFE6AC>{direction} {Vector3.Distance(feet,aim):F1} m</color>\n"+
+            "<size=15>1 春    2 夏    3 秋    4 冬     /    滾輪換季       WASD 移動    空白跳躍    R 回岸    Esc 離開</size>";
     }
 
     public void ExitLevel() => Complete(false);
@@ -234,6 +237,7 @@ public sealed partial class SeasonGardenGame : MonoBehaviour
         foreach(var paint in paints.Values) Destroy(paint);
         foreach(var clip in notes) if (clip) Destroy(clip);
         if (ownsFont && font) Destroy(font);
+        foreach(var mesh in gardenMeshes) Destroy(mesh);
     }
 }
 }
