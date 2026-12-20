@@ -1,264 +1,405 @@
 using System;
 using System.Collections.Generic;
-using MingChuan.CampusCore;
-using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
-using UnityEngine.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
+/// 06 應兆紀念圖書館《靜音金燈・無聲尋書》。一座夜間書庫藏三本書，各有不同的找法。
 public sealed class SilentLibrary : MonoBehaviour
 {
-    readonly List<Material> palette = new();
-    readonly Transform[] gates = new Transform[3], books = new Transform[3];
-    readonly int[] lanes = {-1,1,0};
-    readonly string[] titles = {"月下校園","潮汐筆記","晨曦之書"};
-    Camera eye;
-    Light lamp;
-    TMP_Text status, hint, aim;
-    AudioSource source;
-    AudioClip ring, alarm;
+    const int Moon=0, Tide=1, Dawn=2;
+    static readonly string[] names={"月下校園","潮汐筆記","晨曦之書"};
+    static readonly Vector3 entrance=new(0,0,1.5f);
+
+    readonly Transform[] books=new Transform[3];
+    readonly Vector3[] homes={new(-5.50f,2.15f,6.95f),new(-3.0f,3.86f,14.1f),Vector3.zero};
+    readonly bool[] returned=new bool[3];
+    readonly List<ShyBook> shy=new();
+    readonly List<LibraryHall.Slot> dens=new();
+    readonly Transform[] auras=new Transform[2];
     Action<bool> finish;
-    Vector3 pos;
-    float yaw, pitch, noise, scan, warning, victory;
-    int room;
-    bool open;
-    Material wood, brass, mint, violet, ink;
-
-    Material Paint(int rgb,float glow=.32f)
-    {
-        Color c=new Color32((byte)(rgb>>16),(byte)(rgb>>8),(byte)rgb,255);
-        var m=new Material(Shader.Find("Universal Render Pipeline/Lit"));
-        m.color=c;
-        m.EnableKeyword("_EMISSION");
-        m.SetColor("_EmissionColor",c*glow);
-        palette.Add(m);
-        return m;
-    }
-
-    static Transform Part(Transform parent,Vector3 p,Vector3 size,Material m,PrimitiveType shape=PrimitiveType.Cube)
-    {
-        var g=GameObject.CreatePrimitive(shape);
-        Destroy(g.GetComponent<Collider>());
-        g.transform.SetParent(parent,false);
-        g.transform.localPosition=p;
-        g.transform.localScale=size;
-        g.GetComponent<Renderer>().sharedMaterial=m;
-        return g.transform;
-    }
-
-    static Transform Group(Transform parent,Vector3 p)
-    {
-        var t=new GameObject("Assembly").transform;
-        t.SetParent(parent,false);
-        t.localPosition=p;
-        return t;
-    }
-
-    void Build()
-    {
-        wood=Paint(0x633649);
-        brass=Paint(0xffb743,.85f);
-        mint=Paint(0x68ffda,1.4f);
-        violet=Paint(0x673f86);
-        ink=Paint(0x201833);
-        var covers=new[]{Paint(0x26858a),Paint(0xb54a57),violet,Paint(0x405189),Paint(0xc78b55)};
-        Part(transform,new(0,0,12),new(10,.1f,26),ink);
-        Part(transform,new(0,4,12),new(10,.2f,26),wood);
-        Part(transform,new(0,2,-1),new(10,4,.2f),violet);
-        for(int s=-1;s<=1;s+=2)
-        {
-            Part(transform,new(s*4.6f,2,12),new(.2f,4,26),ink);
-            for(int i=0;i<12;i++)
-            {
-                Part(transform,new(s*4.45f,2,i*2),new(.1f,2.7f,1.65f),violet);
-                Part(transform,new(s*4.37f,2,i*2),new(.08f,3,.055f),brass);
-                Part(transform,new(s*4.37f,2,i*2),new(.08f,.055f,1.7f),brass);
-            }
-        }
-        for(int i=0;i<3;i++)
-        {
-            float z=8*i;
-            Part(transform,new(0,.06f,z+4),new(2,.02f,7.9f),violet);
-            for(int s=-1;s<=1;s+=2)
-                Part(transform,new(s*.91f,.08f,z+4),new(.035f,.01f,8),brass);
-            Part(transform,new(0,3.65f,z+3),new(.85f,.22f,.85f),brass,PrimitiveType.Cylinder);
-            Part(transform,new(0,3.44f,z+3),new(.65f,.5f,.65f),mint,PrimitiveType.Sphere);
-            for(int lane=-1;lane<=1;lane++)
-            {
-                var shelf=Group(transform,new(3*lane,0,z+5));
-                Part(shelf,new(0,2,0),new(3,4,.4f),wood);
-                for(int row=0;row<5;row++)
-                {
-                    Part(shelf,new(0,.3f+row*.66f,-.31f),new(3,.09f,.4f),wood);
-                    for(int j=0;j<12;j++)
-                    {
-                        int k=j+row*7+lane+3+i;
-                        float h=.38f+.05f*(k%5);
-                        Part(shelf,new(-1.32f+j*.24f,.35f+row*.66f+h/2,-.32f),
-                            new(.21f,h,.27f),covers[(k*3+j/3)%5]);
-                    }
-                }
-                Part(shelf,new(0,1.55f,-.52f),new(.61f,.61f,.09f),ink).localRotation=Quaternion.Euler(0,0,45);
-                Part(shelf,new(0,1.55f,-.59f),Vector3.one*.24f,lane==lanes[i]?mint:brass,PrimitiveType.Sphere);
-                if(lane==lanes[i]) gates[i]=shelf;
-            }
-            var book=books[i]=Group(transform,new(3*lanes[i],1.42f,z+6.85f));
-            Part(book,Vector3.zero,new(.54f,.74f,.17f),brass);
-            Part(book,new(0,0,-.1f),new(.45f,.65f,.04f),ink);
-            Part(book,new(0,0,-.14f),new(.21f,.21f,.04f),mint).localRotation=Quaternion.Euler(0,0,45);
-            book.gameObject.SetActive(false);
-            Part(transform,new(0,2,z+8),new(10,4,.12f),violet);
-        }
-    }
+    Camera eye;
+    LibraryHall hall;
+    LibraryLantern lamp;
+    LibrarianOwl owl;
+    LibraryHud hud;
+    LibrarySounds sounds;
+    ShyBook dawn;
+    Vector3 pos, velocity;
+    float yaw, pitch, noise, warn, stride, scan, open, scold, ending, start, idleTip;
+    int carrying=-1;
+    bool grounded=true, wasFocused;
 
     public void Begin(Action<bool> done)
     {
         finish=done;
         transform.position=new(1800,100,0);
-        Build();
-        eye=Group(transform,Vector3.zero).gameObject.AddComponent<Camera>();
-        eye.nearClipPlane=.035f;
-        eye.farClipPlane=32;
-        eye.fieldOfView=74;
-        eye.clearFlags=CameraClearFlags.SolidColor;
-        lamp=eye.gameObject.AddComponent<Light>();
-        lamp.type=LightType.Spot;
-        lamp.color=new Color(1,.82f,.42f);
-        lamp.range=9;
-        lamp.spotAngle=42;
-        lamp.intensity=24;
-        var hand=Group(eye.transform,new(.26f,-.19f,.46f));
-        Part(hand,Vector3.zero,new(.108f,.15f,.108f),brass,PrimitiveType.Cylinder);
-        Part(hand,Vector3.zero,new(.12f,.052f,.12f),mint,PrimitiveType.Cylinder);
-        Part(hand,new(0,.13f,0),new(.16f,.024f,.16f),ink,PrimitiveType.Cylinder);
-        source=gameObject.AddComponent<AudioSource>();
-        ring=PaperChime.Make("Page",.55f,false,659,988,1318);
-        alarm=PaperChime.Make("Silence",.45f,true,294,220,147);
-        var canvas=new GameObject("Library",typeof(RectTransform),typeof(Canvas),typeof(CanvasScaler));
-        canvas.transform.SetParent(transform,false);
-        canvas.GetComponent<Canvas>().sortingOrder=500;
-        var scaler=canvas.GetComponent<CanvasScaler>();
-        scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
-        scaler.referenceResolution=new(1280,720);
-        scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
-        TMP_Text Label(float y,int size)
-        {
-            var t=new GameObject("Caption",typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-            t.transform.SetParent(canvas.transform,false);
-            t.rectTransform.sizeDelta=new(1240,92);
-            t.rectTransform.anchoredPosition=new(0,y);
-            t.font=CampusZoneRegistry.Instance.Font;
-            t.fontSize=size;
-            t.alignment=TextAlignmentOptions.Center;
-            t.gameObject.AddComponent<Shadow>().effectDistance=new(2,-2);
-            return t;
-        }
-        status=Label(301,28);
-        hint=Label(-298,23);
-        aim=Label(0,30);
+        hall=gameObject.AddComponent<LibraryHall>();
+        hall.Build();
+        View();
+        sounds=new GameObject("Sounds").AddComponent<LibrarySounds>();
+        sounds.transform.SetParent(transform,false);
+        sounds.Build(eye.transform);
+        lamp=new GameObject("Lantern").AddComponent<LibraryLantern>();
+        lamp.Build(hall,eye.transform);
+        owl=gameObject.AddComponent<LibrarianOwl>();
+        owl.Build(hall);
+        books[Moon]=hall.Take("BookMoon");
+        books[Tide]=hall.Take("BookTide");
+        for(int i=0;i<2;i++) auras[i]=hall.Halo(books[i],i==Moon?new Color(.16f,.30f,.75f):new Color(.08f,.50f,.46f));
+        Readers();
+        books[Dawn]=dawn.transform;
+        hud=new GameObject("Library HUD",typeof(RectTransform)).AddComponent<LibraryHud>();
+        hud.transform.SetParent(transform,false);
+        hud.Build();
         Cursor.lockState=CursorLockMode.Locked;
         Cursor.visible=false;
-        ResetRoom();
+        Restart();
+        hud.Title("應兆紀念圖書館\n<size=26>靜音金燈・無聲尋書</size>",3.2f);
+        hud.Fade(false);
     }
 
-    void ResetRoom()
+    void View()
     {
-        open=false;
-        scan=yaw=pitch=0;
-        noise=18;
-        pos=new(0,1.55f,room*8+.8f);
-        gates[room].localPosition=new(3*lanes[room],0,8*room+5);
-        books[room].gameObject.SetActive(false);
-        eye.transform.localPosition=pos;
-        eye.transform.localRotation=Quaternion.identity;
+        eye=new GameObject("Reader").AddComponent<Camera>();
+        eye.transform.SetParent(transform,false);
+        eye.nearClipPlane=.03f;
+        eye.farClipPlane=48;
+        eye.fieldOfView=62;
+        eye.clearFlags=CameraClearFlags.SolidColor;
+        eye.backgroundColor=new(.012f,.016f,.05f);
+        var data=eye.gameObject.AddComponent<UniversalAdditionalCameraData>();
+        data.renderPostProcessing=true;
+        data.antialiasing=AntialiasingMode.SubpixelMorphologicalAntiAliasing;
+        var v=new GameObject("Grade").AddComponent<Volume>();
+        v.transform.SetParent(transform,false);
+        v.priority=100;
+        v.sharedProfile=Resources.Load<VolumeProfile>("LibraryGrade");
     }
+
+    void Readers()
+    {
+        // 每座書架留一本會偷看的書，其餘空位給晨曦之書逃跑用。
+        var used=new HashSet<int>();
+        int n=0;
+        foreach(var s in hall.plan.slots)
+        {
+            if(used.Add(s.shelf)) { var b=New(); b.Build(hall,s,n++,false,null,Cue); shy.Add(b); }
+            else dens.Add(s);
+        }
+        dawn=New();
+        dawn.Build(hall,dens[0],n,true,Flee,Cue);
+        ShyBook New() => new GameObject("Shy book").AddComponent<ShyBook>();
+        void Cue(Vector3 p,string name) => sounds.At(p,name);
+    }
+
+    /// 選離玩家較遠、又不在同一座書架的位置。
+    LibraryHall.Slot Flee()
+    {
+        LibraryHall.Slot best=dens[0];
+        float score=-1;
+        foreach(var s in dens)
+        {
+            if(s.shelf==dawn.slot.shelf) continue;
+            float d=Vector3.Distance(s.p,pos), k=(d>3 && d<9.5f?10:0)+UnityEngine.Random.value*4;
+            if(k>score) { score=k; best=s; }
+        }
+        return best;
+    }
+
+    void Restart()
+    {
+        carrying=-1; scan=open=scold=ending=0;
+        Array.Clear(returned,0,3);
+        foreach(var s in hall.steps) s.life=0;
+        hall.portrait.localRotation=Quaternion.identity;
+        Home(Moon); Home(Tide); Home(Dawn);
+        hall.Illuminate(false);
+        owl.mood=LibrarianOwl.Mood.Asleep;
+        Enter();
+    }
+
+    void Enter()
+    {
+        pos=entrance; velocity=Vector3.zero; yaw=pitch=0; noise=8; warn=0;
+        Look();
+    }
+
+    void Home(int i)
+    {
+        if(i==Dawn) { books[i].localScale=Vector3.one; dawn.Restart(dens[UnityEngine.Random.Range(0,dens.Count)]); return; }
+        books[i].localPosition=homes[i];
+        books[i].localRotation=Quaternion.Euler(0,i==Moon?0:90,0);
+        books[i].gameObject.SetActive(i!=Moon || open>.3f);
+        books[i].localScale=Vector3.one;
+    }
+
+    void Look()
+    {
+        float bob=Mathf.Sin(stride*2)*(Sneaking?.010f:.026f);
+        eye.transform.localPosition=pos+Vector3.up*((Sneaking?1.34f:1.5f)+(grounded?bob:0));
+        eye.transform.localRotation=Quaternion.Euler(pitch,yaw,0);
+    }
+
+    static bool Sneaking => Keyboard.current!=null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
 
     void Update()
     {
-        float dt=Time.deltaTime;
-        if(room==3)
-        {
-            if((victory-=dt)<=0) finish(true);
-            return;
-        }
+        float dt=Mathf.Min(Time.deltaTime,.05f);
         var k=Keyboard.current;
         if(k==null) return;
-        if(k.escapeKey.wasPressedThisFrame){ finish(false); return; }
-        if(k.rKey.wasPressedThisFrame) ResetRoom();
+        if(k.escapeKey.wasPressedThisFrame) { finish(false); return; }
+        if(ending>0) { Finale(dt); return; }
+        if(k.rKey.wasPressedThisFrame) { Restart(); hud.Say("重新開始"); }
         Vector2 mouse=Mouse.current?.delta.ReadValue()??Vector2.zero;
-        yaw+=mouse.x*.12f;
-        pitch=Mathf.Clamp(pitch-mouse.y*.12f,-70,70);
-        eye.transform.localRotation=Quaternion.Euler(pitch,yaw,0);
-        bool quiet=k.leftShiftKey.isPressed||k.rightShiftKey.isPressed;
-        bool lit=k.spaceKey.isPressed||Mouse.current?.leftButton.isPressed==true;
-        lamp.enabled=lit;
-        Vector3 dir=new(k.dKey.ReadValue()-k.aKey.ReadValue(),0,k.wKey.ReadValue()-k.sKey.ReadValue());
-        var next=pos+Quaternion.Euler(0,yaw,0)*dir.normalized*(dt*(quiet?1.65f:4));
-        float wall=room*8+5, x=3*lanes[room];
-        next.x=Mathf.Clamp(next.x,-4.15f,4.15f);
-        next.z=Mathf.Clamp(next.z,wall-4.6f,wall+2.55f);
-        if(Mathf.Abs(next.z-wall)<.85f && (gates[room].localPosition.y<2 || Mathf.Abs(next.x-x)>1.16f))
+        bool free=scold<=0;
+        bool hold=k.spaceKey.isPressed || Mouse.current?.leftButton.isPressed==true || Mouse.current?.rightButton.isPressed==true;
+        if(free)
         {
-            if(Mathf.Abs(pos.z-wall)<.85f) next.x=pos.x;
-            else next.z=pos.z;
+            yaw+=mouse.x*.11f;
+            pitch=Mathf.Clamp(pitch-mouse.y*.11f,-75,75);
         }
-        bool walking=(next-pos).sqrMagnitude>0;
-        pos=next;
-        eye.transform.localPosition=pos;
-        noise=Mathf.Clamp(noise+dt*(walking&&!quiet?26:-20),walking&&quiet?27:18,60);
-        warning-=dt;
-        if(noise>=60)
+        bool walking=free && Walk(k,dt);
+        Look();
+        lamp.Tick(hold && free,mouse,walking,Sneaking,dt);
+        if(lamp.Focused!=wasFocused) { wasFocused=lamp.Focused; sounds.Play("click",.5f); }
+        if(!free) Scolded(dt);
+        else if(noise>=100) Scold();
+
+        string tip="";
+        float progress=0;
+        bool target=false;
+        if(free) tip=Explore(k,dt,ref progress,ref target);
+        Carry(dt);
+        owl.mood=!free?LibrarianOwl.Mood.Scolding:noise>70?LibrarianOwl.Mood.Awake:noise>38?LibrarianOwl.Mood.Peeking:LibrarianOwl.Mood.Asleep;
+        owl.Watch(eye.transform.position,dt);
+        sounds.Snore(owl.Face,owl.mood==LibrarianOwl.Mood.Asleep,dt);
+        foreach(var e in hall.portraitEyes) Follow(e);
+        for(int i=0;i<2;i++)
         {
-            source.PlayOneShot(alarm);
-            ResetRoom();
-            warning=1.6f;
+            bool idle=carrying!=i && !returned[i];
+            auras[i].localScale=Vector3.one*(idle?1.3f+.15f*Mathf.Sin(Time.time*2.2f+i):0);
+            if(!idle) continue;
+            // 還沒找到的書漂在原地，封面慢慢轉向玩家。
+            books[i].localPosition=homes[i]+Vector3.up*.035f*Mathf.Sin(Time.time*1.7f+i);
+            books[i].localRotation=Quaternion.Euler(0,(i==Moon?0:90)+14*Mathf.Sin(Time.time*.8f),4*Mathf.Sin(Time.time*1.1f));
+            books[i].localScale=Vector3.one*1.25f;
         }
-        var book=books[room];
-        Vector3 target=open?book.localPosition:new Vector3(x,1.55f,wall-.59f);
-        Vector3 delta=target-pos;
-        bool focused=lit && Vector3.Angle(eye.transform.forward,delta)<15 && delta.magnitude<6;
-        status.color=noise>45?new Color(1,.4f,.35f):new Color(1,.91f,.64f);
-        status.text=$"06   靜音金燈・無聲尋書     {room}/3   《{titles[room]}》      {noise:0} / 60 dB";
-        aim.text=focused?"<color=#66FFCC>＋</color>":"＋";
-        string tip;
-        if(!open)
-        {
-            scan=Mathf.Clamp01(scan+dt*(focused?1.2f:-2));
-            tip=scan>0?$"書道顯影   {scan:P0}":"對準青色珠子，持續照光打開隱藏書道";
-            if(scan>=1){ open=true; source.PlayOneShot(ring); }
-        }
-        else
-        {
-            var gate=gates[room];
-            gate.localPosition=Vector3.MoveTowards(gate.localPosition,new(x,4,wall),dt*5);
-            book.gameObject.SetActive(focused && gate.localPosition.y>2);
-            tip="穿過書道，照亮漂浮的藏書";
-            if(focused && delta.magnitude<1.7f && pos.z>wall+.25f)
-            {
-                tip="按 E 收書";
-                if(k.eKey.wasPressedThisFrame)
-                {
-                    book.gameObject.SetActive(false);
-                    source.PlayOneShot(ring);
-                    if(++room<3) ResetRoom();
-                    else
-                    {
-                        victory=1.6f;
-                        status.text="應兆紀念圖書館　　3 / 3";
-                        hint.text="藏書歸位，紫霧散去";
-                        aim.text="";
-                    }
-                    return;
-                }
-            }
-        }
-        hint.text=(warning>0?"太大聲了！按住 Shift 放輕腳步":tip)+"\nWASD 移動　Shift 潛行　左鍵 / 空白鍵 金燈　R 重試　Esc 返校";
+        hud.Say(tip);
+        hud.Show(noise,!free||noise>70?2:noise>38?1:0,returned,carrying,progress,target,dt);
     }
 
-    void OnDestroy()
+    void Follow(Transform e)
     {
-        foreach(var m in palette) Destroy(m);
-        Destroy(ring);
-        Destroy(alarm);
+        // 畫像的眼睛會跟著玩家移動。
+        Vector3 d=e.position-eye.transform.position;
+        var t=e.GetChild(0);
+        t.localPosition=new Vector3(0,Mathf.Clamp(-d.y*.02f,-.022f,.022f),Mathf.Clamp(-d.z*.012f,-.034f,.034f));
+    }
+
+    bool Walk(Keyboard k,float dt)
+    {
+        bool quiet=Sneaking;
+        Vector3 dir=new(k.dKey.ReadValue()-k.aKey.ReadValue(),0,k.wKey.ReadValue()-k.sKey.ReadValue());
+        dir=Quaternion.Euler(0,yaw,0)*Vector3.ClampMagnitude(dir,1)*(quiet?1.55f:3.3f);
+        velocity.x=Mathf.Lerp(velocity.x,dir.x,1-Mathf.Exp(-12*dt));
+        velocity.z=Mathf.Lerp(velocity.z,dir.z,1-Mathf.Exp(-12*dt));
+        var before=pos;
+        pos=hall.Collide(pos+new Vector3(velocity.x,0,velocity.z)*dt);
+        float ground=hall.Ground(pos);
+        if(pos.y>ground+.03f && !(grounded && pos.y-ground<.35f))
+        {
+            grounded=false;
+            velocity.y-=12*dt;
+            pos.y=Mathf.Max(ground,pos.y+velocity.y*dt);
+            if(pos.y<=ground)
+            {
+                if(velocity.y<-4) { noise+=quiet?24:38; sounds.Play("land"); Warn("落地聲太大了"); }
+                grounded=true; velocity.y=0;
+            }
+        }
+        else { pos.y=Mathf.MoveTowards(pos.y,ground,dt*4.5f); velocity.y=0; grounded=true; }
+        Vector3 moved=pos-before; moved.y=0;
+        bool walking=moved.magnitude>dt*.4f;
+        noise+=dt*(walking?quiet?-5:21:-34);
+        if(walking && quiet) noise=Mathf.Max(noise,12);
+        noise=Mathf.Clamp(noise,4,100);
+        if(walking && grounded)
+        {
+            float last=stride;
+            stride+=moved.magnitude*2.15f;
+            if((int)(last/Mathf.PI)!=(int)(stride/Mathf.PI)) sounds.Play(quiet?"tiptoe":"step",quiet?.5f:.9f);
+            foreach(var w in hall.wads)
+            {
+                Vector3 d=w.body.localPosition-pos;
+                if(w.rest>0 || d.x*d.x+d.z*d.z>.11f || pos.y>.4f) continue;
+                w.rest=.9f;
+                noise=Mathf.Min(100,noise+(quiet?9:46));
+                sounds.Play("crumple",quiet?.3f:1);
+                if(!quiet) Warn("踩到紙團了，踮腳通過會安靜很多");
+            }
+        }
+        warn-=dt;
+        return walking;
+    }
+
+    string warning="";
+    void Warn(string text) { warning=text; warn=2.2f; }
+
+    string Explore(Keyboard k,float dt,ref float progress,ref bool target)
+    {
+        string tip="";
+        bool use=k.eKey.wasPressedThisFrame;
+        Vector3 face=transform.TransformPoint(new Vector3(-5.8f,2.2f,6.95f));
+
+        // 月下校園：跟著金光下的足跡，照出畫像後的暗格。
+        if(open<=0)
+        {
+            bool onFace=lamp.Hits(face,11,5.2f);
+            scan=Mathf.Clamp01(scan+dt*(onFace?.85f:-1.2f));
+            progress=scan; target|=onFace;
+            if(onFace) tip="畫像好像有話要說……";
+            if(scan>=1) { open=.001f; sounds.Play("secret"); sounds.At(face,"hoot"); }
+        }
+        else if(open<1)
+        {
+            open=Mathf.Min(1,open+dt*.8f);
+            hall.portrait.localRotation=Quaternion.Euler(0,Mathf.SmoothStep(0,112,open),0);
+            if(open>.3f && carrying!=Moon && !returned[Moon]) books[Moon].gameObject.SetActive(true);
+        }
+
+        // 潮汐筆記：紙階只在照亮後短暫存在。
+        bool below=pos.y<LibraryHall.Balcony-.2f;
+        foreach(var s in hall.steps)
+        {
+            var p=transform.TransformPoint(s.home);
+            if(!lamp.Hits(p,17,8)) continue;
+            if(s.life<=0) sounds.At(p,"peek");
+            s.life=7;
+        }
+
+        foreach(var b in shy) b.Tick(lamp,eye.transform.position,dt);
+        if(carrying!=Dawn && !returned[Dawn] && dawn.Tick(lamp,eye.transform.position,dt)) tip="晨曦之書頭昏眼花，快靠近它";
+        else if(carrying!=Dawn && !returned[Dawn] && dawn.Shy) tip="光太亮，牠不敢探頭。先放開燈，等牠露臉";
+
+        int best=-1;
+        float reach=2.1f;
+        for(int i=0;i<3;i++)
+        {
+            if(returned[i] || carrying==i || !books[i].gameObject.activeSelf || i==Dawn && dawn.act!=ShyBook.Act.Dizzy || i==Moon && open<.6f) continue;
+            Vector3 d=(i==Dawn?dawn.Center:books[i].position)-eye.transform.position;
+            if(d.magnitude<reach && Vector3.Angle(eye.transform.forward,d)<32) { best=i; reach=d.magnitude; }
+        }
+        bool desk=pos.z>10.9f && Mathf.Abs(pos.x)<1.9f && pos.y<.5f;
+        if(carrying>=0 && desk)
+        {
+            tip=$"按 E 歸還《{names[carrying]}》"; target=true;
+            if(use) Return();
+        }
+        else if(best>=0)
+        {
+            target=true;
+            tip=carrying>=0?"先把手上的書還給館長":$"按 E 輕輕拿起《{names[best]}》";
+            if(use && carrying<0)
+            {
+                carrying=best;
+                LibraryHall.Shadows(books[best],false);
+                if(best==Dawn) dawn.act=ShyBook.Act.Caught;
+                sounds.Play("take");
+                noise=Mathf.Min(99,noise+6);
+            }
+        }
+        if(warn>0) return warning;
+        if(tip!="") { idleTip=0; return tip; }
+        idleTip+=dt;
+        if(carrying>=0) return $"帶著《{names[carrying]}》，安靜走回館長的書桌";
+        if(noise>70) return "館長醒了！停下來，或按住 Shift 踮腳";
+        start+=dt;
+        if(start<9) return "按住左鍵聚光，看看地毯上藏著什麼";
+        if(idleTip<7) return "";
+        if(idleTip>14) idleTip=0;
+        if(!returned[Moon] && open<=0) return "足跡會在金光裡發亮，它通往哪裡？";
+        if(!returned[Tide] && below) return "二樓少了一段樓梯，照照書架旁的半空";
+        if(!returned[Dawn]) return "紫霧裡有本書在偷笑，連續照到牠三次";
+        return "";
+    }
+
+    void Carry(float dt)
+    {
+        if(carrying<0) return;
+        var b=books[carrying];
+        Vector3 goal=eye.transform.TransformPoint(new Vector3(-.24f,-.20f+.006f*Mathf.Sin(Time.time*2),.46f));
+        b.position=Vector3.Lerp(b.position,goal,1-Mathf.Exp(-16*dt));
+        b.rotation=Quaternion.Slerp(b.rotation,eye.transform.rotation*Quaternion.Euler(-14,66,8),1-Mathf.Exp(-14*dt));
+        b.localScale=Vector3.Lerp(b.localScale,Vector3.one*.33f,1-Mathf.Exp(-10*dt));
+    }
+
+    void Return()
+    {
+        int i=carrying;
+        carrying=-1;
+        returned[i]=true;
+        var b=books[i];
+        b.localPosition=new((i-1)*.333f,1.73f-(i==Dawn?.23f:0),12.60f);
+        b.localRotation=Quaternion.identity;
+        b.localScale=Vector3.one;
+        LibraryHall.Shadows(b,true);
+        sounds.Play("home");
+        noise=4;
+        if(!returned[0] || !returned[1] || !returned[2]) { Warn($"《{names[i]}》回來了，還差 {2-Count()+1} 本"); return; }
+        ending=6.5f;
+        hall.Illuminate(true);
+        owl.mood=LibrarianOwl.Mood.Pleased;
+        sounds.Play("secret");
+        sounds.At(owl.Face,"hoot");
+        hud.Say("");
+        hud.Title("藏書歸位\n<size=26>館長向你點了點頭</size>",5.5f);
+    }
+
+    int Count() => (returned[0]?1:0)+(returned[1]?1:0)+(returned[2]?1:0);
+
+    void Scold()
+    {
+        scold=2.5f;
+        lamp.Snuff(3.2f);
+        sounds.Play("hush",1.5f);
+        sounds.At(owl.Face,"hoot");
+        hud.Shout("噓———！",1.9f);
+    }
+
+    void Scolded(float dt)
+    {
+        // 鏡頭被拉向館長，熄燈後回到入口，手上的書也會回到原處。
+        Vector3 d=transform.InverseTransformDirection(owl.Face-eye.transform.position);
+        yaw=Mathf.LerpAngle(yaw,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg,1-Mathf.Exp(-9*dt));
+        pitch=Mathf.LerpAngle(pitch,-Mathf.Atan2(d.y,new Vector2(d.x,d.z).magnitude)*Mathf.Rad2Deg,1-Mathf.Exp(-9*dt));
+        eye.fieldOfView=Mathf.Lerp(eye.fieldOfView,38,1-Mathf.Exp(-5*dt));
+        scold-=dt;
+        if(scold<.7f) hud.Fade(true);
+        if(scold>0) return;
+        eye.fieldOfView=62;
+        if(carrying>=0) { int i=carrying; carrying=-1; LibraryHall.Shadows(books[i],true); Home(i); }
+        Enter();
+        grounded=true;
+        hud.Fade(false);
+        Warn("太吵了！按住 Shift 踮腳，紙團要繞開");
+    }
+
+    void Finale(float dt)
+    {
+        ending-=dt;
+        Vector3 d=transform.InverseTransformDirection(owl.Face-eye.transform.position);
+        yaw=Mathf.LerpAngle(yaw,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg,1-Mathf.Exp(-2.5f*dt));
+        pitch=Mathf.LerpAngle(pitch,-Mathf.Atan2(d.y,d.z)*Mathf.Rad2Deg*.7f,1-Mathf.Exp(-2.5f*dt));
+        pos=Vector3.Lerp(pos,new Vector3(0,0,9.4f),1-Mathf.Exp(-1.1f*dt));
+        Look();
+        lamp.Tick(false,Vector2.zero,false,true,dt);
+        owl.Watch(eye.transform.position,dt);
+        sounds.Snore(owl.Face,false,dt);
+        hud.Say("");
+        hud.Show(4,0,returned,-1,0,false,dt);
+        if(ending<1) hud.Fade(true);
+        if(ending<=0) { ending=99; finish(true); }
     }
 }

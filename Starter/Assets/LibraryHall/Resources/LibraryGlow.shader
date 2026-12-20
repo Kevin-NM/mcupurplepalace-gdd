@@ -1,0 +1,90 @@
+// Additive light shapes. _Mode 0 soft card, 1 moon shaft, 2 lantern cone, 3 ghost track, 4 dust, 5 flame, 6 night sky, 7 halo
+Shader "Library/Glow"
+{
+    Properties
+    {
+        _BaseMap ("Mask", 2D) = "white" {}
+        [HDR] _Color ("Light", Color) = (1,1,1,1)
+        _Mode ("Mode", Float) = 0
+    }
+    SubShader
+    {
+        Tags { "RenderPipeline"="UniversalPipeline" "Queue"="Transparent" "RenderType"="Transparent" }
+        Pass
+        {
+            Blend One One
+            ZWrite Off
+            Cull Off
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "LibraryCommon.hlsl"
+            TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+            CBUFFER_START(UnityPerMaterial)
+                float4 _BaseMap_ST; half4 _Color; float _Mode;
+            CBUFFER_END
+            struct Varyings { float4 position : SV_POSITION; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; float3 normal : TEXCOORD2; half4 color : COLOR; float seed : TEXCOORD3; };
+            Varyings Vert(float3 p : POSITION, float3 n : NORMAL, float2 uv : TEXCOORD0, half4 c : COLOR)
+            {
+                Varyings o; o.world = TransformObjectToWorld(p);
+                if (_Mode == 5 || _Mode == 7)
+                {
+                    p *= length(UNITY_MATRIX_M._m01_m11_m21);
+                    float3 origin = TransformObjectToWorld(float3(0,0,0)), r = UNITY_MATRIX_V[0].xyz;
+                    o.world = origin + r * p.x + (_Mode == 5 ? float3(0,1,0) : UNITY_MATRIX_V[1].xyz) * p.y;
+                }
+                o.seed = dot(TransformObjectToWorld(float3(0,0,0)), float3(3.1,5.7,7.3));
+                o.position = TransformWorldToHClip(o.world); o.normal = TransformObjectToWorldNormal(n); o.uv = uv; o.color = c; return o;
+            }
+            half4 Frag(Varyings i) : SV_Target
+            {
+                half k = 1; half3 col = _Color.rgb; float3 V = normalize(_WorldSpaceCameraPos - i.world); float t = _Time.y;
+                if (_Mode == 0 || _Mode == 7) k = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).r * i.color.a;
+                else if (_Mode == 1)
+                {
+                    float edge = smoothstep(0, .22, i.uv.y) * smoothstep(1, .78, i.uv.y), fall = smoothstep(0, .06, i.uv.x) * pow(1 - i.uv.x, 1.15);
+                    float n = LibNoise(i.world * 1.1 + float3(t * .12, -t * .05, 0)) * .6 + LibNoise(i.world * 2.7 - t * .08) * .4;
+                    k = edge * fall * (.35 + n) * smoothstep(.05, .5, abs(dot(V, normalize(i.normal))));
+                }
+                else if (_Mode == 2)
+                {
+                    float rim = pow(abs(dot(V, normalize(i.normal))), .8);
+                    k = rim * pow(1 - i.uv.y, 1.5) * (.55 + .7 * LibNoise(i.world * 3 + t * .25));
+                }
+                else if (_Mode == 3)
+                {
+                    float b = LibBeam(i.world) * _LibLampOn.x;
+                    k = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).r * (b * (1.1 + .35 * sin(t * 4 + i.seed)) + .012);
+                }
+                else if (_Mode == 4)
+                {
+                    float moon = smoothstep(.55, .9, sin(i.world.z * 1.46 - 3.1 + i.world.y * .12) * .5 + .5) * smoothstep(-3, 5, i.world.x - 1800);
+                    k = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).r * i.color.a;
+                    col = k * (LibBeam(i.world) * _LibLampOn.x * half3(2.6,1.7,.7) + moon * half3(.28,.45,.9) + .04 * half3(.5,.6,1)); k = 1;
+                }
+                else if (_Mode == 5)
+                {
+                    float2 p = float2(i.uv.x * 2 - 1, i.uv.y);
+                    p.x += (LibNoise(float3(i.seed, p.y * 2.5 - t * 3, 0)) - .5) * p.y * .9;
+                    float w = .62 * sqrt(saturate(p.y * 2.6)) * pow(saturate(1 - p.y), .75) * (.9 + .1 * sin(t * 13 + i.seed));
+                    float o = smoothstep(w, w * .55, abs(p.x)), c = smoothstep(w * .6, w * .15, abs(p.x)) * smoothstep(.75, .25, p.y);
+                    col = o * _Color.rgb * half3(1,.62,.28) + c * _Color.rgb; k = smoothstep(0, .08, p.y);
+                }
+                else if (_Mode == 6)
+                {
+                    float2 q = i.world.zy; float y = saturate((q.y - 98) / 13);
+                    float cloud = LibNoise(float3(q * float2(.35,.9) + t * .03, 1)) * .65 + LibNoise(float3(q * float2(.8,2) + t * .05, 4)) * .35;
+                    col = lerp(half3(.10,.24,.52), half3(.03,.07,.26), y) + pow(cloud, 2) * half3(.16,.26,.46);
+                    float star = step(.994, LibHash(floor(float3(q * 5, 2)))) * (.5 + .5 * sin(t * 2 + q.x * 9)); col += star * .8;
+                    float m = distance(q, float2(16.2, 106.8)); float hill = 100.6 + 1.5 * LibNoise(float3(q.x * .22, 0, 7)), pine = abs(frac(q.x * .55) - .5) * 2; hill += (1 - pine) * 1.9 * LibHash(float3(floor(q.x * .55), 3, 1)) + .3 * abs(frac(q.x * 2.1) - .5);
+                    col *= .78; col += smoothstep(1.35, 1.2, m) * half3(2.2,2.3,2.0) + .35 / (1 + m * m * .35) * half3(.6,.8,1.2);
+                    col = lerp(half3(.012,.024,.07), col, smoothstep(hill - .05, hill + .05, q.y));
+                }
+                return half4(col * k, 0);
+            }
+            ENDHLSL
+        }
+    }
+}
