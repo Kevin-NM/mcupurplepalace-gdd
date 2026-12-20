@@ -6,7 +6,8 @@ PI = math.pi
 bpy.ops.wm.read_factory_settings(use_empty=True)
 sc = bpy.context.scene
 MATS = {n: bpy.data.materials.new('Lib' + n) for n in
-        ('Wood', 'Floor', 'Wall', 'Rug', 'Books', 'Cloth', 'Portrait', 'Plain', 'Brass', 'Glow', 'Shiny', 'Pitch', 'Court', 'Football', 'Basket')}
+        ('Wood', 'Floor', 'Wall', 'Rug', 'Books', 'Cloth', 'Portrait', 'Plain', 'Brass', 'Glow', 'Shiny', 'Pitch', 'Court', 'Football', 'Basket',
+         'Paper', 'Kraft', 'Corr', 'Fur', 'Coat', 'Mat', 'Tile', 'Globe', 'Pass', 'Ticket')}
 MI = list(MATS)
 GOLD = (.95, .60, .20); MAHO = (.36, .135, .115); PLUM = (.27, .13, .25); INK = (.075, .05, .12); CREAM = (.88, .76, .56)
 TEAL = (.13, .19, .21)
@@ -43,7 +44,8 @@ class Mesh:
         s.v += [s.map(p) - Vector(s.p) for p in v]
         for q, t in zip(f, uv):
             if flip: q, t = q[::-1], t[::-1]
-            s.f.append([b + k for k in q]); s.uv.append(t); s.c.append(col); s.m.append(MI.index(mat))
+            s.f.append([b + k for k in q]); s.uv.append(t); s.m.append(MI.index(mat))
+            s.c.append([col(v[k]) for k in q] if callable(col) else col)  # a callable paints each corner
 
     def box(s, c, size, mat='Wood', col=MAHO, bev=.02, rot=None, den=.55):
         h = Vector(size) / 2; b = min(bev, min(h) * .8); c = Vector(c); R = Euler(rot).to_matrix() if rot else None
@@ -161,7 +163,7 @@ class Mesh:
         for m in MATS.values(): me.materials.append(m)
         ul = me.uv_layers.new(name='UV'); cl = me.color_attributes.new('Tint', 'FLOAT_COLOR', 'CORNER')
         ul.data.foreach_set('uv', np.array([t for f in s.uv for t in f], 'f').ravel())
-        cl.data.foreach_set('color', np.array([(*s.c[i], 1) for i, f in enumerate(s.f) for _ in f], 'f').ravel())
+        cl.data.foreach_set('color', np.array([(*(s.c[i][k] if isinstance(s.c[i], list) else s.c[i]), 1) for i, f in enumerate(s.f) for k in range(len(f))], 'f').ravel())
         me.polygons.foreach_set('material_index', s.m); me.polygons.foreach_set('use_smooth', [True] * len(s.f)); me.update()
         o = bpy.data.objects.new(s.name, me); o.location = s.p; sc.collection.objects.link(o); o['bake'] = bake
         w = o.modifiers.new('w', 'WEIGHTED_NORMAL'); w.weight = 80
@@ -293,7 +295,9 @@ def finish(name):
         sc.cycles.device = 'GPU'
     except Exception as e: print('CPU bake', e)
     w = bpy.data.worlds.new('w'); sc.world = w; w.light_settings.distance = 1.5
-    objs = list(sc.objects); still = [o for o in objs if o['bake']]; dyn = [o for o in objs if not o['bake']]
+    objs = list(sc.objects); flat = [o for o in objs if o.get('flat')]  # cut paper keeps clean faces
+    still = [o for o in objs if o['bake'] and o not in flat]; dyn = [o for o in objs if not o['bake'] and o not in flat]
+    for o in flat: o.hide_render = True
     for o in dyn: o.hide_render = True
     for o in still: bake(o)
     for o in still: o.hide_render = True

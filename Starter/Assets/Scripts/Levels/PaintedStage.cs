@@ -58,6 +58,7 @@ internal class PaintedStage : MonoBehaviour
             "LibBasket" => (.12f,14,0,0),
             "LibGlow" => (0,20,0,1.5f),
             "LibCloth" => (.05f,8,0,0),
+            "LibGlobe" => (.40f,44,0,0),
             "LibPortrait" => (.25f,30,0,.03f),
             _ => (.07f,14,0,0f)
         };
