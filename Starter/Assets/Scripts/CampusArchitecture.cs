@@ -36,6 +36,9 @@ public sealed partial class CampusArchitecture : MonoBehaviour
         Entrance();
         CampusLoop(palette);
         Streetscape(palette);
+        Greenery(palette);
+        campus.gameObject.AddComponent<CampusDaylight>();
+        campus.gameObject.AddComponent<CampusLife>().Build(palette.rainMaterial,cube);
         foreach (var entry in batches)
         {
             var mesh = new Mesh { name = "Campus paper" };

@@ -5,7 +5,7 @@ public sealed partial class CampusArchitecture
 {
     // 遊戲尺度。球場與三座入口各自留平，坡段不穿過傳送點。
     static readonly float[] Breaks = {22.6f,27,35,37.8f,49,52};
-    static float Grade(float z) =>
+    internal static float Grade(float z) =>
         1.1f*Mathf.InverseLerp(Breaks[0],Breaks[1],z) +
         .7f*Mathf.InverseLerp(Breaks[2],Breaks[3],z) +
         .75f*Mathf.InverseLerp(Breaks[4],Breaks[5],z);

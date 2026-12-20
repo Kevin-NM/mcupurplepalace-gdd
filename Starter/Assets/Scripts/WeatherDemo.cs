@@ -99,7 +99,7 @@ public class WeatherDemo : MonoBehaviour
         hint.message = "正門沿右路先到資訊大樓，再到二餐。繞過圖書館，往側門方向就是設計大樓。";
         var poster = Instantiate(sign, transform);
         poster.name = "Campus Poster";
-        poster.transform.position = new Vector3(-1.55f, 1.75f, 2.6f);
+        poster.transform.position = new Vector3(-3.87f, 1.51f, 5.84f);
         poster.transform.localScale = Vector3.one * .0012f;
         poster.GetComponent<Image>().color = new Color(.08f,.37f,.36f);
         poster.GetComponentInChildren<TMP_Text>().text = "攝影社招新｜尋找校園的顏色";
