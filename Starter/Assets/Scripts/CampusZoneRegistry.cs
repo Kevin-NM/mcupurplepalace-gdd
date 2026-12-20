@@ -175,12 +175,15 @@ namespace MingChuan.CampusCore
             Cursor.lockState=CursorLockMode.None;
             Cursor.visible=true;
             session=new GameObject(z.name+" • Challenge");
+            var music=FindFirstObjectByType<PalaceMusic>();
+            if (music) music.SetChallenge(z.id);
             void Finish(bool won)
             {
                 if (!session) return;
                 session.SetActive(false);
                 Destroy(session);
                 session=null;
+                if (music) music.SetChallenge(null);
                 view.enabled=true;
                 if (sight) sight.enabled=crosshair;
                 if (won)

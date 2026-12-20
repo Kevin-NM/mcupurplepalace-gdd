@@ -145,7 +145,7 @@ public sealed partial class SeasonGardenGame : MonoBehaviour
         char c=At(tile+dir);
         if(!Walkable(c))
         {
-            if(c!='#') Tell(c switch {
+            if(c!='#' && c!='H') Tell(c switch {
                 'D'=>"西岸的落葉下藏著開關", 'L'=>"夏天，荷葉會連成橋",
                 'V'=>"春天，藤蔓會伸過河道", _=>"冬天，湖面才會結冰"});
             return;
@@ -161,13 +161,21 @@ public sealed partial class SeasonGardenGame : MonoBehaviour
         if(finishAt>0) return "四季花開　・　明園已淨化";
         if(Time.time<toastUntil) return toast;
         if(count==4) return "按 R 回岸，走到右下方的金色祭壇";
-        if(tile.y<4 && tile.x<6 && found[0]) return "按 1 讓春藤生長，沿橋回到南岸";
-        if(tile.y<4 && tile.x>6 && tile.x<14 && found[3]) return "按 2 搭荷葉回小島，再按 4 走冰面";
+        if(tile.y<4)
+        {
+            if(tile.x<6) return found[0] ? "按 1 讓春藤生長，沿橋回到南岸" : "採下西北角的粉花";
+            if(tile.x>14) return found[2] ? "沿東門往下走，回到南岸" : "採下東北角的橘花";
+            return found[3] ? "按 2 搭荷葉回小島，再按 4 走冰面" : "採下涼亭前的綠花";
+        }
         if(At(tile)=='L') return found[3] ? "沿荷葉往下，回到湖心小島" : "沿荷葉往上走，採涼亭前的綠花";
-        if(tile.y>=6 && tile.y<=7 && tile.x>=9 && tile.x<=11 && found[1])
+        if(tile.y>=6 && tile.y<=7 && tile.x>=9 && tile.x<=11)
+        {
+            if(!found[1]) return "採下湖心小島上的藍花";
             return found[3] ? "按 4 凍結湖面，走回南岸" : "按 2 轉到夏天，沿荷葉向北走";
+        }
+        if(At(tile)=='A' && !opened) return "按 3 轉到秋天，吹散落葉打開東門";
         if(!found[0]) return "按 1 讓春藤生長，沿左側綠橋往上走";
-        if(!found[1]) return "冬天踏冰，走到湖心小島";
+        if(!found[1]) return "按 4 轉到冬天，踏冰走到湖心小島";
         if(!found[3]) return "冬天先到湖心，再轉夏天開荷葉";
         if(!opened) return "西南角的落葉堆，等著一陣秋風";
         return "東門已開，往右上方找橘花";

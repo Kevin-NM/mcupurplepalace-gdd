@@ -28,6 +28,13 @@ public sealed class PalaceMusic : MonoBehaviour
     string directory;
     Coroutine switching;
     bool title;
+    string challenge;
+
+    public void SetChallenge(MingChuan.CampusCore.ZoneId? zone)
+    {
+        challenge = zone?.ToString();
+        if (source) Change(PlayerContext.Zone);
+    }
 
     public void SetTitle(bool active)
     {
@@ -67,11 +74,13 @@ public sealed class PalaceMusic : MonoBehaviour
     void Change(PalaceId zone)
     {
         bool playTitle = title && File.Exists(Path.Combine(directory, "Title.ogg"));
-        lobby.enabled = !playTitle && zone == PalaceId.None;
+        string name = playTitle ? "Title" : challenge ?? (zone == PalaceId.None ? "Lobby" : zone.ToString());
+        if (challenge != null && !playTitle && !File.Exists(Path.Combine(directory, name + ".ogg")))
+            name = "Lobby";
+        lobby.enabled = name == "Lobby";
         initialCutoff = BuildingInfection.PurifiedCount > 0 ? 9000 : 1600;
         lobby.cutoffFrequency = initialCutoff;
         if (switching != null) StopCoroutine(switching);
-        string name = playTitle ? "Title" : zone == PalaceId.None ? "Lobby" : zone.ToString();
         string file = Path.Combine(directory, name + ".ogg");
         bool exists = File.Exists(file);
         HasDiningTrack = zone == PalaceId.Dining && exists;
