@@ -8,7 +8,8 @@ sc = bpy.context.scene
 MATS = {n: bpy.data.materials.new('Lib' + n) for n in
         ('Wood', 'Floor', 'Wall', 'Rug', 'Books', 'Cloth', 'Portrait', 'Plain', 'Brass', 'Glow', 'Shiny', 'Pitch', 'Court', 'Football', 'Basket',
          'Paper', 'Kraft', 'Corr', 'Fur', 'Coat', 'Mat', 'Tile', 'Globe', 'Pass', 'Ticket', 'Tin', 'Panel', 'Hazard', 'Rack', 'LabFloor', 'Steel', 'Rubber', 'Goo',
-         'FiberGlass', 'Cable', 'Brick', 'Crate', 'Server', 'HexPanel', 'DataFloor')}
+         'FiberGlass', 'Cable', 'Brick', 'Crate', 'Server', 'HexPanel', 'DataFloor',
+         'Marble', 'Carpet', 'Damask', 'Sky', 'Banner', 'Print', 'Cup', 'Sticker', 'Access', 'Notice')}
 MI = list(MATS)
 GOLD = (.95, .60, .20); MAHO = (.36, .135, .115); PLUM = (.27, .13, .25); INK = (.075, .05, .12); CREAM = (.88, .76, .56)
 TEAL = (.13, .19, .21)

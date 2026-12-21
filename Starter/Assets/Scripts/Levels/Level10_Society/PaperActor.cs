@@ -1,0 +1,108 @@
+using System.Collections.Generic;
+using UnityEngine;
+using V = UnityEngine.Vector3;
+
+namespace MingChuan.Level10_Society
+{
+/// 紙片立牌角色：永遠轉向鏡頭，換表情、說話點頭、被反駁時往後一仰，崩潰時整張紙打轉。
+internal sealed class PaperActor : MonoBehaviour
+{
+    internal Who who;
+    internal float size=1, armRest, armGoal, voice=1;
+    internal bool talking, cheering, sweating;
+    Transform sheet, head, arm, veil;
+    readonly List<GameObject> faces=new(), cracks=new();
+    int face=-1;
+    float age, seed, hit=9, shake, pop, armNow, armSwing, spin=9, fall, fallGoal, hop;
+    V goal; bool walking;
+
+    internal void Build(CourtStage stage,Who role,string prefix,int count,bool hasArm=true)
+    {
+        who=role; seed=Random.value*9;
+        sheet=new GameObject("Sheet").transform; sheet.SetParent(transform,false);
+        Transform Part(string n,Transform parent) { var t=stage.Take(n,parent); foreach(Transform c in t) c.gameObject.SetActive(true); return t; }
+        Part(prefix+"_Body",sheet);
+        head=Part(prefix+"_Head",sheet);
+        for(int i=0;i<count;i++) { var f=Part(prefix+"_Face"+i,head); faces.Add(f.gameObject); }
+        if(hasArm) arm=Part(prefix+"_Arm",sheet);
+        if(role==Who.Fox)
+        {
+            veil=Part("Fox_Veil",sheet);
+            for(int i=0;i<3;i++) { var c=Part("Fox_Crack"+i,sheet); c.gameObject.SetActive(false); cracks.Add(c.gameObject); }
+        }
+        Face(0);
+    }
+
+    internal void Face(int i)
+    {
+        i=Mathf.Clamp(i,0,faces.Count-1);
+        if(i==face) return;
+        face=i; pop=1;
+        for(int k=0;k<faces.Count;k++) faces[k].SetActive(k==i);
+    }
+    internal int CurrentFace => face;
+
+    /// 被反駁：往後一仰再彈回來。
+    internal void Hit() { hit=0; shake=.6f; }
+    internal void Shake(float s) => shake=Mathf.Max(shake,s);
+    internal void Spin() => spin=0;
+    internal void Fall(bool down) => fallGoal=down?1:0;
+    internal void Crack(int n) { for(int i=0;i<cracks.Count;i++) cracks[i].SetActive(i==n-1); }
+    internal void Shatter() { if(veil) veil.gameObject.SetActive(false); foreach(var c in cracks) c.SetActive(false); }
+    internal void Restore() { if(veil) veil.gameObject.SetActive(true); Crack(0); fall=fallGoal=0; spin=9; hit=9; }
+    internal V Center => transform.position+V.up*1.35f*size;
+    internal V Veil => veil?veil.position:transform.position;
+
+    internal void Walk(V to) { goal=to; walking=true; }
+    internal void Place(V at) { transform.localPosition=at; goal=at; walking=false; }
+    internal bool Arrived => !walking;
+
+    internal void Tick(float dt,Camera cam)
+    {
+        age+=dt; hit+=dt; spin+=dt;
+        pop=Mathf.MoveTowards(pop,0,dt*6);
+        shake=Mathf.MoveTowards(shake,0,dt*1.2f);
+        fall=Mathf.MoveTowards(fall,fallGoal,dt*3.5f);
+        if(walking)
+        {
+            var p=transform.localPosition; var d=goal-p; d.y=0;
+            float step=dt*3.2f;
+            hop+=dt*11;
+            if(d.magnitude<=step) { p.x=goal.x; p.z=goal.z; walking=false; }
+            else p+=d.normalized*step;
+            p.y=goal.y+(walking?Mathf.Abs(Mathf.Sin(hop))*.12f:0);
+            transform.localPosition=p;
+        }
+        // 轉向鏡頭；換邊時看得到紙板的厚度。
+        if(cam)
+        {
+            var to=cam.transform.position-transform.position; to.y=0;
+            if(to.sqrMagnitude>.01f)
+            {
+                var want=Quaternion.LookRotation(-to);
+                transform.rotation=Quaternion.Slerp(transform.rotation,want,1-Mathf.Exp(-9*dt));
+            }
+        }
+        float k=hit<.12f?hit/.12f:Mathf.Exp(-(hit-.12f)*4.5f)*Mathf.Cos((hit-.12f)*13);
+        if(hit>3) k=0;
+        float sp=spin<1.1f?Mathf.SmoothStep(0,1,spin/1.1f)*720:0;
+        float jitter=shake>0?Mathf.Sin(age*61)*shake*5:0;
+        float cheer=cheering?Mathf.Abs(Mathf.Sin(age*7.5f+seed)):0;
+        sheet.localRotation=Quaternion.Euler(38*k+fall*84,sp,jitter+2*Mathf.Sin(age*1.3f+seed));
+        sheet.localPosition=new V(shake*.03f*Mathf.Sin(age*47),cheer*.16f,0);
+        sheet.localScale=new V(1,1+.012f*Mathf.Sin(age*2.3f+seed),1)*size;
+        float nod=talking?Mathf.Sin(age*15)*.5f+.5f:0;
+        if(head)
+        {
+            head.localRotation=Quaternion.Euler(-nod*4,0,Mathf.Sin(age*1.7f+seed)*2.5f+(talking?Mathf.Sin(age*9)*2:0));
+            head.localScale=V.one*(1+.12f*pop);
+        }
+        if(arm)
+        {
+            armSwing=cheering?Mathf.Sin(age*12)*25:0;
+            armNow=Mathf.Lerp(armNow,armGoal+armRest,1-Mathf.Exp(-10*dt));
+            arm.localRotation=Quaternion.Euler(0,0,armNow+armSwing+(talking?Mathf.Sin(age*6)*4:0));
+        }
+    }
+}
+}

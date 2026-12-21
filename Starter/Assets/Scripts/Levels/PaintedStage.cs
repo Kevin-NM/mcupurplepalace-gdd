@@ -65,6 +65,14 @@ internal class PaintedStage : MonoBehaviour
             "LibHexPanel" => (.40f,40,0,.22f),
             "LibCable" => (.35f,22,0,0),
             "LibDataFloor" => (.45f,50,0,.04f),
+            "LibMarble" => (.55f,70,0,0),
+            "LibSky" => (0,20,0,1.25f),
+            "LibCup" => (.55f,60,0,.04f),
+            "LibAccess" => (.45f,50,0,.04f),
+            "LibSticker" => (.30f,40,0,.06f),
+            "LibNotice" => (.06f,14,0,.05f),
+            "LibPrint" => (.10f,18,0,.02f),
+            "LibBanner" => (.10f,12,0,0),
             _ => (.07f,14,0,0f)
         };
         m.SetFloat("_Spec",spec);

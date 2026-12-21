@@ -10,6 +10,8 @@ internal sealed class BearRig : MonoBehaviour
     /// 09 踩光纖衝浪板：surf 是站姿比重，bank 是左右壓板的角度。
     internal float surf, bank;
     internal bool cheering;
+    /// 10 法庭：slam 雙手拍桌、point 右手往前指人，預設 0 不影響其他關。
+    internal float slam, point;
     internal Transform Head => head;
 
     internal void Build(PaintedStage stage)
@@ -85,6 +87,8 @@ internal sealed class BearRig : MonoBehaviour
             bob=.42f*j; armL=new(-30,0,-116+20*Mathf.Sin(Time.time*13)); armR=new(-30,0,116+20*Mathf.Sin(Time.time*13));
             legL=new(-20*j,0,-8*j); legR=new(-20*j,0,8*j); twist=15*Mathf.Sin(Time.time*3.2f); lean=-6;
         }
+        if(point>0) { armR=Vector3.Lerp(armR,new(-92,0,6),point); lean=Mathf.Lerp(lean,-5,point); twist=Mathf.Lerp(twist,-12,point); }
+        if(slam>0) { armL=Vector3.Lerp(armL,new(-64,0,-14),slam); armR=Vector3.Lerp(armR,new(-64,0,14),slam); lean=Mathf.Lerp(lean,24,slam); bob-=.05f*slam; }
         float spin=hurt<1?360*Mathf.SmoothStep(0,1,hurt)*2:0;
         if(hurt<1) { armL=new(0,0,-120); armR=new(0,0,120); lean=18*Mathf.Sin(hurt*20)*(1-hurt); bob+=.5f*Mathf.Sin(hurt*Mathf.PI); }
         yaw=Mathf.LerpAngle(yaw,twist,1-Mathf.Exp(-20*dt));
