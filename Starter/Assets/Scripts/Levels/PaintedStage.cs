@@ -73,6 +73,10 @@ internal class PaintedStage : MonoBehaviour
             "LibNotice" => (.06f,14,0,.05f),
             "LibPrint" => (.10f,18,0,.02f),
             "LibBanner" => (.10f,12,0,0),
+            "LibNightSky" => (0,20,0,1.0f),
+            "LibDawnSky" => (0,20,0,1.15f),
+            "LibVinyl" => (.30f,40,0,0),
+            "LibDormPoster" => (.12f,20,0,.03f),
             _ => (.07f,14,0,0f)
         };
         m.SetFloat("_Spec",spec);
