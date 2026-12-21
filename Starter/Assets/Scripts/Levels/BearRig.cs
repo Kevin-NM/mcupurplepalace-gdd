@@ -7,7 +7,10 @@ internal sealed class BearRig : MonoBehaviour
     Transform body, head, scarf;
     float phase, squash, squashSpeed, kick=1, hurt=1, air, yaw;
     internal float charge;
+    /// 09 踩光纖衝浪板：surf 是站姿比重，bank 是左右壓板的角度。
+    internal float surf, bank;
     internal bool cheering;
+    internal Transform Head => head;
 
     internal void Build(PaintedStage stage)
     {
@@ -51,6 +54,19 @@ internal sealed class BearRig : MonoBehaviour
             legR=Vector3.Lerp(legR,new(34,0,0),air);
             lean-=8*up*air;
         }
+        float roll=0;
+        if(surf>0)
+        {
+            float s=Mathf.Sin(Time.time*3.1f), w=Mathf.Sin(Time.time*4.3f);
+            armL=Vector3.Lerp(armL,new(-14+6*s,0,-66+bank*.5f+8*w-14*air),surf);
+            armR=Vector3.Lerp(armR,new(-14-6*s,0,66+bank*.5f-8*w+14*air),surf);
+            legL=Vector3.Lerp(legL,new(-8,0,-11),surf);
+            legR=Vector3.Lerp(legR,new(8,0,11),surf);
+            lean=Mathf.Lerp(lean,9-10*up*air,surf);
+            twist=Mathf.Lerp(twist,-14,surf);
+            roll=bank*surf;
+            bob+=(-.05f+.012f*s)*surf;
+        }
         if(charge>0)
         {
             legR=new(62*charge,0,8*charge); armL=new(-58*charge,0,-38*charge); armR=new(50*charge,0,34*charge);
@@ -73,7 +89,7 @@ internal sealed class BearRig : MonoBehaviour
         if(hurt<1) { armL=new(0,0,-120); armR=new(0,0,120); lean=18*Mathf.Sin(hurt*20)*(1-hurt); bob+=.5f*Mathf.Sin(hurt*Mathf.PI); }
         yaw=Mathf.LerpAngle(yaw,twist,1-Mathf.Exp(-20*dt));
         body.localPosition=rest+Vector3.up*bob;
-        body.localRotation=Quaternion.Euler(lean,yaw+spin,3*swing);
+        body.localRotation=Quaternion.Euler(lean,yaw+spin,3*swing+roll);
         head.localRotation=Quaternion.Euler(-lean*.6f+2*idle,-yaw*.55f,-4*swing);
         arms[0].localRotation=Quaternion.Euler(armL); arms[1].localRotation=Quaternion.Euler(armR);
         for(int i=0;i<2;i++)

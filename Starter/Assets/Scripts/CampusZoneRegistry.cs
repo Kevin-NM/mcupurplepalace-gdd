@@ -6,6 +6,7 @@ using MingChuan.Level04_Soccer;
 using MingChuan.Level05_Gym;
 using MingChuan.Level07_Language;
 using MingChuan.Level08_Tech;
+using MingChuan.Level09_Network;
 using MingChuan.Level14_Garden;
 using MingChuan.Level17_FinalBoss;
 
@@ -52,7 +53,7 @@ namespace MingChuan.CampusCore
             new(ZoneId.Library,"Q 應兆紀念圖書館",0,-7.5f,45,true),
             new(ZoneId.Tourism,"P 觀光語文大樓",0,-5,57,true),
             new(ZoneId.Technology,"AA 科技大樓",0,8,24,true),
-            new(ZoneId.Network,"CC 資訊網路大樓",0,-16,55),
+            new(ZoneId.Network,"CC 資訊網路大樓",0,-16,55,true),
             new(ZoneId.Society,"BB 社會科學大樓",0,11,12),
             new(ZoneId.Teaching,"EE 綜合教學大樓",0,-5,61),
             new(ZoneId.Dorm,"N 第一宿舍",2,-21,25),
@@ -203,6 +204,7 @@ namespace MingChuan.CampusCore
                 case ZoneId.Gym: session.AddComponent<GymPalaceManager>().Begin(Finish); break;
                 case ZoneId.Tourism: session.AddComponent<GlobeCustomsGame>().Begin(Finish); break;
                 case ZoneId.Technology: session.AddComponent<MagnetTugGame>().Begin(Finish); break;
+                case ZoneId.Network: session.AddComponent<FiberSurfGame>().Begin(Finish); break;
                 case ZoneId.Garden: session.AddComponent<SeasonGardenGame>().Begin(Finish); break;
                 case ZoneId.Gate: session.AddComponent<FogBossGame>().Begin(Finish); break;
                 default: Finish(false); break;
