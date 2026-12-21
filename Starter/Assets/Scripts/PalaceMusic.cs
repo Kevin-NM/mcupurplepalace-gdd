@@ -29,9 +29,21 @@ public sealed class PalaceMusic : MonoBehaviour
     Coroutine switching;
     bool title;
     string challenge;
+    float duck = 1;
+    bool steady;
+
+    /// 關卡可以暫時壓低配樂（1 為原本音量），換區或離開關卡時回到 1。
+    public void Duck(float level) => duck = Mathf.Clamp01(level);
+
+    void Update()
+    {
+        if (steady && source && source.clip)
+            source.volume = Mathf.MoveTowards(source.volume, TrackGain(source.clip.name) * duck, Time.unscaledDeltaTime * .3f);
+    }
 
     public void SetChallenge(MingChuan.CampusCore.ZoneId? zone)
     {
+        duck = 1;
         challenge = zone?.ToString();
         if (source) Change(PlayerContext.Zone);
     }
@@ -89,6 +101,7 @@ public sealed class PalaceMusic : MonoBehaviour
 
     IEnumerator SwitchTrack(string track, string path)
     {
+        steady = false;
         if (source.clip)
         {
             yield return Fade(0);
@@ -120,7 +133,8 @@ public sealed class PalaceMusic : MonoBehaviour
         source.volume = 0;
         source.Play();
         Debug.Log($"[PalaceMusic] {track} ({clip.length:F1}s)");
-        yield return Fade(TrackGain(track));
+        yield return Fade(TrackGain(track) * duck);
+        steady = true;
     }
 
     IEnumerator Fade(float target)
