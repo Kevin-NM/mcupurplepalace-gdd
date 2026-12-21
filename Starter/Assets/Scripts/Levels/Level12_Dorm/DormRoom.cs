@@ -47,6 +47,7 @@ internal sealed class DormRoom : PaintedStage
         Lights();
         Parts();
         Cast();
+        foreach(var n in new[]{"LibPaper","LibPrint","LibKraft"}) { var m=Paint(n); m.SetFloat("_Emit",.10f); m.SetFloat("_Spec",.02f); m.SetColor("_Tint",new Color(.88f,.88f,.92f)); }
         Mist();
         poof=Puffs("Poof",new Color(.55f,.20f,.80f),1.1f,.20f,1.1f,-.05f);
         sparkle=Puffs("Sparkle",new Color(1.4f,1.2f,.7f),1.2f,.09f,.7f,-.04f,"LibStar");
@@ -151,11 +152,12 @@ internal sealed class DormRoom : PaintedStage
         switch(h.spot)
         {
             case Spot.Door:
-                doorAngle=o<=1?18*o:o<=2?18+50*(o-1):68+8*(o-2);
-                at=Path(o,new V(-2.0f,0,-.05f),new V(-1.62f,0,-.05f),new V(-1.28f,0,-.22f),new V(-1.02f,.04f,-.28f));
+                doorAngle=o<=1?28*o:o<=2?28+42*(o-1):70+8*(o-2);
+                // peeks in past the open edge of the door, whole face in view
+                at=Path(o,new V(-1.80f,0,.02f),new V(-1.56f,0,.02f),new V(-1.25f,0,-.18f),new V(-1.0f,.04f,-.28f));
                 var edge=DoorHinge+new V(Mathf.Sin(doorAngle*Mathf.Deg2Rad),0,Mathf.Cos(doorAngle*Mathf.Deg2Rad))*.93f;
-                Hand(g,0,o>.15f && o<1.7f && h.stage!=Stage.Pounce,edge+new V(.04f,1.02f,.03f),eye,false);
-                if(o<.75f) g.aim=W(edge+new V(.04f,1.02f,.03f));   // only the hand on the door edge shows yet
+                Hand(g,0,o>.05f && o<.9f && h.stage!=Stage.Pounce && h.stage!=Stage.Retreat,edge+new V(.04f,.82f,.03f),eye,false);   // low on the door edge, never over the face
+                if(o<.3f) g.aim=W(edge+new V(.04f,.82f,.03f));   // only the hand on the door edge shows yet
                 // two dark feet stand in the light under the door while it waits outside
                 bool feetOn=h.Busy && h.stage!=Stage.Retreat && o<.4f && h.hint>.25f;
                 for(int k=0;k<2;k++) { feet[k].gameObject.SetActive(feetOn); feet[k].localPosition=new V(-1.86f,.015f,Mathf.Lerp(-.95f,-.47f,Ease(h.hint))+(k*2-1)*.11f); }
@@ -165,20 +167,20 @@ internal sealed class DormRoom : PaintedStage
                 slideOpen=Mathf.Clamp01(o-1)*.85f;
                 blow=Mathf.Clamp01(o-1)*(1+.4f*Mathf.Clamp01(o-2));
                 moonDim=h.stage==Stage.Approach?Mathf.Sin(Mathf.PI*h.U)*.55f:0;
-                for(int k=0;k<2;k++) Hand(g,k,o>.55f && o<1.15f && h.stage!=Stage.Pounce,new V(at.x+(k*2-1)*.32f,1.32f,3.07f),eye,false,Mathf.Clamp01((o-.55f)*4));
+                for(int k=0;k<2;k++) Hand(g,k,o>.55f && o<1.15f && h.stage!=Stage.Pounce && h.stage!=Stage.Retreat,new V(at.x+(k*2-1)*.32f,1.32f,3.07f),eye,false,Mathf.Clamp01((o-.55f)*4));
                 break;
             case Spot.Closet:
-                wardAngle=(o<=1?14*o:o<=2?14+60*(o-1):74)+(h.stage==Stage.Approach?2.2f*h.hint*Mathf.Sin(age*31):0);
-                at=Path(o,new V(1.52f,.55f,-.32f),new V(1.48f,.55f,-.30f),new V(1.02f,.55f,-.14f),new V(.74f,.62f,-.22f));
+                wardAngle=(o<=1?22*o:o<=2?22+52*(o-1):74)+(h.stage==Stage.Approach?2.2f*h.hint*Mathf.Sin(age*31):0);
+                at=Path(o,new V(1.24f,.52f,-.44f),new V(1.10f,.52f,-.56f),new V(.98f,.55f,-.30f),new V(.74f,.62f,-.24f));   // leans out of the crack in front of the closed half
                 var wedge=WardHinge+new V(-Mathf.Sin(wardAngle*Mathf.Deg2Rad),0,-Mathf.Cos(wardAngle*Mathf.Deg2Rad))*.8f;
-                Hand(g,0,o>.1f && o<1.4f && h.stage!=Stage.Pounce,wedge+new V(-.04f,1.12f,.02f),eye,false);
-                if(o<1.15f) g.aim=W(wedge+new V(-.04f,1.12f,.02f));   // a sleeve poking out of the crack
+                Hand(g,0,o>.05f && o<.9f && h.stage!=Stage.Pounce && h.stage!=Stage.Retreat,wedge+new V(-.04f,.86f,.02f),eye,false);
+                if(o<.3f) g.aim=W(wedge+new V(-.04f,.86f,.02f));   // a sleeve poking out of the crack
                 break;
             default:
                 sag=h.stage==Stage.Approach?h.hint:Mathf.Max(0,1-o);
-                at=Path(o,new V(0,2.6f,-1.62f),new V(0,1.9f,-1.62f),new V(0,1.55f,-1.42f),new V(0,1.6f,-1.10f));
-                for(int k=0;k<2;k++) Hand(g,k,o>.4f && o<1.3f && h.stage!=Stage.Pounce,new V((k*2-1)*.22f,1.56f,-1.62f),eye,true,.8f);
-                if(o<1) g.aim=W(new V(0,1.45f,-1.62f));   // paper hands and the nightcap coming through the slats
+                at=Path(o,new V(0,2.08f,-1.62f),new V(0,1.84f,-1.60f),new V(0,1.55f,-1.42f),new V(0,1.6f,-1.10f));
+                for(int k=0;k<2;k++) Hand(g,k,o>.05f && o<.85f && h.stage!=Stage.Pounce && h.stage!=Stage.Retreat,new V((k*2-1)*.22f,1.56f,-1.62f),eye,true,.8f);
+                if(o<.3f) g.aim=W(new V(0,1.45f,-1.62f));   // paper hands and the nightcap coming through the slats
                 if(h.stage==Stage.Approach && Random.value<Time.deltaTime*4*h.hint) Burst(scraps,transform.TransformPoint(new V(Random.Range(-.35f,.35f),1.6f,Random.Range(-1.8f,-1.4f))),1);
                 break;
         }

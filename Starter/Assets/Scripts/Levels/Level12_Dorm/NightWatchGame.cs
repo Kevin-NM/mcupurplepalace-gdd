@@ -299,7 +299,7 @@ public sealed class NightWatchGame : MonoBehaviour
                     h.litFor-=dt; h.shiver=Mathf.MoveTowards(h.shiver,0,dt*4);
                     if(!frozen) h.t+=dt;
                 }
-                h.o=h.stage==Stage.Peek?(h.fake && !h.faked?Mathf.Min(.7f,(h.t+h.push)*2):Mathf.Min(1,(h.t+h.push)/.5f)):   // the peek always shows itself within half a second, lit or not
+                h.o=h.stage==Stage.Peek?(h.fake && !h.faked?Mathf.Min(.7f,(h.t+h.push)*2):Mathf.Min(1,(h.t+h.push)/.25f)):   // the peek pops out within a quarter second, lit or not, so you always see who it is
                     h.stage==Stage.Creep?1+h.U:2+h.U;
                 if(h.t>=h.dur)
                 {
@@ -473,6 +473,11 @@ public sealed class NightWatchGame : MonoBehaviour
         for(int i=0;i<4;i++) sound.Aim(i,Rel(DormRoom.SpotAt[i]));
         sound.fear=fear; sound.Tick(Rel(DormRoom.CricketAt),Rel(DormRoom.FridgeAt),room.dawn,dt);
         for(int i=0;i<4;i++) Ripple(i);
+        // what the beam is landing on: the nearest ghost in the beam, otherwise the haunted spot it points at
+        float near=3.2f;
+        foreach(var h in haunts) if(h.Visible && torch.Hits(h.ghost.Focus,h.ghost.radius,25)) near=Mathf.Min(near,V.Distance(at,h.ghost.Focus));
+        if(Vector3.Dot(fwd,Vector3.up)>.35f || Vector3.Dot(fwd,-room.transform.forward)>.8f) near=Mathf.Min(near,1.6f);   // looking up or back at the bunk is always close
+        torch.near=Mathf.Lerp(torch.near,near,1-Mathf.Exp(-10*dt));
         torch.Tick(on,battery,dead,m?.delta.ReadValue()??Vector2.zero,dt);
         room.Tick(dt,at);
         hud.Aim(hot,on); hud.Battery(battery,dead); hud.Tick(dt);

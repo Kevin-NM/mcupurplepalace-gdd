@@ -224,8 +224,9 @@ def door():
     for x, q in ((-W + .075, 1), (-W - .015, -1)):
         d.box((x, DY1 - .09, 1.0), (.03, .03, .06), 'Steel', STEEL, .006); d.box((x + q * .02, DY1 - .16, 1.0), (.02, .14, .02), 'Steel', STEEL, .006)
     d.grid((-W + .058, cy - .25, 1.25), (0, .5, 0), (0, 0, .7), 1, 1, 'DormPoster', (1, 1, 1), (.5, .5), uvo=(0, .5))
-    d.box((-W + .07, cy - .25, 1.75), (.03, .04, .04), 'Steel', STEEL, .006)
-    d.box((-W + .09, cy - .25, 1.35), (.025, .3, .7), 'Cloth', (.95, .55, .45), .02)
+    # the towel hangs low by the hinge, clear of the dorm rules
+    d.box((-W + .07, cy - .36, 1.13), (.03, .04, .04), 'Steel', STEEL, .006)
+    d.box((-W + .09, cy - .36, .80), (.025, .17, .62), 'Cloth', (.95, .55, .45), .02)
     d.build(False)
     # light leaking under the door and the plate outside
     g = Mesh('Door_Gap'); g.grid((-W - .07, DY0, .002), (0, DY1 - DY0, 0), (0, 0, .03), 4, 1, 'Glow', (1, .74, .40), (1, 1)); done(g)
@@ -296,7 +297,6 @@ def bunk():
     u.box((0, -1.78, 1.83), (.6, .32, .10), 'Cloth', (.94, .86, .92), .05, den=1.2)
     def lump(p, s_, t): return Vector((p.x, p.y, p.z + .10 * math.sin(s_ * PI) * math.sin(t * PI * 2) ** 2 + .04 * math.sin(s_ * 11)))
     u.grid((-BX + .02, -1.3, 1.79), (2 * BX - .04, 0, 0), (0, 1.0, 0), 10, 10, 'Quilt', (.90, .80, 1.0), (1.2, 1.2), fn=lump)
-    u.grid((BX - .02, -1.3, 1.79), (0, 0, -.38), (0, 1.0, 0), 4, 10, 'Quilt', (.90, .80, 1.0), (.6, 1.2))
     u.build(False)
     # the quilt over the player's lap and the edge of the mattress
     q = Mesh('Quilt')

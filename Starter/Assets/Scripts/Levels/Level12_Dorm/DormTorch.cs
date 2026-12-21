@@ -62,16 +62,20 @@ internal sealed class DormTorch : MonoBehaviour
     }
 
     /// on: 這一格是否亮著。low: 電量 0..1。dead: 沒電閃爍中。
+    internal float near=3;   // how far the beam lands; close things get a dimmer pool so they never burn white
+
     internal void Tick(bool on,float battery,bool dead,Vector2 look,float dt)
     {
+        float close=Mathf.Clamp(near/3.2f,.3f,1); close*=close;
         age+=dt;
         Beam=Mathf.MoveTowards(Beam,on?1:0,dt*(on?18:12));
         flash=Mathf.MoveTowards(flash,0,dt*3.2f);
         float flicker=battery<.15f && on?(Mathf.PerlinNoise(age*18,0)>.35f?1:.45f):1;
         float b=Beam*flicker;
-        hot.spotAngle=Mathf.Lerp(30,90,flash); hot.innerSpotAngle=Mathf.Lerp(13,40,flash);
-        hot.intensity=b*34+flash*160;
-        spill.intensity=b*5+flash*30;
+        hot.spotAngle=Mathf.Lerp(34,90,flash); hot.innerSpotAngle=Mathf.Lerp(6,40,flash);
+        // a soft warm pool, not a white-out: the paper ghosts must stay readable in the middle of it
+        hot.intensity=b*11*close+flash*60;
+        spill.intensity=b*2.6f*Mathf.Lerp(.5f,1,close)+flash*14;
         coneGlow.SetColor("_Color",new Color(.30f,.27f,.20f)*b+new Color(.6f,.55f,.5f)*flash);
         lens.SetFloat("_Emit",.2f+3.0f*b+4*flash);
         for(int i=0;i<3;i++)
