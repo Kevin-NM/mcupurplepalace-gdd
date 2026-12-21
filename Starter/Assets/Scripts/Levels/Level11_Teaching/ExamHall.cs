@@ -11,7 +11,7 @@ namespace MingChuan.Level11_Teaching
 internal sealed class ExamHall : PaintedStage
 {
     internal static readonly V Spawn=new(0,2.1f,1.25f), BoxAt=new(-.45f,1.055f,11.85f), DoorAt=new(0,3.15f,.05f), ClockAt=new(2.85f,4.25f,14.56f),
-        ProfAt=new(1.5f,0,12.9f), FloatAt=new(-2.6f,3.05f,8.6f), EyeAt=new(-9.2f,3.7f,10.4f), FanSwirl=new(2.8f,0,8.2f), ShadeAt=new(5.05f,2.35f,14.585f);
+        ProfAt=new(2.3f,0,12.9f), FloatAt=new(-2.6f,3.05f,8.6f), EyeAt=new(-9.2f,3.7f,10.4f), FanSwirl=new(2.8f,0,8.2f), ShadeAt=new(5.05f,2.35f,14.585f);
     internal const float Front=14.6f, SunPower=4200;
     internal const int Clock=0, Flip=1, Banana=2, Endless=3, Eye=4, Float=5, Stare=6, BigBox=7, Magenta=8, Peek=9, Sign=10, Boxes=11, Fan=12, Shadow=13, Hot=14, Count=15;
     internal static readonly string[] names={"時鐘倒轉","教授倒立","筆變香蕉","9999 分鐘","窗外紫眼","課桌飄浮","同學盯人","超大交卷箱","洋紅閃燈","偷看答案","快點翹課","全班紙箱","考卷龍捲風","紫霧影子","離譜氣溫"};
@@ -35,7 +35,7 @@ internal sealed class ExamHall : PaintedStage
     readonly List<Transform> blades=new(), swirl=new();
     internal readonly List<Transform> planes=new();
     GameObject sky, eyeSky, eyeWhite, goo, beyond;
-    internal TMP_Text boardMain, boardPeriod, boardPeek, boardTemp, sign;
+    internal TMP_Text boardMain, boardPeriod, boardPeek, boardTemp, boardHint, boardDuty, sign;
     readonly List<Light> tubes=new();
     Light sun;
     Material lampGlow, mistGlow, doorGlow;
@@ -121,7 +121,7 @@ internal sealed class ExamHall : PaintedStage
         hour=Take("Clock_Hour"); minute=Take("Clock_Minute"); second=Take("Clock_Second");
         foreach(var h in new[]{face,hour,minute,second}) { h.localPosition=ClockAt; h.localScale=V.one*1.45f; } // 大時鐘，從最後面也看得到指針
         box=Take("Box"); box.localPosition=BoxAt;
-        Text3(box,new(0,.17f,-.178f),new(.32f,.12f),.95f,new Color(.12f,.10f,.10f),Quaternion.identity).text="交卷處";
+        Fit(Text3(box,new(0,.17f,-.178f),new(.30f,.12f),.95f,new Color(.12f,.10f,.10f),Quaternion.identity)).text="交卷處";
         foreach(float x in new[]{-2.8f,2.8f})
         {
             Copy("Fan_Body",transform).localPosition=new(x,5.8f,8.2f);
@@ -178,19 +178,41 @@ internal sealed class ExamHall : PaintedStage
         if(chalkFont) Keep(chalkFont);
         var flat=Quaternion.identity;
         float z=Front-.035f;
-        boardPeriod=Text3(transform,new(-2.62f,2.80f,z),new(1.9f,.5f),3.6f,Chalk,flat,true);
-        boardMain=Text3(transform,new(.05f,2.62f,z),new(5.0f,.62f),5.0f,Chalk,flat,true);
-        Text3(transform,new(-1.05f,2.04f,z),new(3.6f,.4f),2.6f,new Color(.90f,.92f,.86f),flat,true).text="寫完的人請把考卷交到講台";
-        boardPeek=Text3(transform,new(-1.0f,1.44f,z),new(5.4f,.5f),3.6f,Pink,flat,true); boardPeek.text=PeekText;
+        // 黑板分成互不重疊的框（左上節數、右上值日生與氣溫、中間標題、下方兩行），框內自動縮字，永遠不會蓋到別段或超出黑板。
+        boardPeriod=Slot(new(-2.62f,2.98f),new(1.5f,.42f),3.0f,Chalk);
+        boardMain=Slot(new(-.15f,2.30f),new(4.5f,.56f),4.6f,Chalk);
+        boardHint=Slot(new(-1.0f,1.76f),new(3.0f,.32f),2.5f,new Color(.90f,.92f,.86f)); boardHint.text="寫完的人請把考卷交到講台";
+        boardPeek=Slot(new(-1.0f,1.32f),new(3.4f,.34f),3.0f,Pink); boardPeek.text=PeekText;
         bool known=!float.IsNaN(temperature);
         tempText=known?$"今日氣溫 {temperature:0}°C":"";
         hotText=known?(temperature>=15?"-99°C":"88°C"):"";
-        Text3(transform,new(2.72f,2.98f,z),new(1.6f,.3f),2.1f,new Color(.88f,.92f,.84f),flat,true).text="值日生　小熊";
-        boardTemp=Text3(transform,new(2.62f,2.60f,z),new(1.9f,.4f),2.4f,TempInk,flat,true);
-        sign=Text3(transform,new(0,4.25f,Front-.072f),new(3.2f,.66f),5.6f,new Color(.62f,.10f,.10f),flat);
-        Text3(transform,new(0,.62f,11.682f),new(1.1f,.3f),1.7f,new Color(.20f,.30f,.55f),flat).text="電機系　EE";
-        Text3(transform,new(-1.7f,3.65f,.064f),new(.58f,.26f),1.35f,new Color(.18f,.20f,.26f),Quaternion.Euler(0,180,0)).text="考場　第 8 號";
+        boardDuty=Slot(new(2.62f,3.12f),new(1.5f,.24f),1.9f,new Color(.88f,.92f,.84f)); boardDuty.text="值日生　小熊";
+        boardTemp=Slot(new(2.62f,2.82f),new(1.5f,.30f),2.2f,TempInk);
+        sign=Fit(Text3(transform,new(0,4.25f,Front-.072f),new(3.22f,.64f),5.8f,new Color(.62f,.10f,.10f),flat));
+        Fit(Text3(transform,new(0,.62f,11.682f),new(1.05f,.28f),1.7f,new Color(.20f,.30f,.55f),flat)).text="電機系　EE";
+        Fit(Text3(transform,new(-1.7f,3.65f,.064f),new(.54f,.24f),1.35f,new Color(.18f,.20f,.26f),Quaternion.Euler(0,180,0))).text="考場　第 8 號";
         Period(1);
+    }
+
+    static TMP_Text Fit(TMP_Text t) { t.enableAutoSizing=true; t.fontSizeMax=t.fontSize; t.fontSizeMin=t.fontSize*.4f; t.overflowMode=TextOverflowModes.Overflow; return t; }
+
+    TMP_Text Slot(Vector2 at,Vector2 size,float points,Color color) => Fit(Text3(transform,new V(at.x,at.y,Front-.035f),size,points,color,Quaternion.identity,true));
+
+    /// 黑板可寫的範圍（框內留 5 公分）。
+    internal static readonly Rect BoardArea=new(-3.55f,1.05f,7.1f,2.30f);
+
+    /// 每段黑板字實際畫出來的範圍，測試用來確認互不重疊、也不超出黑板。
+    internal List<(string name,Rect box)> BoardRects()
+    {
+        var list=new List<(string,Rect)>();
+        foreach(var (n,t) in new[]{("節數",boardPeriod),("標題",boardMain),("交卷",boardHint),("偷看",boardPeek),("值日生",boardDuty),("氣溫",boardTemp)})
+        {
+            if(!t.gameObject.activeInHierarchy || t.text.Length==0) continue;
+            t.ForceMeshUpdate();
+            var b=t.textBounds; var c=t.transform.localPosition+b.center;
+            list.Add((n,new Rect(c.x-b.size.x/2,c.y-b.size.y/2,b.size.x,b.size.y)));
+        }
+        return list;
     }
 
     internal void Period(int n) => boardPeriod.text=$"第 {n} 節";
@@ -220,7 +242,7 @@ internal sealed class ExamHall : PaintedStage
         boardMain.text=MainText;
         boardPeek.gameObject.SetActive(false);
         sign.text=SignText;
-        boardTemp.text=tempText; boardTemp.fontSize=2.4f; boardTemp.color=TempInk;
+        boardTemp.text=tempText; boardTemp.fontSizeMax=2.2f; boardTemp.color=TempInk;
         shade.gameObject.SetActive(false);
         foreach(var s in swirl) s.gameObject.SetActive(false);
         foreach(var l in tubes) l.color=Tube;
@@ -245,7 +267,7 @@ internal sealed class ExamHall : PaintedStage
             case Boxes: for(int i=0;i<7;i++) { kids[i].gameObject.SetActive(false); pencils[i].gameObject.SetActive(false); boxes[i].gameObject.SetActive(true); } break;
             case Fan: foreach(var s in swirl) s.gameObject.SetActive(true); break;
             case Shadow: shade.gameObject.SetActive(true); break;
-            case Hot: boardTemp.text=$"今日氣溫 {hotText}"; boardTemp.fontSize=3.3f; boardTemp.color=hotText.StartsWith("-")?new Color(.62f,.86f,1):new Color(1,.56f,.46f); break;
+            case Hot: boardTemp.text=$"今日氣溫 {hotText}"; boardTemp.fontSizeMax=2.9f; boardTemp.color=hotText.StartsWith("-")?new Color(.62f,.86f,1):new Color(1,.56f,.46f); break;
         }
     }
 
@@ -258,7 +280,7 @@ internal sealed class ExamHall : PaintedStage
         s.Append(prof.flipped).Append(prof.CurrentFace);
         for(int i=0;i<7;i++) s.Append(kids[i].gameObject.activeSelf?1:0).Append(kids[i].staring?1:0).Append(kids[i].CurrentFace).Append(pencils[i].gameObject.activeSelf?1:0).Append(bananas[i].gameObject.activeSelf?1:0).Append(boxes[i].gameObject.activeSelf?1:0);
         s.Append('|').Append(floatDesk.gameObject.activeSelf).Append(sky.activeSelf).Append(eyeSky.activeSelf).Append(eyeWhite.activeSelf).Append(eyeIris.gameObject.activeSelf);
-        s.Append('|').Append(box.localScale.ToString("F2")).Append(boardMain.text).Append(boardPeek.gameObject.activeSelf).Append(sign.text).Append(boardTemp.text).Append(boardTemp.fontSize).Append(boardTemp.color);
+        s.Append('|').Append(box.localScale.ToString("F2")).Append(boardMain.text).Append(boardPeek.gameObject.activeSelf).Append(sign.text).Append(boardTemp.text).Append(boardTemp.fontSizeMax).Append(boardTemp.color);
         s.Append('|').Append(shade.gameObject.activeSelf).Append(swirl[0].gameObject.activeSelf).Append(tubes[0].color).Append(lampGlow.GetColor("_Tint")).Append(odd);
         return s.ToString();
     }
@@ -273,7 +295,7 @@ internal sealed class ExamHall : PaintedStage
 
     // ---------------------------------------------------------------- walking
     static readonly Rect[] walk={new(-5.8f,.45f,11.6f,1.88f),new(-.66f,2.2f,1.32f,8.8f),new(-5.8f,10.9f,11.6f,3.25f)};
-    static readonly Rect[] solids={new(-1.08f,11.5f,2.16f,1.06f),new(1.1f,12.6f,.8f,.6f),new(-1.95f,13.05f,.7f,.7f),new(5.2f,13.8f,.8f,.8f)};
+    static readonly Rect[] solids={new(-1.08f,11.5f,2.16f,1.06f),new(1.9f,12.6f,.8f,.6f),new(-1.95f,13.05f,.7f,.7f),new(5.2f,13.8f,.8f,.8f)};
 
     internal static float Ground(V p)
     {
