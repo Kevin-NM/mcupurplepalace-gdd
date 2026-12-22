@@ -35,13 +35,14 @@ internal sealed class GateHud : MonoBehaviour
         Show(false); Fade(0);
     }
     /// 演出時只留字卡。
-    internal void Show(bool on) { aside=on; bossPlate.gameObject.SetActive(on); hearts[0].transform.parent.gameObject.SetActive(on); phasePlate.gameObject.SetActive(on); showKeys=on; keysAge=0; aim.gameObject.SetActive(on); if(!on) { gauge.gameObject.SetActive(false); arrow.gameObject.SetActive(false); foreach(var l in locks) l.gameObject.SetActive(false); } }
+    internal void Show(bool on) { aside=on; if(on) Seat();    /* 血條出現時，還沒說完的話讓到旁邊 */ bossPlate.gameObject.SetActive(on); hearts[0].transform.parent.gameObject.SetActive(on); phasePlate.gameObject.SetActive(on); showKeys=on; keysAge=0; aim.gameObject.SetActive(on); if(!on) { gauge.gameObject.SetActive(false); arrow.gameObject.SetActive(false); foreach(var l in locks) l.gameObject.SetActive(false); } }
     internal void Skip(bool on) => skip.gameObject.SetActive(on);
     internal void Keys(string text) { keysAge=0; if(keys.text==text) return; keys.text=text; keyBar.rectTransform.sizeDelta=new(keys.GetPreferredValues(text,4000,40).x+44,28); }
     internal void Phase(string text,string picture) { phase.text=text; icon.sprite=hud.Icon(picture); }
     internal void Lives(int n) { if(n==lives) return; if(lives>n) shake=1; lives=n; for(int i=0;i<4;i++) { hearts[i].color=i<n?Rose:Dim; hearts[i].rectTransform.localScale=Vector3.one*(i<n?1:.8f); } }
     internal void Health(float k) { if(k<chip-.001f) pop=1; chip=k; }
-    internal void Speak(string text,float seconds) { float w=Say(text,seconds); sayPlate.rectTransform.anchorMin=sayPlate.rectTransform.anchorMax=new(.5f,1); sayPlate.rectTransform.anchoredPosition=new(aside?-176-w*.5f:0,aside?-90:-38); }     // 演出時沒有血條，話放到最上面才不會碰到臉
+    internal void Speak(string text,float seconds) { Say(text,seconds); Seat(); }     // 演出時沒有血條，話放到最上面才不會碰到臉
+    void Seat() { var q=sayPlate.rectTransform; q.anchorMin=q.anchorMax=new(.5f,1); q.anchoredPosition=new(aside?-176-q.sizeDelta.x*.5f:0,aside?-90:-38); }
     /// 朋友進場說的話放在上方角落，挑巨獸的臉不在的那一邊。
     internal void Friend(string text,float seconds,bool left) { float w=Say(text,seconds); sayPlate.rectTransform.anchorMin=sayPlate.rectTransform.anchorMax=new(left?0:1,1); sayPlate.rectTransform.anchoredPosition=new((left?1:-1)*(w*.5f+26),-42); }
     float Say(string text,float seconds) { say.text=text; sayAge=0; sayLife=seconds; float w=say.GetPreferredValues(text,4000,40).x+44; sayPlate.rectTransform.sizeDelta=new(w,36); return w; }
