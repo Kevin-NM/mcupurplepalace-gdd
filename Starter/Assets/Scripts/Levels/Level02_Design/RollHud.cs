@@ -17,7 +17,7 @@ internal sealed class RollHud : MonoBehaviour
 
     internal void Build(string controls)
     {
-        hud=gameObject.AddComponent<StageHud>(); hud.Build(Paper,Ink,controls); hud.shoutHeight=190; var R=transform; var mid=Vector2.one*.5f;
+        hud=gameObject.AddComponent<StageHud>(); hud.Build(Paper,Ink,controls); hud.shoutHeight=112; var R=transform; var mid=Vector2.one*.5f;
         var strip=hud.Picture("LibCard",R,new(.5f,0),new(0,20),new(690,25),new Color(.20f,.08f,.22f,.66f)); strip.transform.SetSiblingIndex(1);
         card=hud.Picture("LibCard",R,new(0,1),new(136,-62),new(248,100),Paper); place=hud.Text("",card.transform,new(.5f,1),new(0,-17),new(222,18),13,Soft); size=hud.Text("",card.transform,mid,new(0,3),new(222,38),30,Pink); size.fontStyle=FontStyles.Bold;
         bar=hud.Picture("LibCard",card.transform,new(0,0),new(80,18),new(132,12),new Color(.84f,.80f,.78f)); fill=hud.Picture("LibCard",bar.transform,new(0,.5f),new(6,0),new(12,12),Pink); goal=hud.Text("",card.transform,new(1,0),new(-52,18),new(92,18),13,Ink,TextAlignmentOptions.Right);
@@ -77,6 +77,8 @@ internal sealed class RollHud : MonoBehaviour
             foreach(var corner in new[]{b.min,b.max}) { var q=plate.InverseTransformPoint(t.rectTransform.TransformPoint(corner)); if(!r.Contains(new Vector2(q.x,q.y))) { bad.Add($"{n}「{t.text}」"); break; } }
         }
         var plates=new List<(string,Image)>{("大小卡",card),("時間卡",clock),("還不夠大",bump),("標題",titlePlate),("失敗",fail)}; for(int i=0;i<picks.Count;i++) plates.Add(("撿到"+i,picks[i].plate)); plates.RemoveAll(p=>!p.Item2.gameObject.activeInHierarchy);
+        // 「10 公分！」這種大字沒有底板，拿實際的字框去比
+        foreach(var t in GetComponentsInChildren<TMP_Text>()) if(t.fontSize>80 && t.alpha>.05f && t.text.Length>0) { t.ForceMeshUpdate(); var b=t.textBounds; Vector3 lo=t.transform.TransformPoint(b.min), hi=t.transform.TransformPoint(b.max); var big=UnityEngine.Rect.MinMaxRect(Mathf.Min(lo.x,hi.x),Mathf.Min(lo.y,hi.y),Mathf.Max(lo.x,hi.x),Mathf.Max(lo.y,hi.y)); foreach(var (n,i) in plates) if(Rect(i).Overlaps(big)) bad.Add($"大字「{t.text}」蓋到{n}"); }
         for(int i=0;i<plates.Count;i++) for(int j=i+1;j<plates.Count;j++) if(Rect(plates[i].Item2).Overlaps(Rect(plates[j].Item2))) bad.Add(plates[i].Item1+"蓋到"+plates[j].Item1); return bad;
     }
     static Rect Rect(Image i) { var c=new Vector3[4]; i.rectTransform.GetWorldCorners(c); return new Rect(c[0].x,c[0].y,c[2].x-c[0].x,c[2].y-c[0].y); }
