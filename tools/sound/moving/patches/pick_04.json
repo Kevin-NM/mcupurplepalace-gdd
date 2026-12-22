@@ -1,0 +1,65 @@
+{
+ "name": "pick_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shove-3.ogg",
+   "gain_db": 0,
+   "start": 0.1197,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "env": {
+    "attack": 0.008,
+    "hold": 0.06,
+    "release": 0.09,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/handleSmallLeather.ogg",
+   "gain_db": -5,
+   "start": 0.0796,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": -10,
+   "start": 0.0235,
+   "length": 0.08,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -1.5,
+  "highpass": 130,
+  "limit_db": 6
+ },
+ "description": "\u62ff\u8d77\u5bb6\u7576"
+}

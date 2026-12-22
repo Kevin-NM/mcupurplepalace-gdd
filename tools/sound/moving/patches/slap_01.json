@@ -1,0 +1,50 @@
+{
+ "name": "slap_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": 0,
+   "start": 0.0681,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-1.ogg",
+   "gain_db": -3,
+   "start": 0.1572,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -24,
+  "peak_db": -1.5,
+  "highpass": 110,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.25
+  }
+ },
+ "description": "\u8cbc\u4e0a\u6a19\u7c64"
+}

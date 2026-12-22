@@ -1,0 +1,84 @@
+{
+ "name": "meow_01",
+ "layers": [
+  {
+   "wave": "saw",
+   "freq": [
+    [
+     0,
+     329.6275569128699
+    ],
+    [
+     0.15,
+     493.8833012561241
+    ],
+    [
+     0.5,
+     391.99543598174927
+    ]
+   ],
+   "gain_db": 0,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -8,
+     0.9
+    ]
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.225,
+    "release": 0.25,
+    "curve": 1.5
+   },
+   "vibrato": {
+    "rate": 6,
+    "depth": 0.15
+   },
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 380
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": -16,
+   "start": 0.0747,
+   "length": 0.5,
+   "freq": 1.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -1.5,
+  "highpass": 250,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u5bbf\u8c93\u53eb"
+}
