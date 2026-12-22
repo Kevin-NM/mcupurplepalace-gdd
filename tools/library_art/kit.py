@@ -11,7 +11,8 @@ MATS = {n: bpy.data.materials.new('Lib' + n) for n in
          'FiberGlass', 'Cable', 'Brick', 'Crate', 'Server', 'HexPanel', 'DataFloor',
          'Marble', 'Carpet', 'Damask', 'Sky', 'Banner', 'Print', 'Cup', 'Sticker', 'Access', 'Notice',
          'Terrazzo', 'Paint', 'Ceiling', 'Chalkboard', 'Desk', 'DaySky', 'EyeSky', 'ClockFace', 'Exam', 'Poster', 'Cork', 'ExitSign',
-         'Vinyl', 'Sheet', 'Quilt', 'Curtain', 'NightSky', 'DawnSky', 'DormPoster')}
+         'Vinyl', 'Sheet', 'Quilt', 'Curtain', 'NightSky', 'DawnSky', 'DormPoster',
+         'MovePrint', 'BoxGrid', 'Paver', 'Tarp', 'Facade', 'MoveSky')}
 MI = list(MATS)
 GOLD = (.95, .60, .20); MAHO = (.36, .135, .115); PLUM = (.27, .13, .25); INK = (.075, .05, .12); CREAM = (.88, .76, .56)
 TEAL = (.13, .19, .21)

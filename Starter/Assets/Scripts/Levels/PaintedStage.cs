@@ -75,6 +75,7 @@ internal class PaintedStage : MonoBehaviour
             "LibBanner" => (.10f,12,0,0),
             "LibNightSky" => (0,20,0,1.0f),
             "LibDawnSky" => (0,20,0,1.15f),
+            "LibMoveSky" => (0,20,0,.75f),
             "LibVinyl" => (.30f,40,0,0),
             "LibDormPoster" => (.12f,20,0,.03f),
             _ => (.07f,14,0,0f)
