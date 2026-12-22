@@ -31,7 +31,7 @@ public sealed class SoundBoard : MonoBehaviour
     }
 
     readonly Dictionary<string,Sound> sounds=new(); readonly List<AudioSource> pool=new(); readonly System.Random dice=new();
-    readonly Dictionary<string,AudioSource> beds=new(); readonly Dictionary<string,float> goals=new();
+    readonly Dictionary<string,AudioSource> beds=new(); readonly Dictionary<string,float> goals=new(), paces=new();
     /// 測試讀取用：播了幾次、上一個播的檔名、找不到的名稱。
     public int Played { get; private set; } public string LastClip { get; private set; } public int Missing { get; private set; }
 
@@ -80,16 +80,16 @@ public sealed class SoundBoard : MonoBehaviour
         s.playing.Add(a); Played++; LastClip=a.clip.name;
     }
 
-    /// 持續的環境聲，音量慢慢靠過去；level 0 就淡出停掉。
-    public void Bed(string name,float level)
+    /// 持續的聲音，音量慢慢靠過去；level 0 就淡出停掉。pitch 可以每格改，例如滾動聲跟著速度與大小走。
+    public void Bed(string name,float level,float pitch=1)
     {
         if(!sounds.TryGetValue(name,out var s)) { Missing++; return; }
         if(!beds.TryGetValue(name,out var a)) { beds[name]=a=Source(); a.clip=s.clips[0]; a.loop=true; a.volume=0; a.outputAudioMixerGroup=Bus(Enum.TryParse<SoundBus>(s.entry.bus,out var bus)?bus:SoundBus.Ambience); }
-        goals[name]=s.entry.volume*level; if(level>0 && !a.isPlaying) a.Play();
+        goals[name]=s.entry.volume*level; a.pitch=Mathf.Clamp(pitch,.3f,2.5f); paces[name]=pitch!=1?3.2f:.5f; if(level>0 && !a.isPlaying) a.Play();
     }
     void Update()
     {
-        foreach(var (n,a) in beds) { a.volume=Mathf.MoveTowards(a.volume,goals[n],Time.unscaledDeltaTime*.5f); if(a.volume<=0 && goals[n]<=0 && a.isPlaying) a.Stop(); }
+        foreach(var (n,a) in beds) { a.volume=Mathf.MoveTowards(a.volume,goals[n],Time.unscaledDeltaTime*paces[n]); if(a.volume<=0 && goals[n]<=0 && a.isPlaying) a.Stop(); }
     }
     /// 測試用：每個名稱有幾個版本。
     public IEnumerable<(string name,int clips)> Listing() { foreach(var (n,s) in sounds) yield return (n,s.clips.Length); }

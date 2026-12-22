@@ -100,8 +100,129 @@
 | impactWood_medium_003.ogg | restart、tile_land |
 | impactWood_medium_004.ogg | tile_land |
 
+## 02《靈感滾雪球》（資料夾 Design）
+
+同樣全部來自 Kenney 的 CC0 音效包。
+
+| 音效包 | 原始錄音 | 用在 |
+|---|---|---|
+| Casino Audio 1.1 | card-fan-1.ogg | rescue |
+| Casino Audio 1.1 | card-fan-2.ogg | rescue |
+| Casino Audio 1.1 | card-place-1.ogg | lose、pick_paper |
+| Casino Audio 1.1 | card-place-2.ogg | lose、pick_paper |
+| Casino Audio 1.1 | card-place-4.ogg | lose、pick_paper |
+| Casino Audio 1.1 | card-shove-1.ogg | roll_small |
+| Casino Audio 1.1 | card-shuffle.ogg | purify |
+| Casino Audio 1.1 | card-slide-1.ogg | roll_small |
+| Casino Audio 1.1 | card-slide-2.ogg | roll_small |
+| Casino Audio 1.1 | card-slide-3.ogg | dash |
+| Casino Audio 1.1 | card-slide-4.ogg | pick_leaf、pick_paper |
+| Casino Audio 1.1 | card-slide-5.ogg | roll_small |
+| Casino Audio 1.1 | card-slide-6.ogg | pick_leaf、pick_paper |
+| Casino Audio 1.1 | card-slide-7.ogg | dash |
+| Casino Audio 1.1 | card-slide-8.ogg | dash |
+| Casino Audio 1.1 | chip-lay-1.ogg | pick_plastic |
+| Casino Audio 1.1 | chip-lay-2.ogg | pick_plastic |
+| Casino Audio 1.1 | chip-lay-3.ogg | pick_plastic |
+| Casino Audio 1.1 | dice-throw-1.ogg | lose |
+| Casino Audio 1.1 | dice-throw-2.ogg | lose、uproot |
+| Casino Audio 1.1 | dice-throw-3.ogg | lose |
+| Casino Audio 1.1 | die-throw-1.ogg | pick_plastic、pick_wood |
+| Casino Audio 1.1 | die-throw-2.ogg | pick_plastic、pick_wood |
+| Casino Audio 1.1 | die-throw-3.ogg | pick_plastic、pick_wood |
+| Casino Audio 1.1 | die-throw-4.ogg | pick_wood |
+| Impact Sounds 1.0 | footstep_carpet_001.ogg | roll_big |
+| Impact Sounds 1.0 | footstep_carpet_003.ogg | roll_big |
+| Impact Sounds 1.0 | footstep_concrete_000.ogg | roll_big |
+| Impact Sounds 1.0 | footstep_concrete_002.ogg | roll_big |
+| Impact Sounds 1.0 | footstep_concrete_004.ogg | roll_big |
+| Impact Sounds 1.0 | footstep_grass_000.ogg | pick_leaf |
+| Impact Sounds 1.0 | footstep_grass_001.ogg | pick_leaf |
+| Impact Sounds 1.0 | footstep_grass_002.ogg | pick_leaf |
+| Impact Sounds 1.0 | footstep_grass_003.ogg | pick_leaf |
+| Impact Sounds 1.0 | footstep_grass_004.ogg | pick_leaf |
+| Impact Sounds 1.0 | footstep_wood_002.ogg | roll_big |
+| Impact Sounds 1.0 | impactGeneric_light_000.ogg | pick_glass |
+| Impact Sounds 1.0 | impactGeneric_light_001.ogg | pick_glass |
+| Impact Sounds 1.0 | impactGeneric_light_002.ogg | pick_glass |
+| Impact Sounds 1.0 | impactGeneric_light_003.ogg | pick_glass |
+| Impact Sounds 1.0 | impactGeneric_light_004.ogg | pick_glass |
+| Impact Sounds 1.0 | impactGlass_light_000.ogg | pick_glass |
+| Impact Sounds 1.0 | impactGlass_light_001.ogg | pick_glass |
+| Impact Sounds 1.0 | impactGlass_light_002.ogg | pick_glass |
+| Impact Sounds 1.0 | impactGlass_light_003.ogg | pick_glass |
+| Impact Sounds 1.0 | impactGlass_light_004.ogg | pick_glass |
+| Impact Sounds 1.0 | impactGlass_medium_000.ogg | purify |
+| Impact Sounds 1.0 | impactGlass_medium_004.ogg | fanfare、note |
+| Impact Sounds 1.0 | impactMining_001.ogg | uproot |
+| Impact Sounds 1.0 | impactMining_003.ogg | uproot |
+| Impact Sounds 1.0 | impactPlank_medium_000.ogg | land、pick_big、pick_wood |
+| Impact Sounds 1.0 | impactPlank_medium_001.ogg | land、pick_big、pick_wood |
+| Impact Sounds 1.0 | impactPlank_medium_002.ogg | land、pick_big、pick_wood、uproot |
+| Impact Sounds 1.0 | impactPlank_medium_003.ogg | land、pick_big、pick_wood |
+| Impact Sounds 1.0 | impactPlank_medium_004.ogg | pick_big、pick_wood |
+| Impact Sounds 1.0 | impactPlate_light_000.ogg | pick_glass |
+| Impact Sounds 1.0 | impactPlate_light_001.ogg | pick_glass |
+| Impact Sounds 1.0 | impactPlate_light_002.ogg | pick_glass |
+| Impact Sounds 1.0 | impactPlate_light_003.ogg | pick_glass |
+| Impact Sounds 1.0 | impactPlate_light_004.ogg | pick_glass |
+| Impact Sounds 1.0 | impactPunch_heavy_000.ogg | boing |
+| Impact Sounds 1.0 | impactPunch_heavy_001.ogg | boing |
+| Impact Sounds 1.0 | impactPunch_heavy_002.ogg | boing |
+| Impact Sounds 1.0 | impactPunch_heavy_004.ogg | boing |
+| Impact Sounds 1.0 | impactPunch_medium_000.ogg | bump、pick_rubber |
+| Impact Sounds 1.0 | impactPunch_medium_001.ogg | bump、pick_rubber |
+| Impact Sounds 1.0 | impactPunch_medium_002.ogg | bump、pick_rubber |
+| Impact Sounds 1.0 | impactPunch_medium_003.ogg | bump、pick_rubber |
+| Impact Sounds 1.0 | impactPunch_medium_004.ogg | bump、pick_rubber |
+| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | boing、land、late、pick_big |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | boing、land、pick_big、rescue、roll_big |
+| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | boing、land、pick_big、rescue、uproot |
+| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | land、pick_big、roll_big |
+| Impact Sounds 1.0 | impactSoft_heavy_004.ogg | boing、pick_big |
+| Impact Sounds 1.0 | impactSoft_medium_000.ogg | pick_cloth、pick_glass、pick_leaf、pick_metal、pick_paper、pick_plastic、pick_rubber、pick_wood |
+| Impact Sounds 1.0 | impactSoft_medium_001.ogg | pick_cloth、pick_glass、pick_leaf、pick_metal、pick_paper、pick_plastic、pick_rubber、pick_wood |
+| Impact Sounds 1.0 | impactSoft_medium_002.ogg | pick_cloth、pick_glass、pick_leaf、pick_metal、pick_paper、pick_plastic、pick_rubber、pick_wood |
+| Impact Sounds 1.0 | impactSoft_medium_003.ogg | pick_cloth、pick_glass、pick_leaf、pick_metal、pick_paper、pick_plastic、pick_rubber、pick_wood |
+| Impact Sounds 1.0 | impactSoft_medium_004.ogg | pick_cloth、pick_glass、pick_leaf、pick_metal、pick_paper、pick_plastic、pick_rubber、pick_wood |
+| Impact Sounds 1.0 | impactTin_medium_000.ogg | boing、grow、note、purify |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | boing、fanfare、grow、late、note、open、purify、stage |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | boing、fanfare、grow、late、note、open、purify、stage、start |
+| Impact Sounds 1.0 | impactTin_medium_003.ogg | boing、fanfare、grow、note、open、purify、start |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | fanfare、grow、stage |
+| Impact Sounds 1.0 | impactWood_light_000.ogg | bump、fanfare、grow、lose、roll_small、stage |
+| Impact Sounds 1.0 | impactWood_light_001.ogg | bump、fanfare、grow、lose、start |
+| Impact Sounds 1.0 | impactWood_light_002.ogg | bump、fanfare、lose、pick_wood、start |
+| Impact Sounds 1.0 | impactWood_light_003.ogg | bump、lose、roll_small |
+| Impact Sounds 1.0 | impactWood_light_004.ogg | bump |
+| Impact Sounds 1.0 | impactWood_medium_000.ogg | pick_big |
+| Impact Sounds 1.0 | impactWood_medium_001.ogg | pick_big |
+| Impact Sounds 1.0 | impactWood_medium_002.ogg | pick_big |
+| Impact Sounds 1.0 | impactWood_medium_003.ogg | pick_big |
+| Impact Sounds 1.0 | impactWood_medium_004.ogg | pick_big |
+| RPG Audio | bookPlace1.ogg | land、roll_small |
+| RPG Audio | bookPlace2.ogg | land、pick_paper |
+| RPG Audio | bookPlace3.ogg | land、pick_paper |
+| RPG Audio | chop.ogg | pick_wood |
+| RPG Audio | cloth1.ogg | dash、pick_cloth、pick_leaf、purify、rescue |
+| RPG Audio | cloth2.ogg | pick_cloth、pick_leaf |
+| RPG Audio | cloth3.ogg | dash、pick_cloth、rescue |
+| RPG Audio | cloth4.ogg | dash、pick_cloth、pick_leaf |
+| RPG Audio | creak1.ogg | uproot |
+| RPG Audio | creak2.ogg | gate |
+| RPG Audio | doorOpen_1.ogg | gate |
+| RPG Audio | dropLeather.ogg | pick_cloth |
+| RPG Audio | handleCoins.ogg | pick_metal |
+| RPG Audio | metalClick.ogg | pick_metal |
+| RPG Audio | metalLatch.ogg | gate、open、pick_metal |
+| RPG Audio | metalPot1.ogg | pick_metal |
+| RPG Audio | metalPot2.ogg | pick_metal |
+| RPG Audio | metalPot3.ogg | pick_metal |
+
 ## 自製
 
 - `rule_made`、`rule_broken`、`hint`、`nobody`、`solved`、`fanfare`：Kenney 的鐵罐與玻璃敲擊調到音階上，加自製的木槌音底。
 - 配樂 `Rewrite.ogg`：`tools/rewrite_music/compose.py` 自製，放在 `LocalMusic/`，不進版本庫。
 - 剪輯與合成工具：game-sfx skill（MIT）。
+- 02 的 `note`、`start`、`grow`、`open`、`stage`、`late`、`purify`、`fanfare`：鐵罐與玻璃敲擊調到 F 大調五聲。`roll_small`、`roll_big`：上表的摩擦與腳步切成小段疊成循環。
+- 配樂 `Roll.ogg`：`tools/roll_music/compose.py` 自製，放在 `LocalMusic/`，不進版本庫。

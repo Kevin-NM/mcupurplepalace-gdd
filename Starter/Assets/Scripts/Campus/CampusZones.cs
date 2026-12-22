@@ -90,7 +90,7 @@ namespace MingChuan.CampusCore
             bool now=registry.Restoring;
             if(z.state!=ZoneState.Purified) { staged.Remove(z.id); Apply(z.id,false,true); return; }
             if(now) { Apply(z.id,true,true); return; }
-            if(f.clean || staged.Contains(z.id)) return;               // 02、03 的演出已經從傳送門開始
+            if(f.clean || staged.Contains(z.id)) return;               // 03 的演出已經從傳送門開始
             staged.Add(z.id);
             if(!PurificationDirector.Begin(z.id)) Apply(z.id,true,false);
         }

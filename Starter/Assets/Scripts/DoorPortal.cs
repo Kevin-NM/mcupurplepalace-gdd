@@ -86,7 +86,6 @@ public class DoorPortal : MonoBehaviour, IClickable
         {
             if (IsCompleted && Time.time >= nextTeleport)
             {
-                if (palace == PalaceId.Design) FindFirstObjectByType<DesignGalleryManager>()?.Replay();
                 if (palace == PalaceId.Dining) FindFirstObjectByType<CafeteriaCounterController>()?.Replay();
                 IsCompleted = false;
             }

@@ -1,0 +1,75 @@
+{
+ "name": "pick_wood_05",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_004.ogg",
+   "gain_db": 0,
+   "length": 0.18,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 130
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.07,
+    "release": 0.1,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/die-throw-1.ogg",
+   "gain_db": -5,
+   "start": 0.1573,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 150
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.05,
+    "release": 0.09,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_004.ogg",
+   "gain_db": -9,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 420
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.03,
+    "release": 0.055,
+    "curve": 2
+   }
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -1.5,
+  "highpass": 140,
+  "limit_db": 6
+ },
+ "description": "\u9ecf\u4e0a\u6728\u982d"
+}

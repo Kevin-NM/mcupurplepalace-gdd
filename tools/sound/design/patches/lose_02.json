@@ -1,0 +1,83 @@
+{
+ "name": "lose_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/dice-throw-2.ogg",
+   "gain_db": 0,
+   "start": 0.0146,
+   "length": 0.42,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 260
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.2,
+    "release": 0.2,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-2.ogg",
+   "gain_db": -4,
+   "start": 0.19,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_001.ogg",
+   "gain_db": -6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.2
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_002.ogg",
+   "gain_db": -9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.31
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 110,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.3
+  }
+ },
+ "description": "\u6389\u4e86\u5e7e\u4ef6"
+}

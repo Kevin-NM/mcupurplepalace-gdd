@@ -1,0 +1,62 @@
+{
+ "name": "gate_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/doorOpen_1.ogg",
+   "gain_db": 0,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": -4,
+   "start": 0.039,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak2.ogg",
+   "gain_db": -11,
+   "start": 0.05,
+   "length": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.3,
+    "release": 0.25,
+    "curve": 1.5
+   },
+   "at": [
+    0.16
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.7
+  }
+ },
+ "description": "\u5927\u9580\u6253\u958b"
+}

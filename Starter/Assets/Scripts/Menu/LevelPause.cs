@@ -116,7 +116,8 @@ public sealed class LevelPause : MonoBehaviour
         void Add(float y,string text,string icon,System.Action go,Color sheetColor) => picks.Add(paper.Tag(card,new(0,y),new(340,58),text,icon,go,22,-12,sheetColor).pick);
         Add(-2,"繼續","Play",Continue,MenuPaper.Kraft); Add(-74,"離開這一關","Exit",Exit,MenuPaper.Kraft);
         foot=paper.Text(card,"Esc 繼續　　↑ ↓ 選擇　　Enter 確認",new(0,-138),new(470,26),14,new Color32(120,98,136,255));
-        ready=paper.Group(null,"Ready",new(0,-150),new(260,64)); paper.Box(ready,Vector2.zero,new(260,64),new Color32(49,30,70,235)); paper.Text(ready,"預備",new(0,10),new(240,32),21,MenuPaper.Cream);
+        ready=paper.Group(null,"Ready",new(0,188),new(260,64));     // 主角都站在畫面中下，牌子放上面才不會蓋到
+         paper.Box(ready,Vector2.zero,new(260,64),new Color32(49,30,70,235)); paper.Text(ready,"預備",new(0,10),new(240,32),21,MenuPaper.Cream);
         bar=paper.Box(ready,new(0,-18),new(220,8),MenuPaper.Gold); ready.gameObject.SetActive(false);
     }
     void Animate(float dt)

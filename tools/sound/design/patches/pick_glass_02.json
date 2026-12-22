@@ -1,0 +1,88 @@
+{
+ "name": "pick_glass_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_001.ogg",
+   "gain_db": 0,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.05,
+    "release": 0.18,
+    "curve": 2.0
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_001.ogg",
+   "gain_db": -3,
+   "length": 0.18,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.05,
+    "release": 0.12,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGeneric_light_001.ogg",
+   "gain_db": -8,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4000
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.07,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_001.ogg",
+   "gain_db": -9,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 420
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.03,
+    "release": 0.055,
+    "curve": 2
+   }
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -1.5,
+  "highpass": 140,
+  "limit_db": 6
+ },
+ "description": "\u9ecf\u4e0a\u73bb\u7483\u3001\u9676\u3001\u77f3\u818f"
+}

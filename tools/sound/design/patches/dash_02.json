@@ -1,0 +1,63 @@
+{
+ "name": "dash_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": 0,
+   "start": 0.1018,
+   "length": 0.34,
+   "freq": 0.86,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.006,
+    "hold": 0.13,
+    "release": 0.18,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-slide-7.ogg",
+   "gain_db": -8,
+   "start": 0.1767,
+   "length": 0.26,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 400
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "env": {
+    "attack": 0.006,
+    "hold": 0.1,
+    "release": 0.13,
+    "curve": 1.5
+   }
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -1.5,
+  "highpass": 130,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.3
+  }
+ },
+ "description": "\u885d\u523a"
+}

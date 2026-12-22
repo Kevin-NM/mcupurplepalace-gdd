@@ -1,0 +1,110 @@
+{
+ "name": "uproot_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak1.ogg",
+   "gain_db": 0,
+   "start": 0.1727,
+   "length": 0.8,
+   "freq": 0.52,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "env": {
+    "attack": 0.006,
+    "hold": 0.45,
+    "release": 0.3,
+    "curve": 1.4
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMining_001.ogg",
+   "gain_db": -4,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.42
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMining_003.ogg",
+   "gain_db": -3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.66
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_002.ogg",
+   "gain_db": -2,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1800
+    }
+   ],
+   "at": [
+    0.95
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_002.ogg",
+   "gain_db": 0,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 300
+    }
+   ],
+   "at": [
+    0.95
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dice-throw-2.ogg",
+   "gain_db": -13,
+   "start": 0.02,
+   "length": 0.4,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    1.0
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -20,
+  "peak_db": -1.5,
+  "highpass": 40,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.8
+  }
+ },
+ "description": "\u7d2b\u9727\u96d5\u5851\u88ab\u62d4\u8d77\u4f86"
+}

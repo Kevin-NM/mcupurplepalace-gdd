@@ -24,7 +24,6 @@ public sealed class CampusPassport : MonoBehaviour
         image.rectTransform.anchoredPosition = offset;
     }
 
-    static readonly string[] Names = { "資訊宮殿", "設計宮殿", "餐飲宮殿" };
     static readonly Color Ink = new Color32(49,30,70,240);
     static readonly Color Cream = new Color32(255,245,209,255);
     static readonly Color Mint = new Color32(121,238,194,255);
@@ -67,7 +66,7 @@ public sealed class CampusPassport : MonoBehaviour
     void OnGUI()
     {
         if (Event.current.type != EventType.Repaint || PlayerContext.PanelOpen ||
-            PlayerContext.Zone == PalaceId.Design || !selector || !selector.isActiveAndEnabled) return;
+            !selector || !selector.isActiveAndEnabled) return;
         if (label == null)
         {
             font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC" }, 28);
@@ -112,7 +111,7 @@ public sealed class CampusPassport : MonoBehaviour
             string action = selector.Hovered switch
             {
                 DoorPortal door when door.mode == PortalMode.Exit => "回到校園",
-                DoorPortal door when door.palace != PalaceId.None => "進入" + Names[(int)door.palace-1],
+                DoorPortal door when door.palace != PalaceId.None => "進入餐飲宮殿",
                 MingChuan.CampusCore.CampusZoneEntrance entry => entry.Prompt,
                 CafeteriaCounterController => "開始點餐",
                 _ => "互動"

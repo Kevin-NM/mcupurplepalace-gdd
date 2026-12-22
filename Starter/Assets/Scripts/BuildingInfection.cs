@@ -3,7 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEngine;
 
-/// 02、03 大樓的淨化狀態。新校園的外觀由 CampusZones 統一處理；有指定 targets 時仍會切換材質。
+/// 03 大樓的淨化狀態。新校園的外觀由 CampusZones 統一處理；有指定 targets 時仍會切換材質。
 public class BuildingInfection : MonoBehaviour
 {
     public PalaceId palace;
