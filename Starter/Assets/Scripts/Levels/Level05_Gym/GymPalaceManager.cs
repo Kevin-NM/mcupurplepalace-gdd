@@ -8,7 +8,7 @@ using UnityEngine.UI;
 namespace MingChuan.Level05_Gym
 {
 /// 05 R 體育館《地板是紫霧》。彈簧、籃框、翻面板與大籃球組成的接力賽道。
-public sealed class GymPalaceManager : MonoBehaviour
+public sealed class GymPalaceManager : MonoBehaviour, ILevel
 {
     public event Action OnLevelCleared, OnLevelExited;
     static readonly Color navy=new(.09f,.17f,.38f), cream=new(1,.97f,.88f,.96f), orange=new(1,.45f,.14f), green=new(.36f,1,.58f);
@@ -89,7 +89,7 @@ public sealed class GymPalaceManager : MonoBehaviour
     {
         hud=new GameObject("Relay HUD",typeof(RectTransform)).AddComponent<StageHud>();
         hud.transform.SetParent(transform,false);
-        hud.Build(cream,navy,"WASD 移動　滑鼠轉向　空白鍵跳躍（輕按小跳）　V 切換視角　R 回旗幟　Esc 離開");
+        hud.Build(cream,navy,"WASD 移動　滑鼠轉向　空白鍵跳躍（輕按小跳）　V 切換視角　R 回旗幟　Esc 暫停");
         var card=hud.Picture("LibCard",null,new(0,1),new(112,-46),new(184,60),cream);
         coinIcon=hud.Picture("LibCoin",card.transform,new(0,.5f),new(36,0),new(48,48),Color.white);
         coinText=hud.Text("0",card.transform,new(0,.5f),new(116,0),new(110,50),32,navy);
@@ -116,11 +116,17 @@ public sealed class GymPalaceManager : MonoBehaviour
         Cursor.visible=false;
     }
 
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => ended;
+    bool ILevel.Cleared => winAt>0;
+    string ILevel.LeaveNote => "離開的話，接力旗、金幣和綠星都要重新來過";
+    void ILevel.Leave() => ExitLevel();
+    float ILevel.Runway => .6f;
+
     void Update()
     {
         if(ended) return;
         var k=Keyboard.current;
-        if(k!=null && k.escapeKey.wasPressedThisFrame) { Complete(winAt>0); return; }
         float dt=Mathf.Min(Time.deltaTime,.05f);
         course.Animate(winAt>0?Time.time-winAt:-1,dt);
         Hoard(dt);

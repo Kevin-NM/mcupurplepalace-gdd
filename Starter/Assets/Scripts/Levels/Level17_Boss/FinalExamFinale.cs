@@ -62,7 +62,7 @@ public sealed partial class FinalExamGame
 
     IEnumerator Flight()
     {
-        big.gameObject.SetActive(true); big.localScale=V.one; beast.grow=1.25f; beast.open=1; beast.mood=Mood.Scared; beast.rage=1; beast.idle=0; rideT=0; ride=rideV=Vector2.zero; loops=0; nextWave=0; struck=false; riding=true; mode=Mode.Ride; control=false; bank=0; rideAt=Path(0); rideTurn=Q.identity; crew.Dismiss(); crew.escort=()=>rideAt; crew.facing=()=>rideTurn; crew.cheer=1; hud.Keys("WASD 閃避　左鍵 最後一擊　R 重飛　Esc 離開"); hud.AimOn(false); Riding(); RideEye(out var p,out var l,out float f); if(eyeAt.z>0||Mathf.Abs(eyeAt.x)>12) { eyeAt=p; eyeLook=l; } yield return .9f; Speak("「不要過來！你不要過來！」",2.2f);
+        big.gameObject.SetActive(true); big.localScale=V.one; beast.grow=1.25f; beast.open=1; beast.mood=Mood.Scared; beast.rage=1; beast.idle=0; rideT=0; ride=rideV=Vector2.zero; loops=0; nextWave=0; struck=false; riding=true; mode=Mode.Ride; control=false; bank=0; rideAt=Path(0); rideTurn=Q.identity; crew.Dismiss(); crew.escort=()=>rideAt; crew.facing=()=>rideTurn; crew.cheer=1; hud.Keys("WASD 閃避　左鍵 最後一擊　R 重飛　Esc 暫停"); hud.AimOn(false); Riding(); RideEye(out var p,out var l,out float f); if(eyeAt.z>0||Mathf.Abs(eyeAt.x)>12) { eyeAt=p; eyeLook=l; } yield return .9f; Speak("「不要過來！你不要過來！」",2.2f);
         yield return When(()=>rideT>5); Speak("「我、我給你加分！加五分！」",2.4f); yield return When(()=>rideT>Dive); music?.Duck(.55f); hint="最後一題！圈圈縮到剛好，按左鍵！"; hintAge=-2; Speak("「不——要——收——卷——！」",2.2f); yield return When(()=>struck); yield return End();
     }
     string RideTip() => rideT>Dive?"等外圈縮到白圈，按左鍵揮出最後一筆！":"WASD 閃開紫紙球，飛向牠的心！";

@@ -71,11 +71,18 @@ public sealed partial class PaperCourtGame
         hud.next.gameObject.SetActive(false);
     }
 
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => ended;
+    bool ILevel.Cleared => settled;
+    string ILevel.LeaveNote => "離開的話，這場官司下次要重新開庭";
+    void ILevel.Leave() => ExitLevel();
+    void ILevel.Paused() { input=default; input.key=input.slot=-1; }
+    void ILevel.Resumed() { dragging=false; }     // 轉證物轉到一半放開，不算點線索
+
     void Update()
     {
         if(ended) return;
         var k=Keyboard.current; var m=Mouse.current;
-        if(k?.escapeKey.wasPressedThisFrame==true) { ExitLevel(); return; }
         if(k?.rKey.wasPressedThisFrame==true && mode!=Mode.Won) { RetryLevel(); return; }
         float real=Mathf.Min(Time.deltaTime,.05f);
         freeze-=real;

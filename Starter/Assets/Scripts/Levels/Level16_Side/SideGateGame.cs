@@ -7,7 +7,7 @@ namespace MingChuan.Level16_Side
 {
 /// 16 側門《紙片摺疊：2D／3D 翻轉》。側門外的街道是一座紙板舞台，Tab 隨時把它壓成一張插畫，再按一次撐開。
 /// 2D 沒有遠近：看起來相連就是相連，看起來擋住就是擋住；3D 有遠近：牆只有一張紙厚，後面還藏著東西。
-public sealed class SideGateGame : MonoBehaviour
+public sealed class SideGateGame : MonoBehaviour, ILevel
 {
     internal enum Mode { Intro, Play, Fall, Sew, Win }
     const float ToFlat=.42f, ToDeep=.40f;
@@ -29,18 +29,24 @@ public sealed class SideGateGame : MonoBehaviour
         world=new FoldWorld(JsonUtility.FromJson<FoldLayout>(Resources.Load<TextAsset>("SideLayout").text)); body=new FoldBody(world);
         stage=gameObject.AddComponent<SideStage>(); stage.Build(world); lens=stage.lens;
         sound=new GameObject("Sounds").AddComponent<SideSounds>(); sound.transform.SetParent(transform,false); sound.Build();
-        hud=new GameObject("Side HUD",typeof(RectTransform)).AddComponent<SideHud>(); hud.transform.SetParent(transform,false); hud.Build("WASD 移動　滑鼠 轉視角　空白鍵 跳　Tab／右鍵 翻頁　R 回檢查點　Esc 離開");
+        hud=new GameObject("Side HUD",typeof(RectTransform)).AddComponent<SideHud>(); hud.transform.SetParent(transform,false); hud.Build("WASD 移動　滑鼠 轉視角　空白鍵 跳　Tab／右鍵 翻頁　R 回檢查點　Esc 暫停");
         transform.position=Spot;
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false;
         Stand(0); raw=goal=1; mode=Mode.Intro; sewn=6; for(int i=0;i<6;i++) loose[i]=0; hud.Stars(0); hud.Page(false); stage.Door(0); Aim(0,true); hud.Title("側門","紙片摺疊：2D／3D 翻轉",1.6f); Draw(0);
     }
 
     // ---------------------------------------------------------------- 每一格
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => done==null;
+    bool ILevel.Cleared => finished;
+    string ILevel.LeaveNote => "離開的話，縫好的門和星星都要重新來過";
+    void ILevel.Leave() => Complete(finished);
+    float ILevel.Runway => .6f;
+
     void Update()
     {
         float dt=Mathf.Min(Time.deltaTime,.1f); clock+=dt; modeClock+=dt; sinceFlip+=dt; stay+=dt;
         var k=Keyboard.current; var m=Mouse.current;
-        if(k!=null && k.escapeKey.wasPressedThisFrame) { Complete(finished); return; }
         bool turn=k!=null && k.tabKey.wasPressedThisFrame && !k.altKey.isPressed || m!=null && m.rightButton.wasPressedThisFrame;
         bool jump=k!=null && k.spaceKey.wasPressedThisFrame;
         if(m!=null) Look(m.delta.ReadValue(),dt);

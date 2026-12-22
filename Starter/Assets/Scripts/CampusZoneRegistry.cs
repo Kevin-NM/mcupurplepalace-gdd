@@ -245,8 +245,11 @@ namespace MingChuan.CampusCore
                 case ZoneId.Stop: session.AddComponent<LastBusGame>().Begin(Finish); break;
                 case ZoneId.Side: session.AddComponent<SideGateGame>().Begin(Finish); break;
                 case ZoneId.Gate: session.AddComponent<FinalExamGame>().Begin(Finish); break;
-                default: Finish(false); break;
+                default: Finish(false); return;
             }
+            // Esc 先問要不要離開。所有從這裡進去的關卡都用同一個畫面
+            foreach(var part in session.GetComponents<MonoBehaviour>())
+                if (part is ILevel) { session.AddComponent<LevelPause>().Bind(part,z.state==ZoneState.Purified); break; }
         }
 
         static IEnumerator Resume()

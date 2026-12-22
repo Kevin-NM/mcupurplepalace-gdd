@@ -9,7 +9,7 @@ using V = UnityEngine.Vector3;
 namespace MingChuan.Level04_Soccer
 {
 /// 04 中央足球場《曲球破防》。蓄力、拉弧線射門，再把守門員的金球踢回去。
-public sealed class CurveBallGame : MonoBehaviour
+public sealed class CurveBallGame : MonoBehaviour, ILevel
 {
     enum Mode { Aim, Shot, Rebound, WindUp, Incoming, Return, Lost, Won }
     public event Action OnLevelCleared, OnLevelExited;
@@ -91,7 +91,7 @@ public sealed class CurveBallGame : MonoBehaviour
     {
         hud=new GameObject("Match",typeof(RectTransform)).AddComponent<StageHud>();
         hud.transform.SetParent(transform,false);
-        hud.Build(new Color(.07f,.05f,.18f,.86f),new Color(1,.95f,.82f),"按住左鍵蓄力　滑鼠瞄準　A / D 拉弧線　放開射門　空白鍵反擊　R 重試　Esc 離開");
+        hud.Build(new Color(.07f,.05f,.18f,.86f),new Color(1,.95f,.82f),"按住左鍵蓄力　滑鼠瞄準　A / D 拉弧線　放開射門　空白鍵反擊　R 重試　Esc 暫停");
         var left=hud.Picture("LibCard",null,new(0,1),new(126,-46),new(212,60),new Color(.07f,.05f,.18f,.82f),-2);
         var right=hud.Picture("LibCard",null,Vector2.one,new(-126,-46),new(212,60),new Color(.07f,.05f,.18f,.82f),2);
         for(int i=0;i<3;i++)
@@ -148,11 +148,18 @@ public sealed class CurveBallGame : MonoBehaviour
 
     V Point(float t) => (1-t)*(1-t)*from+2*t*(1-t)*control+t*t*to;
 
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => ended;
+    bool ILevel.Cleared => mode==Mode.Won;
+    string ILevel.LeaveNote => "離開的話，下次要從破盾練習重新開始";
+    void ILevel.Leave() => Finish(mode==Mode.Won);
+    float ILevel.Runway => .9f;
+    void ILevel.Resumed() { if(mode==Mode.Aim && Mouse.current?.leftButton.isPressed!=true) hold=charge=0; }     // 蓄力途中放開了滑鼠，當成取消，不射門
+
     void Update()
     {
         if(ended) return;
         var k=Keyboard.current;
-        if(k?.escapeKey.wasPressedThisFrame==true) { ExitLevel(); return; }
         if(mode!=Mode.Won && k?.rKey.wasPressedThisFrame==true) RetryLevel();
         float real=Mathf.Min(Time.deltaTime,.05f), dt=real;
         freeze-=real; slow-=real;
@@ -534,7 +541,7 @@ public sealed class CurveBallGame : MonoBehaviour
     }
     V aimAt=new(0,1.35f,9);
 
-    public void ExitLevel() => Finish(false);
+    public void ExitLevel() => Finish(mode==Mode.Won);
     void Finish(bool clear)
     {
         if(ended) return;

@@ -141,6 +141,13 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         else veil.color = Color.clear;
     }
 
+    /// 其他手帳畫面共用的紙聲：0 移動、1 按下、2 翻開。
+    internal static void Click(int kind)
+    {
+        var m = FindFirstObjectByType<DisplaySettingsMenu>();
+        if (m) m.Sound(kind == 0 ? m.tick : kind == 1 ? m.press : m.turn);
+    }
+
     void Sound(AudioClip c) { if (voice && c && !Application.isBatchMode) voice.PlayOneShot(c); }
 
     IEnumerator Fade(float to, float seconds)

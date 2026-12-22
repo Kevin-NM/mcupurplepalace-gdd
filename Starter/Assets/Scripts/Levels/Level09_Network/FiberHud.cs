@@ -20,7 +20,7 @@ internal sealed class FiberHud : MonoBehaviour
     internal void Build()
     {
         hud=gameObject.AddComponent<StageHud>();
-        hud.Build(ink,cream,"A / D 切道　空白鍵 跳躍　左鍵或 Shift 切換相位　R 從檢查點重來　Esc 返校");
+        hud.Build(ink,cream,"A / D 切道　空白鍵 跳躍　左鍵或 Shift 切換相位　R 從檢查點重來　Esc 暫停");
         hud.shoutHeight=170;
         var plate=hud.Picture("LibCard",null,new(0,1),new(112,-38),new(196,52),ink);
         for(int i=0;i<4;i++) shields[i]=hud.Picture("LibHexOn",plate.transform,Vector2.one*.5f,new(-66+i*44,0),new(36,36),Color.white);

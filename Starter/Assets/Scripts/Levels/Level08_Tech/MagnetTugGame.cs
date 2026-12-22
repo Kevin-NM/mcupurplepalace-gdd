@@ -9,7 +9,7 @@ namespace MingChuan.Level08_Tech
 {
 /// 08 AA 科技大樓《電磁拔河：核心大回收》。磁束鉤住機器人背上的紫電池，跟牠拔河把電池拔出來，
 /// 餵給回收機吞吞換成好電池，再射回去裝上。三台都修好後一起拉開主機的鎖，和紫霧巨核拔最後一場。
-public sealed class MagnetTugGame : MonoBehaviour
+public sealed class MagnetTugGame : MonoBehaviour, ILevel
 {
     enum Stage { Intro, Push, Duo, Gather, Boss, Finale }
     sealed class Item { public Transform t; public bool good; public int state; public Vector3 a,b,ctl,vel; public float time,dur; public LabBot target; public bool toGulp; }
@@ -274,11 +274,17 @@ public sealed class MagnetTugGame : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- every frame
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => ended;
+    bool ILevel.Cleared => stage==Stage.Finale;
+    string ILevel.LeaveNote => "離開的話，修好的機器人要重新修";
+    void ILevel.Leave() { bool won=stage==Stage.Finale; ended=true; done(won); }
+    float ILevel.Runway => .9f;
+
     void Update()
     {
         var k=Keyboard.current;
         if(k==null || ended) return;
-        if(k.escapeKey.wasPressedThisFrame) { ended=true; done(false); return; }
         if(slowFor>0) { slowFor-=Time.unscaledDeltaTime; if(slowFor<=0 && !finalYank) slow=1; }
         float dt=Step;
         stageTime+=dt;

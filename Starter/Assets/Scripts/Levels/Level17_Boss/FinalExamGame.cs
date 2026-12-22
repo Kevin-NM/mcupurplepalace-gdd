@@ -13,7 +13,7 @@ namespace MingChuan.Level17_FinalBoss
 /// 17 正門《期中期末巨獸：總決戰》。
 /// 一套規則疊三層：把牠的球打回去 → 用探照燈找出牠 → 指揮全校紙飛機齊射，最後騎上金色大飛機親手揮出最後一擊。
 /// 第三人稱，鏡頭永遠朝著巨獸：三個階段都用同一個準星，巨獸、落點和自己隨時都在畫面裡。
-public sealed partial class FinalExamGame : MonoBehaviour
+public sealed partial class FinalExamGame : MonoBehaviour, ILevel
 {
     internal enum Mode { Show, Fight, Lamp, Dead, Ride, End }
     internal enum Ball { None, Held, Coming, Going }
@@ -71,7 +71,7 @@ public sealed partial class FinalExamGame : MonoBehaviour
         music=FindFirstObjectByType<PalaceMusic>(); var w=WeatherRuleHub.Instance?.Latest; wet=w!=null && (w.humidity>=90 || w.weather?.Contains("雨")==true);
         duel=new Duel(Environment.TickCount); StartAct(0,true); main.Tick(0); Eye();   // 第一格就要有鏡頭位置
     }
-    const string Controls="WASD 移動　空白鍵 跳　滑鼠 瞄準　左鍵 揮筆　R 重試這一階段　Esc 離開";
+    const string Controls="WASD 移動　空白鍵 跳　滑鼠 瞄準　左鍵 揮筆　R 重試這一階段　Esc 暫停";
     bool Seen(int bit) => (seen&(1<<bit))!=0;
     void Remember(int bit) { if(Seen(bit)) return; seen|=1<<bit; PlayerPrefs.SetInt(SeenKey,seen); PlayerPrefs.Save(); }
 
@@ -97,10 +97,18 @@ public sealed partial class FinalExamGame : MonoBehaviour
     }
 
     // ---------------- 每一格 ----------------
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => over;
+    bool ILevel.Cleared => mode==Mode.End;
+    string ILevel.LeaveNote => "離開的話，下次要從第一階段打起";
+    void ILevel.Leave() => Finish(mode==Mode.End);
+    float ILevel.Runway => .9f;
+    void ILevel.Paused() { press=click=false; moveIn=drag=Vector2.zero; }
+    void ILevel.Resumed() { if(Mouse.current?.rightButton.isPressed!=true) paint=false; }     // 鎖定到一半放開，不算下令發射
+
     void Update()
     {
         if(over) return; kb=Keyboard.current; ms=Mouse.current;
-        if(kb?.escapeKey.wasPressedThisFrame==true) { Finish(false); return; }
         if(kb?.rKey.wasPressedThisFrame==true && mode!=Mode.End) StartAct(act,false);
         if(skippable && mode==Mode.Show && kb?.spaceKey.wasPressedThisFrame==true) Ready();
         if(mode==Mode.End && ended && Seen(4) && kb?.spaceKey.wasPressedThisFrame==true) { Finish(true); return; }

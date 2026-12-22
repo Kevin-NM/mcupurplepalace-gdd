@@ -10,7 +10,7 @@ namespace MingChuan.Level15_Stop
 /// 15 學生宿舍候車亭《末班車節拍：招手嗶卡》。左鍵招手攔車，右鍵嗶悠遊卡，全部靠耳朵。
 /// 提示都藏在歌裡：喇叭叫完就招手，門鈴怎麼唱、兩拍後就怎麼嗶。幽靈車來了要忍住。
 /// 時間只有一個來源：dspTime。畫面、判定、提示音都從同一條拍子算出來。
-public sealed class LastBusGame : MonoBehaviour
+public sealed class LastBusGame : MonoBehaviour, ILevel
 {
     internal enum Mode { Load, Tune, Menu, Practice, Song, Result, End }
     const double Ahead=1.6; const int LeadBeats=4;
@@ -24,7 +24,7 @@ public sealed class LastBusGame : MonoBehaviour
         done=finish; transform.position=new V(3400,220,0); chart=StopChart.Read(); judge=new StopJudge(Spb); latency=StopTuner.Latency;
         stage=gameObject.AddComponent<StopStage>(); stage.Build(); band=new GameObject("Band").AddComponent<StopBand>(); band.transform.SetParent(transform,false); band.Build();
         clock.pulse=new GameObject("Pulse",typeof(AudioSource)).AddComponent<StopPulse>(); clock.pulse.transform.SetParent(transform,false);
-        hud=new GameObject("Stop HUD",typeof(RectTransform)).AddComponent<StopHud>(); hud.transform.SetParent(transform,false); hud.Build("左鍵 招手攔車　右鍵 嗶悠遊卡　空白鍵 跳過練習　R 重來　C 校正　Esc 離開");
+        hud=new GameObject("Stop HUD",typeof(RectTransform)).AddComponent<StopHud>(); hud.transform.SetParent(transform,false); hud.Build("左鍵 招手攔車　右鍵 嗶悠遊卡　空白鍵 跳過練習　R 重來　C 校正　Esc 暫停");
         wave=new InputAction("wave",InputActionType.Button,"<Mouse>/leftButton"); tap=new InputAction("tap",InputActionType.Button,"<Mouse>/rightButton"); wave.performed+=c=>presses.Add((Press.Wave,finger.Exact(0,c.time,clock.zero))); tap.performed+=c=>presses.Add((Press.Tap,finger.Exact(1,c.time,clock.zero))); finger.Start(); wave.Enable(); tap.Enable();
         // 預設會把同一格裡「按下」和後面的「移動」合併，按下的時間就被往後挪；這一關要的是手指真正按下的那一刻
         merging=InputSystem.settings.disableRedundantEventsMerging; InputSystem.settings.disableRedundantEventsMerging=true;
@@ -36,7 +36,7 @@ public sealed class LastBusGame : MonoBehaviour
         hud.hud.Shout("末班車節拍",new Color(1,.86f,.46f),2.2f); yield return Wait(.9f); while(!band.Ready) yield return null; yield return Wait(1.2f); if(finished) yield break;
         if(!StopTuner.Saved) StartTune(); else if(!StopTuner.Practiced) StartPractice(0); else StartMenu();
     }
-    static IEnumerator Wait(float s) { for(float t=0;t<s;t+=Time.unscaledDeltaTime) yield return null; }
+    static IEnumerator Wait(float s) { for(float t=0;t<s;t+=Mathf.Min(Time.deltaTime,.05f)) yield return null; }
 
     // ---------------------------------------------------------------- 各階段的起點
     void Clean() { live.Clear(); drill=null; hud.Hide(); hud.Quiet(); hud.Road(-1); tip=""; presses.Clear(); }
@@ -156,7 +156,7 @@ public sealed class LastBusGame : MonoBehaviour
     {
         var (w,wa)=StopJudge.Tally(song,Press.Wave); var (t,ta)=StopJudge.Tally(song,Press.Tap); int holds=judge.caught+judge.resisted, bad=judge.Weakest(song); float lean=StopJudge.Lean(song); int best=0; float top=-1; for(int k=0;k<Kind.Count;k++) { float s=judge.Score(song,k); if(s>top) { top=s; best=k; } }
         string rank=!won?"末班車跑了":score>=.95f?"滿分乘客":score>=.80f?"嗶得漂亮":"勉強上車"; string say=won?Praise[score>=.95f?Kind.Gold:best]:judge.strays>18?"滑鼠快被你按壞了。沒有提示的時候，手先休息":Blame[bad]; if(!won && Mathf.Abs(lean)>.045f) say=lean>0?"你每一下都慢慢的，可能是喇叭延遲。按 C 校正再試一次":"你每一下都搶拍，可能是延遲沒校準。按 C 校正再試一次";
-        hud.Road(-1); hud.Quiet(); stage.Lift(); hud.Result(rank,score,say,$"招手 {w}/{wa}　嗶卡 {t}/{ta}　忍住 {judge.resisted}/{holds}　亂按 {judge.strays}",won?"點一下滑鼠，回到校園":"按 R 再等一班　Esc 離開",won); if(!won) band.Now("lose",.40f); else if(!band.HasSong) band.Now("win",.40f);   // 過關時歌還在唱尾奏，不疊別的旋律
+        hud.Road(-1); hud.Quiet(); stage.Lift(); hud.Result(rank,score,say,$"招手 {w}/{wa}　嗶卡 {t}/{ta}　忍住 {judge.resisted}/{holds}　亂按 {judge.strays}",won?"點一下滑鼠，回到校園":"按 R 再等一班　Esc 暫停",won); if(!won) band.Now("lose",.40f); else if(!band.HasSong) band.Now("win",.40f);   // 過關時歌還在唱尾奏，不疊別的旋律
     }
 
     // ---------------------------------------------------------------- 暫停與接回
@@ -176,6 +176,8 @@ public sealed class LastBusGame : MonoBehaviour
             case Mode.Menu: StartMenu(); break;
             case Mode.Practice: { int l=lesson, w=wins; bool d=demo; StartPractice(l); wins=w; demo=d; Teach(); break; }
             case Mode.Result: band.Silence(); break;
+            // 已經上車了就不倒帶，直接看結果
+            case Mode.Song when won: mode=Mode.Result; quietFor=0; Report(); break;
             case Mode.Song:
                 int i=song.FindIndex(r=>r.End>held); if(i<0 || rated) i=song.Count-1; Rewind(i); break;
         }
@@ -187,10 +189,17 @@ public sealed class LastBusGame : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- 每一格
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => finished;
+    bool ILevel.Cleared => won;
+    string ILevel.LeaveNote => "校正和練習的紀錄會留著，歌要從頭開始";
+    void ILevel.Leave() { if(won) { finished=true; band.Silence(); done(true); } else Leave(false); }
+    void ILevel.Paused() { Suspend(); hud.hud.Say(""); }
+    void ILevel.Resumed() { if(paused) { waking=true; clock.Clear(); } }     // 聲音時鐘重新量好，再從這班車前面數四拍接回去
+
     void Update()
     {
         if(finished) return; var k=Keyboard.current; float dt=Mathf.Min(Time.unscaledDeltaTime,.05f);
-        if(k!=null && k.escapeKey.wasPressedThisFrame) { Leave(false); return; }
         if(paused) { bool click=false; foreach(var p in presses) click|=p.what==Press.Wave && p.time>heldAt+.5; presses.Clear(); if(click && !waking) { waking=true; clock.Clear(); } if(waking) { clock.Sample(); if(clock.Fresh>=12) Resume(); } if(paused) { hud.Tick(held,dt); return; } }
         clock.Sample(); beat=BeatAt(clock.Now-latency);
         // 先處理這一格收到的按鍵（用事件自己的時間），再判定有沒有逾時；掉格也不會冤枉人

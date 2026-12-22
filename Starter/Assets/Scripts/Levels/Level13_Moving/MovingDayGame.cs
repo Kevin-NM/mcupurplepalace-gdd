@@ -13,7 +13,7 @@ namespace MingChuan.Level13_Moving
 /// 13 T/O 學生宿舍《爆倉大搬家：立體收納》。期末退宿日，把三位室友的家當一件一件拼進紙箱。
 /// 滑鼠拿起與放下，Q/E、W/S、A/D 是三個軸各 90 度的翻轉；家當從箱口直直落下，停在碰到的第一個東西上。
 /// 裝完就合蓋、貼膠帶、蓋章、滾上貨車，宿舍的紫霧跟著散掉三分之一。沒有時間限制，也不會失敗。
-public sealed class MovingDayGame : MonoBehaviour
+public sealed class MovingDayGame : MonoBehaviour, ILevel
 {
     internal enum Mode { Intro, Pack, Seal, Outro }
     const float K=PackItem.Cell;
@@ -57,7 +57,7 @@ public sealed class MovingDayGame : MonoBehaviour
         guide=new GameObject("Guide").AddComponent<PackGuide>(); guide.transform.SetParent(transform,false); guide.Build(yard);
         sound=new GameObject("Sounds").AddComponent<PackSounds>(); sound.transform.SetParent(transform,false); sound.Build();
         hud=new GameObject("Moving HUD",typeof(RectTransform)).AddComponent<PackHud>(); hud.transform.SetParent(transform,false);
-        hud.Build("左鍵 拿起／放下　右鍵拖曳或方向鍵 轉紙箱　右鍵 放回墊子　H 提示　R 這一箱重來　Esc 離開");
+        hud.Build("左鍵 拿起／放下　右鍵拖曳或方向鍵 轉紙箱　右鍵 放回墊子　H 提示　R 這一箱重來　Esc 暫停");
         music=FindFirstObjectByType<PalaceMusic>();
         if(music) music.Duck(.75f);
         Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
@@ -533,13 +533,19 @@ public sealed class MovingDayGame : MonoBehaviour
         Point(at,click);
     }
 
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => finished;
+    bool ILevel.Cleared => mode==Mode.Outro || mode==Mode.Seal && number==2;
+    string ILevel.LeaveNote => "離開的話，三個紙箱都要重新裝";
+    void ILevel.Leave() { bool won=((ILevel)this).Cleared; finished=true; done(won); }
+    void ILevel.Resumed() { pressed=dragging=false; }
+
     void Update()
     {
         float dt=Mathf.Min(Time.deltaTime,.05f);
         var k=Keyboard.current; var m=Mouse.current;
         if(k==null || finished) return;
         age+=dt;
-        if(k.escapeKey.wasPressedThisFrame) { finished=true; done(false); return; }
         if(mode==Mode.Pack) Keys(k,m,dt);
         if(mode==Mode.Pack) { Answer(); Coach(dt); }
         foreach(var it in items) if(it && it.gameObject.activeInHierarchy) it.Tick(dt);

@@ -91,7 +91,7 @@ internal sealed class LibraryHud : MonoBehaviour
         card.color=new(ink.r,ink.g,ink.b,.78f);
         tip=Text("Tip",card.transform,Vector2.one*.5f,new(0,1),new(900,44),22,cream);
         keys=Text("Keys",transform,new(.5f,0),new(0,24),new(1100,26),15,new(.86f,.89f,1,.72f));
-        keys.text="WASD 移動　Shift 踮腳　按住左鍵 / 空白鍵 聚光　E 拿取、歸還　R 重來　Esc 返校";
+        keys.text="WASD 移動　Shift 踮腳　按住左鍵 / 空白鍵 聚光　E 拿取、歸還　R 重來　Esc 暫停";
         shout=Text("Shout",transform,Vector2.one*.5f,new(0,130),new(1200,180),96,new(1,.86f,.50f));
         shout.fontStyle=FontStyles.Bold;
         title=Text("Title",transform,Vector2.one*.5f,new(0,-165),new(1200,200),52,cream);

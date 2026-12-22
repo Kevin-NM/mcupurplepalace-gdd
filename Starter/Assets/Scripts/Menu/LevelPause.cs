@@ -1,0 +1,132 @@
+using System.Collections.Generic;
+using MingChuan.CampusCore;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+/// 每一關都要說明的事，讓共用的暫停畫面知道怎麼停、怎麼離開。
+public interface ILevel
+{
+    /// 已經收尾、正要回校園，不能再暫停。
+    bool Ended { get; }
+    /// 已經過關，只剩演出。這時離開也算過關。
+    bool Cleared { get; }
+    /// 離開會失去什麼，一句話。
+    string LeaveNote { get; }
+    /// 離開這一關；Cleared 時要回報過關。
+    void Leave();
+    /// 恢復前的預備秒數。需要一直按著鍵或會自動前進的關卡才用，讓玩家先把手放好。
+    float Runway => 0;
+    /// 剛停住：把這一格留下的按鍵與時間歸零，協程才不會照舊往前跑。
+    void Paused() { }
+    /// 要接著玩了：暫停期間放開的按鍵不能當成操作。
+    void Resumed() { }
+}
+
+/// 關卡中按 Esc 的共用暫停畫面，由 CampusZoneRegistry.Enter 掛在每一關上。
+/// 預設停在「繼續」，再按 Esc 也是繼續，所以連按 Esc 永遠不會離開。
+/// 比所有關卡先執行：開啟時關掉關卡的 Update，它就看不到這一下 Esc。
+[DefaultExecutionOrder(-300)]
+public sealed class LevelPause : MonoBehaviour
+{
+    enum Step { Playing, Menu, LetGo, Runway }
+    /// 關卡的協程讀按鍵之前要先看這個：暫停中的按鍵不屬於關卡。
+    public static bool Frozen { get; private set; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => Frozen=false;
+
+    ILevel level; MonoBehaviour body; Step step; bool replay;
+    MenuPaper paper; RectTransform sheet, card, ready; Image bar; TextMeshProUGUI note, foot;
+    readonly List<MenuPaper.Pick> picks=new(); int focus, quiet; float left, age, scale=1; bool audioWas, seenCursor; CursorLockMode locked;
+
+    internal void Bind(MonoBehaviour target,bool cleaned) { body=target; level=target as ILevel; replay=cleaned; }
+
+    void Update()
+    {
+        var k=Keyboard.current; if(level==null || !body) return; float dt=Mathf.Min(Time.unscaledDeltaTime,.05f);
+        switch(step)
+        {
+            case Step.Playing: if(k!=null && k.escapeKey.wasPressedThisFrame && !level.Ended) Open(); return;
+            case Step.Menu: Animate(dt); Choose(k,Mouse.current); return;
+            case Step.LetGo:
+                // 關掉選單的那一下要完全放開，再過一格，關卡才接手
+                quiet=Holding(k,Mouse.current)?0:quiet+1; if(quiet<2) return;
+                left=level.Runway; if(left<=0) { Play(); return; }
+                step=Step.Runway; ready.gameObject.SetActive(true); goto case Step.Runway;
+            case Step.Runway:
+                if(k!=null && k.escapeKey.wasPressedThisFrame) { ready.gameObject.SetActive(false); Show(); return; }
+                left-=dt; bar.rectTransform.sizeDelta=new(Mathf.Max(8,220*Mathf.Clamp01(left/Mathf.Max(.01f,level.Runway))),8); if(left<=0) { ready.gameObject.SetActive(false); Play(); } return;
+        }
+    }
+    static bool Holding(Keyboard k,Mouse m) => k!=null && (k.escapeKey.isPressed || k.enterKey.isPressed || k.numpadEnterKey.isPressed || k.spaceKey.isPressed) || m!=null && (m.leftButton.isPressed || m.rightButton.isPressed);
+
+    // ---------------------------------------------------------------- 停住與接回
+    void Open()
+    {
+        Frozen=true; scale=Time.timeScale; audioWas=AudioListener.pause; locked=Cursor.lockState; seenCursor=Cursor.visible;
+        Time.timeScale=0; AudioListener.pause=true; body.enabled=false; level.Paused(); Show(); DisplaySettingsMenu.Click(2);
+    }
+
+    void Show()
+    {
+        Build(); step=Step.Menu; focus=0; age=0; Cursor.lockState=CursorLockMode.None; Cursor.visible=true; sheet.gameObject.SetActive(true);
+        note.text=level.Cleared?"這一關已經完成，現在離開也算過關":level.LeaveNote+(replay?"，淨化紀錄不受影響":"");
+        foreach(var p in picks) p.warm=0;
+    }
+
+    void Continue()
+    {
+        DisplaySettingsMenu.Click(1); sheet.gameObject.SetActive(false); Cursor.lockState=locked; Cursor.visible=seenCursor; quiet=0; step=Step.LetGo;
+    }
+
+    void Thaw() { if(!Frozen) return; Frozen=false; Time.timeScale=scale; AudioListener.pause=audioWas; }
+    void Play() { step=Step.Playing; Thaw(); body.enabled=true; level.Resumed(); }
+
+    void Exit()
+    {
+        DisplaySettingsMenu.Click(1); sheet.gameObject.SetActive(false); Cursor.lockState=locked; Cursor.visible=seenCursor; step=Step.Playing; Thaw(); body.enabled=true; level.Leave();
+    }
+
+    /// 關卡在暫停中被收掉（讀檔、關閉遊戲）也要把時間和聲音還回去。
+    void OnDisable() => Thaw();
+    void OnDestroy() { Thaw(); paper?.Release(); }
+
+    // ---------------------------------------------------------------- 選擇
+    void Choose(Keyboard k,Mouse m)
+    {
+        if(k!=null)
+        {
+            if(k.escapeKey.wasPressedThisFrame) { Continue(); return; }
+            int to=k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame?0:k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame?1:focus; if(to!=focus) { focus=to; DisplaySettingsMenu.Click(0); }
+            if(k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame) { picks[focus].press(); return; }
+        }
+        if(m==null) return; bool click=m.leftButton.wasPressedThisFrame; if(!click && m.delta.ReadValue().sqrMagnitude<=0) return;
+        var at=m.position.ReadValue();
+        for(int i=0;i<picks.Count;i++) if(RectTransformUtility.RectangleContainsScreenPoint(picks[i].area,at)) { if(focus!=i) { focus=i; DisplaySettingsMenu.Click(0); } if(click) picks[i].press(); return; }
+    }
+
+    // ---------------------------------------------------------------- 畫面
+    void Build()
+    {
+        if(paper!=null) return; paper=new MenuPaper("Level pause",940);
+        sheet=paper.Group(null,"Sheet"); MenuPaper.Fill(sheet); paper.Veil(sheet,new Color(.13f,.08f,.22f,.62f)); card=paper.Group(sheet,"Card",new(0,10),new(520,340));
+        paper.Box(card,new(5,-9),new(520,340),new Color(.06f,.02f,.13f,.45f)); paper.Box(card,Vector2.zero,new(520,340),MenuPaper.Cream); paper.Box(card,new(0,170),new(150,40),Color.white,"LibMenuTape",-2);
+        paper.Text(card,"暫停",new(0,112),new(400,46),32,MenuPaper.Ink);
+        note=paper.Text(card,"",new(0,64),new(470,48),16,new Color32(120,98,136,255),TextAlignmentOptions.Center,true);
+        void Add(float y,string text,string icon,System.Action go,Color sheetColor) => picks.Add(paper.Tag(card,new(0,y),new(340,58),text,icon,go,22,-12,sheetColor).pick);
+        Add(-2,"繼續","Play",Continue,MenuPaper.Kraft); Add(-74,"離開這一關","Exit",Exit,MenuPaper.Kraft);
+        foot=paper.Text(card,"Esc 繼續　　↑ ↓ 選擇　　Enter 確認",new(0,-138),new(470,26),14,new Color32(120,98,136,255));
+        ready=paper.Group(null,"Ready",new(0,-150),new(260,64)); paper.Box(ready,Vector2.zero,new(260,64),new Color32(49,30,70,235)); paper.Text(ready,"預備",new(0,10),new(240,32),21,MenuPaper.Cream);
+        bar=paper.Box(ready,new(0,-18),new(220,8),MenuPaper.Gold); ready.gameObject.SetActive(false);
+    }
+    void Animate(float dt)
+    {
+        age+=dt; float e=1-Mathf.Pow(1-Mathf.Clamp01(age/.16f),3); card.localScale=Vector3.one*Mathf.Lerp(.92f,1,e); card.localRotation=Quaternion.Euler(0,0,Mathf.Lerp(-2,0,e));
+        for(int i=0;i<picks.Count;i++) picks[i].look(i==focus);
+    }
+
+    /// 測試用。
+    internal string State => step+(step==Step.Menu?" focus "+focus:"");
+    internal string Note => note?note.text:"";
+    internal List<string> Faults() => paper==null?new List<string>{"not built"}:paper.Faults();
+}

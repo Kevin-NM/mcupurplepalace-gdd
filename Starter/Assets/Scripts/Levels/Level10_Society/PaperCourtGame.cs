@@ -9,7 +9,7 @@ namespace MingChuan.Level10_Society
 {
 /// 10 BB 社會科學大樓《紙片大法庭：異議阿里》。先在辯方席把三件證物轉一圈找出線索，
 /// 再詰問兩位證人，在矛盾的證詞上出示證物大喊「異議！」，最後敲下巨槌讓天平歸位。
-public sealed partial class PaperCourtGame : MonoBehaviour
+public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
 {
     enum Mode { Talk, Inspect, Cross, Busy, Lost, Gavel, Won }
     public event Action OnLevelCleared, OnLevelExited;
@@ -24,7 +24,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour
     int trust=5, checkpoint=-1, wrongs, line, selected=-1;
     internal int objections, mistakes, presses, looks;
     float fogGoal=1, beamAge=9, freeze, slamPose, pointPose;
-    bool ended, solved;
+    bool ended, solved, settled;     // settled：法槌敲下去了，之後都是演出
     Testimony now;
 
     public void Begin(Action<bool> finish)
@@ -51,7 +51,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour
         sound=new GameObject("Sounds").AddComponent<CourtSounds>(); sound.transform.SetParent(transform,false); sound.Build();
         viewer=new GameObject("Evidence viewer").AddComponent<EvidenceViewer>(); viewer.transform.SetParent(transform,false); viewer.Build(stage,view);
         hud=new GameObject("Court HUD",typeof(RectTransform)).AddComponent<CourtHud>(); hud.transform.SetParent(transform,false); hud.Build();
-        hud.controls.text="左鍵／空白鍵 繼續　A D 切換證詞　Q 追問　1 2 3 選證物　F 檢視　R 重來這一輪　Esc 離開";
+        hud.controls.text="左鍵／空白鍵 繼續　A D 切換證詞　Q 追問　1 2 3 選證物　F 檢視　R 重來這一輪　Esc 暫停";
         Cursor.lockState=CursorLockMode.None;
         Cursor.visible=true;
         Cut(C.Wide);
@@ -74,7 +74,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour
     void Restart(int cp)
     {
         StopAllCoroutines();
-        checkpoint=cp; trust=5; wrongs=0; selected=-1; solved=false; freeze=0;
+        checkpoint=cp; trust=5; wrongs=0; selected=-1; solved=settled=false; freeze=0;
         viewer.Close();
         if(cp<0) for(int i=0;i<3;i++) viewer.found[i]=false;
         var goose=Of(Who.Goose); var fox=Of(Who.Fox);
@@ -387,7 +387,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour
         mode=Mode.Busy; hud.Tip("");
         for(float t=0;t<1;t+=Time.deltaTime/.1f) { Swing(Mathf.Lerp(-52,3,t*t)); yield return null; }
         Swing(3);
-        thieving=false;
+        thieving=false; settled=true;
         sound.Play("boom"); sound.Play("gavel",1,.8f); shake=1.4f; freeze=.1f;
         hud.hud.Flash(new Color(1,.95f,.8f,.85f)); hud.hud.Shout("咚！！",CourtHud.Gold,1.2f);
         PaintedStage.Burst(stage.smoke,thief.position+V.up*.4f,70); PaintedStage.Burst(stage.stars,thief.position+V.up*.6f,50); PaintedStage.Burst(stage.ring,thief.position+V.up*.4f,1);
@@ -407,7 +407,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour
             stage.scale.localPosition=V.Lerp(a0,C.Pedestal,k)+V.up*Mathf.Sin(k*Mathf.PI)*2.2f;
             stage.scale.localRotation=Quaternion.Slerp(r0,Quaternion.identity,k)*Quaternion.Euler(0,720*(1-k),0);
             stage.scale.localScale=V.Lerp(s0,V.one,k);
-            if(UnityEngine.Random.value<.6f) PaintedStage.Burst(stage.gold,stage.scale.position+V.up*.6f,2);
+            if(Time.deltaTime>0 && UnityEngine.Random.value<.6f) PaintedStage.Burst(stage.gold,stage.scale.position+V.up*.6f,2);
             yield return null;
         }
         stage.scale.localPosition=C.Pedestal; stage.scale.localRotation=Quaternion.identity; stage.scale.localScale=V.one;
@@ -436,8 +436,8 @@ public sealed partial class PaperCourtGame : MonoBehaviour
     }
     bool thieving;
 
-    public void RetryLevel() { if(mode!=Mode.Won) Restart(checkpoint); }
-    public void ExitLevel() => Finish(false);
+    public void RetryLevel() { if(mode!=Mode.Won && !settled) Restart(checkpoint); }
+    public void ExitLevel() => Finish(settled);
 
     void Finish(bool won)
     {

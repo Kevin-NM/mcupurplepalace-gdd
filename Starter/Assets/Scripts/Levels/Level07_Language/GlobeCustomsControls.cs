@@ -72,7 +72,7 @@ public sealed partial class GlobeCustomsGame
     {
         hud=new GameObject("Customs HUD",typeof(RectTransform)).AddComponent<StageHud>();
         hud.transform.SetParent(transform,false);
-        hud.Build(plate,navy,"拖曳地球儀（或 WASD）　點地標選國家　1 綠章　2 紅章　左鍵蓋章　右鍵放下　R 重試　Esc 離開");
+        hud.Build(plate,navy,"拖曳地球儀（或 WASD）　點地標選國家　1 綠章　2 紅章　左鍵蓋章　右鍵放下　R 重試　Esc 暫停");
         var left=hud.Picture("LibCard",null,new(0,1),new(98,-38),new(156,48),plate,-2);
         for(int i=0;i<3;i++) hearts.Add(hud.Picture("LibHeart",left.transform,Vector2.one*.5f,new((i-1)*44,0),new(36,36),pink));
         var right=hud.Picture("LibCard",null,Vector2.one,new(-158,-28),new(284,34),plate,1);
@@ -88,11 +88,18 @@ public sealed partial class GlobeCustomsGame
         hud.shoutHeight=118;
     }
 
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => ended;
+    bool ILevel.Cleared => mode==Mode.Won;
+    string ILevel.LeaveNote => "離開的話，這一關下次要從頭開始";
+    void ILevel.Leave() => ExitLevel();
+    void ILevel.Paused() { dt=0; }
+    void ILevel.Resumed() { globeDrag=false; }     // 拖到一半放開，不算點選國家
+
     void Update()
     {
         if(ended) return;
         var k=Keyboard.current;
-        if(k?.escapeKey.wasPressedThisFrame==true) { ExitLevel(); return; }
         if(mode!=Mode.Won && k?.rKey.wasPressedThisFrame==true) { RetryLevel(); return; }
         float real=Mathf.Min(Time.deltaTime,.05f);
         freeze-=real;

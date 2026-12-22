@@ -11,7 +11,7 @@ namespace MingChuan.Level11_Teaching
 {
 /// 11 EE 綜合教學大樓《考場第 8 號：交卷輪迴》。第一人稱，被困在同一間午後考場。
 /// 教室一切正常就走到講台交卷，發現異常就從後門翹課。第 1 節一定正常；判斷錯了回到第 1 節，連對五節下課鐘響。
-public sealed class ExamLoopGame : MonoBehaviour
+public sealed class ExamLoopGame : MonoBehaviour, ILevel
 {
     enum Mode { Play, Blink, Won }
     const int Periods=5;
@@ -42,7 +42,7 @@ public sealed class ExamLoopGame : MonoBehaviour
         eye=hall.view;
         sound=new GameObject("Sounds").AddComponent<ExamSounds>(); sound.transform.SetParent(transform,false); sound.Build(); sound.Begin();
         hud=new GameObject("Exam HUD",typeof(RectTransform)).AddComponent<ExamHud>(); hud.transform.SetParent(transform,false);
-        hud.Build("WASD 移動　滑鼠 環顧　E／左鍵 交卷或翹課　R 從第 1 節重來　Esc 離開");
+        hud.Build("WASD 移動　滑鼠 環顧　E／左鍵 交卷或翹課　R 從第 1 節重來　Esc 暫停");
         music=FindFirstObjectByType<PalaceMusic>();
         if(music) music.Duck(.3f); // 考場安靜得詭異：配樂壓低，聽得到時鐘、冷氣和蟬
         Cursor.lockState=CursorLockMode.Locked;
@@ -240,12 +240,17 @@ public sealed class ExamLoopGame : MonoBehaviour
         return V.Angle(eye.transform.forward,d);
     }
 
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => finished;
+    bool ILevel.Cleared => mode==Mode.Won;
+    string ILevel.LeaveNote => "離開的話，下次要從第 1 節重新開始";
+    void ILevel.Leave() { bool won=((ILevel)this).Cleared; finished=true; done(won); }
+
     void Update()
     {
         float dt=Mathf.Min(Time.deltaTime,.05f);
         var k=Keyboard.current;
         if(k==null || finished) return;
-        if(k.escapeKey.wasPressedThisFrame) { finished=true; done(false); return; }
         var eyeAt=eye.transform.position;
         hall.Tick(dt,eyeAt);
         hud.Tick(dt);

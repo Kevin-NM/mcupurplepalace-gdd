@@ -9,7 +9,7 @@ namespace MingChuan.Level09_Network
 {
 /// 09 CC 資訊網路大樓《光纖衝浪：三道突圍》。小熊踩著衝浪板沿三條光纖自動往前衝：
 /// A/D 切道、空白鍵跳過封包與斷軌、左鍵或 Shift 切換青／橘相位穿過同色閘門，最後撞穿紫霧防火牆核心。
-public sealed class FiberSurfGame : MonoBehaviour
+public sealed class FiberSurfGame : MonoBehaviour, ILevel
 {
     enum Phase { Intro, Ride, Down, Finale }
     const float Gravity=22, JumpSpeed=8.2f, BoostAdd=7, MaxShield=4;
@@ -117,11 +117,17 @@ public sealed class FiberSurfGame : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- every frame
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => ended;
+    bool ILevel.Cleared => phase==Phase.Finale;
+    string ILevel.LeaveNote => "離開的話，下次要從起點重新出發";
+    void ILevel.Leave() { bool won=phase==Phase.Finale; ended=true; done(won); }
+    float ILevel.Runway => .9f;
+
     void Update()
     {
         var k=Keyboard.current;
         if(k==null || ended) return;
-        if(k.escapeKey.wasPressedThisFrame) { ended=true; done(false); return; }
         if(slowFor>0) { slowFor-=Time.unscaledDeltaTime; if(slowFor<=0) slow=1; }
         float dt=Step;
         stageTime+=dt;

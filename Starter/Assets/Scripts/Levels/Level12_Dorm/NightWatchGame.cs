@@ -11,7 +11,7 @@ namespace MingChuan.Level12_Dorm
 /// 12 N 第一宿舍《手電筒守夜：怪談防線》。坐在下舖床尾不能走，只能轉頭。
 /// 聽聲音判斷紙鬼從哪裡來（前面陽台窗、左邊木門、右邊衣櫃、背後上舖），轉過去用手電筒照住它，它會僵住、發抖、縮回去。
 /// 手電筒按住才亮、會耗電；強光閃一次嚇退但很耗電。分三段撐到早上六點，天亮紫霧就散了。
-public sealed class NightWatchGame : MonoBehaviour
+public sealed class NightWatchGame : MonoBehaviour, ILevel
 {
     internal enum Mode { Tutorial, Watch, Between, Fail, Dawn }
     internal sealed class Pace
@@ -63,7 +63,7 @@ public sealed class NightWatchGame : MonoBehaviour
         cat=new Haunt(Spot.Window,room.cat){cat=true};
         sound=new GameObject("Sounds").AddComponent<DormSounds>(); sound.transform.SetParent(transform,false); sound.Build(); sound.Begin();
         hud=new GameObject("Dorm HUD",typeof(RectTransform)).AddComponent<DormHud>(); hud.transform.SetParent(transform,false);
-        hud.Build("滑鼠或 A/D 轉頭　左鍵／空白鍵 手電筒　右鍵／F 強光閃　R 這一段重來　Esc 離開");
+        hud.Build("滑鼠或 A/D 轉頭　左鍵／空白鍵 手電筒　右鍵／F 強光閃　R 這一段重來　Esc 暫停");
         music=FindFirstObjectByType<PalaceMusic>();
         if(music) music.Duck(.18f); // 守夜要聽聲辨位：配樂壓到很低，腳步、敲窗、嘎吱聲才是主角
         Cursor.lockState=CursorLockMode.Locked;
@@ -435,13 +435,18 @@ public sealed class NightWatchGame : MonoBehaviour
         }
     }
 
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => finished;
+    bool ILevel.Cleared => mode==Mode.Dawn;
+    string ILevel.LeaveNote => "離開的話，今晚要從頭守起";
+    void ILevel.Leave() { bool won=((ILevel)this).Cleared; finished=true; done(won); }
+
     void Update()
     {
         float dt=Mathf.Min(Time.deltaTime,.05f);
         var k=Keyboard.current; var m=Mouse.current;
         if(k==null || finished) return;
         age+=dt;
-        if(k.escapeKey.wasPressedThisFrame) { finished=true; done(false); return; }
         if(k.rKey.wasPressedThisFrame && mode!=Mode.Dawn) { Restart(); return; }
         if(mode!=Mode.Dawn)
         {

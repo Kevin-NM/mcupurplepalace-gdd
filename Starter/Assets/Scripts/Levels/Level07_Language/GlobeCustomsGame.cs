@@ -8,7 +8,7 @@ using V = UnityEngine.Vector3;
 namespace MingChuan.Level07_Language
 {
 /// 07 觀光語文大樓《紙雕海關：地球蓋章台》。聽線索、轉地球儀、比對證件，再「啪」一聲蓋章。
-public sealed partial class GlobeCustomsGame : MonoBehaviour
+public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
 {
     enum Mode { Intro, Walk, Inspect, Judge, Hunt, Crush, Lost, Won }
     enum Verdict { None, Approved, Caught, Fooled, Timeout }
@@ -528,7 +528,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour
     }
 
     public void RetryLevel() => StartShift(phase,false);
-    public void ExitLevel() => Finish(false);
+    public void ExitLevel() => Finish(mode==Mode.Won);
 
     void Finish(bool won)
     {

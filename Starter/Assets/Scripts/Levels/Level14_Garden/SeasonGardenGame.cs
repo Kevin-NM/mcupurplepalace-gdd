@@ -10,7 +10,7 @@ namespace MingChuan.Level14_Garden
 {
 /// 14 明園《四季轉盤：跨季紙雕園》。第一人稱，一鍵把整座庭園翻成另一個季節。
 /// 冬天池塘能走、春天藤蔓成梯、夏天荷葉撐高、秋風吹走落葉；四片花瓣都要靠換季才拿得到，插回櫻花樹就淨化。
-public sealed class SeasonGardenGame : MonoBehaviour
+public sealed class SeasonGardenGame : MonoBehaviour, ILevel
 {
     internal enum Mode { Intro, Play, Bloom }
     const float Cooldown=.95f;
@@ -37,7 +37,7 @@ public sealed class SeasonGardenGame : MonoBehaviour
         dial=new GameObject("Dial").AddComponent<SeasonDial>(); dial.transform.SetParent(transform,false); dial.Build(stage,eye.transform,season); dial.away=true;
         heron=new GameObject("Heron").AddComponent<Heron>(); heron.transform.SetParent(transform,false); heron.Build(stage,clock);
         sound=new GameObject("Sounds").AddComponent<GardenSounds>(); sound.transform.SetParent(transform,false); sound.Build();
-        hud=new GameObject("Garden HUD",typeof(RectTransform)).AddComponent<GardenHud>(); hud.transform.SetParent(transform,false); hud.Build("WASD 移動　空白鍵 跳　1–4／滾輪 換季　E 互動　H 問阿鷺　R 回櫻花樹　Esc 離開");
+        hud=new GameObject("Garden HUD",typeof(RectTransform)).AddComponent<GardenHud>(); hud.transform.SetParent(transform,false); hud.Build("WASD 移動　空白鍵 跳　1–4／滾輪 換季　E 互動　H 問阿鷺　R 回櫻花樹　Esc 暫停");
         Hooks(); music=FindFirstObjectByType<PalaceMusic>(); if(music) music.Duck(.8f);
         Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false; Blossom(0); StartCoroutine(Intro());
     }
@@ -62,7 +62,7 @@ public sealed class SeasonGardenGame : MonoBehaviour
         mode=Mode.Intro; bool titled=false; V a=new(0,1.75f,-25.2f), b=who.Head;
         for(float t=0;t<4.2f;t+=Time.deltaTime)
         {
-            var k=Keyboard.current; if(t>.6f && k!=null && (k.spaceKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame || k.digit1Key.wasPressedThisFrame)) t=Mathf.Max(t,3.6f);
+            var k=Keyboard.current; if(t>.6f && k!=null && !LevelPause.Frozen && (k.spaceKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame || k.digit1Key.wasPressedThisFrame)) t=Mathf.Max(t,3.6f);
             if(t>2.2f && !titled) { titled=true; hud.Title("明園","四季轉盤：跨季紙雕園",3.2f); }
             float s=Mathf.SmoothStep(0,1,t/4.2f); eye.transform.localPosition=V.Lerp(a,b,s); eye.transform.localRotation=Quaternion.Euler(Mathf.Lerp(1.5f,0,s),0,0); yield return null;
         }
@@ -139,10 +139,15 @@ public sealed class SeasonGardenGame : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- 每一格
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => finished;
+    bool ILevel.Cleared => mode==Mode.Bloom;
+    string ILevel.LeaveNote => "離開的話，收集到的花瓣要重新找";
+    void ILevel.Leave() { bool won=((ILevel)this).Cleared; finished=true; done(won); }
+
     void Update()
     {
         float dt=Mathf.Min(Time.deltaTime,.05f); var k=Keyboard.current; if(k==null || finished) return;
-        if(k.escapeKey.wasPressedThisFrame) { finished=true; done(false); return; }
         time+=dt; clock.Tick(dt); var mouse=Mouse.current; bool play=mode==Mode.Play;
         if(play)
         {

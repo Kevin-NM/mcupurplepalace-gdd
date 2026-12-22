@@ -6,7 +6,7 @@ using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
 
 /// 06 應兆紀念圖書館《靜音金燈・無聲尋書》。一座夜間書庫藏三本書，各有不同的找法。
-public sealed class SilentLibrary : MonoBehaviour
+public sealed class SilentLibrary : MonoBehaviour, ILevel
 {
     const int Moon=0, Tide=1, Dawn=2;
     static readonly string[] names={"月下校園","潮汐筆記","晨曦之書"};
@@ -144,12 +144,17 @@ public sealed class SilentLibrary : MonoBehaviour
 
     static bool Sneaking => Keyboard.current!=null && (Keyboard.current.leftShiftKey.isPressed || Keyboard.current.rightShiftKey.isPressed);
 
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => ending>90;
+    bool ILevel.Cleared => ending>0;
+    string ILevel.LeaveNote => "離開的話，找回來的書要重新找一次";
+    void ILevel.Leave() { bool won=ending>0; ending=99; finish(won); }
+
     void Update()
     {
         float dt=Mathf.Min(Time.deltaTime,.05f);
         var k=Keyboard.current;
         if(k==null) return;
-        if(k.escapeKey.wasPressedThisFrame) { finish(false); return; }
         if(ending>0) { Finale(dt); return; }
         if(k.rKey.wasPressedThisFrame) { Restart(); hud.Say("重新開始"); }
         Vector2 mouse=Mouse.current?.delta.ReadValue()??Vector2.zero;

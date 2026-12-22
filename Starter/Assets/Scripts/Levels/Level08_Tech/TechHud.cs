@@ -18,7 +18,7 @@ internal sealed class TechHud : MonoBehaviour
     internal void Build()
     {
         hud=gameObject.AddComponent<StageHud>();
-        hud.Build(ink,cream,"WASD 移動　滑鼠瞄準　按住左鍵 磁束　拉扯時往箭頭方向走　空白鍵 閃身／猛拽　R 重來　Esc 返校");
+        hud.Build(ink,cream,"WASD 移動　滑鼠瞄準　按住左鍵 磁束　拉扯時往箭頭方向走　空白鍵 閃身／猛拽　R 重來　Esc 暫停");
         hud.shoutHeight=150;
         string[] who={"阿推","轉轉","衝衝"};
         for(int i=0;i<3;i++)

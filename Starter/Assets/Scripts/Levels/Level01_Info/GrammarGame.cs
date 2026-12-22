@@ -12,7 +12,7 @@ namespace MingChuan.Level01_Info
 /// 01 資訊大樓《語法改寫室》。紫霧把大樓的說明稿改亂了，小熊在稿紙上推字塊，把句子改對。
 /// 「主詞＋是＋屬性」排成一直線就成立，橫的直的都算；六頁題目，一頁教一件事，最後一頁連「我」是誰都換掉。
 /// Z 可以一直退，R 整頁重來（也能用 Z 退回去），沒有時間限制，也不會失敗。
-public sealed class GrammarGame : MonoBehaviour
+public sealed class GrammarGame : MonoBehaviour, ILevel
 {
     internal enum Mode { Intro, Play, Clear, Outro }
     const float Walk=.150f, Shove=.185f, Rewind=.070f;
@@ -35,7 +35,7 @@ public sealed class GrammarGame : MonoBehaviour
         room=gameObject.AddComponent<WordRoom>(); room.Build();
         sound=SoundBoard.Open(transform,"Info");
         hud=new GameObject("Grammar HUD",typeof(RectTransform)).AddComponent<WordHud>(); hud.transform.SetParent(transform,false);
-        hud.Build("WASD／方向鍵 走路推字　Z 退一步　R 整頁重來　H 提示　Esc 離開");
+        hud.Build("WASD／方向鍵 走路推字　Z 退一步　R 整頁重來　H 提示　Esc 暫停");
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.None; Cursor.visible=false;
         if(reached>=WordPuzzles.All.Length) reached=0;
         room.SkipFog(reached); room.Face(Mood(reached),true); StartCoroutine(Intro());
@@ -55,7 +55,7 @@ public sealed class GrammarGame : MonoBehaviour
         for(float t=0;t<3.0f;t+=Time.deltaTime) { room.bear.Pose(0,true,0,Time.deltaTime); if(t>1.0f && t<1.02f) room.friendHop=1; if(t>.9f && Skip()) break; yield return null; }
         yield return Open(reached);
     }
-    static bool Skip() { var k=Keyboard.current; return k!=null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame); }
+    static bool Skip() { var k=Keyboard.current; return k!=null && !LevelPause.Frozen && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame); }
 
     internal void Clear()
     {
@@ -256,11 +256,16 @@ public sealed class GrammarGame : MonoBehaviour
     /// 動作還沒播完就按了退回：先把這一步收好。
     void Catch() { if(busy<=0) return; busy=0; foreach(var a in actors) a.Finish(); if(mode==Mode.Play) Settle(); }
 
+    // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
+    bool ILevel.Ended => finished;
+    bool ILevel.Cleared => mode==Mode.Outro || mode==Mode.Clear && number==WordPuzzles.All.Length-1;     // 六頁都改完就算過關
+    string ILevel.LeaveNote => $"再進來會從第 {Mathf.Min(reached,5)+1} 頁接著做，關掉遊戲就要重來";
+    void ILevel.Leave() { bool won=((ILevel)this).Cleared; finished=true; Cursor.visible=true; if(won) reached=0; done(won); }
+    void ILevel.Resumed() { queued=holding=-1; }
+
     void Update()
     {
         float dt=Mathf.Min(Time.deltaTime,.05f); var k=Keyboard.current; if(k==null || finished) return; age+=dt;
-        // 六頁都改完就算過關，結算演出中途離開也一樣
-        if(k.escapeKey.wasPressedThisFrame) { finished=true; Cursor.visible=true; bool won=mode==Mode.Outro || mode==Mode.Clear && number==WordPuzzles.All.Length-1; if(won) reached=0; done(won); return; }
         if(busy>0) { busy-=dt; if(busy<=0 && mode==Mode.Play) { foreach(var a in actors) a.Finish(); if(shoved || !Same()) Settle(); } }
         if(mode==Mode.Play) Keys(k,dt);
         if(mode==Mode.Play) { Answer(); Coach(dt); }

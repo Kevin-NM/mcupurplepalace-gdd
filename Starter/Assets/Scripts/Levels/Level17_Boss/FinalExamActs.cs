@@ -154,7 +154,7 @@ public sealed partial class FinalExamGame
     void Climb()
     {
         manned=stage.lamps[lampCall]; lampCall=-1; duel.Clear(); beast.move=null; mode=Mode.Lamp; seek=true; beast.ghost=1; exposure=0; litTime=0; beast.veil=1; throwIn=round==0?4.2f:3.0f; moveIn2=2.6f; stunLight=0; goldTurn=round>0; manned.levelGoal=1; manned.yaw=0; manned.pitch=9; manned.yawV=manned.pitchV=0; stage.lamps[manned==stage.lamps[0]?1:0].levelGoal=0; sound.Play("lampon",1); sound.At("arrive",manned.side*9,.6f);
-        hud.Keys("滑鼠（或 A / D）推動探照燈　左鍵 打回金球　R 重試這一階段　Esc 離開"); spotIndex=R.Range(0,2)*5; Hide(true); for(int i=0;i<Mathf.Min(round,2);i++) Fake(i);
+        hud.Keys("滑鼠（或 A / D）推動探照燈　左鍵 打回金球　R 重試這一階段　Esc 暫停"); spotIndex=R.Range(0,2)*5; Hide(true); for(int i=0;i<Mathf.Min(round,2);i++) Fake(i);
         hint="找出紫霧裡的那雙眼睛，把光留在牠身上"; hintAge=-1.6f;
     }
     void Fake(int i)
