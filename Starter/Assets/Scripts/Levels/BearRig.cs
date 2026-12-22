@@ -14,6 +14,8 @@ internal sealed class BearRig : MonoBehaviour
     internal float slam, point;
     /// 15 候車亭：hail 右手高舉攔車，預設 0。
     internal float hail;
+    /// 17 正門：grip 是右手握著大紅筆，swing 由 0 到 1 是一次揮擊，預設 0。
+    internal float grip, swing;
     internal Transform Head => head;
     internal Transform Arm(int i) => arms[i];
 
@@ -93,6 +95,12 @@ internal sealed class BearRig : MonoBehaviour
         if(point>0) { armR=Vector3.Lerp(armR,new(-92,0,6),point); lean=Mathf.Lerp(lean,-5,point); twist=Mathf.Lerp(twist,-12,point); }
         if(hail>0) { armR=Vector3.Lerp(armR,new(-20,0,124+17*Mathf.Sin(Time.time*24)),hail); armL=Vector3.Lerp(armL,new(10,0,-34),hail); lean=Mathf.Lerp(lean,-7,hail); bob+=.07f*hail; }
         if(slam>0) { armL=Vector3.Lerp(armL,new(-64,0,-14),slam); armR=Vector3.Lerp(armR,new(-64,0,14),slam); lean=Mathf.Lerp(lean,24,slam); bob-=.05f*slam; }
+        if(grip>0)
+        {
+            float g=Mathf.Clamp01(swing), k=g<.22f?-Mathf.SmoothStep(0,1,g/.22f):g<.5f?Mathf.Lerp(-1,1,(g-.22f)/.28f):Mathf.Lerp(1,0,Mathf.SmoothStep(0,1,(g-.5f)/.5f)), w=g>0 && g<1?Mathf.Min(1,Mathf.Min(g*9,(1-g)*4)):0;
+            armR=Vector3.Lerp(Vector3.Lerp(armR,new(-38,0,16),grip*.8f),new(-84,-88*k,0),w); armL=Vector3.Lerp(armL,new(-50,-70*k,0),w*.8f);
+            twist=Mathf.Lerp(twist,-52*k,w); lean=Mathf.Lerp(lean,14,w*Mathf.Clamp01(k)); bob+=.05f*w;
+        }
         float spin=hurt<1?360*Mathf.SmoothStep(0,1,hurt)*2:0;
         if(hurt<1) { armL=new(0,0,-120); armR=new(0,0,120); lean=18*Mathf.Sin(hurt*20)*(1-hurt); bob+=.5f*Mathf.Sin(hurt*Mathf.PI); }
         yaw=Mathf.LerpAngle(yaw,twist,1-Mathf.Exp(-20*dt));

@@ -83,6 +83,9 @@ internal class PaintedStage : MonoBehaviour
             "LibStopRoad" => (.55f,26,0,0),
             "LibStopSky" => (0,20,0,.90f),
             "LibStopDorm" => (0,20,0,.55f),
+            "LibGatePlaza" => (.30f,30,0,0),
+            "LibBeastPaper" => (.05f,16,0,.03f),
+            "LibBeastFace" => (.07f,18,0,.04f),
             _ => (.07f,14,0,0f)
         };
         m.SetFloat("_Spec",spec);

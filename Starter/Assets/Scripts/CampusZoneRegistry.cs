@@ -141,6 +141,8 @@ namespace MingChuan.CampusCore
             OnZoneStateChanged?.Invoke(z);
             if (Unlock()) map.Notify("正門已開啟　｜　按 M 前往最終決戰",true);
             else if ((int)id>3 && id!=ZoneId.Gate) map.Notify(z.name+"　淨化成功！");
+            // 正門先打完、後來才補滿十七區時，也要有一次完整的慶祝。正門自己的結局由 Enter 觸發。
+            if (id!=ZoneId.Gate && GetPurifiedCount()==zones.Length) GameEvents.RaiseAllPurified();
         }
 
         IEnumerator AutoSave()
@@ -218,7 +220,7 @@ namespace MingChuan.CampusCore
                 case ZoneId.Garden: session.AddComponent<SeasonGardenGame>().Begin(Finish); break;
                 case ZoneId.Stop: session.AddComponent<LastBusGame>().Begin(Finish); break;
                 case ZoneId.Side: session.AddComponent<SideGateGame>().Begin(Finish); break;
-                case ZoneId.Gate: session.AddComponent<FogBossGame>().Begin(Finish); break;
+                case ZoneId.Gate: session.AddComponent<FinalExamGame>().Begin(Finish); break;
                 default: Finish(false); break;
             }
         }

@@ -153,7 +153,8 @@ public sealed class CampusPassport : MonoBehaviour
         Pill(new Rect(cx-285,y+7,570,128), Ink);
         Pill(new Rect(cx-285,y,570,128), Cream);
         Sticker(new Rect(cx-276,y-8,142,142),3);
-        Caption(new Rect(cx-142,y+10,384,62), "紫花開滿校園！", 38, Ink);
-        Caption(new Rect(cx-142,y+68,384,44), "正門紫霧已散，校園重現生機", 21, Ink);
+        int left = 17 - MingChuan.CampusCore.CampusZoneRegistry.Instance.GetPurifiedCount();
+        Caption(new Rect(cx-142,y+10,384,62), left > 0 ? "紫花開滿校園！" : "十七區全部淨化！", 38, Ink);
+        Caption(new Rect(cx-142,y+68,384,44), left > 0 ? $"正門紫霧已散，還有 {left} 區等你走一趟" : "期末結束，全校重現生機", 21, Ink);
     }
 }
