@@ -1,0 +1,37 @@
+{
+ "name": "tick_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_000.ogg",
+   "gain_db": 0,
+   "length": 0.08,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chip-lay-3.ogg",
+   "gain_db": -5,
+   "start": 0.0847,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -34,
+  "peak_db": -1.5,
+  "highpass": 200,
+  "limit_db": 6
+ },
+ "description": "\u5df2\u7d93\u662f\u9019\u4e00\u5b63"
+}

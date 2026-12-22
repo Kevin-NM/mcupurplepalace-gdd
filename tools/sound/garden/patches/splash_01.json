@@ -1,0 +1,294 @@
+{
+ "name": "splash_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_snow_001.ogg",
+   "gain_db": 0,
+   "length": 0.37,
+   "freq": 0.75,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.1,
+    "release": 0.3,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": 0,
+   "start": 0.1018,
+   "length": 0.5,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.14,
+    "release": 0.34,
+    "curve": 1.7
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_grass_001.ogg",
+   "gain_db": -6,
+   "length": 0.5,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.12,
+    "release": 0.4,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": -4,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 240
+    }
+   ],
+   "drive": 0.8
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     240
+    ],
+    [
+     0.04,
+     456.0
+    ]
+   ],
+   "at": [
+    0.2
+   ],
+   "gain_db": -5.0,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.016,
+    "release": 0.027999999999999997,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     330
+    ],
+    [
+     0.052000000000000005,
+     627.0
+    ]
+   ],
+   "at": [
+    0.29
+   ],
+   "gain_db": -6.5,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.020800000000000003,
+    "release": 0.0364,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     280
+    ],
+    [
+     0.064,
+     532.0
+    ]
+   ],
+   "at": [
+    0.37
+   ],
+   "gain_db": -8.0,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.0256,
+    "release": 0.0448,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     420
+    ],
+    [
+     0.04,
+     798.0
+    ]
+   ],
+   "at": [
+    0.46
+   ],
+   "gain_db": -5.0,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.016,
+    "release": 0.027999999999999997,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     360
+    ],
+    [
+     0.052000000000000005,
+     684.0
+    ]
+   ],
+   "at": [
+    0.54
+   ],
+   "gain_db": -6.5,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.020800000000000003,
+    "release": 0.0364,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     500
+    ],
+    [
+     0.064,
+     950.0
+    ]
+   ],
+   "at": [
+    0.66
+   ],
+   "gain_db": -8.0,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.0256,
+    "release": 0.0448,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     440
+    ],
+    [
+     0.04,
+     836.0
+    ]
+   ],
+   "at": [
+    0.75
+   ],
+   "gain_db": -5.0,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.016,
+    "release": 0.027999999999999997,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -1.5,
+  "highpass": 60,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.7
+  }
+ },
+ "description": "\u6389\u9032\u6c60\u5858"
+}
