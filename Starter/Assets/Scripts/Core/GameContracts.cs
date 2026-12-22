@@ -29,14 +29,6 @@ public interface IPlayerMotion
     float SpeedMultiplier { get; set; }
 }
 
-/// 玩家隱匿狀態（BoxDisguise 實作）。
-public interface IConcealment
-{
-    bool InBox { get; }
-    /// 0 = 完全看不見（紙箱靜止）、0.5 = 紙箱移動中、1 = 正常。
-    float VisibilityFactor { get; }
-}
-
 /// 天氣輸出的全域宮殿規則。由 WeatherRuleHub 計算並 Publish，其他腳本只讀。
 [Serializable]
 public struct PalaceRules
@@ -45,7 +37,6 @@ public struct PalaceRules
     public float guardViewMul;   // 守衛視線距離倍率（濃霧 0.6）
     public float guardSpeedMul;  // 守衛巡邏速度倍率（高溫 1.25）
     public float noiseMul;       // 跑步噪音倍率（下雨 0）
-    public float boxMaxSeconds;  // 紙箱最長持續秒數（高溫 4，否則無限）
     public string summary;       // 顯示用一句話
 
     public static PalaceRules Standard => new PalaceRules
@@ -53,7 +44,6 @@ public struct PalaceRules
         guardViewMul = 1f,
         guardSpeedMul = 1f,
         noiseMul = 1f,
-        boxMaxSeconds = float.PositiveInfinity,
         summary = "晴朗普通：標準規則"
     };
 }
@@ -79,13 +69,11 @@ public static class PlayerContext
     public static bool PanelOpen { get; internal set; }
     public static Transform Root;            // 啟用中的 Rig 根物件（Tag = Player）
     public static IPlayerMotion Motion;
-    public static IConcealment Concealment;
 
     public static PalaceId Zone { get; private set; } = PalaceId.None;
     public static event Action<PalaceId> ZoneChanged;
 
     public static bool IsRunning => Motion != null && Motion.IsRunning;
-    public static float Visibility => Concealment != null ? Concealment.VisibilityFactor : 1f;
 
     /// 玩家眼睛位置（守衛視線檢查用）。
     public static Vector3 HeadPosition
@@ -129,7 +117,7 @@ public static class PlayerContext
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
     {
-        Root = null; Motion = null; Concealment = null;
+        Root = null; Motion = null;
         PanelOpen = false; Zone = PalaceId.None; ZoneChanged = null;
     }
 }

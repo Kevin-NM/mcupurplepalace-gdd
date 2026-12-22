@@ -33,7 +33,7 @@ v2 以 §1、§3 和下列驗收順序為準。原有 Main、天氣、傳送、�
 ### 1.2 核心循環
 步行或 M 地圖傳送 → 挑戰資訊、設計、餐飲、足球場、明園 → 各關淨化後返校並自動存檔 → 正門三階段決戰與結局。可從出口返回校園。沒有共用生命數。
 
-面板開啟時暫停移動、轉向、紙箱和世界點擊，左鍵操作，Esc 收起並恢復第一人稱。餐飲暫停倒數。天氣不改變訂單時限。
+面板開啟時暫停移動、轉向和世界點擊，左鍵操作，Esc 收起並恢復第一人稱。餐飲暫停倒數。天氣不改變訂單時限。
 
 ### 1.3 操作（Rig_Desktop）
 | 動作 | 按鍵 |
@@ -41,7 +41,6 @@ v2 以 §1、§3 和下列驗收順序為準。原有 Main、天氣、傳送、�
 | 移動／跑步 | WASD／按住 Shift |
 | 視角 | 滑鼠（俯仰 ±80°） |
 | 互動（門、機關） | 左鍵或 E（游標鎖定時，從畫面中心射線） |
-| 紙箱 開／關 | C 或右鍵 |
 | 解鎖游標 | Esc（再點左鍵重新鎖定） |
 | 重讀天氣 | F5 |
 | 天氣覆寫循環（無→晴→霧→雨→高溫） | F6 |
@@ -52,7 +51,7 @@ v2 以 §1、§3 和下列驗收順序為準。原有 Main、天氣、傳送、�
 |---|---|---|
 | 濃霧／高濕 | `Weather` 含「霧」或 `RelativeHumidity ≥ 90` | 宮殿 PS1 距離霧（Linear，End 14 m）；守衛視線 ×0.6 |
 | 下雨 | `Weather` 含「雨」 | 雨滴粒子跟隨玩家；跑步噪音 ×0（背對的守衛聽不到） |
-| 高溫 | `AirTemperature ≥ 30` | 宮殿紅色警戒燈閃爍＋紅紫霧；守衛巡邏速度 ×1.25；紙箱最多 4 秒，過熱強制解除並冷卻 3 秒 |
+| 高溫 | `AirTemperature ≥ 30` | 宮殿紅色警戒燈閃爍＋紅紫霧；守衛巡邏速度 ×1.25 |
 | 都不成立 | — | 標準數值 |
 | 缺值 | 數值 ≤ -90（含 -99）視為缺值；`Weather` 為 `-99`／空字串視為無 | 該條件不成立，看板顯示 `--` |
 | 離線／無金鑰／找不到測站 | — | 套用標準規則，看板顯示「離線：標準規則」 |
@@ -73,7 +72,7 @@ v2 以 §1、§3 和下列驗收順序為準。原有 Main、天氣、傳送、�
 ```
 Main
 ├─ _Systems                    WeatherRuleHub
-├─ Rig_Desktop  [Tag Player][Layer Player]  CharacterController, PlayerMotor, BoxDisguise
+├─ Rig_Desktop  [Tag Player][Layer Player]  CharacterController, PlayerMotor
 │   └─ CameraPivot (y=1.6)
 │       └─ Main Camera [Tag MainCamera]  ClickSelector   (Far Clip = 300)
 ├─ Rig_VR       [Tag Player][Layer Player]  ← 預設 inactive；XR Origin + CharacterController（本期只保留結構）
@@ -131,13 +130,12 @@ Main
 | 1 | WeatherRuleHub | _Systems | — | `WeatherRules.Publish` | `PlayerContext.ZoneChanged` | — |
 | 2 | BuildingInfection | BLD_* 根 | — | `RaiseAllPurified` | `PalacePurified`, `AllPurified` | — |
 | 3 | DoorPortal | Door_*（Entrance）、宮殿 Exit | IClickable | `RaisePalacePurified`、（F8）`RaiseCoreDestroyed` | `PlayerCaught`, `CoreDestroyed` | Zone（`SetZone`）、`Teleport` |
-| 4 | BoxDisguise | Rig_Desktop | IConcealment | — | （讀 `WeatherRules.Current`） | Concealment |
 | 5 | SimpleGuard | 每個守衛根 | — | `RaisePlayerCaught` | `PlayerCaught` | — |
 | 6 | PalaceCore | 核心根（可為舊掃描物件） | IClickable | `RaiseCoreDestroyed` | — | — |
 
 ### 2.2 事件流程
 ```
-WeatherRuleHub ──Publish(PalaceRules)──► WeatherRules.Current ◄──讀── SimpleGuard / BoxDisguise
+WeatherRuleHub ──Publish(PalaceRules)──► WeatherRules.Current ◄──讀── SimpleGuard
 DoorPortal(Entrance) ──Teleport + SetZone(palace)──► PlayerContext.ZoneChanged ──► WeatherRuleHub（切換室內外霧）
 
 SimpleGuard ──RaisePlayerCaught(id)──► DoorPortal(Entrance id)：Teleport(palaceSpawn)
@@ -156,10 +154,9 @@ ClickSelector ──OnClick──► PalaceCore ──(第3下) RaiseCoreDestroy
 | `interface IClickable` | `bool CanClick {get;}`　`void OnClick(Vector3 hitPoint)` |
 | `interface IInfoDisplay` | `void SetInfo(string title, string body, Color accent)` |
 | `interface IPlayerMotion` | `bool IsMoving {get;}`　`bool IsRunning {get;}`　`bool AllowRun {get;set;}`　`float SpeedMultiplier {get;set;}` |
-| `interface IConcealment` | `bool InBox {get;}`　`float VisibilityFactor {get;}`（0 靜止紙箱／0.5 移動紙箱／1 正常） |
-| `struct PalaceRules` | `fog, rain, hot`　`guardViewMul, guardSpeedMul, noiseMul, boxMaxSeconds`　`summary`　`static Standard` |
+| `struct PalaceRules` | `fog, rain, hot`　`guardViewMul, guardSpeedMul, noiseMul`　`summary`　`static Standard` |
 | `static WeatherRules` | `Current`　`event Changed`　`Publish(rules)` |
-| `static PlayerContext` | `Root, Motion, Concealment`　`Zone`　`event ZoneChanged`　`IsRunning`　`Visibility`　`HeadPosition`　`IsPlayer(Collider)`　`SetZone(id)`　`Teleport(Vector3, float yaw)`　`Teleport(Transform)` |
+| `static PlayerContext` | `Root, Motion`　`Zone`　`event ZoneChanged`　`IsRunning`　`HeadPosition`　`IsPlayer(Collider)`　`SetZone(id)`　`Teleport(Vector3, float yaw)`　`Teleport(Transform)` |
 | `static GameEvents` | `PlayerCaught, CoreDestroyed, PalacePurified`（`Action<PalaceId>`）　`AllPurified`（`Action`）　`RaiseXxx(...)` |
 | `static GameLayers` | `Player = "Player"`, `Obstacle = "Obstacle"` |
 
@@ -173,13 +170,12 @@ ClickSelector ──OnClick──► PalaceCore ──(第3下) RaiseCoreDestroy
 | **WeatherSnapshot**（同檔 class） | `string stationName, weather, obsTime`　`float temperature, humidity`（缺值 NaN）　`bool valid` | — |
 | **BuildingInfection** | `PalaceId palace`　`string displayName`　`Material infectedMaterial`　`Material cleanMaterial`　`Renderer[] targets`　`Light infectionLight`　`GameObject infectionFx`　`float purifyDuration=2`　`GameObject winBanner`　`Color infectedColor`　`Color cleanColor` | `bool IsPurified {get;}`　`void SetInfected()`　`void Purify(bool instant=false)`　`static int PurifiedCount`　`static int TotalCount` |
 | **DoorPortal**（同檔 `enum PortalMode {Entrance, Exit}`） | `PalaceId palace`　`PortalMode mode=Entrance`　`Transform palaceSpawn`　`Transform outdoorReturn`　`float returnDelay=1`　`float purifyDelay=0.6`　`GameObject caughtFlash` | `bool IsCompleted {get;}`　IClickable　`void Use()`　`void EnterPalace()`　`void ExitToOutdoor()`　`static DoorPortal GetEntrance(PalaceId)` |
-| **BoxDisguise** | `float boxSpeedMultiplier=0.5`　`float movingVisibility=0.5`　`float overheatCooldown=3`　`GameObject boxOverlay`　`Image heatBar`　`TMP_Text statusText` | IConcealment　`bool Overheated {get;}`　`float HeatSeconds {get;}`　`void SetBox(bool on)` |
 | **SimpleGuard**（同檔 `enum GuardState {Patrol, Investigate, Alert}`） | `PalaceId palace`　`Transform[] waypoints`　`bool pingPong`　`float patrolSpeed=2`　`float turnSpeed=240`　`float waitAtPoint=0.5`　`float viewDistance=8`　`float viewAngle=90`　`float eyeHeight=1.6`　`float hearingRadius=7`　`float investigateTime=2`　`float timeToSpot=0.6`　`float catchRadius=1`　`LayerMask obstacleMask`　`SpriteRenderer body`　`Sprite frontSprite, backSprite`　`GameObject suspiciousIcon, alertIcon` | `GuardState State {get;}`　`float Awareness {get;}`（0–1） |
 | **PalaceCore** | `PalaceId palace`　`int hitsToDestroy=3`　`Light coreLight`　`GameObject breakFx`　`bool bob=true`　`float bobHeight=0.15`　`float spinSpeed=30`　`bool fitBoxCollider=true` | `bool IsDestroyed {get;}`　`int HitsLeft {get;}`　IClickable |
 
 ### 2.5 課程保底相容
 - **舊掃描物件當核心**：拖進 `Palace_Design/Core` → 加 `PalaceCore`（palace = Design）。PalaceCore 會停用其 MeshCollider、依 Renderer 範圍自動加 BoxCollider、不改它的材質 → 任何模型都能直接當核心。
-- **Rig_Desktop／Rig_VR**：兩者都 Tag `Player`、根上都有 CharacterController；同時只啟用一個。所有遊戲腳本只透過 `PlayerContext`（Root／Motion／Concealment）與 `IClickable` 取得玩家，不認得具體 Rig。日後 VR 只需補 2 支 Adapter：`VrMotionAdapter : IPlayerMotion`（OnEnable 寫入 PlayerContext）、`VrClickAdapter`（XR Select 時呼叫 `IClickable.OnClick`）。
+- **Rig_Desktop／Rig_VR**：兩者都 Tag `Player`、根上都有 CharacterController；同時只啟用一個。所有遊戲腳本只透過 `PlayerContext`（Root／Motion）與 `IClickable` 取得玩家，不認得具體 Rig。日後 VR 只需補 2 支 Adapter：`VrMotionAdapter : IPlayerMotion`（OnEnable 寫入 PlayerContext）、`VrClickAdapter`（XR Select 時呼叫 `IClickable.OnClick`）。
 
 ---
 
@@ -265,8 +261,6 @@ playful handmade papercraft, rounded silhouettes, subtle paper grain, centered, 
 | `guard_design_front/back.png` | 512×1024 | 設計宮殿守衛 | `character sheet, front view and back view side by side, full body paper guard with a giant paintbrush for a head dripping purple paint, smock apron` |
 | `guard_dining_front/back.png` | 512×1024 | 學餐宮殿守衛 | `character sheet, front view and back view side by side, full body paper cafeteria chef guard, tall chef hat, holding a ladle, purple steam` |
 | `icon_question.png`／`icon_alert.png` | 128² | 守衛頭上「？」「！」 | `a bold yellow question mark`／`a bold red exclamation mark, comic style` |
-| `box_icon.png` | 256² | HUD 紙箱圖示 | `a closed brown cardboard box with tape, front view` |
-| `box_overlay.png` | 1920×1080 | 紙箱內視角遮罩 | `view from inside a cardboard box, brown corrugated cardboard walls framing the screen edges, a horizontal peephole slit in the center` → 中央縫隙手動挖透明（或不用圖：UI 放 4 塊棕色 Image 圍邊，零美術） |
 | `icon_sun/fog/rain/heat.png` | 128² | 天氣看板圖示 | `weather icon: sun`／`fog`／`rain cloud`／`red thermometer, hot` |
 
 **貼圖**（改用這個前綴：`seamless tileable texture, top-down flat, layered colored paper, subtle paper fibers, simple shapes, no text`；保留 1024 原圖，依示範場景的觀看距離調整匯入尺寸）：
@@ -407,7 +401,6 @@ public class WeatherRuleHub : MonoBehaviour
     public float fogHumidityThreshold = 90f;
     public float fogViewMul = 0.6f;
     public float hotSpeedMul = 1.25f;
-    public float hotBoxSeconds = 4f;
     [Header("表現")]
     public ParticleSystem rainFx;
     public Light[] heatAlarmLights;
@@ -435,8 +428,8 @@ public class WeatherRuleHub : MonoBehaviour
 - 本機檔模式一律取 Station[0]，不比對 stationName。
 - 金鑰不可出現在 Log 或畫面上。
 規則 Evaluate：fog = weather 含「霧」或 humidity >= fogHumidityThreshold；rain = weather 含「雨」；hot = temperature >= hotThreshold（NaN 一律不成立）。
-  由 PalaceRules.Standard 起算：fog → guardViewMul = fogViewMul；rain → noiseMul = 0；hot → guardSpeedMul = hotSpeedMul、boxMaxSeconds = hotBoxSeconds。
-  summary 例：「濃霧：守衛視線×0.6／下雨：跑步無聲／高溫：守衛加速、紙箱4秒過熱」，皆不成立 → 「晴朗普通：標準規則」。
+  由 PalaceRules.Standard 起算：fog → guardViewMul = fogViewMul；rain → noiseMul = 0；hot → guardSpeedMul = hotSpeedMul。
+  summary 例：「濃霧：守衛視線×0.6／下雨：跑步無聲／高溫：守衛加速」，皆不成立 → 「晴朗普通：標準規則」。
 - Start 先 Publish(PalaceRules.Standard)，取得資料後 ApplySnapshot → Evaluate → WeatherRules.Publish → 更新表現。
 表現（規則改變或 PlayerContext.ZoneChanged 時重套）：
 - 霧：RenderSettings.fog、fogMode = Linear、fogStartDistance = 1。在宮殿（Zone != None）：一律開，End = fog ? palaceFogEndFoggy : palaceFogEndNormal，顏色 = hot ? hotFogColor : palaceFogColor。在室外：fog 時開（End = outdoorFogEndFoggy，outdoorFogColor），否則關。
@@ -522,34 +515,8 @@ public class DoorPortal : MonoBehaviour, IClickable
 ```
 
 #### P4｜BoxDisguise.cs（紙箱偽裝）
-```
-任務：寫 BoxDisguise.cs，掛在 Rig_Desktop 根物件（與 PlayerMotor 同物件，但不可引用 PlayerMotor 類別，只能用 PlayerContext.Motion）。
-骨架：
-public class BoxDisguise : MonoBehaviour, IConcealment
-{
-    public float boxSpeedMultiplier = 0.5f;
-    public float movingVisibility = 0.5f;
-    public float overheatCooldown = 3f;
-    public GameObject boxOverlay;              // 紙箱內視角 UI
-    public UnityEngine.UI.Image heatBar;       // Filled 類型，可空
-    public TMPro.TMP_Text statusText;          // 可空
-    public bool InBox { get; }
-    public float VisibilityFactor { get; }
-    public bool Overheated { get; }
-    public float HeatSeconds { get; }
-    public void SetBox(bool on);
-}
-行為：
-- OnEnable：PlayerContext.Concealment = this；OnDisable：若是自己則設 null。
-- C 鍵或滑鼠右鍵 wasPressedThisFrame → SetBox(!InBox)。
-- SetBox(true)：Overheated 時拒絕（statusText 顯示冷卻剩餘秒數）。成功 → InBox = true；Motion.SpeedMultiplier = boxSpeedMultiplier；Motion.AllowRun = false；boxOverlay 開。
-- SetBox(false)：還原 SpeedMultiplier = 1、AllowRun = true；boxOverlay 關。
-- VisibilityFactor：InBox ? (Motion != null && Motion.IsMoving ? movingVisibility : 0) : 1。
-- 過熱：limit = WeatherRules.Current.boxMaxSeconds。InBox 時 HeatSeconds += deltaTime；HeatSeconds >= limit → SetBox(false)、Overheated = true、計時 overheatCooldown 後解除。不在箱內時 HeatSeconds 以 2 倍速回降到 0。
-- heatBar：limit 為無限大時隱藏；否則顯示，fillAmount = HeatSeconds / limit。
-- statusText：箱內 → 「紙箱中」（高溫時加「剩 x.x 秒」）；過熱 → 「紙箱過熱！冷卻 x.x 秒」；其他 → 空字串。
-驗收：一般天氣可無限躲；把 weather.json 溫度改 33，進箱 4 秒後被強制彈出、3 秒內無法再進。
-```
+
+> 2026-12-22 移除。各關都不再有守衛，按 C 或右鍵套紙箱已經沒有用途。原規格可從提交 `016cdfe` 查看。
 
 #### P5｜SimpleGuard.cs（紙片守衛）
 ```
@@ -591,7 +558,7 @@ public class SimpleGuard : MonoBehaviour
 - 圖示：suspiciousIcon = Investigate 或 (Alert 且 Awareness < 0.5)；alertIcon = Alert 且 Awareness >= 0.5。
 - 正背面：Vector3.Dot(transform.forward, (相機位置 - 自身位置) 水平化) >= 0 → frontSprite，否則 backSprite。
 - OnDrawGizmosSelected：視錐兩條邊線、聽覺半徑圓、waypoint 路徑。
-驗收：雨天（noiseMul = 0）從背後跑過不會回頭；晴天會回頭；紙箱靜止貼臉經過不會發現（但 1 m 內碰到仍被抓）。
+驗收：雨天（noiseMul = 0）從背後跑過不會回頭；晴天會回頭。
 ```
 
 #### P6｜PalaceCore.cs（感染核心，可用舊掃描物件）
@@ -627,7 +594,7 @@ public class PalaceCore : MonoBehaviour, IClickable
 ### 附：整合驗收清單（全部到位後）
 1. Play → 校門看板顯示天氣（本機檔）→ 3 棟紫樓頭頂「感染中」。
 2. 改 `weather.json` 4 種天氣，各自 1 秒內生效（霧／雨／紅燈／看板文字）。
-3. 每棟：進門 → 被抓回起點 → 紙箱躲守衛 → 點核心 3 下 → 回門口 → 由下往上變色、轉綠。
+3. 每棟：進門 → 被抓回起點 → 點核心 3 下 → 回門口 → 由下往上變色、轉綠。
 4. 3 棟完成 → 通關橫幅。
 5. 搜尋 Assets 內腳本的 `Input.Get`、`LoadScene`、`NavMeshAgent`、`MeshCollider`、`LookAt`。除 `GameContracts.cs`、`Billboard.cs` 的註解及 §4.2 要求的 `PalaceCore.FitCollider` 查找並停用舊模型碰撞器外，應為 0 筆。場景和 Prefab 應無 MeshCollider 元件。
 

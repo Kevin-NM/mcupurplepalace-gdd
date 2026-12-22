@@ -115,7 +115,7 @@ public class SimpleGuard : MonoBehaviour
         Vector3 eye = transform.position + Vector3.up * eyeHeight;
         Vector3 head = PlayerContext.HeadPosition;
         Vector3 delta = head - eye;
-        float range = viewDistance * rules.guardViewMul * PlayerContext.Visibility;
+        float range = viewDistance * rules.guardViewMul;
         if (delta.magnitude > range) return false;
         delta.y = 0;
         return Vector3.Angle(transform.forward, delta) <= viewAngle * 0.5f &&

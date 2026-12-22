@@ -28,7 +28,6 @@ public class WeatherRuleHub : MonoBehaviour
     public float fogHumidityThreshold = 90f;
     public float fogViewMul = 0.6f;
     public float hotSpeedMul = 1.25f;
-    public float hotBoxSeconds = 4f;
     [Header("表現")]
     public ParticleSystem rainFx;
     public Light[] heatAlarmLights;
@@ -231,8 +230,7 @@ public class WeatherRuleHub : MonoBehaviour
         if (rules.hot)
         {
             rules.guardSpeedMul = hotSpeedMul;
-            rules.boxMaxSeconds = hotBoxSeconds;
-            summary.Add($"高溫：守衛加速、紙箱{hotBoxSeconds}秒過熱");
+            summary.Add("高溫：守衛加速");
         }
         if (summary.Count > 0) rules.summary = string.Join("／", summary);
         return rules;
