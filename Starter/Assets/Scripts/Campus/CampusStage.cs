@@ -105,6 +105,9 @@ namespace MingChuan.CampusCore
             return made.Values.ToList();
         }
 
+        /// 共用角色（小熊）在校園裡也要用會被紫霧影響的材質。
+        internal override Transform Load(string resource) => Bring(resource);
+
         internal Transform Bring(string resource,Transform parent=null)
         {
             var prefab=Resources.Load<GameObject>(resource);

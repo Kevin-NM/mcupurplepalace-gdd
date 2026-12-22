@@ -13,7 +13,7 @@ internal class PaintedStage : MonoBehaviour
     protected T Keep<T>(T item) where T:Object { owned.Add(item); return item; }
 
     /// 模型與關卡座標一致：x 向右、y 向上、z 向前。
-    internal Transform Load(string resource)
+    internal virtual Transform Load(string resource)
     {
         if(!soft) soft=Resources.Load<Texture2D>("LibSoft");
         var t=Instantiate(Resources.Load<GameObject>(resource),transform).transform;

@@ -1,44 +1,67 @@
+using System;
+using System.Collections;
+using System.Collections.Generic;
+using MingChuan.CampusCore;
+using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.UI;
 
+/// 封面、開場漫畫、暫停、設定與存讀檔。畫面零件在 MenuPaper，會動的封面在 TitleCover，存讀檔頁在 SaveMenu.cs。
 [DefaultExecutionOrder(-200)]
 public sealed partial class DisplaySettingsMenu : MonoBehaviour
 {
+    enum Page { Closed, Title, Story, Pause, Settings, Album }
     const string Preference = "Display.WindowWidth";
     const string VolumeKey = "Audio.MasterVolume";
-    int volume;
-    bool draggingVolume, displayChanged;
     static readonly int[] Widths = { 960, 1280, 1600, 1920, 2560 };
-    bool open, cursorVisible;
-    bool settings, resume, audioPaused;
-    bool title = true;
-    int page;
     static readonly string[] Story = {
-        "早八前，小熊從成功木棧道跑下來，嘴裡叼著一架紙飛機。",
-        "攤開一看，紙上只有一行字。『別上山，紫霧來了！』",
-        "按 M 找出五處紫霧，淨化後到正門迎戰期中期末巨獸！"
+        "早八前，小熊照常走上木棧道，一架紙飛機輕輕掉在頭上。",
+        "攤開一看，紙上只有一行字：「別上山，紫霧來了！」",
+        "話還沒讀完，紫霧就從正門漫上來，把十七個地方的朋友關進泡泡裡。",
+        "期中期末巨獸趴在校門後面打瞌睡。先救出五個地方的朋友，再去叫醒牠！"
     };
-    float previousScale;
+
+    Page page = Page.Closed, from;
+    bool title, busy, audioPaused, cursorVisible;
+    float previousScale = 1;
     CursorLockMode previous;
-    int selection;
-    Font font;
-    GUIStyle label;
-    static readonly Color Ink = new Color(.19f, .14f, .28f);
-    static readonly Color Mint = new Color(.55f, .91f, .79f);
+    Vector3 start;
+    int beat, focus, volume, savedVolume, selection, savedSelection;
+    bool askTitle, askNew, dragging;
+    MenuPaper paper;
+    TitleCover cover;
+    AudioSource voice;
+    AudioClip tick, press, turn;
+    RectTransform sheet, hint, bar;
+    Image veil, knob, fill;
+    TextMeshProUGUI volumeText, screenText;
+    readonly List<MenuPaper.Pick> picks = new();
+    readonly List<(int width, Image dot, Image face)> modes = new();
+    RawImage picture;
+    RectTransform frame;
+    float age;
+    SaveData latest;
+
+    bool Open => page != Page.Closed;
 
     void Start()
     {
         AudioListener.volume = Mathf.Clamp01(PlayerPrefs.GetFloat(VolumeKey, AudioListener.volume));
         FindFirstObjectByType<PalaceMusic>()?.SetTitle(true);
-        Pause();
+        start = transform.position;
+        title = true;
+        Hold(false);
+        page = Page.Title;
 #if UNITY_STANDALONE && !UNITY_EDITOR
         // Explicit launch options take priority for automated runs.
-        foreach (string arg in System.Environment.GetCommandLineArgs())
-            if (arg.StartsWith("-screen-", System.StringComparison.OrdinalIgnoreCase)) return;
+        foreach (string arg in Environment.GetCommandLineArgs())
+            if (arg.StartsWith("-screen-", StringComparison.OrdinalIgnoreCase)) return;
         Apply(PlayerPrefs.GetInt(Preference, 1600));
 #endif
     }
 
+    // ---------------------------------------------------------------- 視窗大小
     static int MaxWidth => Mathf.Min(Display.main.systemWidth - 32,
         (Display.main.systemHeight - 96) * 16 / 9);
 
@@ -55,305 +78,501 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         Screen.SetResolution(fit, fit * 9 / 16, FullScreenMode.Windowed);
     }
 
-    void Update()
+    // ---------------------------------------------------------------- 開關
+    /// 交出游標並擋住操作。freeze 時整個遊戲停住，封面則讓校園繼續動。
+    void Hold(bool freeze)
     {
-        var keys = Keyboard.current;
-        if (keys == null) return;
-        if (open)
-        {
-            if (browsing) { BrowseInput(keys); return; }
-            if (settings && focus == 0)
-            {
-                if (keys.leftArrowKey.wasPressedThisFrame) { volume = Mathf.Max(0, volume-5); return; }
-                if (keys.rightArrowKey.wasPressedThisFrame) { volume = Mathf.Min(100, volume+5); return; }
-            }
-            int count = page > 0 ? 2 : settings ? Available+4 : title || Outdoors ? 4 : 2;
-            if (keys.downArrowKey.wasPressedThisFrame || keys.rightArrowKey.wasPressedThisFrame)
-                focus = (focus+1)%count;
-            if (keys.upArrowKey.wasPressedThisFrame || keys.leftArrowKey.wasPressedThisFrame)
-                focus = (focus+count-1)%count;
-            activate = keys.enterKey.wasPressedThisFrame;
-            if (page > 0)
-            {
-                if (keys.escapeKey.wasPressedThisFrame) resume = true;
-                else if (keys.spaceKey.wasPressedThisFrame) Advance();
-                return;
-            }
-            if (keys.escapeKey.wasPressedThisFrame)
-            {
-                if (settings) ToggleSettings();
-                else if (!title) resume = true;
-            }
-            else if (keys.f10Key.wasPressedThisFrame) ToggleSettings();
-            return;
-        }
-        if (!(keys.f10Key.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame) || PlayerContext.PanelOpen ||
-            DebugWeatherToggle.Visible || PurificationDirector.Playing) return;
-        Pause();
-        if (keys.f10Key.wasPressedThisFrame) ToggleSettings();
-    }
-
-    void Advance()
-    {
-        focus = 1;
-        if (++page > Story.Length) Close();
-    }
-
-    void Pause()
-    {
-        previousScale = Time.timeScale;
+        previousScale = 1;
         audioPaused = AudioListener.pause;
-        Time.timeScale = 0;
-        AudioListener.pause = true;
+        if (freeze) { previousScale = Time.timeScale; Time.timeScale = 0; AudioListener.pause = true; }
         previous = Cursor.lockState;
         cursorVisible = Cursor.visible;
         Cursor.lockState = CursorLockMode.None;
         Cursor.visible = true;
-        open = PlayerContext.PanelOpen = true;
-        focus = 0;
+        PlayerContext.PanelOpen = true;
     }
 
-    void LateUpdate() { if (resume) Close(); }
-    void OnDisable() => Close();
-    void OnDestroy() { ReleaseSlots(); if (font) Destroy(font); }
-
+    /// 立刻回到遊戲。
     void Close()
     {
-        if (!open) return;
-        resume = false;
+        if (!Open) return;
+        StopAllCoroutines();
+        busy = false;
         if (title) FindFirstObjectByType<PalaceMusic>()?.SetTitle(false);
-        title = settings = false;
-        page = 0;
+        if (cover) cover.Stop();
+        title = askTitle = askNew = false;
+        page = Page.Closed;
+        Clear();
+        if (veil) veil.color = Color.clear;
+        ReleaseSlots();
         Time.timeScale = previousScale;
         AudioListener.pause = audioPaused;
-        open = PlayerContext.PanelOpen = false;
+        PlayerContext.PanelOpen = false;
         Cursor.lockState = previous;
         Cursor.visible = cursorVisible;
     }
 
-    Texture2D cover, comic;
-    int focus;
-    bool activate;
-    static readonly Color Paper = new Color32(255, 244, 212, 255);
-    static readonly Color Gold = new Color32(255, 199, 98, 255);
-    static readonly Color Teal = new Color32(24, 96, 92, 255);
-    static readonly Color Shade = new Color32(21, 19, 48, 196);
+    void OnDisable() => Close();
 
-    static void Fill(Rect r, Color c)
+    void OnDestroy()
     {
-        GUI.color = c;
-        GUI.DrawTexture(r, Texture2D.whiteTexture);
-        GUI.color = Color.white;
+        ReleaseSlots();
+        if (latest != null && latest.thumbnail) Destroy(latest.thumbnail);
+        paper?.Release();
+        foreach (var c in new[] { tick, press, turn }) if (c) Destroy(c);
     }
 
-    void Text(Rect r, string s, int size, Color color, bool bold = false)
+    void Ready()
     {
-        label.fontSize = size;
-        label.fontStyle = bold ? FontStyle.Bold : FontStyle.Normal;
-        label.normal.textColor = color;
-        GUI.Label(r, s, label);
+        paper = new MenuPaper("Campus menu", 950);
+        paper.root.gameObject.AddComponent<CanvasGroup>();
+        hint = paper.Group(null, "Esc hint", new(-82, -42), new(128, 40));
+        hint.anchorMin = hint.anchorMax = Vector2.one;
+        paper.Box(hint, Vector2.zero, new(128, 38), new Color32(49, 30, 70, 240));
+        paper.Text(hint, "Esc　暫停", Vector2.zero, new(120, 32), 16, MenuPaper.Cream);
+        veil = paper.Veil(null, new Color(.13f, .08f, .22f, 1));
+        voice = gameObject.AddComponent<AudioSource>();
+        voice.playOnAwake = false; voice.spatialBlend = 0; voice.ignoreListenerPause = true; voice.volume = .5f;
+        tick = StageSound.Make("menu tick", .07f, (t, n) => .16f * n * Mathf.Exp(-t * 90) + .05f * StageSound.Sine(1300, t) * Mathf.Exp(-t * 80));
+        press = StageSound.Make("menu press", .22f, (t, n) => .34f * n * Mathf.Exp(-t * 38) + .16f * StageSound.Sine(210, t) * Mathf.Exp(-t * 26));
+        turn = StageSound.Make("menu turn", .34f, (t, n) => .30f * n * Mathf.Sin(Mathf.Clamp01(t / .34f) * Mathf.PI) * (.6f + .4f * Mathf.Sin(t * 60)));
+        cover = gameObject.AddComponent<TitleCover>();
+        if (page == Page.Title) { ShowTitle(); StartCoroutine(Fade(0, .9f)); }
+        else veil.color = Color.clear;
     }
 
-    int Available
+    void Sound(AudioClip c) { if (voice && c && !Application.isBatchMode) voice.PlayOneShot(c); }
+
+    IEnumerator Fade(float to, float seconds)
     {
-        get
+        var c = new Color(.13f, .08f, .22f, veil.color.a); float a = c.a;
+        for (float t = 0; t < 1; t += Time.unscaledDeltaTime / seconds) { c.a = Mathf.Lerp(a, to, Mathf.SmoothStep(0, 1, t)); veil.color = c; yield return null; }
+        c.a = to; veil.color = c;
+    }
+
+    /// 蓋上紙、換內容、再掀開。
+    IEnumerator Across(Action change)
+    {
+        busy = true;
+        yield return Fade(1, .28f);
+        change();
+        yield return null;
+        yield return null;
+        busy = false;
+        yield return Fade(0, .40f);
+    }
+
+    // ---------------------------------------------------------------- 共用
+    void Clear() { picks.Clear(); modes.Clear(); if (sheet) Destroy(sheet.gameObject); sheet = null; picture = null; frame = null; }
+
+    RectTransform Fresh(Page next, int at = 0)
+    {
+        Clear();
+        page = next; focus = at; age = 0; dragging = false;
+        sheet = paper.Group(null, next.ToString());
+        MenuPaper.Fill(sheet);
+        veil.transform.SetAsLastSibling();
+        return sheet;
+    }
+
+    TextMeshProUGUI Add(Transform parent, Vector2 at, Vector2 size, string text, string icon, Action go, float points = 22, float slide = -16)
+    {
+        var (p, label) = paper.Tag(parent, at, size, text, icon, go, points, slide, parent == bookIn ? MenuPaper.Kraft : null);
+        picks.Add(p);
+        return label;
+    }
+
+    /// 往那個方向找最順手的一個。
+    int Step(Vector2 way)
+    {
+        if (picks.Count == 0) return 0;
+        int best = focus; float least = float.MaxValue; Vector2 here = picks[focus].area.position; float unit = paper.root.localScale.x;
+        for (int i = 0; i < picks.Count; i++)
         {
-            int count = 0;
-            foreach (int w in Widths) if (w <= MaxWidth) count++;
-            return count;
+            var d = ((Vector2)picks[i].area.position - here) / unit; float along = Vector2.Dot(d, way);
+            if (i == focus || along < 8) continue;
+            float cost = along + 2.2f * Mathf.Abs(d.x * way.y - d.y * way.x);
+            if (cost < least) { least = cost; best = i; }
         }
+        if (best != focus) return best;
+        // 到底了就繞回另一頭
+        for (int i = 0; i < picks.Count; i++)
+        {
+            var d = ((Vector2)picks[i].area.position - here) / unit; float back = -Vector2.Dot(d, way); if (back < 8) continue;
+            float cost = -back + 2.2f * Mathf.Abs(d.x * way.y - d.y * way.x);
+            if (cost < least) { least = cost; best = i; }
+        }
+        return best;
     }
 
-    void ToggleSettings()
+    // ---------------------------------------------------------------- 封面
+    void ShowTitle(int at = 0)
     {
-        settings = !settings;
-        focus = 0;
-        draggingVolume = displayChanged = false;
-        if (!settings) return;
-        volume = Mathf.RoundToInt(AudioListener.volume * 100);
+        title = true;
+        if (latest != null && latest.thumbnail) Destroy(latest.thumbnail);
+        latest = Newest();
+        if (!cover.Live) cover.Show(latest?.mask ?? 0);
+        var s = Fresh(Page.Title, at);
+        var side = paper.Group(s, "Side"); side.anchorMin = side.anchorMax = new(1, .5f); side.anchoredPosition = new(-292, 0);
+        logo = paper.Box(side, new(0, 186), new(560, 321), Color.white, "LibMenuLogo").rectTransform;
+        float y = latest != null ? 2 : -18;
+        if (latest != null)
+        {
+            var label = Add(side, new(0, y), new(388, 74), "繼續遊戲", "Play", Continue, 25, -22);
+            label.rectTransform.anchoredPosition += new Vector2(0, 12);
+            paper.Text(label.transform.parent, $"{latest.area}　{latest.count}/17", new(label.rectTransform.anchoredPosition.x, -17), new(label.rectTransform.sizeDelta.x, 24), 15, new Color32(112, 86, 138, 255), TextAlignmentOptions.Left).enableAutoSizing = false;
+            y -= 72;
+        }
+        newLabel = Add(side, new(latest != null ? 14 : 0, y), new(latest != null ? 360 : 388, latest != null ? 56 : 68), "新遊戲", "New", NewGame, latest != null ? 22 : 25, -22);
+        y -= latest != null ? 60 : 72;
+        Add(side, new(14, y), new(360, 56), "讀取進度", "Book", () => Browse(false), 22, -22);
+        Add(side, new(14, y - 60), new(360, 56), "設定", "Gear", OpenSettings, 22, -22);
+        Add(side, new(14, y - 120), new(360, 56), "離開遊戲", "Exit", Application.Quit, 22, -22);
+        var foot = paper.Group(s, "Foot"); foot.anchorMin = foot.anchorMax = new(1, 0); foot.anchoredPosition = new(-292, 30);
+        paper.Box(foot, Vector2.zero, new(300, 30), new Color(.16f, .10f, .26f, .72f));
+        paper.Text(foot, "↑ ↓ 選擇　　Enter 確認", Vector2.zero, new(290, 26), 15, MenuPaper.Cream);
+        askNew = false;
+    }
+    RectTransform logo;
+    TextMeshProUGUI newLabel;
+
+    static SaveData Newest()
+    {
+        SaveData best = null; DateTime when = default;
+        for (int i = 0; i < 6; i++)
+        {
+            var d = SaveData.Read(i); if (d == null) continue;
+            var t = System.IO.File.GetLastWriteTimeUtc(SaveData.FileName(i));
+            if (best != null && t <= when) { if (d.thumbnail) Destroy(d.thumbnail); continue; }
+            if (best != null && best.thumbnail) Destroy(best.thumbnail);
+            best = d; when = t;
+        }
+        return best;
+    }
+
+    void Continue()
+    {
+        var data = latest;
+        StartCoroutine(Across(() => { Load(data); }));
+    }
+
+    void Load(SaveData data)
+    {
+        PurificationDirector.Cancel();
+        CampusZoneRegistry.Instance.Restore(data);
+        float a = veil.color.a;
+        previousScale = 1; audioPaused = false;
+        Close();
+        veil.color = new Color(.13f, .08f, .22f, a);
+        StartCoroutine(Fade(0, .40f));
+        Cursor.lockState = CursorLockMode.Locked;
+        Cursor.visible = false;
+    }
+
+    void NewGame()
+    {
+        if (SaveData.Read(0) != null && !askNew)
+        {
+            askNew = true;
+            newLabel.text = "再按一次開始新的";
+            Whisper("自動存檔之後會換成新進度，手動存檔不受影響");
+            return;
+        }
+        StartCoroutine(Across(() => { cover.Show(0); beat = 0; ShowStory(); }));
+    }
+
+    /// 封面底下的一句提醒。
+    void Whisper(string text)
+    {
+        var note = paper.Group(sheet, "Note"); note.anchorMin = note.anchorMax = new(1, 0); note.anchoredPosition = new(-292, 30);
+        paper.Box(note, Vector2.zero, new(470, 34), MenuPaper.Rose);
+        paper.Text(note, text, Vector2.zero, new(456, 28), 15, MenuPaper.Cream);
+    }
+
+    // ---------------------------------------------------------------- 開場漫畫
+    void ShowStory()
+    {
+        var s = Fresh(Page.Story, 1);
+        paper.Veil(s, new Color(.13f, .08f, .22f, 1));
+        frame = paper.Group(s, "Frame", new(0, 34), new(1088, 612));
+        paper.Box(frame, new(4, -9), new(1120, 640), new Color(.04f, .01f, .10f, .55f));
+        paper.Box(frame, Vector2.zero, new(1112, 632), MenuPaper.Cream);
+        picture = paper.Photo(frame, Vector2.zero, new(1088, 612), Resources.Load<Texture2D>("LibStory" + (beat + 1)));
+        var strip = paper.Group(s, "Caption", new(0, -262), new(1010, 76));
+        paper.Box(strip, new(3, -6), new(1010, 76), new Color(.04f, .01f, .10f, .5f));
+        paper.Box(strip, Vector2.zero, new(1010, 76), MenuPaper.Cream);
+        caption = paper.Text(strip, Story[beat], Vector2.zero, new(960, 66), 24, MenuPaper.Ink);
+        for (int i = 0; i < Story.Length; i++) paper.Box(s, new((i - 1.5f) * 26, -330), Vector2.one * (i == beat ? 17 : 12), i <= beat ? MenuPaper.Gold : new Color(1, 1, 1, .35f));
+        Add(s, new(-500, -330), new(190, 42), "跳過　Esc", null, Begin, 17, 0);
+        Add(s, new(500, -330), new(190, 42), beat == Story.Length - 1 ? "出發！" : "下一頁", null, Advance, 18, 0);
+    }
+    TextMeshProUGUI caption;
+
+    void Advance()
+    {
+        if (caption && caption.maxVisibleCharacters < Story[beat].Length) { age = 99; return; }      // 先把字顯示完
+        if (++beat >= Story.Length) { Begin(); return; }
+        Sound(turn);
+        ShowStory();
+    }
+
+    void Begin()
+    {
+        StartCoroutine(Across(() =>
+        {
+            CampusZoneRegistry.Instance.Restore(new SaveData { version = 2, position = start, yaw = 347 });
+            cover.Show(0);
+            Clear();
+            cover.Glide(() => { Close(); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; });
+            busy = true;
+        }));
+    }
+
+    // ---------------------------------------------------------------- 暫停
+    void ShowPause(int at = 0)
+    {
+        var s = Fresh(Page.Pause, at);
+        paper.Veil(s, new Color(.13f, .08f, .22f, .62f));
+        var book = Book(s, .60f);
+        var registry = CampusZoneRegistry.Instance;
+        int count = registry ? registry.GetPurifiedCount() : 0;
+        paper.Text(book, "淨化貼紙", new(-262, 222), new(380, 40), 26, MenuPaper.Ink);
+        for (int i = 0; i < 17; i++)
+        {
+            bool clean = registry && registry.zones[i].state == ZoneState.Purified;
+            var at2 = new Vector2(-418 + 104 * (i % 4) + (i == 16 ? 156 : 0), 152 - 80 * (i / 4));
+            if (!clean) { paper.Box(book, at2, Vector2.one * 62, new Color(.36f, .26f, .50f, .16f)); paper.Text(book, "?", at2, new(50, 50), 26, new Color(.36f, .26f, .50f, .45f)); }
+            else paper.Box(book, at2, Vector2.one * 68, Color.white, "LibCampIcon" + (i + 1), (i * 37 % 17) - 8);
+        }
+        paper.Text(book, $"{count} / 17　" + (count == 17 ? "全校晴朗" : registry && registry.Remaining > 0 ? $"正門還差 {registry.Remaining} 區" : "正門已開放"), new(-262, -232), new(380, 30), 17, MenuPaper.Plum);
+        paper.Text(book, "休息一下", new(262, 222), new(380, 40), 26, MenuPaper.Ink);
+        float y = Outdoors ? 142 : 90; var size = new Vector2(372, 56);
+        Add(book, new(262, y), size, "繼續遊戲", "Play", Close);
+        if (Outdoors)
+        {
+            Add(book, new(262, y -= 72), size, "儲存進度", "Save", () => Browse(true));
+            Add(book, new(262, y -= 72), size, "讀取進度", "Book", () => Browse(false));
+        }
+        Add(book, new(262, y -= 72), size, "設定", "Gear", OpenSettings);
+        if (Outdoors) homeLabel = Add(book, new(262, y -= 72), size, "回到封面", "Home", ToTitle);
+        askTitle = false;
+        pauseNote = paper.Text(book, Outdoors ? "Esc 繼續　　F10 設定" : "離開這裡之後才能存檔", new(262, -232), new(400, 28), 15, new Color32(120, 98, 136, 255));
+    }
+    TextMeshProUGUI homeLabel, pauseNote;
+
+    void ToTitle()
+    {
+        if (!askTitle) { askTitle = true; homeLabel.text = "再按一次回封面"; pauseNote.text = "還沒儲存的進度會消失"; pauseNote.color = MenuPaper.Rose; return; }
+        StartCoroutine(Across(() =>
+        {
+            PurificationDirector.Cancel();
+            Time.timeScale = previousScale = 1;
+            AudioListener.pause = audioPaused = false;
+            FindFirstObjectByType<PalaceMusic>()?.SetTitle(true);
+            ShowTitle();
+        }));
+    }
+
+    RectTransform Book(Transform parent, float scale)
+    {
+        var b = paper.Group(parent, "Book", Vector2.zero, new(1868 * scale, 1078 * scale));
+        paper.Box(b, Vector2.zero, new(1868 * scale, 1078 * scale), Color.white, "LibMenuSpread");
+        b.localScale = Vector3.one * .94f;
+        bookIn = b;
+        return b;
+    }
+    RectTransform bookIn;
+
+    // ---------------------------------------------------------------- 設定
+    void OpenSettings()
+    {
+        from = page;
+        volume = savedVolume = Mathf.RoundToInt(AudioListener.volume * 100);
         selection = 0;
         if (!Screen.fullScreen)
-            foreach (int w in Widths)
-                if (w <= MaxWidth && Mathf.Abs(w - Screen.width) < Mathf.Abs(selection - Screen.width))
-                    selection = w;
-    }
-
-    bool Button(int id, Rect r, string text, bool chosen = false)
-    {
-        var mouse = Mouse.current;
-        Vector2 p = mouse == null ? Vector2.zero : mouse.position.ReadValue();
-        bool hover = r.Contains(new Vector2(p.x, Screen.height-p.y) / GUI.matrix.m00);
-        if (hover && mouse != null && mouse.delta.ReadValue().sqrMagnitude > 0) focus = id;
-        bool hot = focus == id;
-        bool hit = (hot && activate) || (hover && mouse != null && mouse.leftButton.wasPressedThisFrame);
-        if (hit) activate = false;
-        if (hot) r.x += 4;
-        var shadow = r;
-        shadow.y += 4;
-        Fill(shadow, Shade);
-        Fill(r, hot ? Gold : chosen ? Teal : Paper);
-        var ink = chosen && !hot ? Paper : Ink;
-        Fill(new Rect(r.x+6, r.y+5, 2, r.height-10), hot ? Ink : chosen ? Gold : Teal);
-        Text(r, text, 18, ink, hot || chosen);
-        if (hot || chosen)
-            Text(new Rect(r.xMax-31, r.y, 25, r.height), chosen ? "◆" : "›", 20, ink, true);
-        return hit;
-    }
-
-    void Cover(float x, float y)
-    {
-        Fill(new Rect(0,0,x*2,y*2), Ink);
-        if (!cover) cover = Resources.Load<Texture2D>("TaoyuanCover");
-        if (cover) GUI.DrawTexture(new Rect(0,0,x*2,y*2), cover, ScaleMode.ScaleToFit);
-    }
-
-    void Introduction(float x, float y)
-    {
-        Cover(x,y);
-        if (page == 0)
         {
-            float left = x-424;
-            Text(new Rect(left,y-202,232,30), "銘 傳 大 學   /   桃 園 校 區", 15, Mint, true);
-            Fill(new Rect(left+12,y-163,208,1), Gold);
-            Text(new Rect(left,y-156,232,78), "紫霧宮殿", 54, Paper, true);
-            Text(new Rect(left,y-84,232,30), "M I N G   C H U A N", 13, Gold, true);
-            if (Button(0,new Rect(left,y-18,232,52),"開始遊戲")) Advance();
-            else if (Button(1,new Rect(left,y+42,232,42),"讀取進度")) Browse(false);
-            else if (Button(2,new Rect(left,y+92,232,42),"遊戲設定")) ToggleSettings();
-            else if (Button(3,new Rect(left,y+142,232,42),"離開遊戲")) Application.Quit();
-            Text(new Rect(left,y+192,232,28), "↑ ↓  選擇     Enter  確認", 14, Paper);
+            selection = Widths[0];
+            foreach (int w in Widths) if (w <= MaxWidth && Mathf.Abs(w - Screen.width) < Mathf.Abs(selection - Screen.width)) selection = w;
+        }
+        savedSelection = selection;
+        var s = Fresh(Page.Settings);
+        paper.Veil(s, new Color(.13f, .08f, .22f, .62f));
+        var book = Book(s, .56f);
+        paper.Text(book, "聲音", new(-262, 222), new(380, 40), 26, MenuPaper.Ink);
+        paper.Text(book, "主音量", new(-392, 128), new(140, 34), 20, MenuPaper.Ink, TextAlignmentOptions.Left);
+        volumeText = paper.Text(book, "", new(-126, 128), new(120, 34), 20, MenuPaper.Plum, TextAlignmentOptions.Right);
+        bar = paper.Box(book, new(-262, 84), new(388, 16), new Color(.36f, .26f, .50f, .22f)).rectTransform;
+        fill = paper.Box(bar, Vector2.zero, new(388, 16), MenuPaper.Plum); fill.rectTransform.pivot = new(0, .5f); fill.rectTransform.anchorMin = fill.rectTransform.anchorMax = new(0, .5f); fill.rectTransform.anchoredPosition = Vector2.zero;
+        knob = paper.Box(bar, Vector2.zero, new(46, 46), MenuPaper.Rose, "LibMenuPaw"); knob.rectTransform.anchorMin = knob.rectTransform.anchorMax = new(0, .5f);
+        picks.Add(new MenuPaper.Pick { area = bar, look = on => knob.rectTransform.localScale = Vector3.one * (on ? 1.18f : 1) });
+        paper.Text(book, "← → 調整，會馬上聽到", new(-262, 36), new(388, 28), 15, new Color32(120, 98, 136, 255));
+        paper.Text(book, "操作", new(-262, -30), new(380, 36), 22, MenuPaper.Ink);
+        string[] keys = { "WASD　走路", "Shift　跑步", "滑鼠　看四周", "E／左鍵　進門", "M　校園地圖", "Esc　暫停" };
+        for (int i = 0; i < keys.Length; i++) paper.Text(book, keys[i], new(-358 + 200 * (i % 2), -80 - 38 * (i / 2)), new(186, 30), 17, MenuPaper.Ink, TextAlignmentOptions.Left);
+        paper.Text(book, "畫面", new(262, 222), new(380, 40), 26, MenuPaper.Ink);
+        screenText = paper.Text(book, "", new(262, 184), new(380, 28), 15, new Color32(120, 98, 136, 255));
+        float y = 140;
+        void Mode(int width, string text)
+        {
+            var row = paper.Group(book, text, new(262, y), new(372, 44)); var face = paper.Box(row, Vector2.zero, new(372, 42), MenuPaper.Kraft);
+            var dot = paper.Box(row, new(-158, 0), new(20, 20), MenuPaper.Plum); paper.Text(row, text, new(18, 0), new(300, 36), 18, MenuPaper.Ink, TextAlignmentOptions.Left);
+            modes.Add((width, dot, face)); int me = modes.Count - 1;
+            picks.Add(new MenuPaper.Pick { area = row, press = () => selection = width, look = on => modes[me].face.color = on ? MenuPaper.Gold : MenuPaper.Kraft });
+            y -= 48;
+        }
+        Mode(0, "全螢幕");
+        foreach (int w in Widths) if (w <= MaxWidth) Mode(w, $"視窗　{w} × {w * 9 / 16}");
+        Add(book, new(168, -200), new(184, 50), "返回　Esc", null, LeaveSettings, 18, 0);
+        Add(book, new(356, -200), new(184, 50), "套用", null, SaveSettings, 20, 0);
+    }
+
+    void LeaveSettings()
+    {
+        AudioListener.volume = savedVolume / 100f;
+        Back();
+    }
+
+    void SaveSettings()
+    {
+        if (selection != savedSelection) { Apply(selection); PlayerPrefs.SetInt(Preference, selection); }
+        AudioListener.volume = volume / 100f;
+        PlayerPrefs.SetFloat(VolumeKey, AudioListener.volume);
+        PlayerPrefs.Save();
+        Back();
+    }
+
+    void Back()
+    {
+        Sound(turn);
+        if (title) ShowTitle(latest != null ? 3 : 2);
+        else ShowPause();
+    }
+
+    // ---------------------------------------------------------------- 每一格
+    void Update()
+    {
+        if (paper == null)
+        {
+            if (!MenuPaper.Font || !CampusStage.Instance) return;
+            Ready();
+        }
+        var keys = Keyboard.current;
+        if (!Open)
+        {
+            bool free = !PlayerContext.PanelOpen && !DebugWeatherToggle.Visible && !PurificationDirector.Playing;
+            hint.gameObject.SetActive(free);
+            if (!free || keys == null || !(keys.f10Key.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame)) return;
+            Hold(true);
+            title = false;
+            Sound(turn);
+            ShowPause();
+            if (keys.f10Key.wasPressedThisFrame) OpenSettings();
             return;
         }
-        Fill(new Rect(0,0,x*2,y*2), Shade);
-        if (!comic) comic = Resources.Load<Texture2D>("TaoyuanStory");
-        for (int i=0; i<3; i++)
-        {
-            bool current = i == page-1;
-            Rect r = new Rect(x-360+i*244,y-240+(current ? 0 : 12),232,366);
-            Fill(r,current ? Gold : Paper);
-            Rect photo = new Rect(r.x+5,r.y+5,222,356);
-            if (comic) GUI.DrawTextureWithTexCoords(photo,comic,new Rect(i/3f+.006f,.035f,.321f,.93f));
-            if (i >= page) Fill(photo, new Color(.12f,.10f,.23f,.98f));
-            else if (!current) Fill(photo,Shade);
-            Text(new Rect(r.x+12,r.y+10,48,38),"0"+(i+1),18,Paper,true);
-        }
-        Text(new Rect(x-430,y+148,860,42),Story[page-1],20,Paper,true);
-        if (Button(0,new Rect(x-360,y+198,172,44),"跳過   Esc")) Close();
-        else if (Button(1,new Rect(x+188,y+198,172,44),page == 3 ? "出發！" : "下一頁")) Advance();
+        hint.gameObject.SetActive(false);
+        Animate();
+        if (busy || picks.Count == 0) { Look(); return; }
+        if (keys != null) Typed(keys);
+        if (Open && !busy) Pointed();
+        Look();
     }
 
-    void VolumeSlider(float x, float y)
+    void Look() { for (int i = 0; i < picks.Count; i++) if (picks[i].area) picks[i].look?.Invoke(i == focus); }
+
+    void Animate()
     {
-        var mouse = Mouse.current;
-        float start = x-90, width = 238;
-        if (mouse != null)
+        float dt = Time.unscaledDeltaTime; age += dt;
+        if (bookIn) bookIn.localScale = Vector3.Lerp(bookIn.localScale, Vector3.one, 1 - Mathf.Exp(-16 * dt));
+        if (page == Page.Title && logo)
         {
-            Vector2 p = mouse.position.ReadValue();
-            p = new Vector2(p.x, Screen.height-p.y) / GUI.matrix.m00;
-            if (!mouse.leftButton.isPressed) draggingVolume = false;
-            if (new Rect(start-10,y-19,width+20,38).Contains(p))
-            {
-                if (mouse.delta.ReadValue().sqrMagnitude > 0) focus = 0;
-                if (mouse.leftButton.wasPressedThisFrame) draggingVolume = true;
-            }
-            if (draggingVolume)
-            {
-                focus = 0;
-                volume = Mathf.RoundToInt(100 * Mathf.Clamp01((p.x-start)/width));
-            }
+            float k = Mathf.Clamp01(age / .5f); k = 1 - Mathf.Pow(1 - k, 3);
+            logo.anchoredPosition = new(0, 186 + 5 * Mathf.Sin(Time.unscaledTime * 1.1f) + 60 * (1 - k)); logo.localRotation = Quaternion.Euler(0, 0, .8f * Mathf.Sin(Time.unscaledTime * .8f)); logo.localScale = Vector3.one * (.92f + .08f * k);
         }
-        Color accent = focus == 0 ? Gold : Mint;
-        Text(new Rect(x-228,y-20,124,40),"主音量  ← →",17,accent,true);
-        Fill(new Rect(start,y-3,width,6),Teal);
-        float value = width * volume / 100f;
-        if (value > 0) Fill(new Rect(start,y-3,value,6),accent);
-        Fill(new Rect(start+value-5,y-11,10,22),Paper);
-        Text(new Rect(x+164,y-20,64,40),volume == 0 ? "靜音" : volume+"%",17,accent,true);
+        if (page == Page.Story && picture)
+        {
+            float k = 1 - Mathf.Pow(1 - Mathf.Clamp01(age / .45f), 3), zoom = Mathf.Lerp(1, .93f, Mathf.Clamp01(age / 9)); float side = beat % 2 == 0 ? 0 : 1;
+            picture.uvRect = new Rect((1 - zoom) * side, (1 - zoom) * .5f, zoom, zoom);
+            frame.anchoredPosition = new(Mathf.Lerp(150, 0, k), 34); frame.localRotation = Quaternion.Euler(0, 0, Mathf.Lerp(-5, beat % 2 == 0 ? -.6f : .6f, k));
+            caption.maxVisibleCharacters = Mathf.FloorToInt(Mathf.Max(0, age - .35f) * 26);
+        }
+        if (page == Page.Settings && fill)
+        {
+            fill.rectTransform.sizeDelta = new(Mathf.Max(16, 388 * volume / 100f), 16); knob.rectTransform.anchoredPosition = new(388 * volume / 100f, 0);
+            volumeText.text = volume == 0 ? "靜音" : volume + "%"; AudioListener.volume = volume / 100f;
+            screenText.text = $"目前 {Screen.width} × {Screen.height}";
+            foreach (var (w, dot, _) in modes) dot.color = w == selection ? MenuPaper.Rose : new Color(.36f, .26f, .50f, .22f);
+        }
     }
 
-    void Sheet(float x, float y)
+    void Typed(Keyboard k)
     {
-        if (title) Cover(x,y);
-        Fill(new Rect(0,0,x*2,y*2),Shade);
-        float h = settings ? 248 : Outdoors ? 205 : 156;
-        Fill(new Rect(x-263,y-h+7,540,h*2),Shade);
-        Fill(new Rect(x-270,y-h,540,h*2),Paper);
-        Fill(new Rect(x-261,y-h+9,522,h*2-18),Ink);
-        Fill(new Rect(x-226,y-h-5,40,66),Teal);
-        Text(new Rect(x-226,y-h+6,40,48),"◆",18,Gold);
-        Text(new Rect(x-180,y-h+18,360,26),"銘傳大學   /   桃園校區",14,Mint);
-        Text(new Rect(x-180,y-h+44,360,46),settings ? "遊戲設定" : "遊戲暫停",30,Paper,true);
-        if (!settings)
+        if (k.escapeKey.wasPressedThisFrame)
         {
-            if (Button(0,new Rect(x-158,y-30,316,52),"繼續遊戲    Esc")) Close();
-            else if (Button(1,new Rect(x-158,y+40,316,52),"遊戲設定    F10")) ToggleSettings();
-            else if (Outdoors && Button(2,new Rect(x-158,y+110,152,46),"儲存進度")) Browse(true);
-            else if (Outdoors && Button(3,new Rect(x+6,y+110,152,46),"讀取進度")) Browse(false);
+            switch (page)
+            {
+                case Page.Story: Begin(); return;
+                case Page.Pause: Sound(turn); Resume(); return;
+                case Page.Settings: LeaveSettings(); return;
+                case Page.Album: LeaveAlbum(); return;
+                default: return;
+            }
+        }
+        if (k.f10Key.wasPressedThisFrame && page is Page.Title or Page.Pause) { Sound(turn); OpenSettings(); return; }
+        if (page == Page.Settings && focus == 0)
+        {
+            if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) { volume = Mathf.Max(0, volume - 5); Sound(tick); return; }
+            if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) { volume = Mathf.Min(100, volume + 5); Sound(tick); return; }
+        }
+        int next = focus;
+        if (k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame) next = Step(Vector2.up);
+        else if (k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame) next = Step(Vector2.down);
+        else if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) next = Step(Vector2.left);
+        else if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) next = Step(Vector2.right);
+        if (next != focus) { focus = next; Sound(tick); Moved(); }
+        if (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame) Press();
+    }
+
+    /// 等這一格的 Esc 過去再交還操作，免得同一下又把選單叫出來。
+    void Resume() => StartCoroutine(Late());
+    IEnumerator Late() { busy = true; yield return null; Close(); }
+
+    void Press()
+    {
+        if (focus >= picks.Count) return;
+        Sound(press);
+        picks[focus].press?.Invoke();
+    }
+
+    void Moved()
+    {
+        if (page == Page.Album) confirm = -1;
+        if (askNew && page == Page.Title) ShowTitle(focus);
+        if (askTitle && page == Page.Pause) ShowPause(focus);
+    }
+
+    void Pointed()
+    {
+        var mouse = Mouse.current; if (mouse == null) return;
+        var at = mouse.position.ReadValue();
+        if (page == Page.Settings && bar)
+        {
+            if (!mouse.leftButton.isPressed) dragging = false;
+            RectTransformUtility.ScreenPointToLocalPointInRectangle(bar, at, null, out var local);
+            if (mouse.leftButton.wasPressedThisFrame && Mathf.Abs(local.y) < 28 && Mathf.Abs(local.x) < 215) { dragging = true; focus = 0; }
+            if (dragging) { volume = Mathf.RoundToInt(100 * Mathf.Clamp01(local.x / 388 + .5f)); return; }
+        }
+        bool click = mouse.leftButton.wasPressedThisFrame, moved = mouse.delta.ReadValue().sqrMagnitude > 0;
+        if (!click && !moved) return;
+        for (int i = 0; i < picks.Count; i++)
+        {
+            if (!RectTransformUtility.RectangleContainsScreenPoint(picks[i].area, at)) continue;
+            if (focus != i) { focus = i; Sound(tick); int before = picks.Count; Moved(); if (picks.Count != before) return; }
+            if (click && picks[i].press != null) Press();
             return;
         }
-        VolumeSlider(x,y-134);
-        Text(new Rect(x-220,y-106,440,30),$"目前   {Screen.width} × {Screen.height}",15,Gold);
-        if (Button(1,new Rect(x-224,y-70,448,40),"無邊框全螢幕",selection==0))
-        {
-            displayChanged = true;
-            selection = 0;
-        }
-        int count=Available;
-        for (int i=0;i<count;i++)
-        {
-            int w=Widths[i];
-            if (Button(i+2,new Rect(x-224+i%2*232,y-20+i/2*49,216,40),
-                $"視窗 {w} × {w*9/16}",selection==w))
-            {
-                displayChanged = true;
-                selection = w;
-            }
-        }
-        Fill(new Rect(x-224,y+136,448,1),Gold);
-        if (Button(count+2,new Rect(x-224,y+158,216,48),"返回   Esc")) ToggleSettings();
-        else if (Button(count+3,new Rect(x+8,y+158,216,48),"套用並儲存"))
-        {
-            if (displayChanged)
-            {
-                Apply(selection);
-                PlayerPrefs.SetInt(Preference,selection);
-            }
-            AudioListener.volume = volume / 100f;
-            PlayerPrefs.SetFloat(VolumeKey, AudioListener.volume);
-            PlayerPrefs.Save();
-            ToggleSettings();
-        }
     }
 
-    void OnGUI()
-    {
-        if (Event.current.type != EventType.Repaint || Screen.width < 1 || Screen.height < 1) return;
-        if (!open && (PlayerContext.PanelOpen || DebugWeatherToggle.Visible || PurificationDirector.Playing)) return;
-        if (label == null)
-        {
-            font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC" }, 32);
-            label = new GUIStyle(GUIStyle.none) { font = font, alignment = TextAnchor.MiddleCenter };
-        }
-        float scale = Mathf.Min(Screen.width / 960f, Screen.height / 540f);
-        float x = Screen.width / scale / 2, y = Screen.height / scale / 2;
-        var matrix = GUI.matrix;
-        var color = GUI.color;
-        int depth = GUI.depth;
-        GUI.depth = -100;
-        GUI.matrix = Matrix4x4.Scale(new Vector3(scale, scale, 1));
-        if (!open)
-        {
-            var hint = new Rect(x*2-132,18,114,34);
-            Fill(hint,Shade);
-            Fill(new Rect(hint.x,18,3,34),Gold);
-            Text(hint,"Esc   暫停",16,Paper);
-        }
-        else if (browsing) Album(x,y);
-        else if (title && !settings) Introduction(x,y);
-        else Sheet(x,y);
-        activate = false;
-        GUI.depth = depth;
-        GUI.matrix = matrix;
-        GUI.color = color;
-    }
+    /// 測試用：目前頁面有沒有字超出框。
+    internal List<string> Faults() => paper == null ? new List<string> { "menu not built" } : paper.Faults();
+    internal string State => page + (busy ? " busy" : "") + " focus " + focus + "/" + picks.Count;
 }

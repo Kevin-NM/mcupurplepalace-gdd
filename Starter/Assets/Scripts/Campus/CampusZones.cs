@@ -68,6 +68,19 @@ namespace MingChuan.CampusCore
             foreach(var z in r.zones) fronts[(int)z.id-1].open=z.state!=ZoneState.Locked;
         }
 
+        /// 只換外觀、不碰進度：封面照存檔的紀錄佈置校園。
+        internal void Preview(int mask)
+        {
+            int n=0; for(int i=1;i<=17;i++) if((mask&(1<<i))!=0) n++;
+            foreach(var f in fronts) { bool clean=(mask&(1<<(int)f.id))!=0; Apply(f.id,clean,true); f.open=f.id!=ZoneId.Gate || clean || !registry || n>=registry.requiredPurifiedForBoss; }
+        }
+        /// 外觀回到目前的遊戲進度。
+        internal void Sync()
+        {
+            if(!registry) return;
+            foreach(var z in registry.zones) { Apply(z.id,z.state==ZoneState.Purified,true); fronts[(int)z.id-1].open=z.state!=ZoneState.Locked; }
+        }
+
         void OnDestroy() { if(registry) registry.OnZoneStateChanged-=Changed; if(chime) Destroy(chime); }
 
         void Changed(ZoneRuntimeData z)

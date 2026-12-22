@@ -66,12 +66,13 @@ namespace MingChuan.CampusCore
         {
             var (mesh,mats,turn)=molds[part]; var pivot=new GameObject(part).transform; pivot.SetParent(parent,false);
             var g=new GameObject("Paper",typeof(MeshFilter),typeof(MeshRenderer)).transform; g.SetParent(pivot,false); g.localRotation=turn;
+            if(!part.Contains('_')) g.localPosition=V.up*Mathf.Max(0,-mesh.bounds.min.y);        // 02 的狐狸原點在身體中央，墊到腳踩地
             g.GetComponent<MeshFilter>().sharedMesh=mesh; var r=g.GetComponent<MeshRenderer>(); r.sharedMaterials=mats; r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.TwoSided;
             return pivot;
         }
 
         static float Hop(float k) => Mathf.Floor(k)+Mathf.SmoothStep(0,1,Mathf.Clamp01((k-Mathf.Floor(k))*2.2f));
-        static bool Flat(Act a) => a is Act.Roll or Act.Stamp or Act.Judge or Act.Lecture or Act.Haunt or Act.Direct;
+        internal static bool Flat(Act a) => a is Act.Roll or Act.Stamp or Act.Judge or Act.Lecture or Act.Haunt or Act.Direct;
         internal void Cheer(ZoneId id) { foreach(var f in friends) if(f.role.id==id) f.cheer=3.4f; }
         internal bool Greet(Transform who,float up,string line) { if(talk.Busy) return false; talk.Say(who,up,line); return true; }
 

@@ -34,6 +34,9 @@ public sealed class PurificationDirector : MonoBehaviour
     /// 立刻結束演出，畫面直接到淨化後的樣子。
     internal static void Skip() { if(active) active.Release(); }
 
+    /// 整段作廢，不補上結果：讀檔、回封面前用，外觀由之後的進度決定。
+    internal static void Cancel() { if(!active) return; active.StopAllCoroutines(); active.Release(); }
+
     IEnumerator Sequence(ZoneId id,CampusStage stage)
     {
         running=true; Zone=id; Age=0;
