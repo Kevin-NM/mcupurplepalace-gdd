@@ -17,6 +17,13 @@ public sealed class PalaceMusic : MonoBehaviour
         [ZoneId.Tourism] = "CustomsDesk", [ZoneId.Technology] = "MagnetLab", [ZoneId.Network] = "FiberRush", [ZoneId.Teaching] = "ExamLoop", [ZoneId.Dorm] = "DormNight",
         [ZoneId.Housing] = "MovingDay", [ZoneId.Garden] = "SeasonGarden", [ZoneId.Side] = "FoldStreet", [ZoneId.Gate] = "FinalExam",
     };
+    /// 隨遊戲附的每一首，全部自製。建置時會核對 StreamingAssets/Music，多出來的檔案不准打包，免得混進有版權的歌。
+    public static readonly string[] Shipped =
+    {
+        Cover, Campus, "Rewrite", "Roll", "Slide", "SlideRush", "SoccerCup", "GymRelay", "LibraryNight", "CustomsDesk", "MagnetLab", "FiberRush",
+        "CourtTrial", "CourtTestimony", "CourtCross", "CourtChase", "CourtTruth", "CourtVictory", "CourtRecess",
+        "ExamLoop", "DormNight", "MovingDay", "SeasonGarden", "Stop", "FoldStreet", "FinalExam", "FinalExam2", "FinalExam3",
+    };
     static bool SelfScored(ZoneId? zone) => zone is ZoneId.Society or ZoneId.Stop;
     /// 檔案都做到 -18 LUFS，乘上這裡之後約 -29 到 -31，讓音效在前面。
     static float TrackGain(string track) => track switch { Cover => .28f, Campus => .23f, "LibraryNight" => .21f, _ => .25f };
