@@ -73,6 +73,7 @@ static class Proof
             }
             Console.WriteLine($"  {l.id}{(l.hidden?"（追問才有）":"")} {CourtScript.Plain(l.text)}"); if(good.Count>0) Console.WriteLine($"      破綻 ← {string.Join("、",good)}"); if(near.Count>0) Console.WriteLine($"      沾得上邊、不扣分 ← {string.Join("、",near)}");
         }
+        foreach(var y in c.replies) if(!c.lines.Any(l=>f.items.Any(i=>run.Best(l.id,i)==y || c.replies.Count(z=>z.lines.SequenceEqual(y.lines)&&z.items.SequenceEqual(y.items))>1))) Bad($"{c.id} 第 {y.row} 行的反應永遠不會出現");
         if(ok==0 && !c.aim) Bad($"{c.id} 沒有解"); if(c.aim) { if(c.looks.All(k=>k.target!="wall")) Bad(c.id+" 缺少指到牆的反應"); Console.WriteLine("  指出位置 ← 正中那盞吊燈"); }
         // 迴圈橋段：走十二輪，相鄰兩輪不能一樣，前三輪都不同
         foreach(var set in c.laps.Select(k=>k.after).Distinct())

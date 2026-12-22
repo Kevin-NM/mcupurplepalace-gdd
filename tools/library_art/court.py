@@ -179,7 +179,7 @@ def room():
                 y = yc + q * (WW + .95 - w * (1 - s)); x = -9.88 + .06 * math.sin(s * 8 * PI) * w / .9
                 return Vector((x, y, z))
             if yc == WIN[2] and q == 1:  # origin on the far edge: scaling it along the wall draws it open
-                dr = Mesh('Drape', (-9.88, 6.30, 0)); dr.grid((0, 0, 0), (1, 0, 0), (0, 1, 0), 18, 12, 'Cloth', GREEN, (1.5, 4), fn=lambda p, s, t: Vector((-9.12 + .07 * math.sin(s * 10 * PI) - .5 * t ** 6, 4.95 + 1.35 * s, .06 + t * (TOP - .16)))); dr.build(False); continue
+                dr = Mesh('Drape', (-9.88, 6.30, 0)); dr.grid((0, 0, 0), (1, 0, 0), (0, 1, 0), 18, 12, 'Cloth', GREEN, (1.5, 4), fn=lambda p, s, t: Vector((-9.86 + .78 * math.sin(PI * min(1, .04 + s * 1.6) / 2) ** .8 * (1 - .6 * t ** 6) + .05 * math.sin(s * 12 * PI), 4.72 + 1.58 * s, .06 + t * (TOP - .16)))); dr.build(False); continue
             o.grid((0, 0, 0), (1, 0, 0), (0, 1, 0), 18, 12, 'Cloth', GREEN, (1.5, 4), fn=drape)
             o.tube([(-9.84, yc + q * (WW + .55), 3.0), (-9.80, yc + q * (WW + .98), 3.05)], .04, 'Brass', GILT, 8)
     o.box((0, FRONT + .08, 1.9), (2.8, .16, 3.8), 'Wood', DOAK, .03)

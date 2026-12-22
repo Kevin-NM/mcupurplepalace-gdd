@@ -54,7 +54,7 @@ public sealed partial class PaperCourtGame
             int v=visits[spot.id]; var lines=spot.visits[Mathf.Min(v,spot.visits.Count-1)]; visits[spot.id]=v+1;
             mode=Mode.Busy; ShotFor(spot.id); yield return Play(lines); hud.ShowBox(false); hud.GiftOff(); held=0; locked=null; Follow(true);
         }
-        hud.Markers(null,null,null,-1); hud.Tip(""); hud.Title(""); Cut(C.Ali); walking=false; Seat();
+        hud.Markers(null,null,null,-1); hud.Tip(""); hud.Title(""); Cut(C.Ali); walking=false; bear.gameObject.SetActive(true); Seat();
         yield return Play(s.done); hud.ShowBox(false);
         goose.Place(C.GooseSeat); if(s.Find("fox")!=null) Of(Who.Fox).Place(C.FoxSeat);
     }
@@ -102,6 +102,7 @@ public sealed partial class PaperCourtGame
 
     void Follow(bool cut)
     {
+        bear.gameObject.SetActive(true);
         var p=bear.transform.localPosition; var e=p+new V(-p.x*.10f,3.35f,-4.9f); e.x=Mathf.Clamp(e.x,-8.6f,8.6f);
         var s=new Shot(e,p+new V(0,1.25f,1.6f),46); if(cut) { locked=null; Cut(s); } else { target=s; ease=7; }
     }

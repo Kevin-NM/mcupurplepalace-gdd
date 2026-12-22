@@ -25,9 +25,9 @@ internal sealed class CourtStage : PaintedStage
         Push=new(new(-3.45f,1.6f,-.55f),new(-6.1f,1.3f,.85f),33), Gallery=new(new(0,2.5f,.6f),new(0,1.25f,-7),46),
         Climax=new(new(0,2.3f,-1.6f),new(0,4.9f,6),50), Niche=new(new(0,5.2f,5.4f),new(0,4.75f,11),38),
         JudgeNear=new(new(.12f,3.05f,5.55f),new(0,3.12f,7.6f),30), WitnessNear=new(new(.42f,1.95f,.35f),new(0,1.78f,2.5f),34), EagleNear=new(new(4.35f,1.75f,-.05f),new(6.1f,1.72f,.8f),34),
-        Ali=new(new(-4.45f,1.45f,.35f),new(-6.15f,1.12f,1.75f),36), AliNear=new(new(-4.95f,1.35f,1.2f),new(-6.2f,1.15f,1.9f),34), Think=new(new(-4.05f,1.55f,-.75f),new(-6.0f,1.38f,.45f),32),
+        Ali=new(new(-4.45f,1.45f,.35f),new(-6.15f,1.12f,1.75f),36), AliNear=new(new(-4.95f,1.35f,1.2f),new(-6.2f,1.15f,1.9f),34), Think=new(new(-3.75f,1.6f,-.95f),new(-6.0f,1.30f,.62f),36),
         First=new(new(2.3f,5.0f,.4f),new(0,6.9f,6),44), Lamp=new(new(1.3f,5.0f,2.6f),new(0,6.45f,6),40), LampNear=new(new(.75f,5.9f,3.7f),new(0,6.35f,6),40), Winch=new(new(-8.1f,1.85f,4.15f),new(-9.72f,1.5f,5.62f),40),
-        ThinkNear=new(new(-4.4f,1.52f,-.45f),new(-6.0f,1.36f,.62f),32), WitnessLeft=new(new(-1.5f,2.0f,-.75f),new(0,1.6f,2.5f),30), WitnessRight=new(new(1.45f,2.45f,-.7f),new(0,1.55f,2.5f),30), WitnessWide=new(new(0,2.9f,-3.2f),new(0,1.6f,2.5f),36), CrowdNear=new(new(-2.6f,1.6f,-2.4f),new(-2.9f,1.15f,-5.3f),40),
+        ThinkNear=new(new(-4.0f,1.56f,-.75f),new(-6.0f,1.32f,.72f),36), WitnessLeft=new(new(-1.5f,2.0f,-.75f),new(0,1.6f,2.5f),30), WitnessRight=new(new(1.45f,2.45f,-.7f),new(0,1.55f,2.5f),30), WitnessWide=new(new(0,2.9f,-3.2f),new(0,1.6f,2.5f),36), CrowdNear=new(new(-2.6f,1.6f,-2.4f),new(-2.9f,1.15f,-5.3f),40),
         Front=new(new(0,3.1f,-1.9f),new(0,2.5f,6),46), Seats=new(new(1.35f,1.85f,-1.0f),new(2.05f,1.2f,-4.42f),40);
     internal Camera view;
     internal ParticleSystem smoke, stars, confetti, shards, sparkle, ring, gold, glitter, feathers;

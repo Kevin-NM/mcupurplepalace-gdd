@@ -41,7 +41,7 @@ public sealed partial class PaperCourtGame
     IEnumerator Swap()
     {
         mode=Mode.Busy; hud.ShowBox(false); Cut(C.Wide); var a=Of(Who.Eagle); a.Face(0);
-        sound.Play("steps"); a.Place(new V(3.8f,0,-1.6f)); a.Walk(C.WitnessAt); for(float t=0;t<2 && !a.Arrived;t+=Time.deltaTime) { if(t>.25f && Advance()) a.Place(C.WitnessAt); yield return null; }
+        sound.Play("steps"); a.Place(new V(3.8f,0,-1.6f)); a.Walk(EagleStand); for(float t=0;t<2 && !a.Arrived;t+=Time.deltaTime) { if(t>.25f && Advance()) a.Place(EagleStand); yield return null; }
         Cut(C.WitnessNear); sound.Play("flap",.7f); a.wings=true; yield return Wait(.7f); a.wings=false; yield return Wait(.25f);
     }
 

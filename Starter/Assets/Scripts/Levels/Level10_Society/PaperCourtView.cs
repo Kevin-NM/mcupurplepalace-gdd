@@ -24,7 +24,8 @@ public sealed partial class PaperCourtGame
         Who.Fox=>new Color(1,.62f,.36f), Who.Bear=>new Color(.50f,.86f,1), Who.Fog=>new Color(.78f,.50f,1), Who.Crowd=>new Color(.74f,.80f,.86f), _=>Color.white };
 
     // ---------------------------------------------------------------- 鏡頭
-    void Cut(Shot s) { target=s; eye=s.eye; look=s.look; fov=s.fov; ease=99; shotAge=0; }
+    /// 直接換鏡頭。協程比 Update 晚跑，所以這裡就把鏡頭擺好，不然會慢一格。
+    void Cut(Shot s) { target=s; eye=s.eye; look=s.look; fov=s.fov; ease=99; shotAge=0; Aim(0); }
     void Ease(Shot s,float rate) { target=s; ease=rate; shotAge=0; }
 
     /// 誰在說話就拍誰。人站在哪裡就從那裡找鏡頭，所以同一個角色坐旁聽席、站證人台都拍得到。
@@ -38,13 +39,19 @@ public sealed partial class PaperCourtGame
             case Who.Fog: return C.LampNear;
             case Who.Bear:
                 if(!walking) return thought?C.Think:near?C.Push:C.Defense;
-                { var p=bear.transform.localPosition; var f=bear.transform.localRotation*V.forward; var side=V.Cross(V.up,f); var e=p+f*2.1f+side*.75f+V.up*1.55f; e.x=Mathf.Clamp(e.x,-9.2f,9.2f); e.z=Mathf.Clamp(e.z,-3.2f,5.9f); return new Shot(e,p+V.up*1.12f,36); }
+                { var p=bear.transform.localPosition; foreach(float turn in new[]{20f,-20,55,-55,90,-90,130,-130,180}) { var e=p+Quaternion.Euler(0,bearYaw+turn,0)*V.forward*2.35f+V.up*1.6f; var o=new Vector2(e.x,e.z-2.2f); if(Mathf.Abs(e.x)>9 || e.z>5.7f || e.z<-3.2f || o.magnitude<1.3f || Crowded(e,p)) continue; return new Shot(e,p+V.up*1.14f,36); } return new Shot(p+new V(1.2f,1.7f,-2),p+V.up*1.14f,36); }
         }
         var a=Of(w); if(!a || !a.gameObject.activeSelf) return target; var at=a.Spot;
         if((at-C.WitnessAt).sqrMagnitude<.2f) return near?C.WitnessNear:C.Witness;
         if((at-C.EagleAt).sqrMagnitude<.2f) return near?C.EagleNear:C.Prosecution;
         if(at.z<-4) return new Shot(new(at.x*.72f,1.85f,-1.9f),at+V.up*1.32f,36);
         return new Shot(at+new V(-.5f,1.75f,-3.1f),at+V.up*1.38f,34);
+    }
+    /// 鏡頭到小熊之間有沒有別人擋著。
+    bool Crowded(V e,V p)
+    {
+        foreach(var a in cast.Values) { if(!a.gameObject.activeSelf || a.who==Who.Judge) continue; var s=a.Spot-e; s.y=0; var d=p-e; d.y=0; float t=Mathf.Clamp01(V.Dot(s,d)/d.sqrMagnitude); if((s-d*t).magnitude<.75f && t<.9f) return true; }
+        return false;
     }
     void Frame(Who w,bool near,bool thought)
     {
@@ -116,6 +123,9 @@ public sealed partial class PaperCourtGame
         mode=Mode.Talk; var a=Of(n.who); bool near=Array.IndexOf(n.acts,"近")>=0; int face=CourtScript.Face(n.who,n.face); bool dark=n.who==Who.Eagle && n.face=="黑";
         if(a) { a.Face(face); if(n.who==Who.Eagle) a.haunted=dark?1:chapter==3 && settled==false && a.haunted>0?.4f:0; a.tremble=0; a.wings=false; }
         if(n.who!=Who.Bear) { pointPose=0; }
+        // 走動調查時小熊常站在鏡頭和說話的人中間，沒輪到他說話就先藏起來
+        if(walking) bear.gameObject.SetActive(n.who==Who.Bear && locked==null);
+        if(noteTime<=0) hud.Tip("");
         Frame(n.who,near,n.thought); held=0;
         foreach(var act in n.acts) Act(n.who,act);
         hud.ShowBox(true); hud.Speaker(CourtScript.NameOf(n.who),ColorOf(n.who));
@@ -307,7 +317,7 @@ public sealed partial class PaperCourtGame
         // 每個鏡頭都慢慢往前推一點，畫面才不會死板。
         var drift=mode is Mode.Walk or Mode.Aim?V.zero:(look-eye).normalized*Mathf.Min(shotAge,8)*.025f;
         var j=real>0?new V(Mathf.Sin(Time.time*71),Mathf.Sin(Time.time*83),0)*shake*.09f:V.zero;
-        view.transform.localPosition=eye+drift+j;
+        if(!view) return; view.transform.localPosition=eye+drift+j;
         view.transform.localRotation=Quaternion.LookRotation(look-eye)*Quaternion.Euler(0,0,shake*2*Mathf.Sin(Time.time*60));
         view.fieldOfView=fov;
     }

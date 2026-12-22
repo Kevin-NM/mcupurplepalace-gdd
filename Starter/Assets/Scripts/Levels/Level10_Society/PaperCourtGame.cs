@@ -23,6 +23,8 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
     bool ended, settled, broke;     // settled：最後一槌敲下去了，之後都是演出。broke：信賴度剛用完
     Transform bearHome;
 
+    /// 鷹川比較矮，站上證人台要墊高一點，頭才不會被欄杆擋住。
+    static readonly V EagleStand=C.WitnessAt+V.up*.24f;
     static readonly string[] ChapterNo={"","第一章","第二章","第三章"};
 
     public void Begin(Action<bool> finish)
@@ -92,12 +94,13 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
         }
         Restart(start,"");
     }
+    bool straight;
     string TitleOf(int c) { foreach(var n in script.scenes[CourtScript.Chapters[c-1]]) if(n.cmd=="chapter") return n.args[1]; return ""; }
 
     void Reset()
     {
         StopAllCoroutines(); overlay=Overlay.None; hud.Record(null,false,false,null,0,false); hud.Log(null,0); hud.Choice(null,null);
-        trust=5; wrongs=0; broke=settled=false; freeze=0; run=null; locked=null; walking=false;
+        trust=5; wrongs=0; broke=settled=false; freeze=0; run=null; locked=null; walking=false; bear.gameObject.SetActive(true);
         file=new CourtFile(script); viewer.Close(); viewer.blend=0; viewer.done=file.turned.Contains;
         foreach(var a in cast.Values) a.Calm();
         Of(Who.Judge).Place(C.JudgeAt); Of(Who.Eagle).Place(C.EagleAt); Of(Who.Ali).Place(C.AliAt);
@@ -114,9 +117,9 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
     void ShowItems() { foreach(var (id,t) in stage.items) t.gameObject.SetActive(file.items.Contains(id) && !(id=="Corner" && stage.drawn<.5f && chapter<3)); }
 
     /// 從某一章的某個接續點開始。前面的劇情不演，只把證物、人物與站位帶過來。
-    void Restart(int from,string label)
+    void Restart(int from,string label,bool retry=false)
     {
-        Reset(); chapter=from; point=label;
+        Reset(); chapter=from; point=label; straight=retry && script.crosses.ContainsKey(label);
         for(int i=1;i<from;i++) foreach(var n in script.scenes[CourtScript.Chapters[i-1]]) file.Absorb(n);
         var nodes=script.scenes[CourtScript.Chapters[from-1]]; int at=0; string tune="trial";
         if(from>=2) { Of(Who.Goose).gameObject.SetActive(true); Of(Who.Goose).Place(C.GooseSeat); }
@@ -129,7 +132,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
             if(n.cmd=="music") tune=n.args[0];
             if(n.cmd=="in") { var a=Of(CourtScript.Key(n.args[0])); a.gameObject.SetActive(true); a.Place(C.WitnessAt); }
             if(n.cmd=="out") { var w=CourtScript.Key(n.args[0]); Of(w).Place(w==Who.Goose?C.GooseSeat:C.FoxSeat); }
-            if(n.cmd=="do" && n.args[0]=="swap") Of(Who.Eagle).Place(C.WitnessAt);
+            if(n.cmd=="do" && n.args[0]=="swap") Of(Who.Eagle).Place(EagleStand);
         }
         stage.CleanCard(from==3 && label=="e3"); if(from==3 && label=="e3") Of(Who.Eagle).haunted=.35f;
         FogFor(from); ShowItems(); Cut(C.Wide);
@@ -266,12 +269,15 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
     {
         var who=Of(c.witness); run=new CrossRun(c); wrongs=0;
         mode=Mode.Busy; hud.ShowBox(false); hud.Cross(false);
-        // 先完整聽一次證詞
+        // 先完整聽一次證詞。信賴度用完重來的時候已經聽過了，直接開始詰問
+        bool again=straight; straight=false; if(!again)
+        {
         music.Play(c.music!=""?c.music:"witness"); Cut(C.Witness); who.Face(0);
         hud.Title("～ 證詞　"+c.title+" ～"); sound.Play("testimony"); hud.hud.Shout("證　詞",CourtHud.Mint,1.2f); yield return Wait(1.0f);
         for(int i=0;i<run.seen.Count;i++) { Cut(WitnessShot(i)); locked=target; yield return Line(new Node{who=c.witness,face=FaceFor(c,i),text=run.seen[i].text},true,true); }
         locked=null;
         yield return Play(c.before);
+        }
         // 開始詰問
         mode=Mode.Busy; hud.ShowBox(false); music.Play(c.music!=""?c.music:"cross"); Cut(C.Witness); hud.hud.Shout("詰　問",CourtHud.Gold,1.1f); sound.Play("slam"); shake=.3f; yield return Wait(.85f);
         hud.Title("～ 詰問　"+c.title+" ～"); hud.Trust(true); typed=0; string shown=null;
@@ -293,7 +299,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
                 who.talking=false; yield return AimAt(c); if(broke) break; shown=null; if(!found) continue;
                 yield return Solve(c,null); break;
             }
-            if(item==null) { pending=null; OpenRecord("哪一件證物，和這句話有矛盾？",true); while(overlay!=Overlay.None) yield return null; item=pending; pending=null; if(item==null) continue; }
+            if(item==null) { pending=null; OpenRecord("哪一件證物，和這句話有矛盾？",true); while(overlay!=Overlay.None) yield return null; item=pending; pending=offered=null; if(item==null) continue; }
             who.talking=false; shown=null; objections++; var reply=run.Present(item);
             yield return Objection();
             if(reply.verdict==Verdict.Ok) { yield return Solve(c,reply); break; }
@@ -429,12 +435,12 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
         hud.ShowBox(false); Cut(C.Wide); StartCoroutine(Bang(1)); yield return Wait(.25f);
         hud.Stamp("LibGuilty"); shake=.8f; sound.Play("stamp"); sound.Play("lose"); bear.Hurt(); yield return Wait(1.7f);
         yield return Line(new Node{who=Who.Ali,face="哭",text="嗚嗚……律師，我們可以再講一次嗎？這次我會更認真聽。"},true);
-        hud.ShowBox(false); mode=Mode.Lost; Hint("信賴度用完了。按空白鍵，從這段證詞重來");
+        hud.ShowBox(false); mode=Mode.Lost; yield return Wait(.6f); Hint("信賴度用完了。按空白鍵，從這段證詞重來");
         while(!input.go && !input.r) yield return null;
-        Restart(chapter,point);
+        Restart(chapter,point,true);
     }
 
-    public void RetryLevel() { if(mode==Mode.Lost) Restart(chapter,point); }
+    public void RetryLevel() { if(mode==Mode.Lost) Restart(chapter,point,true); }
     public void ExitLevel() => Finish(settled);
 
     void Finish(bool won)
