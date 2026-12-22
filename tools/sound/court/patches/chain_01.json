@@ -1,0 +1,609 @@
+{
+ "name": "chain_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -3,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.66,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    0.0
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_000.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.04
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -4,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.68,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    0.145
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_001.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.185
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -5,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.7000000000000001,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    0.29
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_002.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.32999999999999996
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -3,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.72,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    0.43499999999999994
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_003.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.4749999999999999
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -4,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.74,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    0.58
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_004.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.62
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -5,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.66,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    0.725
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_000.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.765
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -3,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.68,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    0.8699999999999999
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_001.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.9099999999999999
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -4,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.7000000000000001,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    1.015
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_002.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    1.055
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -5,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.72,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    1.16
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_003.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    1.2
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -3,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.74,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    1.305
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_004.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    1.345
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -4,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.66,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    1.45
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_000.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    1.49
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -5,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.68,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    1.595
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_001.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    1.635
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -3,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.7000000000000001,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    1.7399999999999998
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_002.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    1.7799999999999998
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -4,
+   "start": 0.084,
+   "length": 0.08,
+   "freq": 0.72,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    1.8849999999999998
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_003.ogg",
+   "gain_db": -13,
+   "length": 0.12,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    1.9249999999999998
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak3.ogg",
+   "gain_db": -8,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 100
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -24,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.16,
+   "decay": 0.8
+  }
+ },
+ "description": "\u540a\u71c8\u964d\u4e0b\u4f86"
+}

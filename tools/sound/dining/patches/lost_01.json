@@ -1,0 +1,105 @@
+{
+ "name": "lost_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shove-2.ogg",
+   "gain_db": -6,
+   "start": 0.2062,
+   "length": 0.34,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 150
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.07,
+    "release": 0.24000000000000002,
+    "curve": 1.6
+   },
+   "at": [
+    0
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalPot1.ogg",
+   "gain_db": 0,
+   "start": 0.0873,
+   "length": 0.4,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2300
+    }
+   ],
+   "at": [
+    0.3
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_heavy_001.ogg",
+   "gain_db": -2,
+   "length": 0.32,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ],
+   "at": [
+    0.33
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/doorClose_1.ogg",
+   "gain_db": -8,
+   "start": 0.0073,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ],
+   "at": [
+    0.36
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_001.ogg",
+   "gain_db": -12,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.62
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.34,
+   "decay": 1.0
+  }
+ },
+ "description": "\u6c92\u4eba\u63a5\uff0c\u6ed1\u51fa\u9580\u5916"
+}

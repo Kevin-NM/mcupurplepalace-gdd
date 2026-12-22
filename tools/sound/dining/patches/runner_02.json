@@ -1,0 +1,150 @@
+{
+ "name": "runner_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_002.ogg",
+   "gain_db": 0.0,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 140
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.07,
+    "curve": 1.8
+   },
+   "at": [
+    0.0
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_003.ogg",
+   "gain_db": -0.6,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 140
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.07,
+    "curve": 1.8
+   },
+   "at": [
+    0.095
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_004.ogg",
+   "gain_db": -1.2,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 140
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.07,
+    "curve": 1.8
+   },
+   "at": [
+    0.19
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_000.ogg",
+   "gain_db": -1.7999999999999998,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 140
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.07,
+    "curve": 1.8
+   },
+   "at": [
+    0.28500000000000003
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_001.ogg",
+   "gain_db": -2.4,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 140
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.07,
+    "curve": 1.8
+   },
+   "at": [
+    0.38
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": -6,
+   "start": 0.0747,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6
+ },
+ "description": "\u8d95\u8ab2\u7684\u540c\u5b78\u8dd1\u9032\u4f86"
+}

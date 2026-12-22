@@ -1,6 +1,6 @@
 # 音效風格
 
-2026-12-22 起的共用做法，已用在 01《語法改寫室》、02《靈感滾雪球》、06《靜音金燈》、07《紙雕海關》、08《電磁拔河》、13《爆倉大搬家》、14《明園》、16《紙片摺疊》、17《期中期末巨獸》、校園與手帳選單。之後各關換音效時照這份做。其餘各關還是舊音效，換一關、改一關。
+2026-12-22 起的共用做法，已用在 01《語法改寫室》、02《靈感滾雪球》、03《滑盤特快車》、06《靜音金燈》、07《紙雕海關》、08《電磁拔河》、10《紙片大法庭》、13《爆倉大搬家》、14《明園》、16《紙片摺疊》、17《期中期末巨獸》、校園與手帳選單。之後各關換音效時照這份做。其餘各關還是舊音效，換一關、改一關。
 
 ## 三條原則
 
@@ -14,9 +14,11 @@
 |---|---|---|
 | 01 語法改寫室 | 木製鉛字塊、稿紙、紙箱、橡皮大印章、舊電腦開關 | card-shove／card-slide（摩擦）、impactWood_light／medium（木頭）、bookFlip／bookPlace（紙）、cloth（霧） |
 | 02 靈感滾雪球 | 一顆什麼都黏的球。黏上的聲音分八種：紙、木、金屬、布、塑膠、玻璃陶石膏、橡膠、植物，底下共用一層很輕的「貼上去」 | card-place（紙）、impactPlank／chop（木）、metalPot／metalClick（金屬）、cloth（布）、chip-lay／die-throw（塑膠）、impactGlass_light（玻璃）、impactPunch（橡膠）、footstep_grass（植物）、footstep_concrete／carpet（滾動） |
+| 03 滑盤特快車 | 學校餐廳：瓷盤、麵碗、塑膠杯在上蠟的木吧台上滑，布門簾、鍋子、叫人的桌鈴 | card-slide／card-shove（滑行摩擦）、impactPlate_light／medium（瓷盤與碗）、chip-lay／impactGeneric_light（塑膠杯）、impactWood_light（木檯面）、impactPlate_heavy／impactGlass_heavy（摔破）、footstep_snow（咬飯）、cloth（門簾、接住）、impactBell_heavy（桌鈴） |
 | 06 靜音金燈 | 夜裡的書庫：木地板、地毯、舊書、銅提燈。小聲和太大聲是兩種材質，不是同一個檔案調音量：踮腳是布鞋碰地毯，走路是鞋底踩木地板 | footstep_carpet＋cloth（踮腳）、footstep0x＋impactWood_medium（走路）、cards-pack-open（踩紙團）、bookFlip／bookPlace／card-slide（書）、metalLatch（燈）、creak＋doorOpen（畫像） |
 | 07 紙雕海關 | 紙和木頭做的櫃檯、木柄橡皮章、銅軸地球儀、老映像管 X 光機 | impactWood_heavy＋impactPlank＋bookPlace＋chop 對齊在同一瞬間（啪）、bookFlip／card-slide／card-place（證件）、chip-lay／die-throw（地球儀格子）、dice-shake 放慢（輸送帶）、switch（繼電器） |
 | 08 電磁拔河 | 鐵皮發條玩具、鋼地板、一條磁束。磁束是一口不停的鋼鐘，張力高時加上繩索吱嘎與接點劈啪 | impactBell_heavy_002（磁束）、creak（繩索）、metalClick／switch（接點、發條）、impactMetal／impactPlate／metalPot（機器人與撞擊）、footstep_concrete（走路） |
+| 10 紙片大法庭 | 木造法庭、紙片角色、鐵絞盤。角色不用人聲，各用一種東西說話：審判長是老木頭、鷹川是按筆、鵝學長是木門吱嘎、狐小紅是玻璃、阿里是布、小熊是軟槌 | impactWood_heavy／impactPlank（法槌、拍桌）、card-fan／bookFlip（紙片動作）、metalClick／creak（絞盤與吊燈）、footstep_carpet／cloth（旁聽席騷動） |
 | 13 爆倉大搬家 | 家當落進瓦楞紙箱：每次落箱都是「東西本身」加「底下的空紙箱」。膠帶、標籤、封箱章是獎勵 | cloth／metalPot／impactPlate_light／impactWood（家當）、bookPlace＋impactSoft（紙箱）、cards-pack-open 密集連撕（膠帶） |
 | 14 明園 | 很安靜的庭園，八種地面、四季各一條幾乎聽不到的空氣聲。素材沒有水，水泡用真實氣泡那種短促上滑的音，底下墊布與雪 | footstep_grass／snow（草、落葉、雪）、impactGlass_light（結冰）、impactMining（石磨） |
 | 16 紙片摺疊 | 整條紙街往下收，0.34 秒時啪一聲闔上；撐開是一張張紙往上彈 | card-shove／slide（往下收）、bookPlace＋impactPlank（闔上）、card-place（彈起） |
@@ -44,9 +46,11 @@
 |---|---|---|
 | 01 | G 大調，84 拍 | G A B D E（G 大調五聲） |
 | 02 | F 大調，112 拍 | F G A C D（F 大調五聲） |
+| 03 | C 大調，126 拍，尖峰時加一層 | C D E G A（C 大調五聲） |
 | 06 | C 大調／A 小調 | A C D E G（A 小調五聲） |
 | 07 | D 大調，129 拍 | D E F♯ A B（D 大調五聲） |
 | 08 | C 大調，129 拍 | C D E G A（C 大調五聲） |
+| 10 | D 小調為主，真相與勝訴轉 D 大調 | D F A 為主，大調時用 D A B |
 | 13 | G 大調，和 G 小調很接近 | G A C D E（兩邊都不衝突的五聲） |
 | 14 | G 小調 | G B♭ C D F（G 小調五聲） |
 | 16 | G 大調 | G A B D E（G 大調五聲） |
@@ -73,6 +77,17 @@
 - 連到第 4 件起，每隔一件加一個 −31 LUFS 的五聲音階音往上爬，停下 0.9 秒就歸零。
 - 音高跟著球的大小變低，從 4 公分到 4 公尺大約低一個八度。
 - 滾動聲用 `Bed(名稱, 強度, 音高)`，每格跟著速度與大小改，停下來就沒有聲音。循環檔由幾百小段真實摩擦與腳步疊成，不用雜訊。
+
+## 好幾條線同時在響
+
+03 四條吧台一起滑盤子、接碗的做法。
+
+- 三種餐具用三種材質，閉著眼也分得出送出去的是哪一種；同一種至少 5 個不同的真實敲擊。
+- 滑出去的聲音 0.35 秒內結束，頭 0.05 秒是盤子離手的一聲，後面是摩擦尾巴。盤子在路上不另外放循環聲，四條同時滑才不會糊成一片。
+- 左右位置照吧台上的距離擺：廚師在右，門口在左。
+- 每種失誤一個輪廓：咬人是撲上來加脆的一口，摔碗是最亮的碎裂，送錯是往下兩個音加一聲悶的，沒人接是遠遠一聲加回音。
+- 快掉下去的碗用越來越密的碰撞提醒，不用警報聲。
+- 尖峰時的忙碌感放在配樂的第二層，音效不加大。
 
 ## 會一直響著、又要傳達狀態的聲音
 
@@ -131,7 +146,7 @@ sound.Bed("roll_small", level, pitch);            // 每格更新音高，例如
 ```
 
 - 設定頁的主音量是 `AudioListener.volume`，在混音器之後，對所有軌都有效。
-- 混音器目前有 01、02、06、07、08、13、14、16、17、校園、選單的音效，以及這些地方的配樂走。
+- 混音器目前有 01、02、03（尖峰的 `SlideRush.ogg` 也是）、06、07、08、13、14、16、17、校園、選單的音效，以及這些地方的配樂走。10 的音效走混音器，配樂由關卡自己播。
 - 選單用 `SoundBoard.Open(transform,"Menu",true)`，關卡暫停時照樣出聲；其他手帳畫面用 `DisplaySettingsMenu.Cue(名稱)`。其他關換音效時，配樂也一起接到 Music 軌（`PalaceMusic.SwitchTrack` 那一行加曲名）。
 - 資料夾不能叫 `Library`，`.gitignore` 會整個略過，06 用 `LibraryHall`。
 

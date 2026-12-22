@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using MingChuan.Level01_Info;
 using MingChuan.Level02_Design;
+using MingChuan.Level03_Dining;
 using MingChuan.Level04_Soccer;
 using MingChuan.Level05_Gym;
 using MingChuan.Level07_Language;
@@ -94,7 +95,6 @@ namespace MingChuan.CampusCore
             Instance=this;
             view=GetComponent<Camera>();
             gameObject.AddComponent<PurificationDirector>();
-            GameEvents.PalacePurified+=Collect;
         }
 
         IEnumerator Start()
@@ -107,8 +107,7 @@ namespace MingChuan.CampusCore
                 var door=plan.At(z.id);
                 z.spawn=new(door.sx,plan.Height(door.sx,door.sz)+.06f,door.sz);
                 z.yaw=Mathf.Repeat(door.face+180,360);
-                // 03 還走舊的傳送門，其餘都從門口直接進關
-                if (z.id is not ZoneId.Dining) new GameObject(z.name).AddComponent<CampusZoneEntrance>().Bind(this,z);
+                new GameObject(z.name).AddComponent<CampusZoneEntrance>().Bind(this,z);
             }
             Unlock();
             var campus=CampusStage.Instance;
@@ -118,14 +117,8 @@ namespace MingChuan.CampusCore
 
         void OnDestroy()
         {
-            GameEvents.PalacePurified-=Collect;
             if (Instance==this) Instance=null;
             if (session) Destroy(session);
-        }
-
-        void Collect(PalaceId id)
-        {
-            if (id!=PalaceId.None) MarkPurified((ZoneId)id);
         }
 
         bool Unlock()
@@ -160,6 +153,7 @@ namespace MingChuan.CampusCore
         public void Restore(SaveData data)
         {
             Restoring=true;
+            MingChuan.Level10_Society.CourtProgress.Done=Mathf.Clamp(data.court,0,3);
             foreach(var z in zones)
             {
                 z.state=z.construction || z.id==ZoneId.Gate ? ZoneState.Locked : ZoneState.Infected;
@@ -167,14 +161,7 @@ namespace MingChuan.CampusCore
                 OnZoneStateChanged?.Invoke(z);
             }
             Unlock();
-            foreach(var b in FindObjectsByType<BuildingInfection>(FindObjectsSortMode.None))
-            {
-                if (b.palace==PalaceId.None) continue;
-                b.SetInfected();
-                if (Get((ZoneId)b.palace).state==ZoneState.Purified) b.Purify(true);
-            }
             Restoring=false;
-            FindFirstObjectByType<CafeteriaCounterController>()?.Replay();
             GetComponent<CampusPassport>().ResetNotices();
             var (stand,turn)=Landing(data);
             PlayerContext.Teleport(stand,turn);
@@ -200,7 +187,7 @@ namespace MingChuan.CampusCore
         public void Enter(ZoneRuntimeData z)
         {
             PurificationDirector.Skip();
-            if (!map || PlayerContext.PanelOpen || PlayerContext.Zone!=PalaceId.None || session) return;
+            if (!map || PlayerContext.PanelOpen || session) return;
             if (z.state==ZoneState.Locked) { map.Notify(Reason(z)); return; }
             PlayerContext.PanelOpen=true;
             var sight=GetComponent<ClickSelector>().crosshair;
@@ -232,6 +219,7 @@ namespace MingChuan.CampusCore
             {
                 case ZoneId.Info: session.AddComponent<GrammarGame>().Begin(Finish); break;
                 case ZoneId.Design: session.AddComponent<RollGame>().Begin(Finish); break;
+                case ZoneId.Dining: session.AddComponent<DineGame>().Begin(Finish); break;
                 case ZoneId.Soccer: session.AddComponent<CurveBallGame>().Begin(Finish); break;
                 case ZoneId.Library: session.AddComponent<SilentLibrary>().Begin(Finish); break;
                 case ZoneId.Gym: session.AddComponent<GymPalaceManager>().Begin(Finish); break;

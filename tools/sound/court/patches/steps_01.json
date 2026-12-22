@@ -1,0 +1,220 @@
+{
+ "name": "steps_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_wood_000.ogg",
+   "gain_db": 0.0,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.0
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-1.ogg",
+   "gain_db": -11.0,
+   "start": 0.12,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_wood_001.ogg",
+   "gain_db": -0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.17
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-2.ogg",
+   "gain_db": -11.8,
+   "start": 0.19,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.22000000000000003
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_wood_002.ogg",
+   "gain_db": -1.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.34
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-3.ogg",
+   "gain_db": -12.6,
+   "start": 0.1,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.39
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_wood_003.ogg",
+   "gain_db": -2.4000000000000004,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.51
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-4.ogg",
+   "gain_db": -13.4,
+   "start": 0.325,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.56
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_wood_004.ogg",
+   "gain_db": -3.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.68
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-1.ogg",
+   "gain_db": -14.2,
+   "start": 0.12,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.7300000000000001
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_wood_000.ogg",
+   "gain_db": -4.0,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.8500000000000001
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-2.ogg",
+   "gain_db": -15.0,
+   "start": 0.19,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.9000000000000001
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u8b49\u4eba\u8d70\u4e0a\u53f0"
+}

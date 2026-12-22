@@ -1,0 +1,73 @@
+{
+ "name": "slide_plate_05",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_004.ogg",
+   "gain_db": 0,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.03,
+    "release": 0.09,
+    "curve": 1.9
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-slide-3.ogg",
+   "gain_db": -3,
+   "start": 0.0719,
+   "length": 0.28,
+   "freq": 1.0699999999999998,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 260
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.07,
+    "release": 0.18000000000000002,
+    "curve": 1.6
+   },
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_004.ogg",
+   "gain_db": -9,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -1.5,
+  "highpass": 160,
+  "limit_db": 6
+ },
+ "description": "\u6ed1\u51fa\u98ef\u7cf0\uff08\u74f7\u76e4\uff09"
+}

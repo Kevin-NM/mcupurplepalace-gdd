@@ -4,7 +4,7 @@ using UnityEngine.Rendering.Universal;
 
 namespace MingChuan.CampusCore
 {
-    /// 校園的天光。隨天氣與淨化數改變，進關卡或宮殿時把鏡頭、天空、環境色與陰影距離交還。
+    /// 校園的天光。隨天氣與淨化數改變，進關卡時把鏡頭、天空、環境色與陰影距離交還。
     /// 太陽角度不能動，04–17 關的朝向都照它算。
     internal sealed class CampusDaylight : MonoBehaviour
     {
@@ -62,7 +62,7 @@ namespace MingChuan.CampusCore
         void LateUpdate()
         {
             if(!ready) return;
-            if(!stage.Awake_) { if(on) { if(PlayerContext.Zone==PalaceId.None) Lend(); else Restore(); } return; }
+            if(!stage.Awake_) { if(on) Lend(); return; }
             if(!on) Shine();
             var rules=WeatherRules.Current;
             float wet=rules.rain?1:rules.fog?.75f:0,life=Mathf.SmoothStep(0,1,stage.fog.Life),party=stage.fog.party;

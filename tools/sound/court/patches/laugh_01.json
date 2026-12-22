@@ -1,0 +1,340 @@
+{
+ "name": "laugh_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak1.ogg",
+   "gain_db": 0.0,
+   "start": 0.08,
+   "length": 0.12,
+   "freq": 1.05,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.05,
+    "release": 0.055,
+    "curve": 1.4
+   },
+   "at": [
+    0.0
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -6.0,
+   "start": 0.03,
+   "length": 0.12,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 90
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.04,
+    "release": 0.05,
+    "curve": 1.4
+   },
+   "at": [
+    0.0
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak3.ogg",
+   "gain_db": -0.7,
+   "start": 0.08,
+   "length": 0.12,
+   "freq": 0.99,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.05,
+    "release": 0.055,
+    "curve": 1.4
+   },
+   "at": [
+    0.15
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -6.7,
+   "start": 0.03,
+   "length": 0.12,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 90
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.04,
+    "release": 0.05,
+    "curve": 1.4
+   },
+   "at": [
+    0.15
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak1.ogg",
+   "gain_db": -1.4,
+   "start": 0.08,
+   "length": 0.12,
+   "freq": 0.93,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.05,
+    "release": 0.055,
+    "curve": 1.4
+   },
+   "at": [
+    0.3
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -7.4,
+   "start": 0.03,
+   "length": 0.12,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 90
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.04,
+    "release": 0.05,
+    "curve": 1.4
+   },
+   "at": [
+    0.3
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak3.ogg",
+   "gain_db": -2.0999999999999996,
+   "start": 0.08,
+   "length": 0.12,
+   "freq": 0.8700000000000001,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.05,
+    "release": 0.055,
+    "curve": 1.4
+   },
+   "at": [
+    0.44999999999999996
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -8.1,
+   "start": 0.03,
+   "length": 0.12,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 90
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.04,
+    "release": 0.05,
+    "curve": 1.4
+   },
+   "at": [
+    0.44999999999999996
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak1.ogg",
+   "gain_db": -2.8,
+   "start": 0.08,
+   "length": 0.12,
+   "freq": 0.81,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.05,
+    "release": 0.055,
+    "curve": 1.4
+   },
+   "at": [
+    0.6
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -8.8,
+   "start": 0.03,
+   "length": 0.12,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 90
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.04,
+    "release": 0.05,
+    "curve": 1.4
+   },
+   "at": [
+    0.6
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak3.ogg",
+   "gain_db": -3.5,
+   "start": 0.08,
+   "length": 0.12,
+   "freq": 0.75,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.05,
+    "release": 0.055,
+    "curve": 1.4
+   },
+   "at": [
+    0.75
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -9.5,
+   "start": 0.03,
+   "length": 0.12,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 90
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.04,
+    "release": 0.05,
+    "curve": 1.4
+   },
+   "at": [
+    0.75
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -24,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.3,
+   "decay": 1.4
+  }
+ },
+ "description": "\u7d2b\u9727\u7684\u7b11\u8072"
+}

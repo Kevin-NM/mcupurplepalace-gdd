@@ -20,9 +20,6 @@ public sealed class PurificationDirector : MonoBehaviour
     void OnDisable() { Release(); }
     void OnDestroy() { if(active==this) active=null; }
 
-    /// 03 由傳送門先開演，成績晚半秒才登記；其他關登記時開演。
-    public static bool Begin(PalaceId id) => Begin((ZoneId)id);
-
     internal static bool Begin(ZoneId id)
     {
         var stage=CampusStage.Instance;
@@ -47,7 +44,7 @@ public sealed class PurificationDirector : MonoBehaviour
         var (eye,look)=zones.Vantage(id);
         var from=view.position; var facing=view.rotation;
         var music=FindFirstObjectByType<PalaceMusic>();
-        bool burst=false;
+        bool burst=false; float shake=0;
         for(float t=0;t<Length && running;t+=Time.deltaTime)
         {
             Age=t;
@@ -59,8 +56,9 @@ public sealed class PurificationDirector : MonoBehaviour
             {
                 burst=true;
                 zones.Purify(id);
-                JuiceFeedbackHelper.MicroShake();
+                shake=.16f;
             }
+            if(shake>0) { shake=Mathf.Max(0,shake-Time.deltaTime); view.position+=view.rotation*new Vector3(Mathf.Sin(shake*153),Mathf.Sin(shake*97),0)*(.025f*shake/.16f); }
             if(music) music.OpenLobby((t-1)/2);
             yield return null;
         }

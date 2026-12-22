@@ -1,0 +1,40 @@
+{
+ "name": "rattle_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shuffle.ogg",
+   "gain_db": 0,
+   "start": 0.62,
+   "length": 0.42,
+   "freq": 1.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.22,
+    "release": 0.17,
+    "curve": 1.4
+   }
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -1.5,
+  "highpass": 160,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.3
+  }
+ },
+ "description": "\u7d19\u7247\u767c\u6296"
+}

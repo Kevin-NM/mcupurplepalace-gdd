@@ -27,7 +27,6 @@ namespace MingChuan.CampusCore
         CampusGadgets gadgets;
         CampusCast cast;
         ParticleSystem confetti,dust;
-        readonly HashSet<ZoneId> staged=new();
         Renderer film;
 
         internal void Begin(CampusStage owner)
@@ -84,17 +83,15 @@ namespace MingChuan.CampusCore
             var f=fronts[(int)z.id-1];
             f.open=z.state!=ZoneState.Locked;
             bool now=registry.Restoring;
-            if(z.state!=ZoneState.Purified) { staged.Remove(z.id); Apply(z.id,false,true); return; }
+            if(z.state!=ZoneState.Purified) { Apply(z.id,false,true); return; }
             if(now) { Apply(z.id,true,true); return; }
-            if(f.clean || staged.Contains(z.id)) return;               // 03 的演出已經從傳送門開始
-            staged.Add(z.id);
+            if(f.clean) return;
             if(!PurificationDirector.Begin(z.id)) Apply(z.id,true,false);
         }
 
         /// 演出走到爆開的那一刻。
         internal void Purify(ZoneId id)
         {
-            staged.Add(id);
             Apply(id,true,false);
             var f=fronts[(int)id-1];
             PaintedStage.Burst(dust,f.at+V.up*1.8f+f.outward*.6f,60);

@@ -1,0 +1,79 @@
+{
+ "name": "yum_bowl_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_heavy_002.ogg",
+   "gain_db": 0,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 110
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.05,
+    "release": 0.14,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_002.ogg",
+   "gain_db": -5,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 700
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.08,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -9,
+   "start": 0.0499,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.05,
+    "release": 0.1,
+    "curve": 1.6
+   }
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.25
+  }
+ },
+ "description": "\u5ba2\u4eba\u63a5\u5230\u6e6f\u9eb5"
+}

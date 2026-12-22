@@ -1,0 +1,52 @@
+{
+ "name": "step_05",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_wood_004.ogg",
+   "gain_db": 0,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 110
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.035,
+    "release": 0.06,
+    "curve": 1.9
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_004.ogg",
+   "gain_db": -5,
+   "length": 0.08,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 500
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.07,
+    "curve": 1.8
+   }
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6
+ },
+ "description": "\u63db\u5427\u53f0"
+}

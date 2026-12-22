@@ -11,7 +11,7 @@ def zone(i, key, name, title, x, z, w, d, face, door=0., step=.0, reach=8):
     Z[i] = dict(id=i, key=key, name=name, title=title, x=x, z=z, w=w, d=d, face=face, door=door, step=step, reach=reach)
 zone(1, 'Info', 'S 資訊大樓', '語法改寫室', 24.5, 81, 16, 11, 252, 0)
 zone(2, 'Design', 'M 設計大樓', '靈感滾雪球', -48.5, 99, 17, 10, 90, 0)
-zone(3, 'Dining', 'U 第二餐廳', '餐飲宮殿', 21.5, 105, 16, 11, 270, 0)
+zone(3, 'Dining', 'U 第二餐廳', '滑盤特快車', 21.5, 105, 16, 11, 270, 0)
 zone(4, 'Soccer', '中央足球場', '曲球破防', -21, 30, 34, 18, 90, -6, 0, 5)
 zone(5, 'Gym', 'R 體育館', '地板是紫霧', -16, 68, 24, 13, 180, 0)
 zone(6, 'Library', 'Q 應兆紀念圖書館', '靜音金燈・無聲尋書', -15, 108.5, 20, 9, 180, 0)

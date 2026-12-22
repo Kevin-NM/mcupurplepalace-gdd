@@ -222,10 +222,10 @@ namespace MingChuan.CampusCore
 
         void Update()
         {
-            toast.gameObject.SetActive(Time.unscaledTime<until && !PlayerContext.PanelOpen && PlayerContext.Zone==PalaceId.None && !PurificationDirector.Playing);
+            toast.gameObject.SetActive(Time.unscaledTime<until && !PlayerContext.PanelOpen && !PurificationDirector.Playing);
             if(slip && toast.gameObject.activeSelf) { slip=false; DisplaySettingsMenu.Cue("note"); }
             if(PurificationDirector.Playing && loud) until=Mathf.Max(until,Time.unscaledTime+4.5f);       // 演出蓋住的重要消息，演完再出現
-            if (travel || !PlayerContext.Root || PlayerContext.Zone!=PalaceId.None || PurificationDirector.Playing ||
+            if (travel || !PlayerContext.Root || PurificationDirector.Playing ||
                 DebugWeatherToggle.Visible || (!open && PlayerContext.PanelOpen)) return;
             var k=Keyboard.current;
             if (k!=null && (k.mKey.wasPressedThisFrame || open && k.escapeKey.wasPressedThisFrame))

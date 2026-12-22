@@ -44,7 +44,6 @@ v2 以 §1、§3 和下列驗收順序為準。原有 Main、天氣、傳送、�
 | 解鎖游標 | Esc（再點左鍵重新鎖定） |
 | 重讀天氣 | F5 |
 | 天氣覆寫循環（無→晴→霧→雨→高溫） | F6 |
-| 【僅編輯器／Development Build】直接淨化下一棟 | F8 |
 
 ### 1.4 天氣 → 宮殿規則（WeatherRuleHub 唯一輸出）
 | 條件（可同時成立） | 判定 | 效果 |
@@ -79,18 +78,11 @@ Main
 ├─ Outdoor (Y=0)
 │   ├─ Gate_WeatherBoard       校門氣象總看板（World Canvas + TMP，接到 WeatherRuleHub.weatherDisplays）
 │   ├─ MCU Campus（CampusStage）  主校園，執行時由 CampusLayout.json 與 CampusZ01–17.fbx 建立
-│   ├─ BLD_Info     BuildingInfection + InfoTag      └─ Door_Info   DoorPortal(Entrance) + BoxCollider(isTrigger)
-│   │                                                └─ Return_Info（門外 3 m，Z 軸朝向大樓）
-│   ├─ BLD_Design   …同上
-│   └─ BLD_Dining   …同上
-├─ Palace_Info    (X=1000, Y=-50)   Spawn, Exit(DoorPortal Exit), Walls[Obstacle], Guards, Core(PalaceCore), RedLights
-├─ Palace_Design  (X=1100, Y=-50)
-└─ Palace_Dining  (X=1200, Y=-50)
+│   └─ （十七個門口由 CampusZoneRegistry 執行時建立，每關是另外建立的物件，不在場景裡）
 ```
 場景規則：
 - 掛腳本的物件用 **scale = 1 的空物件**當根，方塊放在子物件再縮放。
-- 宮殿放 X=1000 起：從宮殿往上看不到室外大樓；相機 Far 300 雙保險。宮殿加天花板方塊。
-- Spawn／Return 點離任何傳送門觸發框 ≥ 2 m（防止來回彈跳；腳本另有 0.75 秒冷卻）。
+- 每一關執行時建立在離校園一千單位以上的地方，各自帶鏡頭，離開時整個刪掉。
 - Layers：`Player`、`Obstacle`（宮殿牆＋掩體）。ClickSelector 的 hitMask 排除 Player。
 - Project Settings：Active Input Handling = **Input System Package (New)**；匯入 TMP Essentials；用 Noto Sans TC（Google Fonts，OFL 免費）建 **Dynamic** TMP 字型，設為預設字型。
 - 室外建築：Blender 產生的模型（`tools/library_art/campus_*.py`），碰撞由同一份配置輸出成方塊與高度網格，不用模型網格當碰撞。
@@ -115,45 +107,35 @@ Main
 
 ## 2. 腳本介面契約表（Interface Contract）
 
-> 以下為 v1 介面基線。v2 允許擴充面板輸入狀態。只剩餐飲由任務完成觸發 CoreDestroyed，資訊與設計已改走 `CampusZoneRegistry.Enter`。
+> 以下為 v1 介面基線。2026-12-23 起十七關都走 `CampusZoneRegistry.Enter`，`DoorPortal`、`PalaceCore`、`BuildingInfection`、`InfoTag`、`Billboard` 與 `PalaceId` 已移除，可從提交 `4eef79a` 查看。
 ### 2.1 檔案、掛載位置、依賴
 **每支腳本只依賴 `GameContracts.cs`**（＋Unity 內建：UI、TMPro、InputSystem、Networking），彼此零引用 → 任何一支可單獨寫、單獨替換。
 
 | # | 檔案（類別） | 掛在 | 實作介面 | 發出 | 訂閱 | 寫入 PlayerContext |
 |---|---|---|---|---|---|---|
 | 0 | GameContracts（已完成） | — | — | — | — | — |
-| 0 | Billboard（已完成） | 紙片 Sprite、World Canvas | — | — | — | — |
 | B1 | PlayerMotor | Rig_Desktop | IPlayerMotion | — | — | Root, Motion |
 | B2 | ClickSelector | Main Camera | — | 呼叫 `IClickable.OnClick` | — | — |
-| B3 | InfoTag | 任何要顯示資訊牌的物件 | IInfoDisplay | — | — | — |
-| 1 | WeatherRuleHub | _Systems | — | `WeatherRules.Publish` | `PlayerContext.ZoneChanged` | — |
-| 2 | BuildingInfection | BLD_* 根 | — | `RaiseAllPurified` | `PalacePurified`, `AllPurified` | — |
-| 3 | DoorPortal | Door_*（Entrance）、宮殿 Exit | IClickable | `RaisePalacePurified`、（F8）`RaiseCoreDestroyed` | `CoreDestroyed` | Zone（`SetZone`）、`Teleport` |
-| 6 | PalaceCore | 核心根（可為舊掃描物件） | IClickable | `RaiseCoreDestroyed` | — | — |
+| 1 | WeatherRuleHub | _Systems | — | `WeatherRules.Publish` | — | — |
 
 ### 2.2 事件流程
 ```
 WeatherRuleHub ──Publish(PalaceRules)──► WeatherRules.Current ◄──讀── 校園天光與地面
-DoorPortal(Entrance) ──Teleport + SetZone(palace)──► PlayerContext.ZoneChanged ──► WeatherRuleHub（切換室內外霧）
-
-
-ClickSelector ──OnClick──► PalaceCore ──(第3下) RaiseCoreDestroyed(id)──► DoorPortal(Entrance id)
-     等 returnDelay → Teleport(outdoorReturn) → SetZone(None) → 等 purifyDelay → RaisePalacePurified(id)
-                                                                      └► BuildingInfection(id).Purify()
-                                                                         └(最後一棟) RaiseAllPurified ──► 有設 winBanner 的 BuildingInfection 顯示橫幅
+ClickSelector ──OnClick──► CampusZoneEntrance ──► CampusZoneRegistry.Enter(區) ──► 建立關卡（ILevel）＋共用暫停
+關卡 ──Finish(過關)──► MarkPurified(區) ──► OnZoneStateChanged ──► CampusZones ──► PurificationDirector.Begin(區)
+                                         ├► 自動存檔
+                                         └(打完正門或第 17 區) RaiseAllPurified ──► CampusPassport 顯示橫幅
 ```
 
 ### 2.3 共用契約摘要（全文見 `GameContracts.cs`）
 | 型別 | 成員 |
 |---|---|
-| `enum PalaceId` | `None, Info, Design, Dining` |
 | `interface IClickable` | `bool CanClick {get;}`　`void OnClick(Vector3 hitPoint)` |
-| `interface IInfoDisplay` | `void SetInfo(string title, string body, Color accent)` |
 | `interface IPlayerMotion` | `bool IsMoving {get;}`　`bool IsRunning {get;}` |
 | `struct PalaceRules` | `fog, rain, hot`　`summary`　`static Standard` |
 | `static WeatherRules` | `Current`　`event Changed`　`Publish(rules)` |
-| `static PlayerContext` | `Root, Motion`　`Zone`　`event ZoneChanged`　`IsRunning`　`HeadPosition`　`IsPlayer(Collider)`　`SetZone(id)`　`Teleport(Vector3, float yaw)`　`Teleport(Transform)` |
-| `static GameEvents` | `CoreDestroyed, PalacePurified`（`Action<PalaceId>`）　`AllPurified`（`Action`）　`RaiseXxx(...)` |
+| `static PlayerContext` | `Root, Motion`　`PanelOpen`　`IsRunning`　`HeadPosition`　`IsPlayer(Collider)`　`Teleport(Vector3, float yaw)` |
+| `static GameEvents` | `AllPurified`（`Action`）　`RaiseAllPurified()` |
 | `static GameLayers` | `Player = "Player"`, `Obstacle = "Obstacle"` |
 
 ### 2.4 各腳本公開成員（鎖死；可加 private，不可增減 public）
@@ -161,15 +143,10 @@ ClickSelector ──OnClick──► PalaceCore ──(第3下) RaiseCoreDestroy
 |---|---|---|
 | **PlayerMotor** `[RequireComponent(CharacterController)]` | `Transform cameraPivot`　`float walkSpeed=3`　`float runSpeed=5.5`　`float mouseSensitivity=0.1`　`float gravity=-20`　`float pitchLimit=80` | IPlayerMotion 4 成員（`AllowRun` 預設 true、`SpeedMultiplier` 預設 1） |
 | **ClickSelector** `[RequireComponent(Camera)]` | `float maxDistance=5`　`LayerMask hitMask=~0`　`Image crosshair`　`Color normalColor=white`　`Color hoverColor=(1,0.85,0.2)` | `IClickable Hovered {get;}` |
-| **InfoTag** | `string title`　`[TextArea] string body`　`Color accent=white`　`float heightOffset=2`　`float sizeMul=1`　`float showDistance=0`　`TMP_FontAsset font` | `const float CanvasScale=0.005f`　`SetInfo(...)`　`void SetVisible(bool)` |
 | **WeatherRuleHub** | 見 4.2-P1 骨架（資料來源 7、門檻倍率 5、表現 9） | `static Instance`　`WeatherSnapshot Latest`　`string SourceStatus`　`void ReloadNow()`　`void ApplySnapshot(WeatherSnapshot)`　`PalaceRules Evaluate(WeatherSnapshot)` |
 | **WeatherSnapshot**（同檔 class） | `string stationName, weather, obsTime`　`float temperature, humidity`（缺值 NaN）　`bool valid` | — |
-| **BuildingInfection** | `PalaceId palace`　`string displayName`　`Material infectedMaterial`　`Material cleanMaterial`　`Renderer[] targets`　`Light infectionLight`　`GameObject infectionFx`　`float purifyDuration=2`　`GameObject winBanner`　`Color infectedColor`　`Color cleanColor` | `bool IsPurified {get;}`　`void SetInfected()`　`void Purify(bool instant=false)`　`static int PurifiedCount`　`static int TotalCount` |
-| **DoorPortal**（同檔 `enum PortalMode {Entrance, Exit}`） | `PalaceId palace`　`PortalMode mode=Entrance`　`Transform palaceSpawn`　`Transform outdoorReturn`　`float returnDelay=1`　`float purifyDelay=0.6`　`GameObject caughtFlash` | `bool IsCompleted {get;}`　IClickable　`void Use()`　`void EnterPalace()`　`void ExitToOutdoor()`　`static DoorPortal GetEntrance(PalaceId)` |
-| **PalaceCore** | `PalaceId palace`　`int hitsToDestroy=3`　`Light coreLight`　`GameObject breakFx`　`bool bob=true`　`float bobHeight=0.15`　`float spinSpeed=30`　`bool fitBoxCollider=true` | `bool IsDestroyed {get;}`　`int HitsLeft {get;}`　IClickable |
 
 ### 2.5 課程保底相容
-- **舊掃描物件當核心**：拖進 `Palace_Design/Core` → 加 `PalaceCore`（palace = Design）。PalaceCore 會停用其 MeshCollider、依 Renderer 範圍自動加 BoxCollider、不改它的材質 → 任何模型都能直接當核心。
 - **Rig_Desktop／Rig_VR**：兩者都 Tag `Player`、根上都有 CharacterController；同時只啟用一個。所有遊戲腳本只透過 `PlayerContext`（Root／Motion）與 `IClickable` 取得玩家，不認得具體 Rig。日後 VR 只需補 2 支 Adapter：`VrMotionAdapter : IPlayerMotion`（OnEnable 寫入 PlayerContext）、`VrClickAdapter`（XR Select 時呼叫 `IClickable.OnClick`）。
 
 ---
@@ -211,23 +188,31 @@ ClickSelector ──OnClick──► PalaceCore ──(第3下) RaiseCoreDestroy
 
 **通關**：雕塑被拔起來插在球上，紫霧轉成洋紅散開，淨化返校。
 
-### 餐飲宮殿「三秒快廚」
+### 餐飲：滑盤特快車（暖橘）
 
-美術採用原創紙雕學餐。四位學生與教授共用料理圖示辨識訂單，雙單保留兩行文字。三色托盤搭配編號與菜名，失誤時換成破損料理並顯示原因。蛋黃主廚在下方帶領教學，通關時撒出彩紙。窗景、餐具架及角色圖集置於 Starter/Assets/Dining/Resources。背景曲《午餐鐘》和選台、成功、失誤、勝敗短音由 DiningMusic 分軌合成，離開櫃檯時暫停。
+> 2026-12-23 起取代三秒快廚，已實作。舊版規格見[計畫書](docs/餐飲宮殿_瓦利歐三秒快廚.md)，程式可從提交 `4eef79a` 取回。
 
-靠近櫃檯按 E，或用準星瞄準檯面按左鍵。點料理台或按 1、2、3 選台，放開左鍵後再開始。按 Esc 暫停並取消手上的料理，重新進入可接續訂單。
+**玩法**：在長吧台一端把餐滑給走過來的學生，再接住他滑回來的空碗。樂趣在同時顧好幾條吧台：預判、連續滑出、順路接碗。
 
-| 台位 | 標準操作 | 客製要求 |
-|---|---|---|
-| 1 飯糰 | 金環縮到白圈時點兩拍 | 巨無霸加快到三拍 |
-| 2 湯麵 | 按住左鍵，白線進金區放開 | 大火快煮提早放開 |
-| 3 珍奶 | 按住左鍵左右搖滿六下 | 微冰輕搖三到五下放開 |
+**操作**：W、S 或上下鍵換吧台，J、K、L 或 1、2、3 直接滑出飯糰、湯麵、珍奶，空白鍵搖上菜鈴，Esc 暫停。
 
-完成三道不限時教學，再於 105 秒內送出 12 份。先服務十份學生餐，最後教授的兩份共用 30 秒。氣走三人或逾時可重試正式段。通關三秒後自動返校，餐飲樓轉為暖橘色。
+**五個時段**
 
-每 5.5 秒補一位，最多四人。空隊 0.5 秒補客。前兩位耐心 28 秒，其餘 22 秒，後排照常扣。第 5 張起有 35% 機率客製。教授離開後一秒帶剩單返回。最後一單與時間到同幀時優先交付。
+| 段 | 吧台 | 餐 | 新東西 |
+|---|---|---|---|
+| 09:50 第一盤 | 1 | 飯糰 | 教滑出與接碗，不扣心 |
+| 10:10 下課十分鐘 | 2 | 加湯麵 | 換吧台 |
+| 11:20 排隊的人變多了 | 3 | 加珍奶 | 趕課的同學、上菜鈴 |
+| 11:50 餓鬼學長來了 | 4 | 三種 | 餓鬼學長要兩份，第一份只退一半 |
+| 12:10 中午尖峰 | 4 | 三種 | 最後每條吧台各一位餓鬼學長 |
 
-雨天或低於 22°C 時湯麵占 55%，其餘天氣達 26°C 時珍奶占 55%，兩項次要品項各占 22.5%。常溫、無效或缺溫資料均分。詳見[餐飲玩法與驗收表](docs/餐飲宮殿_瓦利歐三秒快廚.md)。
+**失誤**：走到底、碗掉地上、送錯、沒人接，各扣一顆心，共三顆。失誤時全場停一下把笑話演完，其他客人退一步，同一瞬間的多個失誤只扣一顆。用完只重來這一段，每次重來客人慢一點，鈴也是滿的。
+
+**同一瞬間的先後**：先算按鍵（換吧台在出餐之前），再算客人走、盤子接住、空碗接住，最後才判定走到底與掉落。剛好送到、剛好趕到都算玩家贏。盤子與空碗走不同滑道，不會互撞。
+
+**保證有解**：客人進門前，用同一套規則和一位反應普通的自動玩家從當下場面試演到清空，一次失誤都沒有才放人進來，否則晚一點再試。
+
+**通關**：四位餓鬼學長吃飽變回牛奶色，紫霧散成暖橘，大家圍著吧台跳舞，淨化返校。
 
 ## 4. 外包 AI 發包指令包
 
@@ -342,28 +327,8 @@ public class ClickSelector : MonoBehaviour
 ```
 
 #### B3｜InfoTag.cs（3D 資訊牌）
-```
-任務：寫 InfoTag.cs，掛在要顯示資訊牌的物件根上（大樓、核心、看板）。
-骨架：
-public class InfoTag : MonoBehaviour, IInfoDisplay
-{
-    public const float CanvasScale = 0.005f;
-    public string title;
-    [TextArea] public string body;
-    public Color accent = Color.white;
-    public float heightOffset = 2f;
-    public float sizeMul = 1f;
-    public float showDistance = 0f;        // 0 = 永遠顯示
-    public TMPro.TMP_FontAsset font;       // null 則用 TMP 預設字型
-    public void SetInfo(string title, string body, Color accent);
-    public void SetVisible(bool visible);
-}
-行為：
-- Awake 用程式建立子物件 "InfoTag_Canvas"：Canvas(RenderMode.WorldSpace)，世界縮放必須等於 CanvasScale（以父物件 lossyScale 逐軸反算 localScale）；RectTransform 400×140 再乘 sizeMul；半透明黑底 Image(0,0,0,0.6)；上方 title（TMP，48×sizeMul，accent 色，粗體）、下方 body（TMP，36×sizeMul，白色），置中對齊；加上 Billboard 元件（lockY = false）。不加 GraphicRaycaster。
-- LateUpdate：Canvas 世界座標 = transform.position + Vector3.up * heightOffset；showDistance > 0 且與 PlayerContext.HeadPosition 距離超過時隱藏（SetVisible 手動隱藏優先）。
-- SetInfo 會同步更新欄位與畫面；Awake 時用 Inspector 的 title/body/accent 初始化。
-驗收：掛在 scale=(20,30,20) 的方塊上，字仍是正常大小；繞著走字永遠正面朝鏡頭。
-```
+
+> 2026-12-23 移除。建築資訊牌隨舊宮殿一起拿掉。原規格可從提交 `4eef79a` 查看。
 
 #### P1｜WeatherRuleHub.cs（天氣 → 規則）
 ```
@@ -429,76 +394,12 @@ public class WeatherRuleHub : MonoBehaviour
 ```
 
 #### P2｜BuildingInfection.cs（室外大樓感染／淨化）
-```
-任務：寫 BuildingInfection.cs，掛在室外每棟大樓的根物件（scale = 1）。用「材質切換」表現感染與淨化，禁止 Shader。
-骨架：
-public class BuildingInfection : MonoBehaviour
-{
-    public PalaceId palace;
-    public string displayName = "資訊大樓";
-    public Material infectedMaterial;
-    public Material cleanMaterial;            // null = 還原各 Renderer 原本的材質
-    public Renderer[] targets;                // 空 = 自動抓子物件所有 MeshRenderer
-    public Light infectionLight;              // 紫色點光源，可空
-    public GameObject infectionFx;            // 紫霧粒子，可空
-    public float purifyDuration = 2f;
-    public GameObject winBanner;              // 只在其中一棟設定
-    public Color infectedColor = new Color(0.75f, 0.35f, 1f);
-    public Color cleanColor = new Color(0.3f, 1f, 0.45f);
-    public bool IsPurified { get; }
-    public void SetInfected();
-    public void Purify(bool instant = false);
-    public static int PurifiedCount { get; }
-    public static int TotalCount { get; }
-}
-行為：
-- Awake：記下每個 target 的原始 sharedMaterials（陣列複製）。用 static List 登記所有實例（OnEnable 加入、OnDisable 移除），TotalCount = 清單數量；用 [RuntimeInitializeOnLoadMethod(SubsystemRegistration)] 清空 static。
-- Start：SetInfected()。
-- SetInfected：每個 target 的所有材質槽設成 infectedMaterial（用 sharedMaterials，不產生材質實例）；light、fx 開啟；IsPurified = false；資訊牌 = GetComponentInChildren<IInfoDisplay>()?.SetInfo(displayName, "感染中", infectedColor)。
-- 感染中 infectionLight.intensity 以 Mathf.PingPong 緩慢呼吸閃爍。
-- Purify（Coroutine）：targets 依 bounds.min.y 由低到高排序，在 purifyDuration 內逐一換成 cleanMaterial（或原始材質）→ 呈現由下往上褪紫；完成後 light、fx 關閉，資訊牌 SetInfo(displayName, "已淨化", cleanColor)，IsPurified = true。instant = true 時一次換完。已淨化則忽略。
-- 訂閱 GameEvents.PalacePurified：id == palace 時 Purify()。淨化完成後若 PurifiedCount == TotalCount → GameEvents.RaiseAllPurified()（只發一次）。
-- 訂閱 GameEvents.AllPurified：winBanner 不為空則 SetActive(true)。
-- [ContextMenu("Test Purify")] 呼叫 Purify()。
-驗收：右鍵元件 Test Purify，整棟由下往上變回原色，頭頂字轉綠「已淨化」。
-```
+
+> 2026-12-23 移除。外觀改由 `CampusZones` 與 `CampusFog` 處理。原規格可從提交 `4eef79a` 查看。
 
 #### P3｜DoorPortal.cs（進出宮殿＋流程中樞）
-```
-任務：寫 DoorPortal.cs。Entrance 模式放在室外大樓門口（BoxCollider isTrigger），Exit 模式放在宮殿起點旁。只用座標瞬移，禁止 LoadScene。
-骨架：
-public enum PortalMode { Entrance, Exit }
-[RequireComponent(typeof(Collider))]
-public class DoorPortal : MonoBehaviour, IClickable
-{
-    public PalaceId palace;
-    public PortalMode mode = PortalMode.Entrance;
-    public Transform palaceSpawn;      // Entrance 用：宮殿起點
-    public Transform outdoorReturn;    // Entrance 用：門外站位（Z 軸朝向大樓）
-    public float returnDelay = 1f;
-    public float purifyDelay = 0.6f;
-    public GameObject caughtFlash;     // 被抓時閃 0.3 秒的 UI，可空
-    public bool IsCompleted { get; }
-    public bool CanClick { get; }
-    public void OnClick(Vector3 hitPoint);   // = Use()
-    public void Use();
-    public void EnterPalace();
-    public void ExitToOutdoor();
-    public static DoorPortal GetEntrance(PalaceId id);
-}
-行為：
-- static Dictionary<PalaceId, DoorPortal> 只登記 Entrance（OnEnable 加、OnDisable 移除；SubsystemRegistration 清空）。
-- 傳送冷卻：static 全域 0.75 秒內不重複傳送。
-- OnTriggerEnter(Collider other)：PlayerContext.IsPlayer(other) → Use()。
-- Use：Entrance → EnterPalace()；Exit → ExitToOutdoor()。CanClick：Entrance = !IsCompleted；Exit = true。
-- EnterPalace：IsCompleted 則不動作；PlayerContext.Teleport(palaceSpawn); PlayerContext.SetZone(palace)。
-- ExitToOutdoor：Exit 模式透過 GetEntrance(palace) 找到對應入口，Teleport(入口.outdoorReturn); SetZone(None)。
-- 只有 Entrance 訂閱事件：
-  · GameEvents.CoreDestroyed（id == palace 且未完成）→ Coroutine：等 returnDelay → Teleport(outdoorReturn) → SetZone(None) → IsCompleted = true → 等 purifyDelay → GameEvents.RaisePalacePurified(palace)。
-- 除錯（只在 #if UNITY_EDITOR || DEVELOPMENT_BUILD）：按 F8 → 在所有未完成的 Entrance 中，PalaceId 最小的那個呼叫 GameEvents.RaiseCoreDestroyed(自己的 palace)；用 static frame 記錄確保同一幀只觸發一次。
-- OnDrawGizmos：Entrance 畫線連到 palaceSpawn 與 outdoorReturn。
-驗收：走進門 → 出現在宮殿起點且不會彈回；F8 → 傳回門口後 0.6 秒大樓開始變色；完成的門再走進去無反應。
-```
+
+> 2026-12-23 移除。進關改走 `CampusZoneRegistry.Enter`。原規格可從提交 `4eef79a` 查看。
 
 #### P4｜BoxDisguise.cs（紙箱偽裝）
 
@@ -509,34 +410,8 @@ public class DoorPortal : MonoBehaviour, IClickable
 > 2026-12-22 移除。最後一個守衛在餐飲宮殿，早已停用。原規格可從提交 `016cdfe` 查看。
 
 #### P6｜PalaceCore.cs（感染核心，可用舊掃描物件）
-```
-任務：寫 PalaceCore.cs，掛在宮殿深處的核心根物件。該物件可能是任何模型（含高面數掃描物件），不得假設其 Mesh、材質或 Collider。
-骨架：
-public class PalaceCore : MonoBehaviour, IClickable
-{
-    public PalaceId palace;
-    public int hitsToDestroy = 3;
-    public Light coreLight;              // 空 = 自動建立紫色點光源（color (0.7,0.3,1)、range 6、intensity 3）
-    public GameObject breakFx;           // 破壞時 Instantiate 的粒子 prefab，可空
-    public bool bob = true;
-    public float bobHeight = 0.15f;
-    public float spinSpeed = 30f;        // 度／秒，0 = 不轉
-    public bool fitBoxCollider = true;
-    public bool IsDestroyed { get; }
-    public int HitsLeft { get; }
-    public bool CanClick { get; }        // = !IsDestroyed && PlayerContext.Zone == palace
-    public void OnClick(Vector3 hitPoint);
-}
-行為：
-- Awake（fitBoxCollider = true）：停用子物件中所有 MeshCollider；若根物件沒有啟用的 Collider，依所有子 Renderer 的合併 bounds 換算成本地座標（除以 lossyScale），在根上 AddComponent<BoxCollider>() 設定 center/size。絕對不新增 MeshCollider，不修改任何材質。
-- 待機：以初始 localPosition 為基準上下浮動（Mathf.Sin，bobHeight），並繞 Y 軸 spinSpeed 旋轉；coreLight 強度緩慢呼吸。
-- OnClick：HitsLeft--；回饋 = coreLight 強度 ×3 閃 0.15 秒 + 縮放 1.15 倍彈回（0.2 秒）。
-  HitsLeft == 0 → IsDestroyed = true；breakFx 在 bounds 中心生成；0.5 秒內縮到 0 後隱藏所有 Renderer 與 Collider；GameEvents.RaiseCoreDestroyed(palace)。
-- 若子物件有 IInfoDisplay：SetInfo("感染核心", $"點擊破壞 {HitsLeft}/{hitsToDestroy}", 紫色)，每次點擊更新。
-驗收：拖一個舊掃描模型（無 Collider）進場掛上本腳本，可被準星指到並點 3 下破壞；原模型材質不變。
-```
 
----
+> 2026-12-23 移除。各關自己回報過關。原規格可從提交 `4eef79a` 查看。
 
 ### 附：整合驗收清單（全部到位後）
 1. Play → 校門看板顯示天氣（本機檔）→ 3 棟紫樓頭頂「感染中」。

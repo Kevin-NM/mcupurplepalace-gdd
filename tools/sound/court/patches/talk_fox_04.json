@@ -1,0 +1,35 @@
+{
+ "name": "talk_fox_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_003.ogg",
+   "gain_db": 0,
+   "length": 0.075,
+   "freq": 0.86,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.02,
+    "release": 0.05,
+    "curve": 1.8
+   }
+  }
+ ],
+ "master": {
+  "lufs": -33,
+  "peak_db": -1.5,
+  "highpass": 300,
+  "limit_db": 6
+ },
+ "description": "\u89d2\u8272\u8aaa\u8a71\u8072"
+}

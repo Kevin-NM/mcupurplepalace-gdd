@@ -12,7 +12,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
     public float pitchLimit = 80f;
     public bool IsMoving { get; private set; }
     public bool IsRunning { get; private set; }
-    // 新校園的距離約為舊版兩倍，室外走快一點；三座舊宮殿維持原本速度。
+    // 新校園的距離約為舊版兩倍，走快一點。
     private const float outdoorPace = 1.45f;
 
     private CharacterController controller;
@@ -41,8 +41,6 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
         typed = '\0';
         tapRemaining = 0f;
     }
-
-    private void OnZoneChanged(PalaceId _) => ClearTap();
 
     private void ApplyTextTap(Keyboard keyboard, ref Vector3 input)
     {
@@ -96,15 +94,11 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
         controller = GetComponent<CharacterController>();
         PlayerContext.Root = transform;
         PlayerContext.Motion = this;
-#if UNITY_EDITOR || UNITY_STANDALONE_WIN
-        PlayerContext.ZoneChanged += OnZoneChanged;
-#endif
     }
 
     private void OnDisable()
     {
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
-        PlayerContext.ZoneChanged -= OnZoneChanged;
         if (textKeyboard != null) textKeyboard.onTextInput -= OnText;
         textKeyboard = null;
         ClearTap();
@@ -198,7 +192,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
 #endif
         // Immediate walking and braking, with a short blend when Shift changes.
         stride = IsMoving ? Mathf.MoveTowards(stride, IsRunning ? 1f : 0f, Time.deltaTime / .12f) : 0f;
-        float speed = Mathf.Lerp(walkSpeed, runSpeed, stride) * (PlayerContext.Zone == PalaceId.None ? outdoorPace : 1f);
+        float speed = Mathf.Lerp(walkSpeed, runSpeed, stride) * outdoorPace;
         Vector3 velocity = transform.TransformDirection(Vector3.ClampMagnitude(input, 1f)) * speed;
         if (controller.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
         verticalSpeed += gravity * Time.deltaTime;

@@ -1,0 +1,85 @@
+{
+ "name": "collapse_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_heavy_002.ogg",
+   "gain_db": 0,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1800
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shuffle.ogg",
+   "gain_db": -3,
+   "start": 0.14,
+   "length": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.4,
+    "release": 0.38,
+    "curve": 1.5
+   },
+   "at": [
+    0.04
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": -4,
+   "start": 0.05,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 100
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_003.ogg",
+   "gain_db": -1,
+   "length": 0.4,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 230
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -19,
+  "peak_db": -1.5,
+  "highpass": 42,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.16,
+   "decay": 0.8
+  }
+ },
+ "description": "\u9df9\u5ddd\u5012\u4e0b"
+}

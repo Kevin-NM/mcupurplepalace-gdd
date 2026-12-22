@@ -1,0 +1,180 @@
+{
+ "name": "flap_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": 0,
+   "start": 0.05,
+   "length": 0.13,
+   "freq": 0.72,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.05,
+    "release": 0.07,
+    "curve": 1.5
+   },
+   "at": [
+    0.0
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_001.ogg",
+   "gain_db": -7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 500
+    }
+   ],
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -1,
+   "start": 0.05,
+   "length": 0.13,
+   "freq": 0.72,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.05,
+    "release": 0.07,
+    "curve": 1.5
+   },
+   "at": [
+    0.13
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_002.ogg",
+   "gain_db": -8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 500
+    }
+   ],
+   "at": [
+    0.15
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": -2,
+   "start": 0.05,
+   "length": 0.13,
+   "freq": 0.72,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.05,
+    "release": 0.07,
+    "curve": 1.5
+   },
+   "at": [
+    0.26
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_003.ogg",
+   "gain_db": -9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 500
+    }
+   ],
+   "at": [
+    0.28
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": -3,
+   "start": 0.05,
+   "length": 0.13,
+   "freq": 0.72,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.05,
+    "release": 0.07,
+    "curve": 1.5
+   },
+   "at": [
+    0.39
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_004.ogg",
+   "gain_db": -10,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 500
+    }
+   ],
+   "at": [
+    0.41000000000000003
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -24,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.4
+  }
+ },
+ "description": "\u8001\u9df9\u62cd\u7fc5\u8180"
+}

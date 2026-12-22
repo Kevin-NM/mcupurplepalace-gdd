@@ -12,7 +12,6 @@ public sealed partial class DisplaySettingsMenu
     int confirm = -1;
     string feedback = "";
     TextMeshProUGUI feedbackText;
-    bool Outdoors => PlayerContext.Zone == PalaceId.None && CampusZoneRegistry.Instance;
 
     void ReleaseSlots()
     {
