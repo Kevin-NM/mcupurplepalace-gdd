@@ -1,0 +1,268 @@
+{
+ "name": "full_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_002.ogg",
+   "gain_db": -2,
+   "freq": 0.91647,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "C5",
+   "at": [
+    0
+   ],
+   "gain_db": -6,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.3,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "C5",
+   "at": [
+    0
+   ],
+   "gain_db": -19,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.21,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1140.0
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_004.ogg",
+   "gain_db": -2,
+   "freq": 0.97942,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "E5",
+   "at": [
+    0.1
+   ],
+   "gain_db": -6,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.3,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "E5",
+   "at": [
+    0.1
+   ],
+   "gain_db": -19,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.21,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1140.0
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_medium_004.ogg",
+   "gain_db": 0,
+   "freq": 0.87357,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.2
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "G5",
+   "at": [
+    0.2
+   ],
+   "gain_db": -4,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.55,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "G5",
+   "at": [
+    0.2
+   ],
+   "gain_db": -17,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.385,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1140.0
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": -6,
+   "start": 0.1018,
+   "length": 0.3,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.12,
+    "release": 0.15,
+    "curve": 1.4
+   }
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 100,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.5
+  }
+ },
+ "key": "C major pentatonic",
+ "description": "\u9913\u9b3c\u5b78\u9577\u5403\u98fd"
+}

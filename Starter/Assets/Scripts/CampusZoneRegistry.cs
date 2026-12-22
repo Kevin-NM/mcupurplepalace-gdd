@@ -4,6 +4,7 @@ using TMPro;
 using UnityEngine;
 using MingChuan.Level01_Info;
 using MingChuan.Level02_Design;
+using MingChuan.Level03_Dining;
 using MingChuan.Level04_Soccer;
 using MingChuan.Level05_Gym;
 using MingChuan.Level07_Language;
@@ -107,8 +108,7 @@ namespace MingChuan.CampusCore
                 var door=plan.At(z.id);
                 z.spawn=new(door.sx,plan.Height(door.sx,door.sz)+.06f,door.sz);
                 z.yaw=Mathf.Repeat(door.face+180,360);
-                // 03 還走舊的傳送門，其餘都從門口直接進關
-                if (z.id is not ZoneId.Dining) new GameObject(z.name).AddComponent<CampusZoneEntrance>().Bind(this,z);
+                new GameObject(z.name).AddComponent<CampusZoneEntrance>().Bind(this,z);
             }
             Unlock();
             var campus=CampusStage.Instance;
@@ -232,6 +232,7 @@ namespace MingChuan.CampusCore
             {
                 case ZoneId.Info: session.AddComponent<GrammarGame>().Begin(Finish); break;
                 case ZoneId.Design: session.AddComponent<RollGame>().Begin(Finish); break;
+                case ZoneId.Dining: session.AddComponent<DineGame>().Begin(Finish); break;
                 case ZoneId.Soccer: session.AddComponent<CurveBallGame>().Begin(Finish); break;
                 case ZoneId.Library: session.AddComponent<SilentLibrary>().Begin(Finish); break;
                 case ZoneId.Gym: session.AddComponent<GymPalaceManager>().Begin(Finish); break;

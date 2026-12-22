@@ -1,0 +1,73 @@
+{
+ "name": "slide_bowl_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_medium_000.ogg",
+   "gain_db": 0,
+   "length": 0.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 140
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2900
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.1,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shove-2.ogg",
+   "gain_db": -3,
+   "start": 0.2062,
+   "length": 0.3,
+   "freq": 0.74,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 170
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2900
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.07,
+    "release": 0.19999999999999998,
+    "curve": 1.6
+   },
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_000.ogg",
+   "gain_db": -9,
+   "length": 0.11,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -1.5,
+  "highpass": 100,
+  "limit_db": 6
+ },
+ "description": "\u6ed1\u51fa\u6e6f\u9eb5\uff08\u9eb5\u7897\uff09"
+}

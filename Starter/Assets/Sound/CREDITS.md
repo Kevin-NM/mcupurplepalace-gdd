@@ -219,6 +219,129 @@
 | RPG Audio | metalPot2.ogg | pick_metal |
 | RPG Audio | metalPot3.ogg | pick_metal |
 
+## 03《滑盤特快車》（資料夾 Dining）
+
+同樣全部來自 Kenney 的 CC0 音效包。
+
+| 音效包 | 原始錄音 | 用在 |
+|---|---|---|
+| Casino Audio 1.1 | card-shove-1.ogg | set、slide_bowl、slide_plate |
+| Casino Audio 1.1 | card-shove-2.ogg | lost、slide_bowl |
+| Casino Audio 1.1 | card-shove-3.ogg | slide_bowl |
+| Casino Audio 1.1 | card-shove-4.ogg | slide_bowl |
+| Casino Audio 1.1 | card-shuffle.ogg | purify |
+| Casino Audio 1.1 | card-slide-1.ogg | set、slide_cup、slide_plate |
+| Casino Audio 1.1 | card-slide-2.ogg | slide_cup、slide_plate |
+| Casino Audio 1.1 | card-slide-3.ogg | set、slide_plate |
+| Casino Audio 1.1 | card-slide-4.ogg | slide_cup |
+| Casino Audio 1.1 | card-slide-5.ogg | slide_cup、slide_plate |
+| Casino Audio 1.1 | card-slide-6.ogg | slide_cup |
+| Casino Audio 1.1 | card-slide-7.ogg | set、slide_plate |
+| Casino Audio 1.1 | card-slide-8.ogg | slide_bowl |
+| Casino Audio 1.1 | chip-lay-1.ogg | slide_cup |
+| Casino Audio 1.1 | chip-lay-2.ogg | slide_cup |
+| Casino Audio 1.1 | chip-lay-3.ogg | slide_cup |
+| Casino Audio 1.1 | chips-collide-1.ogg | catch_cup |
+| Casino Audio 1.1 | chips-collide-2.ogg | catch_cup |
+| Casino Audio 1.1 | chips-collide-3.ogg | catch_cup |
+| Casino Audio 1.1 | chips-collide-4.ogg | catch_cup |
+| Casino Audio 1.1 | chips-handle-1.ogg | yum_cup |
+| Casino Audio 1.1 | chips-handle-2.ogg | yum_cup |
+| Casino Audio 1.1 | chips-handle-3.ogg | yum_cup |
+| Casino Audio 1.1 | chips-handle-4.ogg | yum_cup |
+| Casino Audio 1.1 | chips-handle-5.ogg | yum_cup |
+| Impact Sounds 1.0 | footstep_concrete_000.ogg | enter、runner |
+| Impact Sounds 1.0 | footstep_concrete_001.ogg | enter、runner |
+| Impact Sounds 1.0 | footstep_concrete_002.ogg | enter、runner |
+| Impact Sounds 1.0 | footstep_concrete_003.ogg | enter、runner |
+| Impact Sounds 1.0 | footstep_concrete_004.ogg | runner |
+| Impact Sounds 1.0 | footstep_grass_000.ogg | splat |
+| Impact Sounds 1.0 | footstep_grass_001.ogg | splat |
+| Impact Sounds 1.0 | footstep_grass_002.ogg | splat |
+| Impact Sounds 1.0 | footstep_snow_000.ogg | bite |
+| Impact Sounds 1.0 | footstep_snow_001.ogg | bite |
+| Impact Sounds 1.0 | footstep_snow_002.ogg | bite |
+| Impact Sounds 1.0 | footstep_snow_003.ogg | bite |
+| Impact Sounds 1.0 | footstep_snow_004.ogg | bite |
+| Impact Sounds 1.0 | footstep_wood_000.ogg | pounce、step |
+| Impact Sounds 1.0 | footstep_wood_001.ogg | pounce、step |
+| Impact Sounds 1.0 | footstep_wood_002.ogg | step |
+| Impact Sounds 1.0 | footstep_wood_003.ogg | step |
+| Impact Sounds 1.0 | footstep_wood_004.ogg | step |
+| Impact Sounds 1.0 | impactBell_heavy_000.ogg | bell、bellfull、fanfare |
+| Impact Sounds 1.0 | impactGeneric_light_000.ogg | catch_cup、slide_cup、yum_cup |
+| Impact Sounds 1.0 | impactGeneric_light_001.ogg | catch_cup、slide_cup、yum_cup |
+| Impact Sounds 1.0 | impactGeneric_light_002.ogg | catch_cup、slide_cup、yum_cup |
+| Impact Sounds 1.0 | impactGeneric_light_003.ogg | catch_cup、slide_cup、yum_cup |
+| Impact Sounds 1.0 | impactGeneric_light_004.ogg | catch_cup、slide_cup、yum_cup |
+| Impact Sounds 1.0 | impactGlass_heavy_000.ogg | smash |
+| Impact Sounds 1.0 | impactGlass_heavy_001.ogg | smash |
+| Impact Sounds 1.0 | impactGlass_heavy_002.ogg | smash |
+| Impact Sounds 1.0 | impactGlass_light_000.ogg | smash |
+| Impact Sounds 1.0 | impactGlass_light_001.ogg | smash |
+| Impact Sounds 1.0 | impactGlass_light_002.ogg | smash |
+| Impact Sounds 1.0 | impactGlass_light_003.ogg | smash |
+| Impact Sounds 1.0 | impactGlass_light_004.ogg | smash |
+| Impact Sounds 1.0 | impactGlass_medium_000.ogg | combo |
+| Impact Sounds 1.0 | impactGlass_medium_004.ogg | full、perfect |
+| Impact Sounds 1.0 | impactPlank_medium_000.ogg | bite |
+| Impact Sounds 1.0 | impactPlank_medium_001.ogg | land |
+| Impact Sounds 1.0 | impactPlank_medium_002.ogg | bite |
+| Impact Sounds 1.0 | impactPlate_heavy_000.ogg | smash、yum_bowl |
+| Impact Sounds 1.0 | impactPlate_heavy_001.ogg | lost、smash、yum_bowl |
+| Impact Sounds 1.0 | impactPlate_heavy_002.ogg | smash、yum_bowl |
+| Impact Sounds 1.0 | impactPlate_heavy_003.ogg | lost、yum_bowl |
+| Impact Sounds 1.0 | impactPlate_heavy_004.ogg | yum_bowl |
+| Impact Sounds 1.0 | impactPlate_light_000.ogg | catch_plate、perfect、slide_plate、smash、teeter、yum_plate |
+| Impact Sounds 1.0 | impactPlate_light_001.ogg | catch_plate、lost、perfect、set、slide_plate、teeter、yum_plate |
+| Impact Sounds 1.0 | impactPlate_light_002.ogg | catch_plate、clear、set、slide_plate、teeter、yum_plate |
+| Impact Sounds 1.0 | impactPlate_light_003.ogg | catch_plate、lost、set、slide_plate、smash、teeter、yum_plate |
+| Impact Sounds 1.0 | impactPlate_light_004.ogg | catch_plate、set、slide_plate、smash、teeter、yum_plate |
+| Impact Sounds 1.0 | impactPlate_medium_000.ogg | catch_bowl、slide_bowl、splat |
+| Impact Sounds 1.0 | impactPlate_medium_001.ogg | catch_bowl、slide_bowl、splat |
+| Impact Sounds 1.0 | impactPlate_medium_002.ogg | catch_bowl、slide_bowl、splat |
+| Impact Sounds 1.0 | impactPlate_medium_003.ogg | catch_bowl、slide_bowl |
+| Impact Sounds 1.0 | impactPlate_medium_004.ogg | catch_bowl、slide_bowl |
+| Impact Sounds 1.0 | impactPunch_medium_000.ogg | catch_bowl、catch_cup、catch_plate、refuse |
+| Impact Sounds 1.0 | impactPunch_medium_001.ogg | catch_bowl、catch_cup、catch_plate、refuse |
+| Impact Sounds 1.0 | impactPunch_medium_002.ogg | catch_bowl、catch_cup、catch_plate |
+| Impact Sounds 1.0 | impactPunch_medium_003.ogg | catch_bowl、catch_cup、catch_plate |
+| Impact Sounds 1.0 | impactPunch_medium_004.ogg | catch_bowl、catch_cup、catch_plate |
+| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | growl、over、splat |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | growl、land、splat |
+| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | growl、splat |
+| Impact Sounds 1.0 | impactSoft_medium_000.ogg | step、yum_bowl、yum_cup、yum_plate |
+| Impact Sounds 1.0 | impactSoft_medium_001.ogg | step、yum_bowl、yum_cup、yum_plate |
+| Impact Sounds 1.0 | impactSoft_medium_002.ogg | step、yum_bowl、yum_cup、yum_plate |
+| Impact Sounds 1.0 | impactSoft_medium_003.ogg | step、yum_bowl、yum_cup、yum_plate |
+| Impact Sounds 1.0 | impactSoft_medium_004.ogg | step、yum_bowl、yum_cup、yum_plate |
+| Impact Sounds 1.0 | impactTin_medium_000.ogg | bellfull、combo、fanfare、note、over、purify |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | bell、clear、combo、fanfare、note、open、over、perfect、purify、refuse、stage、start |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | clear、fanfare、full、note、open、over、perfect、purify、refuse、stage、start |
+| Impact Sounds 1.0 | impactTin_medium_003.ogg | bellfull、combo、fanfare |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | clear、full、perfect |
+| Impact Sounds 1.0 | impactWood_light_000.ogg | bell、fanfare、set、slide_plate、stage |
+| Impact Sounds 1.0 | impactWood_light_001.ogg | clear、combo、fanfare、set、slide_plate、start |
+| Impact Sounds 1.0 | impactWood_light_002.ogg | fanfare、set、slide_plate、start |
+| Impact Sounds 1.0 | impactWood_light_003.ogg | set、slide_plate |
+| Impact Sounds 1.0 | impactWood_light_004.ogg | slide_plate |
+| Impact Sounds 1.0 | impactWood_medium_000.ogg | slide_bowl |
+| Impact Sounds 1.0 | impactWood_medium_001.ogg | open、slide_bowl |
+| Impact Sounds 1.0 | impactWood_medium_002.ogg | slide_bowl |
+| Impact Sounds 1.0 | impactWood_medium_003.ogg | slide_bowl |
+| Impact Sounds 1.0 | impactWood_medium_004.ogg | slide_bowl |
+| RPG Audio | cloth1.ogg | enter、full、open、pounce、purify、yum_bowl、yum_plate |
+| RPG Audio | cloth2.ogg | enter、runner、yum_bowl、yum_plate |
+| RPG Audio | cloth3.ogg | enter、open、pounce、yum_bowl、yum_plate |
+| RPG Audio | cloth4.ogg | enter、yum_bowl、yum_plate |
+| RPG Audio | creak1.ogg | growl |
+| RPG Audio | creak2.ogg | growl |
+| RPG Audio | creak3.ogg | growl |
+| RPG Audio | doorClose_1.ogg | lost |
+| RPG Audio | dropLeather.ogg | splat |
+| RPG Audio | metalPot1.ogg | lost |
+| RPG Audio | metalPot3.ogg | lost |
+
 ## 自製
 
 - `rule_made`、`rule_broken`、`hint`、`nobody`、`solved`、`fanfare`：Kenney 的鐵罐與玻璃敲擊調到音階上，加自製的木槌音底。
@@ -226,3 +349,5 @@
 - 剪輯與合成工具：game-sfx skill（MIT）。
 - 02 的 `note`、`start`、`grow`、`open`、`stage`、`late`、`purify`、`fanfare`：鐵罐與玻璃敲擊調到 F 大調五聲。`roll_small`、`roll_big`：上表的摩擦與腳步切成小段疊成循環。
 - 配樂 `Roll.ogg`：`tools/roll_music/compose.py` 自製，放在 `LocalMusic/`，不進版本庫。
+- 03 的 `note`、`perfect`、`combo`、`refuse`、`full`、`start`、`open`、`stage`、`clear`、`over`、`purify`、`fanfare`：鐵罐與玻璃敲擊調到 C 大調五聲。`bell`、`bellfull`：大鐘的錄音加速成桌上的叫人鈴。
+- 配樂 `Slide.ogg` 與尖峰疊加層 `SlideRush.ogg`：`tools/slide_music/compose.py` 自製，放在 `LocalMusic/`，不進版本庫。

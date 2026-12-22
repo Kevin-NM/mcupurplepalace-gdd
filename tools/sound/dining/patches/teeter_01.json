@@ -1,0 +1,187 @@
+{
+ "name": "teeter_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_000.ogg",
+   "gain_db": -7.0,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.02,
+    "release": 0.045,
+    "curve": 1.8
+   },
+   "at": [
+    0
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_001.ogg",
+   "gain_db": -5.9,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.02,
+    "release": 0.045,
+    "curve": 1.8
+   },
+   "at": [
+    0.13
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_002.ogg",
+   "gain_db": -4.8,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.02,
+    "release": 0.045,
+    "curve": 1.8
+   },
+   "at": [
+    0.235
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_003.ogg",
+   "gain_db": -3.6999999999999997,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.02,
+    "release": 0.045,
+    "curve": 1.8
+   },
+   "at": [
+    0.32
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_004.ogg",
+   "gain_db": -2.5999999999999996,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.02,
+    "release": 0.045,
+    "curve": 1.8
+   },
+   "at": [
+    0.39
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_000.ogg",
+   "gain_db": -1.5,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.02,
+    "release": 0.045,
+    "curve": 1.8
+   },
+   "at": [
+    0.445
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_001.ogg",
+   "gain_db": -0.39999999999999947,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.02,
+    "release": 0.045,
+    "curve": 1.8
+   },
+   "at": [
+    0.49
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 200,
+  "limit_db": 6
+ },
+ "description": "\u7897\u5728\u6aaf\u7de3\u6416\u6416\u6b32\u589c"
+}

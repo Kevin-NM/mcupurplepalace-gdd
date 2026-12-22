@@ -1,0 +1,52 @@
+{
+ "name": "pounce_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": 0,
+   "start": 0.0499,
+   "length": 0.36,
+   "freq": 0.82,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.16,
+    "release": 0.17,
+    "curve": 1.4
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_wood_001.ogg",
+   "gain_db": -4,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1800
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.3
+  }
+ },
+ "description": "\u7b49\u592a\u4e45\uff0c\u64b2\u4e0a\u4f86"
+}

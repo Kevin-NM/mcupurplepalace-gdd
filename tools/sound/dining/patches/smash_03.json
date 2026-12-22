@@ -1,0 +1,164 @@
+{
+ "name": "smash_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_heavy_002.ogg",
+   "gain_db": 0,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_heavy_002.ogg",
+   "gain_db": -1,
+   "length": 0.42,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7000
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.12,
+    "release": 0.28,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_002.ogg",
+   "gain_db": -9.0,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6800
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_003.ogg",
+   "gain_db": -10.2,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6800
+    }
+   ],
+   "at": [
+    0.19499999999999998
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_004.ogg",
+   "gain_db": -11.4,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6800
+    }
+   ],
+   "at": [
+    0.25
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_000.ogg",
+   "gain_db": -12.6,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6800
+    }
+   ],
+   "at": [
+    0.345
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_001.ogg",
+   "gain_db": -13.8,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6800
+    }
+   ],
+   "at": [
+    0.4
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_000.ogg",
+   "gain_db": -10,
+   "length": 0.22,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 400
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5000
+    }
+   ],
+   "at": [
+    0.4
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -20,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u7897\u6454\u7834"
+}

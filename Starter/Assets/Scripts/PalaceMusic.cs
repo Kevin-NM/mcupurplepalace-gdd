@@ -15,6 +15,7 @@ public sealed class PalaceMusic : MonoBehaviour
         "Lobby" => .20f,
         "Rewrite" => .25f, // 01 自製曲，-18 LUFS，壓到約 -30，讓人安靜想題目
         "Roll" => .25f, // 02 自製曲，同樣 -18 LUFS，讓撿東西的聲音在前面
+        "Slide" => .25f, // 03 自製曲，同上；尖峰的那一層 SlideRush 用同一個倍率疊上去
         _ => .174f
     };
     const float FadeSeconds = .38f;
@@ -33,6 +34,12 @@ public sealed class PalaceMusic : MonoBehaviour
     string challenge;
     float duck = 1;
     bool steady;
+
+    AudioSource layer;
+    float rush, rushGoal;
+
+    /// 忙起來時把同一首歌的第二層（檔名加 Rush）疊上來。0 是只有原曲。
+    public void Rush(float level) => rushGoal = Mathf.Clamp01(level);
 
     /// 關卡可以暫時壓低配樂（1 為原本音量），換區或離開關卡時回到 1。
     public void Duck(float level) => duck = Mathf.Clamp01(level);
@@ -55,15 +62,19 @@ public sealed class PalaceMusic : MonoBehaviour
     {
         if (steady && source && source.clip)
             source.volume = Mathf.MoveTowards(source.volume, TrackGain(source.clip.name) * duck, Time.unscaledDeltaTime * .3f);
+        rush = Mathf.MoveTowards(rush, rushGoal, Time.unscaledDeltaTime * .5f);
+        if (layer) layer.volume = source.volume * rush;
     }
 
     public void SetChallenge(MingChuan.CampusCore.ZoneId? zone)
     {
         duck = 1;
+        rush = rushGoal = 0;
         challenge = zone?.ToString();
         // 01、02 重做之後有自己的曲子；沒有檔案時沿用原本的 Info.ogg、Design.ogg
         if (zone == MingChuan.CampusCore.ZoneId.Info && LocalFile("Rewrite") != null) challenge = "Rewrite";
         if (zone == MingChuan.CampusCore.ZoneId.Design && LocalFile("Roll") != null) challenge = "Roll";
+        if (zone == MingChuan.CampusCore.ZoneId.Dining && LocalFile("Slide") != null) challenge = "Slide";
         if (source) Change(PlayerContext.Zone);
     }
 
@@ -137,12 +148,19 @@ public sealed class PalaceMusic : MonoBehaviour
     IEnumerator SwitchTrack(string track, string path)
     {
         steady = false;
+        string over = path == null ? null : LocalFile(track + "Rush");
         if (source.clip)
         {
             yield return Fade(0);
             source.Stop();
             Destroy(source.clip);
             source.clip = null;
+        }
+        if (layer)
+        {
+            Destroy(layer.clip);
+            Destroy(layer);
+            layer = null;
         }
         if (path == null) yield break;
         using var request = UnityWebRequestMultimedia.GetAudioClip(new Uri(path).AbsoluteUri, AudioType.OGGVORBIS);
@@ -165,13 +183,37 @@ public sealed class PalaceMusic : MonoBehaviour
         clip.name = track;
         source.ignoreListenerPause = track == "Title";
         source.clip = clip;
-        // 新的混音器目前只有 01、02 使用，其他曲子維持原本的輸出
-        source.outputAudioMixerGroup = track is "Rewrite" or "Roll" ? SoundBoard.Bus(SoundBus.Music) : null;
+        // 新的混音器目前只有 01、02、03 使用，其他曲子維持原本的輸出
+        source.outputAudioMixerGroup = track is "Rewrite" or "Roll" or "Slide" ? SoundBoard.Bus(SoundBus.Music) : null;
         source.volume = 0;
-        source.Play();
+        if (over != null) yield return LoadLayer(over);
+        if (layer)
+        {
+            // 兩層從同一個取樣點開始，之後就不會分開
+            double at = AudioSettings.dspTime + .15;
+            source.PlayScheduled(at);
+            layer.PlayScheduled(at);
+        }
+        else source.Play();
         Debug.Log($"[PalaceMusic] {track} ({clip.length:F1}s)");
         yield return Fade(TrackGain(track) * duck);
         steady = true;
+    }
+
+    IEnumerator LoadLayer(string path)
+    {
+        using var request = UnityWebRequestMultimedia.GetAudioClip(new Uri(path).AbsoluteUri, AudioType.OGGVORBIS);
+        ((DownloadHandlerAudioClip)request.downloadHandler).streamAudio = true;
+        yield return request.SendWebRequest();
+        var clip = request.result == UnityWebRequest.Result.Success ? DownloadHandlerAudioClip.GetContent(request) : null;
+        if (!clip) yield break;
+        layer = gameObject.AddComponent<AudioSource>();
+        layer.playOnAwake = false;
+        layer.loop = true;
+        layer.spatialBlend = 0;
+        layer.volume = 0;
+        layer.clip = clip;
+        layer.outputAudioMixerGroup = source.outputAudioMixerGroup;
     }
 
     IEnumerator Fade(float target)
@@ -189,5 +231,6 @@ public sealed class PalaceMusic : MonoBehaviour
         PlayerContext.ZoneChanged -= Change;
         HasDiningTrack = false;
         if (source && source.clip) Destroy(source.clip);
+        if (layer && layer.clip) Destroy(layer.clip);
     }
 }

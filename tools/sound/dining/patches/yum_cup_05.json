@@ -1,0 +1,79 @@
+{
+ "name": "yum_cup_05",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGeneric_light_004.ogg",
+   "gain_db": 0,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.11,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chips-handle-5.ogg",
+   "gain_db": -7,
+   "start": 0.0276,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.05,
+    "release": 0.08,
+    "curve": 1.7
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_004.ogg",
+   "gain_db": -4,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 700
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.08,
+    "curve": 2
+   }
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 100,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.25
+  }
+ },
+ "description": "\u5ba2\u4eba\u63a5\u5230\u73cd\u5976"
+}
