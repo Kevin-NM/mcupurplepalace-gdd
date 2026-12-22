@@ -6,7 +6,7 @@ using UnityEngine.Networking;
 
 namespace MingChuan.Level10_Society
 {
-/// 法庭自己的配樂：開庭、證詞、詰問、追擊、真相、勝訴、休庭。檔案放在 LocalMusic，不進 Git。
+/// 法庭自己的配樂：開庭、證詞、詰問、追擊、真相、勝訴、休庭。檔案隨遊戲附在 StreamingAssets/Music，LocalMusic 有同名的就優先用。
 /// 任何一首缺檔時整關改放另一首自製的 Rewrite.ogg，不會有的有、有的沒有；連那首也沒有就安靜。校園那邊的播放器在關內一律靜音。
 internal sealed class CourtMusic : MonoBehaviour
 {

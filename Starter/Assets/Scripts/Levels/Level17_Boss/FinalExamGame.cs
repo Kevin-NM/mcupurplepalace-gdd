@@ -79,7 +79,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel
     /// 0 反彈、1 打燈、2 齊射、3 最後一擊。演出播完或跳過都會走到 Ready，所以狀態只有一種。
     internal void StartAct(int n,bool show)
     {
-        act=n; main.Run(null); side.Run(null); hud.Skip(false); hud.Quiet(); hud.hud.Say(""); hud.hud.Shout("",Color.clear,0); freeze=slow=0; skippable=false; control=false; hintAge=9;
+        act=n; music?.Act(Mathf.Min(n,2)); main.Run(null); side.Run(null); hud.Skip(false); hud.Quiet(); hud.hud.Say(""); hud.hud.Shout("",Color.clear,0); freeze=slow=0; skippable=false; control=false; hintAge=9;
         if(!show) { Ready(); return; }
         mode=Mode.Show; skippable=Seen(n); hud.Show(false); hud.Skip(skippable); main.Run(Opening(n));
     }
