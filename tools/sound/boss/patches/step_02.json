@@ -1,0 +1,62 @@
+{
+ "name": "step_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": 0,
+   "length": 0.6,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 240
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.18,
+    "release": 0.40800000000000003,
+    "curve": 1.8
+   },
+   "drive": 1.4
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_001.ogg",
+   "gain_db": -5,
+   "length": 0.6,
+   "freq": 0.55,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMining_001.ogg",
+   "gain_db": -7,
+   "length": 0.5,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -20,
+  "peak_db": -4.5,
+  "highpass": 36,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.16,
+   "decay": 0.9
+  }
+ },
+ "description": "\u5de8\u7378\u7684\u8173\u6b65"
+}

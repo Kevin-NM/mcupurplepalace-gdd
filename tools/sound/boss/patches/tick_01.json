@@ -1,0 +1,41 @@
+{
+ "name": "tick_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/switch12.ogg",
+   "gain_db": 0,
+   "start": 0.0038,
+   "length": 0.04,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_000.ogg",
+   "gain_db": -4,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -4.5,
+  "highpass": 200,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.6
+  }
+ },
+ "description": "\u6642\u9418\u6ef4\u7b54"
+}

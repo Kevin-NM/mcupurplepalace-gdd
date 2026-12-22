@@ -53,7 +53,7 @@ public sealed partial class FinalExamGame
         Shot(new V(0,6.4f,-10.5f),new V(0,2.2f,6),58,0); showSpeed=2.4f; for(float t=0;t<march;t+=dt) { crew.cheer=Mathf.Max(crew.cheer,.3f); float k=t/march; showAt=new V(Mathf.Sin(k*6.28f)*4.5f,6.4f-1.6f*k,-10.5f+1.5f*k); showLook=new V(Mathf.Sin(k*6.28f+.6f)*5.5f,2.4f,7.5f); yield return null; }
         sound.Play("fanfare",.9f); crew.cheer=1.4f; beast.mood=Mood.Shock; Shot(new V(0,4.2f,-12.5f),new V(0,5.2f,10),56,4); Speak("「怎、怎麼來這麼多人！」",2.2f); yield return 1.7f;
     }
-    void Greet(AllyCrew.Friend f) { if(f.zone!=null && mode==Mode.Show) hud.Speak(AllyCrew.Lines[(int)f.zone.Value-1],2.0f); }
+    void Greet(AllyCrew.Friend f) { if(f.zone!=null && mode==Mode.Show) hud.Friend(AllyCrew.Lines[(int)f.zone.Value-1],2.0f,OnScreen(beast.FacePoint).x>-hud.Half.x*.12f); }
 
     // ---------------- 共用：出招、對打、打本體 ----------------
     IEnumerator Attack((Move move,int count,float gap)[] set)
@@ -90,7 +90,7 @@ public sealed partial class FinalExamGame
         }
         guard=0; beast.holdBall=0; ball=Ball.None;
     }
-    void SwatBack(int turn,float speed) { float s=turn%2==0?1:-1; beast.Swat(s); sound.Play("bat",.9f,.7f); shake=Mathf.Max(shake,.25f); Send(ballTo+V.back*1.5f,Mathf.Max(.66f,(1.02f-.09f*turn)/speed),1.1f); }
+    void SwatBack(int turn,float speed) { float s=turn%2==0?1:-1; beast.Swat(s); sound.Play("swat"); shake=Mathf.Max(shake,.25f); Send(ballTo+V.back*1.5f,Mathf.Max(.66f,(1.02f-.09f*turn)/speed),1.1f); }
     void FaceHit()
     {
         bool great=grade==Grade.Perfect; Damage(great?.16f:.11f); beast.Struck(1.5f); beast.Ink(great?2:3,R.Range(-1.4f,1.4f),R.Range(8.8f,10.6f),1.9f); if(act==0) beast.LoseCap(); V p=beast.FacePoint; stage.Burst(stage.sparks,p,70,1); stage.Burst(stage.stars,p,30,1); stage.Burst(stage.scraps,p,40,1.5f); freeze=great?.20f:.13f; slow=.5f+freeze; slowTo=.35f; shake=1; punch=.8f; sound.Play("facehit",1.1f); sound.Play("yelp",.9f,.8f); beast.RingBells(1.2f); hud.hud.Flash(new Color(1,.95f,.8f,.14f)); hud.hud.Shout(great?"正中臉上！":"命中！",GateHud.Gold,.9f);
@@ -153,7 +153,7 @@ public sealed partial class FinalExamGame
     IEnumerator Track() { while(true) { foreach(var l in stage.lamps) { l.soften=.35f; l.Aim(beast.HeartPoint+V.up*.4f,7,dt); } yield return null; } }
     void Climb()
     {
-        manned=stage.lamps[lampCall]; lampCall=-1; duel.Clear(); beast.move=null; mode=Mode.Lamp; seek=true; beast.ghost=1; exposure=0; litTime=0; beast.veil=1; throwIn=round==0?4.2f:3.0f; moveIn2=2.6f; stunLight=0; goldTurn=round>0; manned.levelGoal=1; manned.yaw=0; manned.pitch=9; manned.yawV=manned.pitchV=0; stage.lamps[manned==stage.lamps[0]?1:0].levelGoal=0; sound.Play("lampon",1); sound.At("arrive",manned.side*9,.6f);
+        manned=stage.lamps[lampCall]; lampCall=-1; duel.Clear(); beast.move=null; mode=Mode.Lamp; seek=true; beast.ghost=1; exposure=0; litTime=0; beast.veil=1; throwIn=round==0?4.2f:3.0f; moveIn2=2.6f; stunLight=0; goldTurn=round>0; manned.levelGoal=1; manned.yaw=0; manned.pitch=9; manned.yawV=manned.pitchV=0; stage.lamps[manned==stage.lamps[0]?1:0].levelGoal=0; sound.Play("lampon",1); sound.Step("arrive",1,4,.8f,manned.side*.6f);
         hud.Keys("滑鼠（或 A / D）推動探照燈　左鍵 打回金球　R 重試這一階段　Esc 暫停"); spotIndex=R.Range(0,2)*5; Hide(true); for(int i=0;i<Mathf.Min(round,2);i++) Fake(i);
         hint="找出紫霧裡的那雙眼睛，把光留在牠身上"; hintAge=-1.6f;
     }
@@ -231,7 +231,7 @@ public sealed partial class FinalExamGame
         {
             wax[i].gameObject.SetActive(sealUp[i]); if(!sealUp[i]) { hud.Lock(i,false); continue; } V p=beast.Seal(i); wax[i].localPosition=p+(view.transform.localPosition-p).normalized*.45f; wax[i].rotation=view.transform.rotation; wax[i].localScale=V.one*(1.75f+.12f*Mathf.Sin(clock*4+i));
             var s=OnScreen(p); bool bright=!foggy || Mathf.Min(stage.lamps[0].Off(p),stage.lamps[1].Off(p))<Searchlight.Half; wax[i].gameObject.SetActive(!foggy || bright || taken[i]);
-            if(paint && crewFold>=1 && bright && !taken[i] && Vector2.Distance(s,aim)<66) { taken[i]=true; sound.Play("lock",.9f,1+.12f*Taken); crew.cheer=Mathf.Max(crew.cheer,.25f); } if(!paint) taken[i]=false; if(taken[i]) have++; hud.Lock(i,bright||taken[i],s,taken[i]);
+            if(paint && crewFold>=1 && bright && !taken[i] && Vector2.Distance(s,aim)<66) { taken[i]=true; sound.Step("lock",Taken,7); crew.cheer=Mathf.Max(crew.cheer,.25f); } if(!paint) taken[i]=false; if(taken[i]) have++; hud.Lock(i,bright||taken[i],s,taken[i]);
         }
     }
     /// 放開右鍵：每個鎖定的封條都會飛來一隊紙飛機，來的朋友越多，一隊越大。

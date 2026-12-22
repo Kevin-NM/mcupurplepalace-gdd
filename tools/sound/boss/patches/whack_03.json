@@ -1,0 +1,60 @@
+{
+ "name": "whack_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace3.ogg",
+   "gain_db": 0,
+   "start": 0.04,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_003.ogg",
+   "gain_db": -1,
+   "start": 0.032,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chop.ogg",
+   "gain_db": -8,
+   "start": 0.0518,
+   "length": 0.1,
+   "freq": 0.94,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -4.5,
+  "highpass": 70,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.06,
+   "decay": 0.35
+  }
+ },
+ "description": "\u9023\u6253"
+}

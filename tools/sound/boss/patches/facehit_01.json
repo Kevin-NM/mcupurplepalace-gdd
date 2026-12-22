@@ -1,0 +1,115 @@
+{
+ "name": "facehit_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_000.ogg",
+   "gain_db": 1,
+   "length": 0.9,
+   "freq": 0.55,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 240
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.27,
+    "release": 0.6120000000000001,
+    "curve": 1.8
+   },
+   "drive": 1.4
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/doorClose_4.ogg",
+   "gain_db": 0,
+   "start": 0.2003,
+   "length": 0.5,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cards-pack-open-1.ogg",
+   "gain_db": -6,
+   "start": 0.372,
+   "length": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_001.ogg",
+   "gain_db": -12,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dice-throw-1.ogg",
+   "gain_db": -11,
+   "start": 0.0317,
+   "length": 0.5,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.14
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": -1,
+   "start": 0.0681,
+   "length": 0.2,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -18,
+  "peak_db": -4.5,
+  "highpass": 38,
+  "limit_db": 12,
+  "reverb": {
+   "mix": 0.16,
+   "decay": 0.9
+  }
+ },
+ "description": "\u547d\u4e2d\u5de8\u7378\u7684\u81c9"
+}

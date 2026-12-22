@@ -66,7 +66,7 @@ internal sealed class AllyCrew : MonoBehaviour
         {
             if(f.age<-1) { f.age+=dt; if(f.age<-1) continue; f.age=0; f.body.gameObject.SetActive(true); }
             if(f.age<0) continue; f.age+=dt; float k=Mathf.Clamp01(f.age/.62f); f.hop=Mathf.MoveTowards(f.hop,0,dt*2.4f);
-            if(k>=1 && !f.here) { f.here=true; f.hop=1; if(f.home.y<13) stage.Burst(stage.dust,f.home+V.up*.2f,8,.8f); stage.Burst(stage.stars,f.home+V.up*2,5,.6f); sound.At("arrive",f.home.x,.8f,.9f+.1f*(f.seed%4)); Arrived?.Invoke(f); }
+            if(k>=1 && !f.here) { f.here=true; f.hop=1; if(f.home.y<13) stage.Burst(stage.dust,f.home+V.up*.2f,8,.8f); stage.Burst(stage.stars,f.home+V.up*2,5,.6f); sound.Step("arrive",1+(int)f.seed%4,4,1,Mathf.Clamp(f.home.x/13f,-.85f,.85f)); Arrived?.Invoke(f); }
             float beat=age*(cheer>.05f?9.5f:3.1f)+f.seed, jump=Mathf.Abs(Mathf.Sin(beat))*(cheer>.05f?.42f:.07f)+.5f*Mathf.Sin(f.hop*Mathf.PI), sq=.06f*Mathf.Cos(beat*2)*(cheer>.05f?1.4f:.5f);
             f.body.localPosition=V.Lerp(f.from,f.home,k)+V.up*(4.5f*k*(1-k)*2+jump); f.body.localRotation=Q.Euler(0,f.yaw+(1-k)*360,(cheer>.05f?7:2)*Mathf.Sin(beat)); f.body.localScale=new V(1+sq,1-sq,1+sq)*f.size;
         }
