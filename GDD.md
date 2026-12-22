@@ -81,7 +81,7 @@ Main
 ├─ UI_Screen    Canvas(Overlay)：Crosshair, WeatherHUD(TMP), BoxOverlay, HeatBar, BoxStatus(TMP), CaughtFlash, WinBanner
 ├─ Outdoor (Y=0)
 │   ├─ Gate_WeatherBoard       校門氣象總看板（World Canvas + TMP，接到 WeatherRuleHub.weatherDisplays）
-│   ├─ CampusArchitecture      桃園校區入口圓環與林蔭步道（執行時生成）
+│   ├─ MCU Campus（CampusStage）  主校園，執行時由 CampusLayout.json 與 CampusZ01–17.fbx 建立
 │   ├─ BLD_Info     BuildingInfection + InfoTag      └─ Door_Info   DoorPortal(Entrance) + BoxCollider(isTrigger)
 │   │                                                └─ Return_Info（門外 3 m，Z 軸朝向大樓）
 │   ├─ BLD_Design   …同上
@@ -96,7 +96,15 @@ Main
 - Spawn／Return 點離任何傳送門觸發框 ≥ 2 m（防止來回彈跳；腳本另有 0.75 秒冷卻）。
 - Layers：`Player`、`Obstacle`（宮殿牆＋掩體）。ClickSelector 的 hitMask 排除 Player。
 - Project Settings：Active Input Handling = **Input System Package (New)**；匯入 TMP Essentials；用 Noto Sans TC（Google Fonts，OFL 免費）建 **Dynamic** TMP 字型，設為預設字型。
-- 室外建築：Unity Cube 拼裝（首選，零摩擦）；若用 OSM 白模，刪掉 MeshCollider，改加 BoxCollider。
+- 室外建築：Blender 產生的模型（`tools/library_art/campus_*.py`），碰撞由同一份配置輸出成方塊與高度網格，不用模型網格當碰撞。
+
+### 1.6a 主校園（執行時建立）
+- **樞紐**：保留桃園校區的相對位置與 U 型動線，三層台地由南往北升高。一進正門就看得到最上層的鐘塔、金燈塔與地球儀，每個轉角都有下一個地標。
+- **單一配置**：`tools/library_art/campus_map.py` 決定高度、道路、建築與門口，輸出 `CampusLayout.json`、`CampusHeights.bytes`，模型、碰撞、地面塗色與 M 鍵地圖都讀同一份。
+- **三種狀態**：被紫霧侵佔、已淨化、正門封鎖。`CampusFog` 用一張俯視小圖記錄哪裡被佔，所有校園材質都讀它，淨化時顏色從門口往外擴散，重新感染會完整還原。
+- **演出**：`PurificationDirector.Begin(區)`，約 4.6 秒，期間不能操作，之後自動存檔。
+- **存檔**：`SaveData.version` 為 2。version 1 是舊校園的座標，讀檔時改站到當時最近那一棟的門口；位置卡在牆裡或地板下時，移到最近的門口。
+- **碰撞**：建築與物件用方塊和膠囊，只有地面用高度網格的 MeshCollider。
 
 ### 1.7 展示順序
 由校門看感染狀態，展示資訊接通、設計抓拍、餐飲出餐各一次，再展示足球場、明園、正門及結局。

@@ -16,7 +16,8 @@ MATS = {n: bpy.data.materials.new('Lib' + n) for n in
          'Meadow', 'Strata', 'RoofTile', 'Plaster', 'Slab', 'Bark', 'PondBed', 'Water', 'Lotus', 'Vine', 'SeasonSky', 'Hill', 'DialFace', 'Screen', 'Plaque', 'Snow', 'Louver',
          'StopPrint', 'StopLit', 'StopRoad', 'StopSky', 'StopDorm',
          'FoldPrint', 'FoldEarth', 'FoldTop', 'FoldBrick', 'FoldBack', 'FoldCorr', 'FoldLine', 'FoldPaint', 'FoldDecor', 'FoldFar', 'FoldFront', 'FoldHint', 'FoldCard', 'FoldSea', 'FoldWall',
-         'BeastPaper', 'BeastFace', 'BeastSkin', 'GatePlaza', 'GateName')}
+         'BeastPaper', 'BeastFace', 'BeastSkin', 'GatePlaza', 'GateName',
+         'CampWin', 'CampLamp', 'CampLeaf', 'CampPetal', 'CampGrass', 'CampGround', 'CampFar', 'CampCrystal', 'CampFibre', 'CampWater', 'CampCloud', 'CampSign', 'CampVeil', 'CampTown')}
 MI = list(MATS)
 GOLD = (.95, .60, .20); MAHO = (.36, .135, .115); PLUM = (.27, .13, .25); INK = (.075, .05, .12); CREAM = (.88, .76, .56)
 TEAL = (.13, .19, .21)

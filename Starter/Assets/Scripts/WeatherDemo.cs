@@ -12,8 +12,9 @@ public class WeatherDemo : MonoBehaviour
 
     void Start()
     {
-        if (GameObject.Find("Outdoor"))
-            gameObject.AddComponent<CampusArchitecture>().Build(this, boardFont ? boardFont : systemFont);
+        // 測試場景沒有登記校園時不必整座蓋出來
+        if (FindFirstObjectByType<MingChuan.CampusCore.CampusZoneRegistry>())
+            new GameObject("MCU Campus").AddComponent<MingChuan.CampusCore.CampusStage>();
     }
 
     void Awake()
@@ -27,7 +28,7 @@ public class WeatherDemo : MonoBehaviour
         {
             var alarm = new GameObject("HeatAlarm").AddComponent<Light>();
             alarm.transform.SetParent(transform, false);
-            alarm.transform.position = new Vector3(-2, 1, 1);
+            alarm.transform.position = new Vector3(6.6f, 3.4f, -4.6f);
             alarm.color = Color.red;
             alarm.range = 7;
             alarm.enabled = false;
@@ -69,8 +70,8 @@ public class WeatherDemo : MonoBehaviour
         var panel = new GameObject("Gate_WeatherBoard", typeof(RectTransform));
         var rect = (RectTransform)panel.transform;
         rect.SetParent(transform, false);
-        rect.position = new Vector3(3.73f, .43f, -1.08f);
-        rect.localScale = Vector3.one * 0.00134f;
+        rect.position = new Vector3(9f, .92f, -4.26f);
+        rect.localScale = Vector3.one * 0.0026f;
         rect.sizeDelta = new Vector2(1680, 180);
         panel.AddComponent<Canvas>().renderMode = RenderMode.WorldSpace;
         panel.AddComponent<Image>().color = new Color(0.08f, 0.04f, 0.16f, 1f);
@@ -86,72 +87,8 @@ public class WeatherDemo : MonoBehaviour
         label.enableAutoSizing = true;
         label.fontSizeMin = 18;
         label.fontSizeMax = 80;
-        var sign = Instantiate(panel, transform);
-        sign.AddComponent<Billboard>();
-        sign.name = "桃園校區導覽";
-        sign.transform.position = new Vector3(1.85f, 1.1f, .35f);
-        sign.transform.localScale = Vector3.one * .00087f;
-        sign.GetComponentInChildren<TMP_Text>().fontSizeMax = 122;
-        sign.GetComponentInChildren<TMP_Text>().text = "S 資訊 · U 二餐 ↑";
-        sign.AddComponent<BoxCollider>().size = new Vector3(1680, 220, 60);
-        var hint = sign.AddComponent<CampusBubbleInteractable>();
-        hint.height = .42f;
-        hint.message = "正門沿右路先到資訊大樓，再到二餐。繞過圖書館，往側門方向就是設計大樓。";
-        var poster = Instantiate(sign, transform);
-        poster.name = "Campus Poster";
-        poster.transform.position = new Vector3(-3.87f, 1.51f, 5.84f);
-        poster.transform.localScale = Vector3.one * .0012f;
-        poster.GetComponent<Image>().color = new Color(.08f,.37f,.36f);
-        poster.GetComponentInChildren<TMP_Text>().text = "攝影社招新｜尋找校園的顏色";
-        poster.GetComponent<CampusBubbleInteractable>().message = "徵求一張沒有紫霧的畢業照。";
-        CreateDog();
         label.gameObject.AddComponent<CampusWeatherBoard>().label = label;
         return label;
-    }
-
-    void CreateDog()
-    {
-        var dog = new GameObject("Campus Dog");
-        dog.transform.SetParent(transform, false);
-        dog.transform.position = new Vector3(1.4f, 0, -1.65f);
-        var hit = dog.AddComponent<BoxCollider>();
-        hit.center = Vector3.up * .38f;
-        hit.size = new Vector3(.62f,.76f,1);
-        var hint = dog.AddComponent<CampusBubbleInteractable>();
-        hint.height = 1;
-        hint.message = "汪！你也在等下課鐘嗎？";
-        Color fur = new Color(.9f,.57f,.24f);
-        Part(new Vector3(0,.29f,.1f), new Vector3(.43f,.4f,.64f), fur);
-        Part(new Vector3(0,.53f,-.19f), Vector3.one*.49f, fur);
-        Part(new Vector3(0,.47f,-.4f), new Vector3(.27f,.18f,.16f), Color.white);
-        Part(new Vector3(0,.5f,-.48f), Vector3.one*.08f, Color.black);
-        Part(new Vector3(0,.49f,.37f), new Vector3(.12f,.34f,.13f), Color.white);
-        for (int i = -1; i <= 1; i += 2)
-        {
-            Part(new Vector3(i*.1f,.59f,-.403f), Vector3.one*.055f, Color.black);
-            Part(new Vector3(i*.22f,.59f,-.18f), new Vector3(.12f,.3f,.18f), fur*.55f);
-            for (int j = -1; j <= 1; j += 2)
-                Part(new Vector3(i*.13f,.13f,.1f+j*.17f), new Vector3(.14f,.26f,.14f), fur);
-        }
-
-        void Part(Vector3 position, Vector3 size, Color color)
-        {
-            var part = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            part.transform.SetParent(dog.transform, false);
-            part.transform.localPosition = position;
-            part.transform.localScale = size;
-            part.GetComponent<Collider>().enabled = false;
-            Tint(part.GetComponent<Renderer>(), color);
-        }
-    }
-
-    // Runtime primitives otherwise use the built-in pipeline's default material.
-    internal void Tint(Renderer target, Color color)
-    {
-        if (rainMaterial) target.sharedMaterial = rainMaterial;
-        var properties = new MaterialPropertyBlock();
-        properties.SetColor("_BaseColor", color);
-        target.SetPropertyBlock(properties);
     }
 
     void OnDestroy()

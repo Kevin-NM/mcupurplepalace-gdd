@@ -45,13 +45,13 @@ public sealed class SaveData
         if (!player || PlayerContext.Zone!=PalaceId.None || !registry) return false;
         try
         {
-            var data=new SaveData { version=1, position=player.position, yaw=player.eulerAngles.y,
+            var data=new SaveData { version=2, position=player.position, yaw=player.eulerAngles.y,
                 timestamp=DateTime.Now.ToString("yyyy/MM/dd  HH:mm"), count=registry.GetPurifiedCount() };
             float distance=float.MaxValue;
             foreach(var z in registry.zones)
             {
                 if (z.state==ZoneState.Purified) data.mask|=1<<(int)z.id;
-                float d=Vector2.Distance(z.location,new(player.position.x,player.position.z));
+                float d=Mathf.Min(Vector2.Distance(z.location,new(player.position.x,player.position.z)),Vector3.Distance(z.spawn,player.position));
                 if (d>=distance) continue;
                 distance=d;
                 data.area=z.name;
@@ -75,7 +75,7 @@ public sealed class SaveData
         try
         {
             var data=JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
-            if (data==null || data.version!=1 || !(data.position.sqrMagnitude<10000) ||
+            if (data==null || data.version is <1 or >2 || !(data.position.sqrMagnitude<62500) ||
                 !(Mathf.Abs(data.yaw)<=360) || data.count<0 || data.count>17) return null;
             if (!string.IsNullOrEmpty(data.preview))
             {

@@ -28,24 +28,20 @@ public sealed class CampusPassport : MonoBehaviour
     static readonly Color Ink = new Color32(49,30,70,240);
     static readonly Color Cream = new Color32(255,245,209,255);
     static readonly Color Mint = new Color32(121,238,194,255);
-    readonly bool[] collected = new bool[3];
     ClickSelector selector;
     GUIStyle label;
     Font font;
-    int latest;
-    float stampTime = -10, finishTime = -10;
+    float finishTime = -10;
 
     void Awake() => selector = GetComponent<ClickSelector>();
 
     void OnEnable()
     {
-        GameEvents.PalacePurified += Collect;
         GameEvents.AllPurified += Celebrate;
     }
 
     void OnDisable()
     {
-        GameEvents.PalacePurified -= Collect;
         GameEvents.AllPurified -= Celebrate;
     }
 
@@ -54,23 +50,7 @@ public sealed class CampusPassport : MonoBehaviour
         if (font) Destroy(font);
     }
 
-    void Collect(PalaceId id)
-    {
-        int i = (int)id - 1;
-        if (i < 0 || i >= collected.Length || collected[i]) return;
-        collected[i] = true;
-        latest = i;
-        stampTime = Time.time;
-    }
-
-    bool IsClean(int i) => MingChuan.CampusCore.CampusZoneRegistry.Instance.Get(
-        (MingChuan.CampusCore.ZoneId)(i+1)).state == MingChuan.CampusCore.ZoneState.Purified;
-
-    public void ResetNotices()
-    {
-        stampTime = finishTime = -10;
-        for (int i=0;i<3;i++) collected[i] = IsClean(i);
-    }
+    public void ResetNotices() => finishTime = -10;
 
     void Celebrate() => finishTime = Time.time;
 
@@ -99,28 +79,33 @@ public sealed class CampusPassport : MonoBehaviour
         float cx = Screen.width / scale / 2, cy = Screen.height / scale / 2;
         if (PlayerContext.Zone == PalaceId.None)
         {
-            Pill(new Rect(20,96,164,34),Ink);
-            Caption(new Rect(20,96,164,34),"按 M　校園地圖",16,Cream);
-            float age = Time.time - stampTime;
-            Pill(new Rect(20,20,300,70), Ink);
-            Caption(new Rect(28,20,100,70), $"淨化 {MingChuan.CampusCore.CampusZoneRegistry.Instance.GetPurifiedCount()}/17", 19, Cream);
-            for (int i = 0; i < 3; i++)
+            var registry = MingChuan.CampusCore.CampusZoneRegistry.Instance;
+            int count = registry.GetPurifiedCount();
+            if (PurificationDirector.Playing)
             {
-                float x = 150 + i*60;
-                float extra = i == latest && age < .5f ? 12*Mathf.Sin(age*2*Mathf.PI) : 0;
-                Pill(new Rect(x-26,29,52,52), IsClean(i) ? Mint : new Color(.42f,.34f,.5f));
-                var tint = GUI.color;
-                if (!IsClean(i)) GUI.color = new Color(1,1,1,.48f);
-                Sticker(new Rect(x-24-extra,31-extra,48+2*extra,48+2*extra),i);
-                GUI.color = tint;
+                if (Time.time - finishTime < 6) finishTime = Time.time;        // 全校慶祝等演出結束再出現
+                // 淨化演出的字幕
+                float age = PurificationDirector.Age, up = Mathf.SmoothStep(0,1,(age-1.0f)*3) * Mathf.SmoothStep(0,1,(4.3f-age)*4);
+                if (up > .01f)
+                {
+                    var zone = registry.Get(PurificationDirector.Zone);
+                    float y = Mathf.Lerp(Screen.height/scale+20, Screen.height/scale-150, up);
+                    Pill(new Rect(cx-246,y-6,492,96), Ink);
+                    Pill(new Rect(cx-240,y,480,84), Cream);
+                    Caption(new Rect(cx-230,y+4,460,46), zone.name+"　淨化！", 28, Ink);
+                    Caption(new Rect(cx-230,y+46,460,30), $"紫霧散了 {Mathf.Max(count,1)} / {registry.zones.Length}", 18, Ink);
+                }
+                GUI.matrix = saved;
+                return;
             }
+            Pill(new Rect(20,20,212,44), Ink);
+            Caption(new Rect(20,20,104,40), $"淨化 {count}/17", 18, Cream);
+            Pill(new Rect(126,37,90,8), new Color(.42f,.34f,.5f));
+            if (count > 0) Pill(new Rect(126,37,Mathf.Max(8,90*count/17f),8), Mint);
+            Pill(new Rect(20,72,164,34), Ink);
+            Caption(new Rect(20,72,164,34), "按 M　校園地圖", 16, Cream);
             float t = Time.time - finishTime;
             if (t < 6) Finale(cx, t);
-            else if (age < 2)
-            {
-                Pill(new Rect(cx-160,36,320,56), Cream);
-                Caption(new Rect(cx-160,36,320,56), Names[latest]+"　淨化成功！", 24, Ink);
-            }
         }
         if (selector.Hovered != null)
         {
@@ -133,9 +118,12 @@ public sealed class CampusPassport : MonoBehaviour
                 CafeteriaCounterController => "開始點餐",
                 _ => "互動"
             };
-            var prompt = new Rect(cx-137,cy+42,274,46);
+            string hint = "左鍵 / E　" + action;
+            label.fontSize = 19;
+            float wide = Mathf.Max(220, label.CalcSize(new GUIContent(hint)).x + 52);
+            var prompt = new Rect(cx-wide/2,cy+42,wide,46);
             Pill(prompt, Ink);
-            Caption(prompt, "左鍵 / E　"+action, 19, Cream);
+            Caption(prompt, hint, 19, Cream);
         }
         GUI.matrix = saved;
     }

@@ -14,6 +14,8 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
     public bool IsRunning { get; private set; }
     public bool AllowRun { get; set; } = true;
     public float SpeedMultiplier { get; set; } = 1f;
+    // 新校園的距離約為舊版兩倍，室外走快一點；三座舊宮殿維持原本速度。
+    private const float outdoorPace = 1.45f;
 
     private CharacterController controller;
     private float pitch;
@@ -200,7 +202,7 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
 #endif
         // Immediate walking and braking, with a short blend when Shift changes.
         stride = IsMoving && AllowRun ? Mathf.MoveTowards(stride, IsRunning ? 1f : 0f, Time.deltaTime / .12f) : 0f;
-        float speed = Mathf.Lerp(walkSpeed, runSpeed, stride) * SpeedMultiplier;
+        float speed = Mathf.Lerp(walkSpeed, runSpeed, stride) * SpeedMultiplier * (PlayerContext.Zone == PalaceId.None ? outdoorPace : 1f);
         Vector3 velocity = transform.TransformDirection(Vector3.ClampMagnitude(input, 1f)) * speed;
         if (controller.isGrounded && verticalSpeed < 0f) verticalSpeed = -2f;
         verticalSpeed += gravity * Time.deltaTime;

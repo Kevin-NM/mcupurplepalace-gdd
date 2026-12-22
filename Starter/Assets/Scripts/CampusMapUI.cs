@@ -1,4 +1,6 @@
+using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -6,52 +8,76 @@ using UnityEngine.UI;
 
 namespace MingChuan.CampusCore
 {
+    /// M 鍵校園地圖。紙本地圖是用真正的校園模型畫的（campus_atlas.py），位置換算也用同一組數字。
     public sealed class CampusMapUI : MonoBehaviour
     {
-        CampusZoneRegistry registry;
-        RectTransform root,panel,arrow,bar;
-        Image fade,toast;
-        TextMeshProUGUI progress,message,detail;
-        readonly Image[] rows=new Image[17],pins=new Image[17];
-        readonly Color ink=new Color32(34,26,61,255),paper=new Color32(255,246,220,255);
-        readonly Color[] groups={new Color32(86,200,206,255),new Color32(251,179,92,255),
-            new Color32(250,135,167,255),new Color32(225,206,119,255)};
-        float until;
-        bool travel,open;
-        int filter=-1;
-        readonly Image[] tabs=new Image[5];
-        static Vector2 Map(Vector2 p)=>new(-260+(p.x+7)*11,(p.y-29)*8.2f);
+        [Serializable] struct Cut { public int id; public float u,v,w,h,x,y; }
+        [Serializable] sealed class Atlas { public float x0=0,x1=1,v0=0,v1=1,sin=1,cos=1,w=1,h=1; public Cut[] cuts=null; }
+        static readonly string[] Short={"S 資訊","M 設計","U 二餐","足球場","R 體育館","Q 圖書館","P 觀光語文","AA 科技","CC 資網","BB 社科","EE 綜合教學","N 一宿","T/O 宿舍","明園","候車亭","側門","正門"};
+        // 標籤離建築底邊的微調，讓 17 張互不相碰
+        static readonly Vector2[] Nudge={new(6,-4),new(0,-4),new(6,8),new(0,34),new(0,-2),new(0,-2),new(0,-2),new(0,-2),new(-8,-2),new(0,-2),new(6,-2),new(0,2),new(-6,-2),new(0,0),new(-34,0),new(34,8),new(0,-4)};
+        readonly Color ink=new Color32(66,46,86,255),cream=new Color32(255,248,228,255),paper=new Color32(248,236,206,255),plum=new Color32(92,54,140,255),mint=new Color32(34,138,92,255);
 
-        Image Box(Transform parent,Vector2 position,Vector2 size,Color color)
+        CampusZoneRegistry registry;
+        Atlas atlas;
+        RectTransform root,panel,sheet,you,halo,detail;
+        Image fade,toast,bigStamp,stampPlate;
+        RawImage portrait;
+        TextMeshProUGUI progress,message,big,title,state,stampText;
+        readonly RectTransform[] tags=new RectTransform[17],rows=new RectTransform[17];
+        readonly RawImage[] bright=new RawImage[17];
+        readonly Image[] badges=new Image[17],marks=new Image[17],plates=new Image[17],lines=new Image[17],pips=new Image[17];
+        readonly Dictionary<string,Sprite> sprites=new();
+        readonly List<TextMeshProUGUI> words=new();
+        float until,pop;
+        bool travel,open,loud;
+        int pick;
+        Vector2 lastMouse;
+        const float High=694;
+        float Scale=>High/atlas.h;
+
+        // ---------------------------------------------------------------- 積木
+        Sprite Icon(string name)
         {
-            var image=new GameObject("Paper",typeof(RectTransform)).AddComponent<Image>();
-            image.transform.SetParent(parent,false);
-            image.rectTransform.anchoredPosition=position;
-            image.rectTransform.sizeDelta=size;
-            image.color=color;
-            image.raycastTarget=false;
-            return image;
+            if(sprites.TryGetValue(name,out var s)) return s;
+            var t=Resources.Load<Texture2D>(name);
+            return sprites[name]=Sprite.Create(t,new Rect(0,0,t.width,t.height),Vector2.one*.5f,100,0,SpriteMeshType.FullRect,name=="LibCard"?new Vector4(27,27,27,27):Vector4.zero);
+        }
+        Image Box(Transform parent,Vector2 at,Vector2 size,Color color,string icon="LibCard")
+        {
+            var i=new GameObject(icon,typeof(RectTransform)).AddComponent<Image>();
+            i.transform.SetParent(parent,false);
+            i.rectTransform.anchoredPosition=at; i.rectTransform.sizeDelta=size;
+            i.sprite=Icon(icon); i.color=color; i.raycastTarget=false;
+            if(icon=="LibCard") { i.type=Image.Type.Sliced; i.pixelsPerUnitMultiplier=Mathf.Max(1,54/Mathf.Max(8,Mathf.Min(size.x,size.y))); }
+            return i;
+        }
+        RawImage Photo(Transform parent,Vector2 at,Vector2 size,Texture t)
+        {
+            var i=new GameObject("Drawing",typeof(RectTransform)).AddComponent<RawImage>();
+            i.transform.SetParent(parent,false); i.rectTransform.anchoredPosition=at; i.rectTransform.sizeDelta=size; i.texture=t; i.raycastTarget=false;
+            return i;
+        }
+        TextMeshProUGUI Text(Transform parent,string value,Vector2 at,Vector2 size,float points,Color color,TextAlignmentOptions align=TextAlignmentOptions.Center)
+        {
+            var t=new GameObject("Text",typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
+            t.transform.SetParent(parent,false); t.rectTransform.anchoredPosition=at; t.rectTransform.sizeDelta=size;
+            t.font=registry.Font; t.fontSize=points; t.color=color; t.text=value; t.alignment=align; t.raycastTarget=false; t.textWrappingMode=TextWrappingModes.NoWrap; t.fontStyle=FontStyles.Bold;
+            words.Add(t);
+            return t;
         }
 
-        TextMeshProUGUI Label(Transform parent,string value,int size,Color color)
+        /// 校園座標在圖上的位置（以圖紙中心為原點）。
+        Vector2 Map(Vector3 p)
         {
-            var t=new GameObject("Label",typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
-            t.transform.SetParent(parent,false);
-            t.rectTransform.anchorMin=Vector2.zero;
-            t.rectTransform.anchorMax=Vector2.one;
-            t.rectTransform.sizeDelta=Vector2.zero;
-            t.font=registry.Font;
-            t.fontSize=size;
-            t.color=color;
-            t.text=value;
-            t.alignment=TextAlignmentOptions.Center;
-            t.raycastTarget=false;
-            return t;
+            float u=(p.x-atlas.x0)/(atlas.x1-atlas.x0),v=(p.z*atlas.sin+p.y*atlas.cos-atlas.v0)/(atlas.v1-atlas.v0);
+            return new((u-.5f)*atlas.w*Scale,(v-.5f)*atlas.h*Scale);
         }
 
         void Awake()
         {
             registry=GetComponent<CampusZoneRegistry>();
+            atlas=JsonUtility.FromJson<Atlas>(Resources.Load<TextAsset>("CampusMap").text);
             root=new GameObject("Campus Atlas",typeof(RectTransform)).GetComponent<RectTransform>();
             var canvas=root.gameObject.AddComponent<Canvas>();
             canvas.renderMode=RenderMode.ScreenSpaceOverlay;
@@ -60,56 +86,82 @@ namespace MingChuan.CampusCore
             scaler.uiScaleMode=CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.referenceResolution=new(1280,720);
             scaler.screenMatchMode=CanvasScaler.ScreenMatchMode.Expand;
-            panel=Box(root,Vector2.zero,new(1240,690),ink).rectTransform;
-            Box(panel,new(-279,0),new(615,584),new Color32(61,64,89,255));
-            var road=CampusArchitecture.Road;
-            for(int i=1;i<road.Length;i++)
+            var back=Box(root,Vector2.zero,new(6000,6000),new Color(.12f,.08f,.18f,.80f)); panel=back.rectTransform;
+
+            // 左邊：手繪地圖
+            float wide=atlas.w*Scale;
+            Box(panel,new(-346,-5),new(wide+22,High+12),new Color(.05f,.02f,.10f,.55f));
+            var frame=Box(panel,new(-350,0),new(wide+16,High+14),paper);
+            sheet=Photo(frame.transform,Vector2.zero,new(wide,High),Resources.Load<Texture2D>("LibCampMap")).rectTransform;
+            var cuts=Resources.Load<Texture2D>("LibCampMapCuts");
+            halo=Box(sheet,Vector2.zero,new(60,60),new Color(1,.80f,.24f,.0f),"LibRing").rectTransform;
+            for(int i=0;i<17;i++)
             {
-                Vector2 a=Map(road[i-1]),b=Map(road[i]);
-                var line=Box(panel,(a+b)/2,new((b-a).magnitude+4,9),new Color32(167,157,155,255));
-                line.transform.localRotation=Quaternion.Euler(0,0,Vector2.SignedAngle(Vector2.right,b-a));
+                var c=atlas.cuts[i];
+                var at=new Vector2((c.x-.5f)*atlas.w,(c.y-.5f)*atlas.h)*Scale;
+                bright[i]=Photo(sheet,at,new Vector2(c.w,c.h)*Scale,cuts);
+                bright[i].uvRect=new Rect(c.u/2048,c.v/2048,c.w/2048,c.h/2048);
             }
-            Label(Box(panel,new(-280,317),new(610,42),ink).transform,"銘傳大學   /   桃園校區                     北 ↑",24,paper);
-            progress=Label(Box(panel,new(320,316),new(555,44),ink).transform,"",23,paper);
-            var track=Box(panel,new(320,286),new(540,5),Color.gray);
-            bar=Box(track.transform,new(-270,0),new(540,5),groups[0]).rectTransform;
-            bar.pivot=new(0,.5f);
-            string[] names={"全部","教學核心","運動休閒","宿舍生活","傳奇大門"};
-            for(int i=0;i<5;i++)
+            you=Box(sheet,Vector2.zero,new(34,34),Color.white,"LibCampYou").rectTransform;
+            for(int i=0;i<17;i++)
             {
-                tabs[i]=Box(panel,new(104+i*108,251),new(102,37),i==0?paper:groups[i-1]);
-                Label(tabs[i].transform,names[i],18,ink);
+                var c=atlas.cuts[i];
+                var at=new Vector2((c.x-.5f)*atlas.w,(c.y-.5f)*atlas.h-c.h*.5f)*Scale+Nudge[i];
+                if(i==16) at=Map(new Vector3(0,0,8))+Nudge[i];
+                plates[i]=Box(sheet,at,new(100,25),cream); tags[i]=plates[i].rectTransform;
+                var t=Text(tags[i],Short[i],new(11,0),new(100,25),15,ink); float w=t.GetPreferredValues(Short[i]).x; t.rectTransform.sizeDelta=new(w+2,24);
+                tags[i].sizeDelta=new(w+42,25); badges[i]=Box(tags[i],new(-(w+42)/2+13,0),new(23,23),Color.white,"LibCampBadge1");
             }
-            foreach(var z in registry.zones)
+            you.SetAsLastSibling();
+
+            // 右邊：這一區的介紹與清單
+            Box(panel,new(279,-5),new(676,High+12),new Color(.05f,.02f,.10f,.55f));
+            var page=Box(panel,new(275,0),new(670,High+8),cream).transform;
+            Text(page,"銘傳大學　桃園校區",new(-165,312),new(300,40),27,ink,TextAlignmentOptions.Left);
+            progress=Text(page,"",new(168,312),new(300,36),19,plum,TextAlignmentOptions.Right);
+            for(int i=0;i<17;i++) pips[i]=Box(page,new(-304+38*i,279),new(31,10),Color.gray);
+
+            var card=Box(page,new(0,136),new(626,250),paper).transform; detail=(RectTransform)card;
+            Box(card,new(-190,0),new(226,226),new Color32(255,252,240,255));
+            portrait=Photo(card,new(-190,0),new(214,214),Resources.Load<Texture2D>("LibCampFaces"));
+            bigStamp=Box(card,new(-28,82),new(58,58),Color.white,"LibCampIcon1");
+            big=Text(card,"",new(154,82),new(290,48),29,ink,TextAlignmentOptions.Left);
+            title=Text(card,"",new(122,34),new(354,32),20,plum,TextAlignmentOptions.Left);
+            stampPlate=Box(card,new(4,-16),new(112,36),plum); stampText=Text(stampPlate.transform,"",Vector2.zero,new(104,32),18,cream);
+            state=Text(card,"",new(122,-56),new(354,30),17,ink,TextAlignmentOptions.Left);
+            var go=Box(card,new(122,-97),new(354,38),new Color32(240,176,60,255)).transform; Text(go,"Enter 或點一下，走到門口",Vector2.zero,new(340,34),18,ink);
+
+            for(int i=0;i<17;i++)
             {
-                int i=(int)z.id-1;
-                rows[i]=Box(panel,new(183+273*(i/9),199-48*(i%9)),new(263,41),ink);
-                Label(rows[i].transform,$"{i+1:00}   {z.name}",18,Color.white);
-                Box(rows[i].transform,new(-126,0),new(5,31),groups[z.group]);
-                var pos=Map(z.location);
-                if (z.id==ZoneId.Stop) pos+=new Vector2(9,28);
-                pins[i]=Box(panel,pos,new(35,30),ink);
-                Label(pins[i].transform,$"{i+1:00}",17,Color.white);
+                int col=i/6,row=i%6;
+                lines[i]=Box(page,new(-211+211*col,-14-46*row),new(203,40),paper); rows[i]=lines[i].rectTransform;
+                Box(rows[i],new(-81,0),new(33,33),Color.white,"LibCampIcon"+(i+1));
+                Text(rows[i],Short[i],new(8,0),new(134,32),17,ink,TextAlignmentOptions.Left);
+                marks[i]=Box(rows[i],new(84,0),new(22,22),Color.white,"LibCampBadge1");
             }
-            arrow=Box(panel,Vector2.zero,new(18,18),new Color32(42,168,255,255)).rectTransform;
-            Box(arrow,new(0,10),new(10,10),Color.cyan).transform.localRotation=Quaternion.Euler(0,0,45);
-            detail=Label(Box(panel,new(320,-235),new(555,50),ink).transform,"",19,paper);
-            Label(Box(panel,new(320,-302),new(565,68),ink).transform,
-                "<color=#BD94FF>紫色 感染</color>     <color=#57E4AD>綠色 已淨化</color>     灰色 封鎖\n選取區域傳送至入口     M / Esc 返回",18,paper);
-            Label(Box(panel,new(-280,-316),new(610,38),ink).transform,"藍色標記為目前位置與朝向",17,paper);
+            Text(page,"滑鼠或方向鍵選擇　　M／Esc 收起　　紅色箭頭是你",new(0,-318),new(626,28),16,new Color32(120,98,136,255));
             panel.gameObject.SetActive(false);
-            toast=Box(root,new(0,145),new(620,72),ink);
-            message=Label(toast.transform,"",25,paper);
+
+            toast=Box(root,new(0,212),new(620,64),cream);
+            Box(toast.transform,Vector2.zero,new(632,76),plum).transform.SetAsFirstSibling();
+            var face=Box(toast.transform,Vector2.zero,new(620,64),cream); face.name="Face";
+            toast.enabled=false;
+            message=Text(toast.transform,"",Vector2.zero,new(590,56),24,ink);
             toast.gameObject.SetActive(false);
             fade=Box(root,Vector2.zero,new(10000,10000),Color.clear);
         }
 
         public void Notify(string text,bool gate=false)
         {
-            until=Time.unscaledTime+(gate?4:2);
+            until=Time.unscaledTime+(gate?5:2.4f);
+            loud=gate;
             message.text=text;
-            toast.rectTransform.sizeDelta=gate?new(10000,10000):new(620,72);
-            toast.color=gate?new Color(.12f,.07f,.23f,.68f):ink;
+            float w=Mathf.Clamp(message.GetPreferredValues(text).x+70,300,1000);
+            foreach(Transform c in toast.transform)
+            {
+                if(c==message.transform) message.rectTransform.sizeDelta=new(w-30,56);
+                else ((RectTransform)c).sizeDelta=c.name=="Face"?new(w,64):new(w+12,76);
+            }
         }
 
         void Show(bool visible)
@@ -119,15 +171,59 @@ namespace MingChuan.CampusCore
             Cursor.visible=visible;
             panel.gameObject.SetActive(visible);
             if (!visible) return;
-            filter=-1;
             int count=registry.GetPurifiedCount();
-            progress.text=$"校園淨化   {count} / 17     ｜     "+(registry.Remaining>0 ? $"正門還需 {registry.Remaining} 區" : "正門已開放");
-            bar.localScale=new(count/17f,1,1);
+            progress.text=$"淨化 {count} / 17　"+(count==17?"全校晴朗":registry.Remaining>0 ? $"正門還差 {registry.Remaining} 區" : registry.Get(ZoneId.Gate).state==ZoneState.Purified?"正門已淨化":"正門已開放");
+            for(int i=0;i<17;i++) pips[i].color=i<count?mint:new Color(.44f,.32f,.62f,.30f);
+            var p=PlayerContext.Root?PlayerContext.Root.position:Vector3.zero; float near=float.MaxValue;
+            foreach(var z in registry.zones)
+            {
+                int i=(int)z.id-1; bool clean=z.state==ZoneState.Purified;
+                bright[i].enabled=clean;
+                badges[i].sprite=marks[i].sprite=Icon(clean?"LibCampBadge2":z.state==ZoneState.Locked?"LibCampBadge0":"LibCampBadge1");
+                if((z.spawn-p).sqrMagnitude<near) { near=(z.spawn-p).sqrMagnitude; pick=i; }
+            }
+            lastMouse=Mouse.current!=null?Mouse.current.position.ReadValue():Vector2.zero;
+            Pick(pick);
+        }
+
+        void Pick(int i)
+        {
+            pick=i; pop=0;
+            var z=registry.zones[i]; bool clean=z.state==ZoneState.Purified,locked=z.state==ZoneState.Locked;
+            for(int k=0;k<17;k++)
+            {
+                bool on=k==i;
+                plates[k].color=on?new Color32(255,206,92,255):cream; lines[k].color=on?new Color32(255,206,92,255):paper;
+                tags[k].localScale=Vector3.one*(on?1.12f:1);
+            }
+            tags[i].SetAsLastSibling(); you.SetAsLastSibling();
+            portrait.uvRect=new Rect((i%5*408+4)/2048f,1-(i/5*408+404)/2048f,400/2048f,400/2048f);
+            portrait.color=clean?Color.white:new Color(.78f,.66f,.96f);
+            bigStamp.sprite=Icon("LibCampIcon"+(i+1));
+            big.text=z.name;
+            big.fontSize=29; if(big.GetPreferredValues(z.name).x>288) big.fontSize=29*288/big.GetPreferredValues(z.name).x;
+            title.text="《"+CampusPlan.Load().At(z.id).title+"》";
+            stampText.text=clean?"已淨化":locked?"封鎖中":"紫霧中";
+            stampPlate.color=clean?mint:locked?new Color32(108,104,128,255):plum;
+            state.text=clean?"門開著，隨時可以再玩一次":locked?registry.Reason(z):"還在等人進去";
+        }
+
+        /// 往那個方向找圖上最順手的一區。
+        int Step(Vector2 way)
+        {
+            int best=pick; float least=float.MaxValue; Vector2 from=tags[pick].anchoredPosition;
+            for(int i=0;i<17;i++)
+            {
+                var d=tags[i].anchoredPosition-from; float along=Vector2.Dot(d,way); if(i==pick || along<12) continue;
+                float cost=along+2.4f*Mathf.Abs(d.x*way.y-d.y*way.x); if(cost<least) { least=cost; best=i; }
+            }
+            return best;
         }
 
         void Update()
         {
-            toast.gameObject.SetActive(Time.unscaledTime<until && !PlayerContext.PanelOpen && PlayerContext.Zone==PalaceId.None);
+            toast.gameObject.SetActive(Time.unscaledTime<until && !PlayerContext.PanelOpen && PlayerContext.Zone==PalaceId.None && !PurificationDirector.Playing);
+            if(PurificationDirector.Playing && loud) until=Mathf.Max(until,Time.unscaledTime+4.5f);       // 演出蓋住的重要消息，演完再出現
             if (travel || !PlayerContext.Root || PlayerContext.Zone!=PalaceId.None || PurificationDirector.Playing ||
                 DebugWeatherToggle.Visible || (!open && PlayerContext.PanelOpen)) return;
             var k=Keyboard.current;
@@ -139,29 +235,36 @@ namespace MingChuan.CampusCore
             }
             if (!open) return;
             var p=PlayerContext.Root;
-            arrow.anchoredPosition=Map(new(p.position.x,p.position.z));
-            arrow.localRotation=Quaternion.Euler(0,0,-p.eulerAngles.y);
+            you.anchoredPosition=Map(p.position);
+            var f=p.forward; you.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(f.z*atlas.sin,f.x)*Mathf.Rad2Deg-90);
+            you.localScale=Vector3.one*(1+.08f*Mathf.Sin(Time.unscaledTime*5));
+            pop=Mathf.MoveTowards(pop,1,Time.unscaledDeltaTime*6);
+            portrait.rectTransform.localScale=Vector3.one*(.90f+.10f*pop+.05f*Mathf.Sin(pop*Mathf.PI));
+            bool go=false;
+            if(k!=null)
+            {
+                int next=pick;
+                if(k.upArrowKey.wasPressedThisFrame||k.wKey.wasPressedThisFrame) next=Step(Vector2.up);
+                if(k.downArrowKey.wasPressedThisFrame||k.sKey.wasPressedThisFrame) next=Step(Vector2.down);
+                if(k.leftArrowKey.wasPressedThisFrame||k.aKey.wasPressedThisFrame) next=Step(Vector2.left);
+                if(k.rightArrowKey.wasPressedThisFrame||k.dKey.wasPressedThisFrame) next=Step(Vector2.right);
+                if(k.tabKey.wasPressedThisFrame) next=(pick+(k.shiftKey.isPressed?16:1))%17;
+                if(next!=pick) Pick(next);
+                go=k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame||k.eKey.wasPressedThisFrame||k.spaceKey.wasPressedThisFrame;
+            }
             var mouse=Mouse.current;
-            bool Hit(Image target)=>mouse!=null && RectTransformUtility.RectangleContainsScreenPoint(target.rectTransform,mouse.position.ReadValue());
-            bool click=mouse!=null && mouse.leftButton.wasPressedThisFrame;
-            for(int i=0;i<tabs.Length;i++)
+            if(mouse!=null)
             {
-                if (click && Hit(tabs[i])) filter=i-1;
-                tabs[i].transform.localScale=Vector3.one*(filter==i-1?1.03f:.92f);
+                var at=mouse.position.ReadValue(); int over=-1;
+                bool Hit(RectTransform r)=>RectTransformUtility.RectangleContainsScreenPoint(r,at);
+                for(int i=0;i<17 && over<0;i++) if(Hit(tags[i])||Hit(rows[i])) over=i;
+                if(over<0) { float least=float.MaxValue; for(int i=0;i<17;i++) if(Hit(bright[i].rectTransform)) { float d=((Vector2)bright[i].rectTransform.position-at).sqrMagnitude; if(d<least) { least=d; over=i; } } }
+                bool click=mouse.leftButton.wasPressedThisFrame;
+                if(over>=0 && over!=pick && ((at-lastMouse).sqrMagnitude>4||click)) Pick(over);
+                lastMouse=at;
+                go|=click && (over>=0 || Hit(detail));
             }
-            detail.text="選擇地圖編號或右側地名";
-            foreach(var z in registry.zones)
-            {
-                int i=(int)z.id-1;
-                bool active=filter<0 || z.group==filter;
-                bool hover=active && (Hit(rows[i]) || Hit(pins[i]));
-                Color color=z.state==ZoneState.Locked ? new Color32(98,103,121,255) :
-                    z.state==ZoneState.Infected ? new Color32(133,66,210,255) : new Color32(22,133,100,255);
-                pins[i].color=rows[i].color=hover?Color.Lerp(color,Color.white,.22f):active?color:color*.48f;
-                if (!hover) continue;
-                detail.text=z.state==ZoneState.Locked ? registry.Reason(z) : "傳送至 "+z.name+" 入口";
-                if (click && z.state!=ZoneState.Locked) { StartCoroutine(Travel(z)); return; }
-            }
+            if(go) StartCoroutine(Travel(registry.zones[pick]));
         }
 
         IEnumerator Close()
@@ -188,12 +291,22 @@ namespace MingChuan.CampusCore
         {
             for(float t=0;t<1;t+=Time.unscaledDeltaTime*4)
             {
-                fade.color=new Color(0,0,0,dark?t:1-t);
+                fade.color=new Color(.10f,.06f,.16f,dark?t:1-t);
                 yield return null;
             }
-            fade.color=dark?Color.black:Color.clear;
+            fade.color=dark?new Color(.10f,.06f,.16f,1):Color.clear;
         }
 
-        void OnDestroy() { if (root) Destroy(root.gameObject); }
+        /// 測試用：字有沒有超出自己的框、標籤有沒有互相壓到。
+        internal List<string> Faults()
+        {
+            var bad=new List<string>();
+            foreach(var t in words) if(t.isActiveAndEnabled && t.text.Length>0) { var s=t.GetPreferredValues(t.text); if(s.x>t.rectTransform.sizeDelta.x+3 || s.y>t.rectTransform.sizeDelta.y+4) bad.Add($"{t.text} {s.x:0}x{s.y:0} in {t.rectTransform.sizeDelta}"); }
+            Rect R(RectTransform r)=>new(r.anchoredPosition-r.sizeDelta/2,r.sizeDelta);
+            for(int i=0;i<17;i++) { var a=R(tags[i]); if(Mathf.Abs(a.center.x)+a.width/2>sheet.sizeDelta.x/2 || Mathf.Abs(a.center.y)+a.height/2>High/2) bad.Add("off the sheet "+Short[i]); for(int j=i+1;j<17;j++) if(a.Overlaps(R(tags[j]))) bad.Add(Short[i]+" x "+Short[j]); }
+            return bad;
+        }
+
+        void OnDestroy() { foreach(var s in sprites.Values) if(s) Destroy(s); if (root) Destroy(root.gameObject); }
     }
 }

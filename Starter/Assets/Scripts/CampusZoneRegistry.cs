@@ -51,23 +51,23 @@ namespace MingChuan.CampusCore
         public bool saveProgress=true;
         public event Action<ZoneRuntimeData> OnZoneStateChanged;
         public readonly ZoneRuntimeData[] zones={
-            new(ZoneId.Info,"S 資訊大樓",0,13,32,true),
-            new(ZoneId.Design,"M 設計大樓",0,-24,44,true),
-            new(ZoneId.Dining,"U 第二餐廳",2,9,45,true),
-            new(ZoneId.Soccer,"中央足球場",1,-8,14,true),
-            new(ZoneId.Gym,"R 體育館",1,-6.5f,31,true),
-            new(ZoneId.Library,"Q 應兆紀念圖書館",0,-7.5f,45,true),
-            new(ZoneId.Tourism,"P 觀光語文大樓",0,-5,57,true),
-            new(ZoneId.Technology,"AA 科技大樓",0,8,24,true),
-            new(ZoneId.Network,"CC 資訊網路大樓",0,-16,55,true),
-            new(ZoneId.Society,"BB 社會科學大樓",0,11,12,true),
-            new(ZoneId.Teaching,"EE 綜合教學大樓",0,-5,61,true),
-            new(ZoneId.Dorm,"N 第一宿舍",2,-21,25,true),
-            new(ZoneId.Housing,"T/O 學生宿舍",2,-22,13,true),
-            new(ZoneId.Garden,"明園",1,-7.5f,40,true),
-            new(ZoneId.Stop,"宿舍候車亭",2,-18.65f,14,true),
-            new(ZoneId.Side,"側門",3,-17,-1,true),
-            new(ZoneId.Gate,"正門",3,0,-1,true)
+            new(ZoneId.Info,"S 資訊大樓",0,24.5f,81,true),
+            new(ZoneId.Design,"M 設計大樓",0,-48.5f,99,true),
+            new(ZoneId.Dining,"U 第二餐廳",2,21.5f,105,true),
+            new(ZoneId.Soccer,"中央足球場",1,-21,30,true),
+            new(ZoneId.Gym,"R 體育館",1,-16,68,true),
+            new(ZoneId.Library,"Q 應兆紀念圖書館",0,-15,108.5f,true),
+            new(ZoneId.Tourism,"P 觀光語文大樓",0,-8,135,true),
+            new(ZoneId.Technology,"AA 科技大樓",0,24,56,true),
+            new(ZoneId.Network,"CC 資訊網路大樓",0,-33,133,true),
+            new(ZoneId.Society,"BB 社會科學大樓",0,23,29,true),
+            new(ZoneId.Teaching,"EE 綜合教學大樓",0,14.5f,133,true),
+            new(ZoneId.Dorm,"N 第一宿舍",2,-48.5f,55,true),
+            new(ZoneId.Housing,"T/O 學生宿舍",2,-49.5f,29,true),
+            new(ZoneId.Garden,"明園",1,-15,92,true),
+            new(ZoneId.Stop,"宿舍候車亭",2,-45.6f,8.5f,true),
+            new(ZoneId.Side,"側門",3,-37,-5.5f,true),
+            new(ZoneId.Gate,"正門",3,0,12,true)
         };
         public ZoneRuntimeData Get(ZoneId id)=>zones[(int)id-1];
         public int GetPurifiedCount()
@@ -84,11 +84,14 @@ namespace MingChuan.CampusCore
         Camera view;
         GameObject session;
         bool crosshair;
+        internal bool InChallenge=>session;
+        internal bool Restoring { get; private set; }
 
         void Awake()
         {
             Instance=this;
             view=GetComponent<Camera>();
+            gameObject.AddComponent<PurificationDirector>();
             GameEvents.PalacePurified+=Collect;
         }
 
@@ -96,18 +99,17 @@ namespace MingChuan.CampusCore
         {
             yield return null;
             Font=TMP_FontAsset.CreateFontAsset("Microsoft JhengHei","Regular",60);
+            var plan=CampusPlan.Load();
             foreach(var z in zones)
             {
-                if ((int)z.id<=3)
-                {
-                    var door=DoorPortal.GetEntrance((PalaceId)z.id);
-                    if (!door || !door.outdoorReturn) continue;
-                    z.spawn=door.outdoorReturn.position;
-                    z.yaw=door.outdoorReturn.eulerAngles.y;
-                }
-                else new GameObject(z.name).AddComponent<CampusZoneEntrance>().Bind(this,z);
+                var door=plan.At(z.id);
+                z.spawn=new(door.sx,plan.Height(door.sx,door.sz)+.06f,door.sz);
+                z.yaw=Mathf.Repeat(door.face+180,360);
+                if ((int)z.id>3) new GameObject(z.name).AddComponent<CampusZoneEntrance>().Bind(this,z);
             }
             Unlock();
+            var campus=CampusStage.Instance;
+            if (campus) campus.GetComponent<CampusZones>().Listen(this);
             map=gameObject.AddComponent<CampusMapUI>();
         }
 
@@ -140,20 +142,21 @@ namespace MingChuan.CampusCore
             if (saveProgress) StartCoroutine(AutoSave());
             OnZoneStateChanged?.Invoke(z);
             if (Unlock()) map.Notify("正門已開啟　｜　按 M 前往最終決戰",true);
-            else if ((int)id>3 && id!=ZoneId.Gate) map.Notify(z.name+"　淨化成功！");
             // 正門先打完、後來才補滿十七區時，也要有一次完整的慶祝。正門自己的結局由 Enter 觸發。
             if (id!=ZoneId.Gate && GetPurifiedCount()==zones.Length) GameEvents.RaiseAllPurified();
         }
 
         IEnumerator AutoSave()
         {
+            // 不等淨化演出：玩家看到一半關掉遊戲也不能掉進度
             yield return null;
-            while (PurificationDirector.Playing) yield return null;
+            yield return null;
             if (!SaveData.Write(0,this)) map.Notify("自動存檔失敗，請使用手動存檔");
         }
 
         public void Restore(SaveData data)
         {
+            Restoring=true;
             foreach(var z in zones)
             {
                 z.state=z.construction || z.id==ZoneId.Gate ? ZoneState.Locked : ZoneState.Infected;
@@ -167,16 +170,35 @@ namespace MingChuan.CampusCore
                 b.SetInfected();
                 if (Get((ZoneId)b.palace).state==ZoneState.Purified) b.Purify(true);
             }
+            Restoring=false;
             FindFirstObjectByType<InfoPalaceManager>()?.Replay();
             FindFirstObjectByType<DesignGalleryManager>()?.Replay();
             FindFirstObjectByType<CafeteriaCounterController>()?.Replay();
             GetComponent<CampusPassport>().ResetNotices();
-            PlayerContext.Teleport(data.position,data.yaw);
+            var (stand,turn)=Landing(data);
+            PlayerContext.Teleport(stand,turn);
             PlayerContext.Root.GetComponent<PlayerMotor>()?.ResetPitch();
+        }
+
+        /// 存檔的位置在新校園裡站不站得住。舊配置或卡在牆裡時，改到最近的門口。
+        (Vector3 position,float yaw) Landing(SaveData data)
+        {
+            var plan=CampusPlan.Load();
+            if (data.version<2)
+            {
+                var old=Get(CampusPlan.OldPlace(data.position));
+                return (old.spawn,old.yaw);
+            }
+            if (plan.Free(data.position,out var feet)) return (feet,data.yaw);
+            var near=zones[0];
+            foreach(var z in zones)
+                if ((z.spawn-data.position).sqrMagnitude<(near.spawn-data.position).sqrMagnitude) near=z;
+            return (near.spawn,near.yaw);
         }
 
         public void Enter(ZoneRuntimeData z)
         {
+            PurificationDirector.Skip();
             if (!map || PlayerContext.PanelOpen || PlayerContext.Zone!=PalaceId.None || session) return;
             if (z.state==ZoneState.Locked) { map.Notify(Reason(z)); return; }
             PlayerContext.PanelOpen=true;
