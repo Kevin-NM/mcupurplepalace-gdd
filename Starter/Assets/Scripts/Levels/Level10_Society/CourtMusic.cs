@@ -33,18 +33,18 @@ internal sealed class CourtMusic : MonoBehaviour
         if(q.result!=UnityWebRequest.Result.Success) { Debug.LogWarning("[CourtMusic] "+key+" 無法載入"); yield break; }
         var s=gameObject.AddComponent<AudioSource>(); s.playOnAwake=false; s.loop=true; s.spatialBlend=0; s.volume=0; s.outputAudioMixerGroup=SoundBoard.Bus(SoundBus.Music);
         s.clip=DownloadHandlerAudioClip.GetContent(q); s.clip.name=files.TryGetValue(key,out var n)?n:"Rewrite"; tracks[key]=s; goals[key]=0;
-        if(key==Pick(Playing)) Start(key);
+        if(key==Pick(Playing)) Cue(key);
     }
 
     const string Spare="spare"; string Pick(string key) => Own || key is "" or "stop"?key:Spare;
-    void Start(string key) { var s=tracks[key]; goals[key]=1; if(!s.isPlaying) { s.time=0; s.Play(); } }
+    void Cue(string key) { var s=tracks[key]; goals[key]=1; if(!s.isPlaying) { s.time=0; s.Play(); } }
 
     /// 換一首；stop 是安靜。同一首不會從頭開始。
     internal void Play(string key)
     {
         if(key==Playing) return; Playing=key; softGoal=1;
         foreach(var k in new List<string>(goals.Keys)) goals[k]=0;
-        key=Pick(key); if(tracks.ContainsKey(key)) Start(key);
+        key=Pick(key); if(tracks.ContainsKey(key)) Cue(key);
     }
     /// 舉證、判決前的停頓：暫時壓低。
     internal void Hush(float level) => softGoal=level;

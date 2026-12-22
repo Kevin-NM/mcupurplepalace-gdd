@@ -56,7 +56,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
         stage.Dripped+=()=>{ if(!LevelPause.Frozen && viewer.open==null) sound.Play("drip",.8f,.05f); };
         Cursor.lockState=CursorLockMode.None;
         Cursor.visible=true;
-        Reset(); Cut(C.First);
+        Clear(); Cut(C.First);
         StartCoroutine(Front());
     }
 
@@ -97,7 +97,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
     bool straight;
     string TitleOf(int c) { foreach(var n in script.scenes[CourtScript.Chapters[c-1]]) if(n.cmd=="chapter") return n.args[1]; return ""; }
 
-    void Reset()
+    void Clear()
     {
         StopAllCoroutines(); overlay=Overlay.None; hud.Record(null,false,false,null,0,false); hud.Log(null,0); hud.Choice(null,null);
         trust=5; wrongs=0; broke=settled=false; freeze=0; run=null; locked=null; walking=false; bear.gameObject.SetActive(true);
@@ -119,7 +119,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
     /// 從某一章的某個接續點開始。前面的劇情不演，只把證物、人物與站位帶過來。
     void Restart(int from,string label,bool retry=false)
     {
-        Reset(); chapter=from; point=label; straight=retry && script.crosses.ContainsKey(label);
+        Clear(); chapter=from; point=label; straight=retry && script.crosses.ContainsKey(label);
         for(int i=1;i<from;i++) foreach(var n in script.scenes[CourtScript.Chapters[i-1]]) file.Absorb(n);
         var nodes=script.scenes[CourtScript.Chapters[from-1]]; int at=0; string tune="trial";
         if(from>=2) { Of(Who.Goose).gameObject.SetActive(true); Of(Who.Goose).Place(C.GooseSeat); }

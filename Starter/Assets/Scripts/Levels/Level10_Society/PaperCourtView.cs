@@ -182,7 +182,7 @@ public sealed partial class PaperCourtGame
     {
         overlay=Overlay.Record; presenting=offer; recAsk=ask; if(!must) recPeople=false; int n=recPeople?file.met.Count:file.items.Count; recAt=Mathf.Clamp(recAt,0,n-1); sound.Play("page"); Draw();
     }
-    void Draw() => hud.Record(file,recPeople,presenting && (must || !recPeople),recAsk,recAt,true);
+    void Draw() => hud.Record(file,recPeople,presenting && (must || !recPeople),recAsk,recAt,true,must);
     void CloseRecord() { overlay=Overlay.None; presenting=false; hud.Record(null,false,false,null,0,false); sound.Play("page",.7f); consumed=Time.frameCount; }
 
     void Overlays()

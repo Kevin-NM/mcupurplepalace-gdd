@@ -128,7 +128,7 @@ def room():
     nm = Mesh('Niche')
     nm.grid((-1.8, BACK + .9, 3.2), (3.6, 0, 0), (0, 0, 3.0), 4, 3, 'Damask', NAVY, (1.6, 1.4))
     def vault(p, s, t):
-        a = PI * s; return Vector((1.8 * math.cos(a), BACK + .9 * t, 6.2 + 1.8 * math.sin(a)))
+        a = PI * (1 - s); return Vector((1.8 * math.cos(a), BACK + .9 * t, 6.2 + 1.8 * math.sin(a)))
     nm.grid((0, 0, 0), (1, 0, 0), (0, 1, 0), 18, 2, 'Damask', NAVY, (2.4, .5), fn=vault)
     nm.grid((0, 0, 0), (1, 0, 0), (0, 0, 1), 18, 5, 'Damask', NAVY, (1.6, .84), fn=lambda p, s, t: Vector((-1.8 + 3.6 * s, BACK + .9, 6.2 + 1.8 * math.sqrt(max(0, 1 - (2 * s - 1) ** 2)) * t)))   # the round top of its back wall
     for q in S: nm.grid((q * 1.8, BACK, 3.2), (0, .9, 0), (0, 0, 3.0), 1, 3, 'Damask', NAVY, (.4, 1.4))

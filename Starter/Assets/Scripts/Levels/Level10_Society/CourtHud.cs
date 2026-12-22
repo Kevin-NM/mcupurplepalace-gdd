@@ -184,7 +184,7 @@ internal sealed class CourtHud : MonoBehaviour
     internal bool RecordOpen => record.gameObject.activeSelf;
     internal static string Portrait(Who w) => w switch { Who.Judge=>"LibCourtFaceJudge", Who.Eagle=>"LibCourtFaceEagle", Who.Ali=>"LibCourtFaceAli", Who.Goose=>"LibCourtFaceGoose", Who.Fox=>"LibCourtFaceFox", _=>"LibCourtFaceBear" };
     /// ask 有字時是要玩家挑一件（或一個人）出示。
-    internal void Record(CourtFile f,bool people,bool presenting,string ask,int at,bool canView)
+    internal void Record(CourtFile f,bool people,bool presenting,string ask,int at,bool canView,bool must=false)
     {
         bool on=f!=null; record.gameObject.SetActive(on); shade.gameObject.SetActive(on); if(!on) return;
         int n=people?f.met.Count:f.items.Count;
@@ -198,9 +198,9 @@ internal sealed class CourtHud : MonoBehaviour
         big.sprite=hud.Icon(people?Portrait(f.met[at]):f.script.items[f.items[at]].icon);
         if(people) { var (name,about)=f.script.people[f.met[at]][f.people[f.met[at]]]; recName.text=name; recAbout.text=about; recClue.text=""; }
         else { var e=f.script.items[f.items[at]]; recName.text=e.name; recAbout.text=e.about; recClue.text=f.turned.Contains(e.id) || !Hides(e.id)?e.clue:"<color=#9AA0B8>還有一面沒看清楚。</color>"; }
-        recAsk.text=ask ?? "法庭記錄"; view.On=canView && !people; confirm.On=presenting; tabItems.On=tabPeople.On=close.On=true;
+        recAsk.text=ask ?? "法庭記錄"; view.On=canView && !people; confirm.On=presenting; tabItems.On=!must || !people; tabPeople.On=!must || people; close.On=!must;
         confirm.label.text=people?"就是這個人！　E":"就是這個！　E";
-        recKeys.text=presenting?"方向鍵 選擇　E 出示　Tab 返回":"方向鍵 選擇　Q 證物／人物　Tab 關閉";
+        recKeys.text=must?"方向鍵 選擇　E 出示":presenting?"方向鍵 選擇　E 出示　Tab 返回":"方向鍵 選擇　Q 證物／人物　Tab 關閉";
     }
     /// 開庭前要自己找線索的三件，沒找到之前不寫出來。
     internal static bool Hides(string id) => id is "Tea" or "Card" or "Note";
