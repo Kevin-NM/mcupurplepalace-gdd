@@ -1,6 +1,6 @@
 # 音效風格
 
-2026-12-22 起的共用做法，已用在 01《語法改寫室》、02《靈感滾雪球》、03《滑盤特快車》、06《靜音金燈》、07《紙雕海關》與 08《電磁拔河》。之後各關換音效時照這份做。其餘各關與校園目前還是舊音效，換一關、改一關。
+2026-12-22 起的共用做法，已用在 01《語法改寫室》、02《靈感滾雪球》、03《滑盤特快車》、06《靜音金燈》、07《紙雕海關》、08《電磁拔河》與 10《紙片大法庭》。之後各關換音效時照這份做。其餘各關與校園目前還是舊音效，換一關、改一關。
 
 ## 三條原則
 
@@ -18,6 +18,7 @@
 | 06 靜音金燈 | 夜裡的書庫：木地板、地毯、舊書、銅提燈。小聲和太大聲是兩種材質，不是同一個檔案調音量：踮腳是布鞋碰地毯，走路是鞋底踩木地板 | footstep_carpet＋cloth（踮腳）、footstep0x＋impactWood_medium（走路）、cards-pack-open（踩紙團）、bookFlip／bookPlace／card-slide（書）、metalLatch（燈）、creak＋doorOpen（畫像） |
 | 07 紙雕海關 | 紙和木頭做的櫃檯、木柄橡皮章、銅軸地球儀、老映像管 X 光機 | impactWood_heavy＋impactPlank＋bookPlace＋chop 對齊在同一瞬間（啪）、bookFlip／card-slide／card-place（證件）、chip-lay／die-throw（地球儀格子）、dice-shake 放慢（輸送帶）、switch（繼電器） |
 | 08 電磁拔河 | 鐵皮發條玩具、鋼地板、一條磁束。磁束是一口不停的鋼鐘，張力高時加上繩索吱嘎與接點劈啪 | impactBell_heavy_002（磁束）、creak（繩索）、metalClick／switch（接點、發條）、impactMetal／impactPlate／metalPot（機器人與撞擊）、footstep_concrete（走路） |
+| 10 紙片大法庭 | 木造法庭、紙片角色、鐵絞盤。角色不用人聲，各用一種東西說話：審判長是老木頭、鷹川是按筆、鵝學長是木門吱嘎、狐小紅是玻璃、阿里是布、小熊是軟槌 | impactWood_heavy／impactPlank（法槌、拍桌）、card-fan／bookFlip（紙片動作）、metalClick／creak（絞盤與吊燈）、footstep_carpet／cloth（旁聽席騷動） |
 
 換關時先在這張表加一列，再開始挑錄音。同一種材質在不同關用同一批錄音，聽起來才是同一個世界。
 
@@ -43,6 +44,7 @@
 | 06 | C 大調／A 小調 | A C D E G（A 小調五聲） |
 | 07 | D 大調，129 拍 | D E F♯ A B（D 大調五聲） |
 | 08 | C 大調，129 拍 | C D E G A（C 大調五聲） |
+| 10 | D 小調為主，真相與勝訴轉 D 大調 | D F A 為主，大調時用 D A B |
 
 06 到 08 是使用者的配樂，調性由程式估計，不是看譜。
 

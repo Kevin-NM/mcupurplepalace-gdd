@@ -1,0 +1,69 @@
+{
+ "name": "stamp_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_heavy_001.ogg",
+   "gain_db": 0,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_002.ogg",
+   "gain_db": -3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_002.ogg",
+   "gain_db": -2,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 260
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.12,
+    "release": 0.2,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace2.ogg",
+   "gain_db": -5,
+   "start": 0.034,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -18,
+  "peak_db": -1.5,
+  "highpass": 40,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.16,
+   "decay": 0.8
+  }
+ },
+ "description": "\u84cb\u4e0b\u6709\u7f6a\u6216\u7121\u7f6a"
+}

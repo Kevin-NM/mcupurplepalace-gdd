@@ -153,6 +153,7 @@ namespace MingChuan.CampusCore
         public void Restore(SaveData data)
         {
             Restoring=true;
+            MingChuan.Level10_Society.CourtProgress.Done=Mathf.Clamp(data.court,0,3);
             foreach(var z in zones)
             {
                 z.state=z.construction || z.id==ZoneId.Gate ? ZoneState.Locked : ZoneState.Infected;

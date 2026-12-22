@@ -7,6 +7,7 @@ using MingChuan.CampusCore;
 public sealed class SaveData
 {
     public int version, mask, count;
+    public int court;   // 第 10 關演完幾章，舊存檔沒有這一欄就是 0
     public Vector3 position;
     public float yaw;
     public string timestamp, area, preview;
@@ -46,7 +47,7 @@ public sealed class SaveData
         try
         {
             var data=new SaveData { version=2, position=player.position, yaw=player.eulerAngles.y,
-                timestamp=DateTime.Now.ToString("yyyy/MM/dd  HH:mm"), count=registry.GetPurifiedCount() };
+                timestamp=DateTime.Now.ToString("yyyy/MM/dd  HH:mm"), count=registry.GetPurifiedCount(), court=MingChuan.Level10_Society.CourtProgress.Done };
             float distance=float.MaxValue;
             foreach(var z in registry.zones)
             {

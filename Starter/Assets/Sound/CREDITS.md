@@ -648,3 +648,124 @@
 - 06 的 `owl_stir`、`owl_wake`、`owl_hoot`：素材裡沒有貓頭鷹，叫聲是自製的柔和哨音，底下墊真實布料當氣聲。`owl_sleep`、`owl_hush` 是布料與紙的摩擦切成小段疊成。`dizzy`、`portrait`、`book_home`、`finale`：鐵罐與玻璃敲擊調到 A 小調五聲。
 - 07 的 `yes_1` 到 `yes_3`、`no`、`rule`、`bell`、`win`、`pick`、`sparkle`：同樣做法，D 大調五聲。`talk`、`laugh`、`laugh_big`：自製音加紙片與悶擊。
 - 08 的 `beam`：一段真實鐘聲切碎重疊並調到 C。`bot_mad`、`bot_tired`、`bot_dizzy` 是自製的機器人聲。`pop`、`spit`、`gulp` 的滑音是自製，其餘是錄音。`fixed`、`fanfare`、`notch` 的音高是 C 大調五聲。
+
+## 10《紙片大法庭》（資料夾 Court）
+
+| 原始錄音 | 音效包 | 用在 |
+|---|---|---|
+| bookFlip1.ogg | Kenney RPG Audio | page、paper |
+| bookFlip2.ogg | Kenney RPG Audio | page、paper |
+| bookFlip3.ogg | Kenney RPG Audio | page |
+| bookOpen.ogg | Kenney RPG Audio | chapter |
+| bookPlace1.ogg | Kenney RPG Audio | confirm、evidence、page、slam |
+| bookPlace2.ogg | Kenney RPG Audio | confirm、page、slam、stamp |
+| bookPlace3.ogg | Kenney RPG Audio | confirm、page、slam |
+| card-fan-1.ogg | Kenney Casino Audio 1.1 | testimony |
+| card-fan-2.ogg | Kenney Casino Audio 1.1 | damage |
+| card-place-1.ogg | Kenney Casino Audio 1.1 | hop、snap、steps、tick |
+| card-place-2.ogg | Kenney Casino Audio 1.1 | hop、steps、tick |
+| card-place-3.ogg | Kenney Casino Audio 1.1 | hop、steps |
+| card-place-4.ogg | Kenney Casino Audio 1.1 | steps、tick |
+| card-shuffle.ogg | Kenney Casino Audio 1.1 | cheer、collapse、rattle |
+| card-slide-3.ogg | Kenney Casino Audio 1.1 | paper |
+| cards-pack-take-out-2.ogg | Kenney Casino Audio 1.1 | paper |
+| chips-handle-3.ogg | Kenney Casino Audio 1.1 | curtain |
+| cloth1.ogg | Kenney RPG Audio | curtain、flap、murmur、shatter、talk_ali、talk_fog、whoosh |
+| cloth2.ogg | Kenney RPG Audio | collapse、flap、murmur、talk_ali、talk_fog |
+| cloth3.ogg | Kenney RPG Audio | flap、laugh、murmur、talk_ali、talk_fog、whoosh |
+| cloth4.ogg | Kenney RPG Audio | curtain、murmur、rise、talk_ali、whoosh |
+| creak1.ogg | Kenney RPG Audio | creak、laugh、talk_goose |
+| creak2.ogg | Kenney RPG Audio | creak、sting、talk_goose |
+| creak3.ogg | Kenney RPG Audio | chain、creak、laugh、rise、talk_goose |
+| footstep_carpet_000.ogg | Kenney Impact Sounds 1.0 | murmur、step、talk_crowd |
+| footstep_carpet_001.ogg | Kenney Impact Sounds 1.0 | murmur、step、talk_crowd |
+| footstep_carpet_002.ogg | Kenney Impact Sounds 1.0 | murmur、step、talk_crowd |
+| footstep_carpet_003.ogg | Kenney Impact Sounds 1.0 | murmur、step、talk_crowd |
+| footstep_carpet_004.ogg | Kenney Impact Sounds 1.0 | murmur、step |
+| footstep_wood_000.ogg | Kenney Impact Sounds 1.0 | step、steps |
+| footstep_wood_001.ogg | Kenney Impact Sounds 1.0 | step、steps |
+| footstep_wood_002.ogg | Kenney Impact Sounds 1.0 | step、steps |
+| footstep_wood_003.ogg | Kenney Impact Sounds 1.0 | step、steps |
+| footstep_wood_004.ogg | Kenney Impact Sounds 1.0 | step、steps |
+| impactBell_heavy_001.ogg | Kenney Impact Sounds 1.0 | reveal |
+| impactGlass_heavy_001.ogg | Kenney Impact Sounds 1.0 | shatter |
+| impactGlass_heavy_003.ogg | Kenney Impact Sounds 1.0 | shatter |
+| impactGlass_light_000.ogg | Kenney Impact Sounds 1.0 | drip、talk_fox |
+| impactGlass_light_001.ogg | Kenney Impact Sounds 1.0 | drip、shatter、talk_fox |
+| impactGlass_light_002.ogg | Kenney Impact Sounds 1.0 | drip、talk_fox |
+| impactGlass_light_003.ogg | Kenney Impact Sounds 1.0 | drip、shatter、talk_fox |
+| impactGlass_light_004.ogg | Kenney Impact Sounds 1.0 | talk_fox |
+| impactGlass_medium_000.ogg | Kenney Impact Sounds 1.0 | gotcha、reveal、shatter、solved |
+| impactGlass_medium_002.ogg | Kenney Impact Sounds 1.0 | shatter |
+| impactGlass_medium_004.ogg | Kenney Impact Sounds 1.0 | evidence、objection |
+| impactMetal_light_000.ogg | Kenney Impact Sounds 1.0 | chain |
+| impactMetal_light_001.ogg | Kenney Impact Sounds 1.0 | chain |
+| impactMetal_light_002.ogg | Kenney Impact Sounds 1.0 | chain |
+| impactMetal_light_003.ogg | Kenney Impact Sounds 1.0 | chain |
+| impactMetal_light_004.ogg | Kenney Impact Sounds 1.0 | chain |
+| impactMining_000.ogg | Kenney Impact Sounds 1.0 | boom |
+| impactMining_002.ogg | Kenney Impact Sounds 1.0 | boom |
+| impactMining_004.ogg | Kenney Impact Sounds 1.0 | boom |
+| impactPlank_medium_000.ogg | Kenney Impact Sounds 1.0 | gavel、slam |
+| impactPlank_medium_001.ogg | Kenney Impact Sounds 1.0 | gavel、objection、slam |
+| impactPlank_medium_002.ogg | Kenney Impact Sounds 1.0 | gavel、stamp |
+| impactPlank_medium_003.ogg | Kenney Impact Sounds 1.0 | gavel、gotcha、slam |
+| impactPlank_medium_004.ogg | Kenney Impact Sounds 1.0 | gavel、slam |
+| impactPlate_heavy_000.ogg | Kenney Impact Sounds 1.0 | boom |
+| impactPlate_heavy_001.ogg | Kenney Impact Sounds 1.0 | boom |
+| impactPlate_heavy_003.ogg | Kenney Impact Sounds 1.0 | boom |
+| impactPlate_light_000.ogg | Kenney Impact Sounds 1.0 | wrong |
+| impactPlate_light_001.ogg | Kenney Impact Sounds 1.0 | wrong |
+| impactPlate_light_002.ogg | Kenney Impact Sounds 1.0 | wrong |
+| impactPlate_light_003.ogg | Kenney Impact Sounds 1.0 | wrong |
+| impactPlate_medium_000.ogg | Kenney Impact Sounds 1.0 | damage |
+| impactPlate_medium_002.ogg | Kenney Impact Sounds 1.0 | damage |
+| impactPlate_medium_004.ogg | Kenney Impact Sounds 1.0 | damage |
+| impactPunch_heavy_000.ogg | Kenney Impact Sounds 1.0 | damage、objection、slam |
+| impactPunch_heavy_001.ogg | Kenney Impact Sounds 1.0 | damage、slam |
+| impactPunch_heavy_002.ogg | Kenney Impact Sounds 1.0 | collapse、slam |
+| impactPunch_heavy_003.ogg | Kenney Impact Sounds 1.0 | damage、slam |
+| impactPunch_medium_000.ogg | Kenney Impact Sounds 1.0 | cheer、hit |
+| impactPunch_medium_001.ogg | Kenney Impact Sounds 1.0 | cheer、gotcha、hit |
+| impactPunch_medium_002.ogg | Kenney Impact Sounds 1.0 | cheer、hit |
+| impactPunch_medium_003.ogg | Kenney Impact Sounds 1.0 | cheer、press |
+| impactPunch_medium_004.ogg | Kenney Impact Sounds 1.0 | cheer、hit |
+| impactSoft_heavy_000.ogg | Kenney Impact Sounds 1.0 | boom、damage、hit、slam、wrong |
+| impactSoft_heavy_001.ogg | Kenney Impact Sounds 1.0 | damage、hit、objection、slam |
+| impactSoft_heavy_002.ogg | Kenney Impact Sounds 1.0 | boom、hit、stamp、sting、wrong |
+| impactSoft_heavy_003.ogg | Kenney Impact Sounds 1.0 | collapse、damage、hit、slam |
+| impactSoft_heavy_004.ogg | Kenney Impact Sounds 1.0 | boom、reveal、slam |
+| impactSoft_medium_000.ogg | Kenney Impact Sounds 1.0 | drip、flap、hop、talk_ali、talk_bear |
+| impactSoft_medium_001.ogg | Kenney Impact Sounds 1.0 | drip、flap、hop、talk_ali、talk_bear |
+| impactSoft_medium_002.ogg | Kenney Impact Sounds 1.0 | drip、flap、hop、talk_ali、talk_bear |
+| impactSoft_medium_003.ogg | Kenney Impact Sounds 1.0 | drip、flap、talk_ali、talk_bear |
+| impactSoft_medium_004.ogg | Kenney Impact Sounds 1.0 | flap、talk_bear |
+| impactTin_medium_000.ogg | Kenney Impact Sounds 1.0 | balance、evidence、gotcha、objection、testimony |
+| impactTin_medium_001.ogg | Kenney Impact Sounds 1.0 | balance、chapter、lose、reveal、solved、testimony |
+| impactTin_medium_002.ogg | Kenney Impact Sounds 1.0 | chapter、evidence、lose、press、reveal、solved、sting |
+| impactTin_medium_003.ogg | Kenney Impact Sounds 1.0 | gotcha |
+| impactTin_medium_004.ogg | Kenney Impact Sounds 1.0 | evidence |
+| impactWood_heavy_000.ogg | Kenney Impact Sounds 1.0 | boom、gavel |
+| impactWood_heavy_001.ogg | Kenney Impact Sounds 1.0 | gavel、stamp |
+| impactWood_heavy_002.ogg | Kenney Impact Sounds 1.0 | boom、chapter、gavel |
+| impactWood_heavy_003.ogg | Kenney Impact Sounds 1.0 | gavel |
+| impactWood_heavy_004.ogg | Kenney Impact Sounds 1.0 | boom、gavel |
+| impactWood_light_000.ogg | Kenney Impact Sounds 1.0 | crank、solved、talk_bear、talk_eagle、tick |
+| impactWood_light_001.ogg | Kenney Impact Sounds 1.0 | crank、talk_bear、talk_eagle、tick |
+| impactWood_light_002.ogg | Kenney Impact Sounds 1.0 | crank、snap、talk_bear、talk_eagle、tick |
+| impactWood_light_003.ogg | Kenney Impact Sounds 1.0 | crank、talk_bear、talk_eagle、tick |
+| impactWood_light_004.ogg | Kenney Impact Sounds 1.0 | crank、talk_bear |
+| impactWood_medium_000.ogg | Kenney Impact Sounds 1.0 | confirm、hit、talk_judge |
+| impactWood_medium_001.ogg | Kenney Impact Sounds 1.0 | confirm、hit、press、talk_judge |
+| impactWood_medium_002.ogg | Kenney Impact Sounds 1.0 | confirm、hit、talk_judge |
+| impactWood_medium_003.ogg | Kenney Impact Sounds 1.0 | talk_judge |
+| impactWood_medium_004.ogg | Kenney Impact Sounds 1.0 | hit、talk_judge |
+| knifeSlice.ogg | Kenney RPG Audio | objection |
+| knifeSlice2.ogg | Kenney RPG Audio | press |
+| metalClick.ogg | Kenney RPG Audio | balance、chain、crank、talk_eagle |
+| metalLatch.ogg | Kenney RPG Audio | snap、talk_eagle |
+| metalPot2.ogg | Kenney RPG Audio | balance |
+
+- 每個角色的說話聲（`talk_*`）都是真實物件的短敲擊或摩擦，不是人聲。
+- `objection`、`press`、`gotcha`、`evidence`、`testimony`、`chapter`、`reveal`、`balance`、`lose`、`solved`：鐵罐與玻璃敲擊調到 D 小調或 D 大調。
+- 配樂 `Court*.ogg`：自製，放在 `LocalMusic/`，不進版本庫。做法寫在 `tools/court_music/`。

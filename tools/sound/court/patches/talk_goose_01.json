@@ -1,0 +1,36 @@
+{
+ "name": "talk_goose_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak1.ogg",
+   "gain_db": 0,
+   "start": 0.1,
+   "length": 0.1,
+   "freq": 2.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.04,
+    "release": 0.055,
+    "curve": 1.5
+   }
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 220,
+  "limit_db": 6
+ },
+ "description": "\u89d2\u8272\u8aaa\u8a71\u8072"
+}

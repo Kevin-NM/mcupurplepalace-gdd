@@ -1,0 +1,650 @@
+{
+ "sounds": [
+  {
+   "name": "talk_judge",
+   "clips": [
+    "talk_judge_01",
+    "talk_judge_02",
+    "talk_judge_03",
+    "talk_judge_04",
+    "talk_judge_05"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.07,
+   "gain": 1.2,
+   "gap": 0.055,
+   "voices": 2
+  },
+  {
+   "name": "talk_eagle",
+   "clips": [
+    "talk_eagle_01",
+    "talk_eagle_02",
+    "talk_eagle_03",
+    "talk_eagle_04"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.2,
+   "gap": 0.055,
+   "voices": 2
+  },
+  {
+   "name": "talk_goose",
+   "clips": [
+    "talk_goose_01",
+    "talk_goose_02",
+    "talk_goose_03",
+    "talk_goose_04",
+    "talk_goose_05"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.09,
+   "gain": 1.2,
+   "gap": 0.055,
+   "voices": 2
+  },
+  {
+   "name": "talk_fox",
+   "clips": [
+    "talk_fox_01",
+    "talk_fox_02",
+    "talk_fox_03",
+    "talk_fox_04",
+    "talk_fox_05"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.08,
+   "gain": 1.2,
+   "gap": 0.055,
+   "voices": 2
+  },
+  {
+   "name": "talk_ali",
+   "clips": [
+    "talk_ali_01",
+    "talk_ali_02",
+    "talk_ali_03",
+    "talk_ali_04"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.08,
+   "gain": 1.2,
+   "gap": 0.055,
+   "voices": 2
+  },
+  {
+   "name": "talk_bear",
+   "clips": [
+    "talk_bear_01",
+    "talk_bear_02",
+    "talk_bear_03",
+    "talk_bear_04",
+    "talk_bear_05"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.06,
+   "gain": 1.2,
+   "gap": 0.055,
+   "voices": 2
+  },
+  {
+   "name": "talk_fog",
+   "clips": [
+    "talk_fog_01",
+    "talk_fog_02",
+    "talk_fog_03"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.1,
+   "gain": 1.2,
+   "gap": 0.055,
+   "voices": 2
+  },
+  {
+   "name": "talk_crowd",
+   "clips": [
+    "talk_crowd_01",
+    "talk_crowd_02",
+    "talk_crowd_03",
+    "talk_crowd_04"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.1,
+   "gain": 1.2,
+   "gap": 0.055,
+   "voices": 2
+  },
+  {
+   "name": "gavel",
+   "clips": [
+    "gavel_01",
+    "gavel_02",
+    "gavel_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 0.6,
+   "gap": 0.2,
+   "voices": 3
+  },
+  {
+   "name": "slam",
+   "clips": [
+    "slam_01",
+    "slam_02",
+    "slam_03",
+    "slam_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 0.8,
+   "gap": 0.1,
+   "voices": 3
+  },
+  {
+   "name": "hit",
+   "clips": [
+    "hit_01",
+    "hit_02",
+    "hit_03",
+    "hit_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.12,
+   "voices": 3
+  },
+  {
+   "name": "damage",
+   "clips": [
+    "damage_01",
+    "damage_02",
+    "damage_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 0.6,
+   "gap": 0.2,
+   "voices": 3
+  },
+  {
+   "name": "rattle",
+   "clips": [
+    "rattle_01",
+    "rattle_02",
+    "rattle_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "hop",
+   "clips": [
+    "hop_01",
+    "hop_02",
+    "hop_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.12,
+   "voices": 3
+  },
+  {
+   "name": "paper",
+   "clips": [
+    "paper_01",
+    "paper_02",
+    "paper_03",
+    "paper_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.06,
+   "voices": 3
+  },
+  {
+   "name": "page",
+   "clips": [
+    "page_01",
+    "page_02",
+    "page_03"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.06,
+   "voices": 3
+  },
+  {
+   "name": "tick",
+   "clips": [
+    "tick_01",
+    "tick_02",
+    "tick_03",
+    "tick_04"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.04,
+   "voices": 3
+  },
+  {
+   "name": "confirm",
+   "clips": [
+    "confirm_01",
+    "confirm_02",
+    "confirm_03"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.08,
+   "voices": 3
+  },
+  {
+   "name": "stamp",
+   "clips": [
+    "stamp_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "steps",
+   "clips": [
+    "steps_01",
+    "steps_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 3
+  },
+  {
+   "name": "step",
+   "clips": [
+    "step_01",
+    "step_02",
+    "step_03",
+    "step_04",
+    "step_05"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.5,
+   "gap": 0.08,
+   "voices": 3
+  },
+  {
+   "name": "whoosh",
+   "clips": [
+    "whoosh_01",
+    "whoosh_02",
+    "whoosh_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 3
+  },
+  {
+   "name": "flap",
+   "clips": [
+    "flap_01",
+    "flap_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "murmur",
+   "clips": [
+    "murmur_01",
+    "murmur_02",
+    "murmur_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.6,
+   "voices": 3
+  },
+  {
+   "name": "cheer",
+   "clips": [
+    "cheer_01",
+    "cheer_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 1,
+   "voices": 3
+  },
+  {
+   "name": "creak",
+   "clips": [
+    "creak_01",
+    "creak_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.8,
+   "voices": 3
+  },
+  {
+   "name": "drip",
+   "clips": [
+    "drip_01",
+    "drip_02",
+    "drip_03",
+    "drip_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.07,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "crank",
+   "clips": [
+    "crank_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 3
+  },
+  {
+   "name": "chain",
+   "clips": [
+    "chain_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 1,
+   "voices": 3
+  },
+  {
+   "name": "curtain",
+   "clips": [
+    "curtain_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 3
+  },
+  {
+   "name": "snap",
+   "clips": [
+    "snap_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 3
+  },
+  {
+   "name": "boom",
+   "clips": [
+    "boom_01",
+    "boom_02",
+    "boom_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 0.4,
+   "gap": 0.2,
+   "voices": 3
+  },
+  {
+   "name": "collapse",
+   "clips": [
+    "collapse_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 3
+  },
+  {
+   "name": "shatter",
+   "clips": [
+    "shatter_01",
+    "shatter_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 3
+  },
+  {
+   "name": "laugh",
+   "clips": [
+    "laugh_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.6,
+   "voices": 3
+  },
+  {
+   "name": "wrong",
+   "clips": [
+    "wrong_01",
+    "wrong_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "objection",
+   "clips": [
+    "objection_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.4,
+   "voices": 3
+  },
+  {
+   "name": "press",
+   "clips": [
+    "press_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "gotcha",
+   "clips": [
+    "gotcha_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "evidence",
+   "clips": [
+    "evidence_01"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "testimony",
+   "clips": [
+    "testimony_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.4,
+   "voices": 3
+  },
+  {
+   "name": "chapter",
+   "clips": [
+    "chapter_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.5,
+   "voices": 3
+  },
+  {
+   "name": "sting",
+   "clips": [
+    "sting_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.5,
+   "voices": 3
+  },
+  {
+   "name": "reveal",
+   "clips": [
+    "reveal_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.5,
+   "voices": 3
+  },
+  {
+   "name": "balance",
+   "clips": [
+    "balance_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.5,
+   "voices": 3
+  },
+  {
+   "name": "rise",
+   "clips": [
+    "rise_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 3
+  },
+  {
+   "name": "lose",
+   "clips": [
+    "lose_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.5,
+   "voices": 3
+  },
+  {
+   "name": "solved",
+   "clips": [
+    "solved_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.5,
+   "voices": 3
+  }
+ ]
+}
