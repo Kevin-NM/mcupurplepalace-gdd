@@ -114,7 +114,6 @@ public sealed class CampusPassport : MonoBehaviour
                 DoorPortal door when door.mode == PortalMode.Exit => "回到校園",
                 DoorPortal door when door.palace != PalaceId.None => "進入" + Names[(int)door.palace-1],
                 MingChuan.CampusCore.CampusZoneEntrance entry => entry.Prompt,
-                PacketTableController => "操作指令台",
                 CafeteriaCounterController => "開始點餐",
                 _ => "互動"
             };

@@ -1,0 +1,45 @@
+{
+ "name": "bump_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_003.ogg",
+   "gain_db": 0,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.06,
+    "release": 0.13,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_000.ogg",
+   "gain_db": -9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.04,
+   "decay": 0.25
+  }
+ },
+ "description": "\u649e\u5230\u63a8\u4e0d\u52d5\u7684\u6771\u897f"
+}

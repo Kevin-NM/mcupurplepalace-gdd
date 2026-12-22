@@ -13,6 +13,7 @@ public sealed class PalaceMusic : MonoBehaviour
         "Info" => .27f,
         "Title" => .122f, // -10.7 LUFS before gain
         "Lobby" => .20f,
+        "Rewrite" => .25f, // 01 自製曲，-18 LUFS，壓到約 -30，讓人安靜想題目
         _ => .174f
     };
     const float FadeSeconds = .38f;
@@ -59,6 +60,8 @@ public sealed class PalaceMusic : MonoBehaviour
     {
         duck = 1;
         challenge = zone?.ToString();
+        // 01 改成推字塊之後有自己的曲子；沒有這個檔案時沿用原本的 Info.ogg
+        if (zone == MingChuan.CampusCore.ZoneId.Info && LocalFile("Rewrite") != null) challenge = "Rewrite";
         if (source) Change(PlayerContext.Zone);
     }
 
@@ -117,7 +120,10 @@ public sealed class PalaceMusic : MonoBehaviour
         lobby.enabled = name == "Lobby";
         narrow = 0;
         if (thin) thin.enabled = false;
-        initialCutoff = BuildingInfection.PurifiedCount > 0 ? 9000 : 1600;
+        // 01 已經沒有 BuildingInfection，改看登錄表
+        var campus = MingChuan.CampusCore.CampusZoneRegistry.Instance;
+        bool info = campus && campus.Get(MingChuan.CampusCore.ZoneId.Info).state == MingChuan.CampusCore.ZoneState.Purified;
+        initialCutoff = info || BuildingInfection.PurifiedCount > 0 ? 9000 : 1600;
         lobby.cutoffFrequency = initialCutoff;
         if (switching != null) StopCoroutine(switching);
         string file = Path.Combine(directory, name + ".ogg");
@@ -157,6 +163,8 @@ public sealed class PalaceMusic : MonoBehaviour
         clip.name = track;
         source.ignoreListenerPause = track == "Title";
         source.clip = clip;
+        // 新的混音器目前只有 01 使用，其他曲子維持原本的輸出
+        source.outputAudioMixerGroup = track == "Rewrite" ? SoundBoard.Bus(SoundBus.Music) : null;
         source.volume = 0;
         source.Play();
         Debug.Log($"[PalaceMusic] {track} ({clip.length:F1}s)");

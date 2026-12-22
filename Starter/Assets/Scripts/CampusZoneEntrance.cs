@@ -2,7 +2,7 @@ using UnityEngine;
 
 namespace MingChuan.CampusCore
 {
-    /// 04–17 門口的點選範圍。樣子由 CampusZones 處理。
+    /// 01 與 04–17 門口的點選範圍。樣子由 CampusZones 處理。
     public sealed class CampusZoneEntrance : MonoBehaviour, IClickable
     {
         CampusZoneRegistry registry;

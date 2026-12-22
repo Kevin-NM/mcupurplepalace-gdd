@@ -20,7 +20,7 @@ public sealed class PurificationDirector : MonoBehaviour
     void OnDisable() { Release(); }
     void OnDestroy() { if(active==this) active=null; }
 
-    /// 01–03 由傳送門先開演，成績晚半秒才登記；04–17 登記時開演。
+    /// 02、03 由傳送門先開演，成績晚半秒才登記；01 與 04–17 登記時開演。
     public static bool Begin(PalaceId id) => Begin((ZoneId)id);
 
     internal static bool Begin(ZoneId id)
