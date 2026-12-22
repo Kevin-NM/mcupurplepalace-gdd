@@ -60,11 +60,12 @@ Shader "Library/Campus"
             #pragma multi_compile_instancing
             #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
             #pragma multi_compile_fragment _ _SHADOWS_SOFT _SHADOWS_SOFT_LOW _SHADOWS_SOFT_MEDIUM _SHADOWS_SOFT_HIGH
-            struct Varyings { float4 position : SV_POSITION; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; float3 normal : TEXCOORD2; float4 color : COLOR; };
+            struct Varyings { float4 position : SV_POSITION; float2 uv : TEXCOORD0; float3 world : TEXCOORD1; float3 normal : TEXCOORD2; float4 color : COLOR; nointerpolation float pick : TEXCOORD3; };
             Varyings Vert(Attributes v)
             {
                 Varyings o; UNITY_SETUP_INSTANCE_ID(v);
                 o.world = Bend(v); o.position = TransformWorldToHClip(o.world); o.normal = TransformObjectToWorldNormal(v.normal); o.color = v.color; o.uv = TRANSFORM_TEX(v.uv, _BaseMap);
+                o.pick = LibHash(floor(v.color.rgb * 255 + .5) + 3.7);          // one number per pane; worked out per pixel it would shimmer
                 return o;
             }
             half3 Tile(TEXTURE2D_PARAM(t, s), float2 uv) { half4 c = SAMPLE_TEXTURE2D(t, s, uv); return c.rgb; }
@@ -108,7 +109,7 @@ Shader "Library/Campus"
                 {
                     // a pane reflects the sky; behind it somebody has the light on once the building is clean
                     float3 R = reflect(-V, N); half3 sky = lerp(half3(.36, .52, .62), half3(.55, .80, .98), saturate(R.y * 1.4 + .25)) * lerp(1, .62, overcast); half fres = .16 + .84 * pow(1 - saturate(dot(N, V)), 3);
-                    float hsh = LibHash(floor(i.color.rgb * 97) + 3.7), on = smoothstep(0, .25, 1 - s - hsh * .35); half3 room = i.color.rgb * lerp(.16, .95, _CampLife.y) * (.35 + .75 * i.uv.y) * (.72 + .28 * step(abs(i.uv.x - .5), .47));
+                    float hsh = i.pick, on = smoothstep(0, .25, 1 - s - hsh * .35); half3 room = i.color.rgb * lerp(.16, .95, _CampLife.y) * (.35 + .75 * i.uv.y) * (.72 + .28 * step(abs(i.uv.x - .5), .47));
                     room *= lerp(step(.62, frac(hsh * 7.31)), 1, saturate((_CampLife.y - .62) * 4)); half3 day = lerp(half3(.10, .19, .27), half3(.26, .44, .56), saturate(i.uv.y * .9 + .25 * step(.5, frac(i.uv.x * .5 + i.uv.y * .7)))) * lerp(.55, 1, _CampLife.x);
                     albedo = half3(.05, .09, .13); light += lerp(half3(.12, .03, .26) * (.6 + .5 * i.uv.y), max(room, day), on) + sky * (.10 + fres * .62) * (1 - .6 * s); gspec = 1.3; ao = 1; s = 0;
                 }
