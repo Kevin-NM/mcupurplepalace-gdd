@@ -19,7 +19,7 @@ namespace MingChuan.Level02_Design
         public Vector3 pos,was,vel; public Quaternion rot=Quaternion.Identity,rotWas=Quaternion.Identity; public float radius,lift,left; public double volume; public int stage,count; public bool won,late,grounded,frozen;
         public float dash,dashWait,stun; public Vector3 push; public float Size => radius*2; public float Goal => world.data.goals[stage]; public bool Open => (float)Math.Cbrt(volume)>=Goal;
         public readonly List<RollThing> stuck=new(); readonly List<RollThing> near=new(), movers=new(), falling=new(); readonly List<RollSolid> close=new();
-        float rest,scan,liftSpeed,bumpWait,squeezed,trapClock,crumbClock,pressed; int order; Vector3 trapFrom; readonly List<RollThing> big=new(), small=new(); float pocketClock; readonly HashSet<(int,int)> pocket=new(); readonly Queue<(int,int)> edge=new(); readonly List<Vector3> crumbs=new();
+        float rest,scan,liftSpeed,bumpWait,squeezed,trapClock,crumbClock,pressed; int order; Vector3 trapFrom; readonly List<RollThing> big=new(), small=new(); float pocketClock; Vector3 pocketFrom; readonly HashSet<(int,int)> pocket=new(); readonly Queue<(int,int)> edge=new(); readonly List<Vector3> crumbs=new();
         Vector3 hopFrom,hopTo; float hop=-1; public bool Hopping => hop>=0; public int rescues,bounces; readonly Random dice;
         public RollSim(RollWorld w,int seed=2) { world=w; dice=new Random(seed); Reset(); }
 
@@ -138,7 +138,7 @@ namespace MingChuan.Level02_Design
         // ---------------------------------------------------------------- 黏上、掉落
         void Take(RollThing t)
         {
-            pocketClock=0; Bond(t); double n=t.Need; volume+=Gain[Math.Min(2,stage)]*n*n*n*Math.Min(1,1.15*n/Math.Max(.01,Size)+.25); count++; news.Add(new RollEvent{what=RollNews.Pick,thing=t,power=t.Need/Size,at=pos+Vector3.Transform(t.dir,rot)*radius});
+            pocketClock=0; pocketFrom=pos; Bond(t); double n=t.Need; volume+=Gain[Math.Min(2,stage)]*n*n*n*Math.Min(1,1.15*n/Math.Max(.01,Size)+.25); count++; news.Add(new RollEvent{what=RollNews.Pick,thing=t,power=t.Need/Size,at=pos+Vector3.Transform(t.dir,rot)*radius});
             foreach(var o in world.things) if(o.on==t.index && o.state==RollState.Down) { if(o.Need<=Size*1.3f) Take(o); else o.state=RollState.Gone; }
             if(t.index==world.data.desk) { foreach(var o in world.things) if(o.stage==0 && o.state==RollState.Down) { o.state=RollState.Gone; count++; } Off("desk"); Off("ramp"); }
             if(t.index==world.data.ramp) Off("ramp");
@@ -226,6 +226,7 @@ namespace MingChuan.Level02_Design
             if(squeezed>1.6f) { Rescue(); return; }
             if(!drive) { trapClock=0; trapFrom=pos; return; }
             // 推了八秒什麼都沒撿到：把走得到的範圍攤開來看，如果是圍起來的一小塊又沒東西可撿，也算困住
+            if((pos-pocketFrom).LengthSquared()>radius*radius*400) { pocketFrom=pos; pocketClock=0; }      // 跑得遠就不可能被圍住，不必算
             pocketClock+=Step; if(pocketClock>8) { pocketClock=3; if(Pocketed()) { Rescue(true); return; } }
             trapClock+=Step; if((pos-trapFrom).LengthSquared()>radius*radius*.36f) { trapClock=0; trapFrom=pos; } else if(trapClock>1.3f) { trapClock=.5f; if(Caged()) Rescue(); }
         }
@@ -243,10 +244,10 @@ namespace MingChuan.Level02_Design
         /// 從球的位置往外一格一格走；走得到的範圍不大，而且碰不到任何撿得起來的東西。
         bool Pocketed()
         {
-            float g=radius*.6f; pocket.Clear(); edge.Clear(); edge.Enqueue((0,0)); pocket.Add((0,0)); big.Clear(); small.Clear(); foreach(var t in world.things) if(t.state==RollState.Down && t.stage==stage) (t.Need>Size?big:small).Add(t);
+            float g=radius*.6f; pocket.Clear(); edge.Clear(); edge.Enqueue((0,0)); pocket.Add((0,0)); big.Clear(); small.Clear(); float reach=radius*26; foreach(var t in world.things) if(t.state==RollState.Down && t.stage==stage && (t.pos-pos).LengthSquared()<(reach+t.bound)*(reach+t.bound)) (t.Need>Size?big:small).Add(t);
             while(edge.Count>0)
             {
-                var (x,z)=edge.Dequeue(); if(pocket.Count>1800) return false; var here=pos+new Vector3(x*g,0,z*g); foreach(var t in small) if((t.pos-here).LengthSquared()<(t.bound+radius)*(t.bound+radius)) for(int b=0;b<t.kind.boxes.Length;b++) if(RollWorld.BoxOf(t,b).Touch(here,radius,out _,out _)) return false;
+                var (x,z)=edge.Dequeue(); if(pocket.Count>1100) return false; var here=pos+new Vector3(x*g,0,z*g); foreach(var t in small) if((t.pos-here).LengthSquared()<(t.bound+radius)*(t.bound+radius)) for(int b=0;b<t.kind.boxes.Length;b++) if(RollWorld.BoxOf(t,b).Touch(here,radius,out _,out _)) return false;
                 for(int k=0;k<4;k++) { var c=(x+(k==0?1:k==1?-1:0),z+(k==2?1:k==3?-1:0)); if(pocket.Contains(c)) continue; if(!Clear(pos+new Vector3(c.Item1*g,radius*.06f,c.Item2*g),radius*1.03f,big)) continue; pocket.Add(c); edge.Enqueue(c); }
             }
             return true;
