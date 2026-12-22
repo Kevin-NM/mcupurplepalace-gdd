@@ -61,7 +61,7 @@ internal sealed class CourtHud : MonoBehaviour
         open=Btn(R,new(.5f,0),new(192,212),new(168,46),"法庭記錄　Tab",18,Navy);
         present=Btn(R,new(.5f,0),new(376,214),new(184,52),"出示證物　E",20,Red);
         press.label.fontStyle=present.label.fontStyle=FontStyles.Bold;
-        tipPlate=hud.Picture("LibCard",R,new(.5f,0),new(-466,210),new(400,36),new Color(.05f,.06f,.15f,.80f));
+        tipPlate=hud.Picture("LibCard",R,new(.5f,0),new(-466,230),new(400,36),new Color(.05f,.06f,.15f,.80f));
         tipPlate.rectTransform.pivot=new(0,.5f);
         tip=hud.Text("",tipPlate.transform,Vector2.one*.5f,new(0,1),new(390,30),16,Cream);
         controls=hud.Text("",R,new(.5f,0),new(0,15),new(1240,22),14,new Color(1,1,1,.85f)); StageHud.Drop(controls,2);
@@ -86,7 +86,7 @@ internal sealed class CourtHud : MonoBehaviour
     {
         prev.On=nextBtn.On=press.On=open.On=present.On=on;
         present.label.text=aim?"指給大家看　E":"出示證物　E";
-        for(int i=0;i<dots.Length;i++) dots[i].gameObject.SetActive(on);
+        if(!on) foreach(var d in dots) d.gameObject.SetActive(false);
     }
     internal void Trust(bool on) => trustPlate.gameObject.SetActive(on);
 

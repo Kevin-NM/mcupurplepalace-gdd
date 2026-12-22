@@ -118,7 +118,7 @@ internal sealed class EvidenceViewer : MonoBehaviour
         bool show=blend>0 && last!=null;
         stage.hush=show?s:0;
         board.gameObject.SetActive(show); halo.gameObject.SetActive(show); glint.gameObject.SetActive(show && blend>.8f && !fitting);
-        stage.lamp.intensity=1.8f*blend;
+        stage.lamp.intensity=1.0f*blend;
         if(!show) return;
         float h=2*.85f*Mathf.Tan(cam.fieldOfView*.5f*Mathf.Deg2Rad)*1.25f;
         board.position=ct.position+ct.forward*.85f; board.rotation=ct.rotation; board.localScale=new V(h*cam.aspect,h,1)*s;
