@@ -29,11 +29,7 @@ public class WeatherRuleHub : MonoBehaviour
     [Header("表現")]
     public ParticleSystem rainFx;
     public Light[] heatAlarmLights;
-    public Color palaceFogColor = new Color(0.35f, 0.2f, 0.5f);
-    public Color hotFogColor = new Color(0.5f, 0.12f, 0.18f);
     public Color outdoorFogColor = new Color(0.7f, 0.7f, 0.75f);
-    public float palaceFogEndNormal = 40f;
-    public float palaceFogEndFoggy = 14f;
     public float outdoorFogEndFoggy = 90f;
     public TMPro.TMP_Text[] weatherDisplays;
 
@@ -72,13 +68,11 @@ public class WeatherRuleHub : MonoBehaviour
 
     void OnEnable()
     {
-        PlayerContext.ZoneChanged += SetFog;
         if (started) { ApplySnapshot(observed); ReloadNow(); }
     }
 
     void OnDisable()
     {
-        PlayerContext.ZoneChanged -= SetFog;
         CancelRequest();
     }
 
@@ -246,7 +240,7 @@ public class WeatherRuleHub : MonoBehaviour
 
     void Refresh()
     {
-        SetFog(PlayerContext.Zone);
+        SetFog();
         if (rainFx)
         {
             if (WeatherRules.Current.rain) rainFx.Play();
@@ -258,15 +252,13 @@ public class WeatherRuleHub : MonoBehaviour
         ShowWeather();
     }
 
-    void SetFog(PalaceId zone)
+    void SetFog()
     {
-        var rules = WeatherRules.Current;
-        bool inside = zone != PalaceId.None;
-        RenderSettings.fog = inside || rules.fog;
+        RenderSettings.fog = WeatherRules.Current.fog;
         RenderSettings.fogMode = FogMode.Linear;
         RenderSettings.fogStartDistance = 1;
-        RenderSettings.fogEndDistance = inside ? (rules.fog ? palaceFogEndFoggy : palaceFogEndNormal) : outdoorFogEndFoggy;
-        RenderSettings.fogColor = inside ? (rules.hot ? hotFogColor : palaceFogColor) : outdoorFogColor;
+        RenderSettings.fogEndDistance = outdoorFogEndFoggy;
+        RenderSettings.fogColor = outdoorFogColor;
     }
 
     void LateUpdate()

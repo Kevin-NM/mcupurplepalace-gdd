@@ -13,7 +13,7 @@ namespace MingChuan.CampusCore
         internal static CampusStage Instance { get; private set; }
         internal CampusPlan plan;
         internal CampusFog fog;
-        internal Transform world;                                   // 看得到的東西，關卡或宮殿內會關掉
+        internal Transform world;                                   // 看得到的東西，關卡內會關掉
         internal readonly Dictionary<string,Transform> parts=new();
         readonly Dictionary<string,Material> papers=new();
         internal T Hold<T>(T item) where T:UnityEngine.Object => Keep(item);
@@ -212,7 +212,7 @@ namespace MingChuan.CampusCore
 
         void Update()
         {
-            bool outside=PlayerContext.Zone==PalaceId.None && !(CampusZoneRegistry.Instance && CampusZoneRegistry.Instance.InChallenge);
+            bool outside=!(CampusZoneRegistry.Instance && CampusZoneRegistry.Instance.InChallenge);
             if(world.gameObject.activeSelf!=outside) world.gameObject.SetActive(outside);
             // 萬一掉到地底下，送回最近的門口
             var player=PlayerContext.Root;

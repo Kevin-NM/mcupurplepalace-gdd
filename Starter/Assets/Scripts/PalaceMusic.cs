@@ -75,17 +75,15 @@ public sealed class PalaceMusic : MonoBehaviour
         if (zone == MingChuan.CampusCore.ZoneId.Info && LocalFile("Rewrite") != null) challenge = "Rewrite";
         if (zone == MingChuan.CampusCore.ZoneId.Design && LocalFile("Roll") != null) challenge = "Roll";
         if (zone == MingChuan.CampusCore.ZoneId.Dining && LocalFile("Slide") != null) challenge = "Slide";
-        if (source) Change(PlayerContext.Zone);
+        if (source) Change();
     }
 
     public void SetTitle(bool active)
     {
         if (title == active) return;
         title = active;
-        if (source) Change(PlayerContext.Zone);
+        if (source) Change();
     }
-    public static bool HasDiningTrack { get; private set; }
-
     /// 候車亭的譜面要和音樂逐取樣對齊，由關卡自己播；這裡只淡出並安靜等它結束，不會兩首疊在一起。
     static bool SelfScored(string challenge) => challenge == nameof(MingChuan.CampusCore.ZoneId.Stop);
     static string folder;
@@ -99,7 +97,6 @@ public sealed class PalaceMusic : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
     {
-        HasDiningTrack = false;
         folder = null;
         // Player 可與 LocalMusic 並排，也支援工作區的 Starter 和 local_test/建置目錄。
         var root = Directory.GetParent(Application.dataPath);
@@ -120,28 +117,25 @@ public sealed class PalaceMusic : MonoBehaviour
         source.playOnAwake = false;
         source.loop = true;
         source.spatialBlend = 0;
-        PlayerContext.ZoneChanged += Change;
-        Change(PlayerContext.Zone);
+        Change();
     }
 
-    void Change(PalaceId zone)
+    void Change()
     {
         bool playTitle = title && File.Exists(Path.Combine(directory, "Title.ogg"));
-        string name = playTitle ? "Title" : challenge ?? (zone == PalaceId.None ? "Lobby" : zone.ToString());
+        string name = playTitle ? "Title" : challenge ?? "Lobby";
         if (challenge != null && !playTitle && !File.Exists(Path.Combine(directory, name + ".ogg")))
             name = "Lobby";
         lobby.enabled = name == "Lobby";
         narrow = 0;
         if (thin) thin.enabled = false;
-        // 01、02 已經沒有 BuildingInfection，改看登錄表
+        // 還沒淨化任何一區時，校園的音樂像隔著一層霧
         var campus = MingChuan.CampusCore.CampusZoneRegistry.Instance;
-        bool Clean(MingChuan.CampusCore.ZoneId id) => campus && campus.Get(id).state == MingChuan.CampusCore.ZoneState.Purified;
-        initialCutoff = Clean(MingChuan.CampusCore.ZoneId.Info) || Clean(MingChuan.CampusCore.ZoneId.Design) || BuildingInfection.PurifiedCount > 0 ? 9000 : 1600;
+        initialCutoff = campus && campus.GetPurifiedCount() > 0 ? 9000 : 1600;
         lobby.cutoffFrequency = initialCutoff;
         if (switching != null) StopCoroutine(switching);
         string file = Path.Combine(directory, name + ".ogg");
         bool exists = File.Exists(file) && (playTitle || !SelfScored(challenge));
-        HasDiningTrack = zone == PalaceId.Dining && exists;
         switching = StartCoroutine(SwitchTrack(name, exists ? file : null));
     }
 
@@ -168,14 +162,12 @@ public sealed class PalaceMusic : MonoBehaviour
         yield return request.SendWebRequest();
         if (request.result != UnityWebRequest.Result.Success)
         {
-            HasDiningTrack = false;
             Debug.LogWarning($"[PalaceMusic] {track} 無法載入：{request.error}");
             yield break;
         }
         var clip = DownloadHandlerAudioClip.GetContent(request);
         if (!clip || clip.loadState == AudioDataLoadState.Failed)
         {
-            HasDiningTrack = false;
             if (clip) Destroy(clip);
             Debug.LogWarning($"[PalaceMusic] {track} 解碼失敗");
             yield break;
@@ -228,8 +220,6 @@ public sealed class PalaceMusic : MonoBehaviour
 
     void OnDestroy()
     {
-        PlayerContext.ZoneChanged -= Change;
-        HasDiningTrack = false;
         if (source && source.clip) Destroy(source.clip);
         if (layer && layer.clip) Destroy(layer.clip);
     }

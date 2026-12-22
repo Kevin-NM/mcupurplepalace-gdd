@@ -2,12 +2,12 @@ using UnityEngine;
 
 namespace MingChuan.CampusCore
 {
-    /// 01 與 04–17 門口的點選範圍。樣子由 CampusZones 處理。
+    /// 每一關門口的點選範圍。樣子由 CampusZones 處理。
     public sealed class CampusZoneEntrance : MonoBehaviour, IClickable
     {
         CampusZoneRegistry registry;
         ZoneRuntimeData zone;
-        public bool CanClick=>!PlayerContext.PanelOpen && PlayerContext.Zone==PalaceId.None && !PurificationDirector.Playing;
+        public bool CanClick=>!PlayerContext.PanelOpen && !PurificationDirector.Playing;
         public string Prompt=>zone.state==ZoneState.Locked ? "查看封鎖" :
             (zone.state==ZoneState.Purified ? "重玩　" : "挑戰　")+zone.name;
         public void OnClick(Vector3 point)=>registry.Enter(zone);

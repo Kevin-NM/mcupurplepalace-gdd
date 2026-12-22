@@ -419,11 +419,7 @@ MonoBehaviour:
   fogHumidityThreshold: 90
   rainFx: {fileID: 0}
   heatAlarmLights: []
-  palaceFogColor: {r: 0.35, g: 0.2, b: 0.5, a: 1}
-  hotFogColor: {r: 0.5, g: 0.12, b: 0.18, a: 1}
   outdoorFogColor: {r: 0.7, g: 0.7, b: 0.75, a: 1}
-  palaceFogEndNormal: 40
-  palaceFogEndFoggy: 14
   outdoorFogEndFoggy: 90
   weatherDisplays: []
 --- !u!114 &6003

@@ -95,7 +95,6 @@ namespace MingChuan.CampusCore
             Instance=this;
             view=GetComponent<Camera>();
             gameObject.AddComponent<PurificationDirector>();
-            GameEvents.PalacePurified+=Collect;
         }
 
         IEnumerator Start()
@@ -118,14 +117,8 @@ namespace MingChuan.CampusCore
 
         void OnDestroy()
         {
-            GameEvents.PalacePurified-=Collect;
             if (Instance==this) Instance=null;
             if (session) Destroy(session);
-        }
-
-        void Collect(PalaceId id)
-        {
-            if (id!=PalaceId.None) MarkPurified((ZoneId)id);
         }
 
         bool Unlock()
@@ -167,14 +160,7 @@ namespace MingChuan.CampusCore
                 OnZoneStateChanged?.Invoke(z);
             }
             Unlock();
-            foreach(var b in FindObjectsByType<BuildingInfection>(FindObjectsSortMode.None))
-            {
-                if (b.palace==PalaceId.None) continue;
-                b.SetInfected();
-                if (Get((ZoneId)b.palace).state==ZoneState.Purified) b.Purify(true);
-            }
             Restoring=false;
-            FindFirstObjectByType<CafeteriaCounterController>()?.Replay();
             GetComponent<CampusPassport>().ResetNotices();
             var (stand,turn)=Landing(data);
             PlayerContext.Teleport(stand,turn);
@@ -200,7 +186,7 @@ namespace MingChuan.CampusCore
         public void Enter(ZoneRuntimeData z)
         {
             PurificationDirector.Skip();
-            if (!map || PlayerContext.PanelOpen || PlayerContext.Zone!=PalaceId.None || session) return;
+            if (!map || PlayerContext.PanelOpen || session) return;
             if (z.state==ZoneState.Locked) { map.Notify(Reason(z)); return; }
             PlayerContext.PanelOpen=true;
             var sight=GetComponent<ClickSelector>().crosshair;

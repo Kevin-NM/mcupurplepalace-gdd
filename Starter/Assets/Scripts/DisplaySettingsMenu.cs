@@ -353,17 +353,14 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         }
         paper.Text(book, $"{count} / 17　" + (count == 17 ? "全校晴朗" : registry && registry.Remaining > 0 ? $"正門還差 {registry.Remaining} 區" : "正門已開放"), new(-262, -232), new(380, 30), 17, MenuPaper.Plum);
         paper.Text(book, "休息一下", new(262, 222), new(380, 40), 26, MenuPaper.Ink);
-        float y = Outdoors ? 142 : 90; var size = new Vector2(372, 56);
+        float y = 142; var size = new Vector2(372, 56);
         Add(book, new(262, y), size, "繼續遊戲", "Play", Close);
-        if (Outdoors)
-        {
-            Add(book, new(262, y -= 72), size, "儲存進度", "Save", () => Browse(true));
-            Add(book, new(262, y -= 72), size, "讀取進度", "Book", () => Browse(false));
-        }
+        Add(book, new(262, y -= 72), size, "儲存進度", "Save", () => Browse(true));
+        Add(book, new(262, y -= 72), size, "讀取進度", "Book", () => Browse(false));
         Add(book, new(262, y -= 72), size, "設定", "Gear", OpenSettings);
-        if (Outdoors) homeLabel = Add(book, new(262, y -= 72), size, "回到封面", "Home", ToTitle);
+        homeLabel = Add(book, new(262, y -= 72), size, "回到封面", "Home", ToTitle);
         askTitle = false;
-        pauseNote = paper.Text(book, Outdoors ? "Esc 繼續　　F10 設定" : "離開這裡之後才能存檔", new(262, -232), new(400, 28), 15, new Color32(120, 98, 136, 255));
+        pauseNote = paper.Text(book, "Esc 繼續　　F10 設定", new(262, -232), new(400, 28), 15, new Color32(120, 98, 136, 255));
     }
     TextMeshProUGUI homeLabel, pauseNote;
 

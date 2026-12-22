@@ -4,20 +4,11 @@
 using System;
 using UnityEngine;
 
-/// 三座宮殿 ID。None = 室外安全區。
-public enum PalaceId { None = 0, Info = 1, Design = 2, Dining = 3 }
-
 /// 可被點擊的物件（桌面 ClickSelector 或日後 VR Interactor 呼叫）。
 public interface IClickable
 {
     bool CanClick { get; }
     void OnClick(Vector3 hitPoint);
-}
-
-/// 可顯示資訊牌的物件（InfoTag 實作）。
-public interface IInfoDisplay
-{
-    void SetInfo(string title, string body, Color accent);
 }
 
 /// 玩家移動狀態（Rig_Desktop 的 PlayerMotor 實作；日後 Rig_VR 另寫 Adapter 實作）。
@@ -62,9 +53,6 @@ public static class PlayerContext
     public static Transform Root;            // 啟用中的 Rig 根物件（Tag = Player）
     public static IPlayerMotion Motion;
 
-    public static PalaceId Zone { get; private set; } = PalaceId.None;
-    public static event Action<PalaceId> ZoneChanged;
-
     public static bool IsRunning => Motion != null && Motion.IsRunning;
 
     /// 玩家眼睛位置。
@@ -83,13 +71,6 @@ public static class PlayerContext
         return Root && c && (c.transform == Root || c.transform.IsChildOf(Root));
     }
 
-    public static void SetZone(PalaceId zone)
-    {
-        if (Zone == zone) return;
-        Zone = zone;
-        ZoneChanged?.Invoke(zone);
-    }
-
     /// 唯一合法瞬移方式：關 CharacterController → 改座標 → 重開。
     public static void Teleport(Vector3 position, float yawDegrees)
     {
@@ -101,32 +82,23 @@ public static class PlayerContext
         Physics.SyncTransforms();
     }
 
-    public static void Teleport(Transform point)
-    {
-        if (point) Teleport(point.position, point.eulerAngles.y);
-    }
-
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
     static void ResetStatics()
     {
         Root = null; Motion = null;
-        PanelOpen = false; Zone = PalaceId.None; ZoneChanged = null;
+        PanelOpen = false;
     }
 }
 
-/// 全域遊戲事件。流程：PalaceCore → CoreDestroyed → DoorPortal 傳回室外 → PalacePurified → BuildingInfection 變色 → AllPurified。
+/// 全域遊戲事件。各區的淨化狀態看 CampusZoneRegistry，這裡只有全校慶祝。
 public static class GameEvents
 {
-    public static event Action<PalaceId> CoreDestroyed;   // PalaceCore 發出；DoorPortal 接收（傳回室外）
-    public static event Action<PalaceId> PalacePurified;  // DoorPortal 發出；BuildingInfection 接收（換回乾淨材質）
-    public static event Action AllPurified;               // BuildingInfection 發出（最後一棟淨化時）
+    public static event Action AllPurified;               // 打完正門，或最後一區淨化時
 
-    public static void RaiseCoreDestroyed(PalaceId id) => CoreDestroyed?.Invoke(id);
-    public static void RaisePalacePurified(PalaceId id) => PalacePurified?.Invoke(id);
     public static void RaiseAllPurified() => AllPurified?.Invoke();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { CoreDestroyed = null; PalacePurified = null; AllPurified = null; }
+    static void ResetStatics() => AllPurified = null;
 }
 
 /// 專案固定的 Layer 名稱（需在 Tags and Layers 手動建立）。

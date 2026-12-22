@@ -42,7 +42,7 @@ public sealed class SaveData
     public static bool Write(int slot, CampusZoneRegistry registry)
     {
         var player=PlayerContext.Root;
-        if (!player || PlayerContext.Zone!=PalaceId.None || !registry) return false;
+        if (!player || !registry) return false;
         try
         {
             var data=new SaveData { version=2, position=player.position, yaw=player.eulerAngles.y,
