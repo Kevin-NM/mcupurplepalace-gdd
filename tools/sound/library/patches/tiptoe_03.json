@@ -1,0 +1,61 @@
+{
+ "name": "tiptoe_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_carpet_003.ogg",
+   "gain_db": 0,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 60
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.05,
+    "release": 0.1,
+    "curve": 1.7
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -7,
+   "start": 0.048,
+   "length": 0.22,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.08,
+    "release": 0.11,
+    "curve": 1.5
+   }
+  }
+ ],
+ "master": {
+  "lufs": -34,
+  "peak_db": -1.5,
+  "highpass": 60,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.06,
+   "decay": 0.4
+  }
+ },
+ "description": "\u8e2e\u8173\uff1a\u5e03\u978b\u8f15\u78b0\u5730\u6bef"
+}

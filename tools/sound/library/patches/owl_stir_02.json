@@ -1,0 +1,140 @@
+{
+ "name": "owl_stir_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": 0,
+   "start": 0.0747,
+   "length": 0.32,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 150
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.12,
+    "release": 0.17,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dropLeather.ogg",
+   "gain_db": -8,
+   "start": 0.0493,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     306.5559
+    ],
+    [
+     0.05,
+     329.63
+    ],
+    [
+     0.11000000000000001,
+     329.63
+    ],
+    [
+     0.2,
+     293.66
+    ]
+   ],
+   "at": [
+    0.2
+   ],
+   "gain_db": -13,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -19,
+     0.7
+    ],
+    [
+     3,
+     -30,
+     0.5
+    ]
+   ],
+   "vibrato": {
+    "rate": 6.2,
+    "depth": 0.18
+   },
+   "env": {
+    "attack": 0.05,
+    "hold": 0.09000000000000001,
+    "release": 0.1,
+    "curve": 1.5
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -28,
+   "start": 0.0499,
+   "length": 0.22000000000000003,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.08000000000000002,
+    "release": 0.11000000000000001,
+    "curve": 1.5
+   },
+   "at": [
+    0.2
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.8
+  }
+ },
+ "description": "\u9928\u9577\u52d5\u4e86\u4e00\u4e0b\uff0c\u9084\u6c92\u9192"
+}

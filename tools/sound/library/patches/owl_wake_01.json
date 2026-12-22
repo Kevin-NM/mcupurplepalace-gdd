@@ -1,0 +1,229 @@
+{
+ "name": "owl_wake_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": -5,
+   "start": 0.1018,
+   "length": 0.26,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.08,
+    "release": 0.16,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -3,
+   "start": 0.028,
+   "length": 0.26,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.08,
+    "release": 0.16,
+    "curve": 1.6
+   },
+   "at": [
+    0.17
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     273.10380000000004
+    ],
+    [
+     0.05,
+     293.66
+    ],
+    [
+     0.11000000000000001,
+     293.66
+    ],
+    [
+     0.2,
+     329.63
+    ]
+   ],
+   "at": [
+    0.14
+   ],
+   "gain_db": -2,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -19,
+     0.7
+    ],
+    [
+     3,
+     -30,
+     0.5
+    ]
+   ],
+   "vibrato": {
+    "rate": 6.2,
+    "depth": 0.18
+   },
+   "env": {
+    "attack": 0.05,
+    "hold": 0.09000000000000001,
+    "release": 0.1,
+    "curve": 1.5
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -17,
+   "start": 0.0499,
+   "length": 0.22000000000000003,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.08000000000000002,
+    "release": 0.11000000000000001,
+    "curve": 1.5
+   },
+   "at": [
+    0.14
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     364.56
+    ],
+    [
+     0.05,
+     392.0
+    ],
+    [
+     0.165,
+     392.0
+    ],
+    [
+     0.3,
+     380.24
+    ]
+   ],
+   "at": [
+    0.42
+   ],
+   "gain_db": 0,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -19,
+     0.7
+    ],
+    [
+     3,
+     -30,
+     0.5
+    ]
+   ],
+   "vibrato": {
+    "rate": 6.2,
+    "depth": 0.18
+   },
+   "env": {
+    "attack": 0.05,
+    "hold": 0.135,
+    "release": 0.15,
+    "curve": 1.5
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -15,
+   "start": 0.0499,
+   "length": 0.33,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.12,
+    "release": 0.165,
+    "curve": 1.5
+   },
+   "at": [
+    0.42
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -24,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.8
+  }
+ },
+ "description": "\u9928\u9577\u9192\u4e86\uff0c\u76ef\u8457\u4f60"
+}

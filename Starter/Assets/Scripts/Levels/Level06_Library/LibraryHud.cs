@@ -10,8 +10,8 @@ internal sealed class LibraryHud : MonoBehaviour
     readonly Image[] ticks=new Image[20], slots=new Image[3], ring=new Image[16];
     readonly Texture2D[] faces=new Texture2D[3];
     RawImage face;
-    Image card, veil;
-    TMP_Text tip, shout, title, keys;
+    Image card, veil, plate;
+    TMP_Text tip, shout, title, keys, last;
     Image dot;
     Sprite round, book;
     float shake, shoutTime, titleTime, fade=1, fadeTarget;
@@ -95,15 +95,24 @@ internal sealed class LibraryHud : MonoBehaviour
         shout=Text("Shout",transform,Vector2.one*.5f,new(0,130),new(1200,180),96,new(1,.86f,.50f));
         shout.fontStyle=FontStyles.Bold;
         title=Text("Title",transform,Vector2.one*.5f,new(0,-165),new(1200,200),52,cream);
+        // 過關字放在書桌前緣的底板上，不擋館長和歸位的三本書。
+        plate=Add<Image>("Ending",transform,new(.5f,0),new(0,84),new(470,122));
+        plate.sprite=round;
+        plate.type=Image.Type.Sliced;
+        plate.color=new(ink.r,ink.g,ink.b,.86f);
+        last=Text("Ending text",plate.transform,Vector2.one*.5f,new(0,1),new(440,112),46,cream);
+        plate.gameObject.AddComponent<CanvasGroup>().alpha=0;
         veil=Add<Image>("Veil",transform,Vector2.one*.5f,Vector2.zero,new(6000,6000));
         veil.color=new(.02f,.015f,.06f,1);
         title.transform.SetAsLastSibling();
         shout.transform.SetAsLastSibling();
         Say("");
-        foreach(var t in new[]{tip,shout,title,keys}) t.gameObject.AddComponent<Shadow>().effectDistance=new(2,-2);
+        foreach(var t in new[]{tip,shout,title,keys,last}) t.gameObject.AddComponent<Shadow>().effectDistance=new(2,-2);
     }
 
     internal void Title(string text,float seconds) { title.text=text; titleTime=seconds; }
+    internal void Ending(string text,string line) { last.text=text+"\n<size=24>"+line+"</size>"; endAge=0; keys.gameObject.SetActive(false); }
+    float endAge=-1;
     internal void Shout(string text,float seconds) { shout.text=text; shoutTime=seconds; shake=1; }
     internal void Fade(bool dark) => fadeTarget=dark?1:0;
     internal bool Dark => fade>.98f;
@@ -148,6 +157,13 @@ internal sealed class LibraryHud : MonoBehaviour
         shout.rectTransform.localScale=Vector3.one*(1+.25f*Mathf.Clamp01(shoutTime-.8f));
         shout.rectTransform.anchoredPosition=new Vector2(Mathf.Sin(Time.time*60)*5*Mathf.Clamp01(shoutTime),130);
         title.alpha=Mathf.Clamp01(titleTime*1.5f);
+        if(endAge>=0)
+        {
+            // 鏡頭先退到看得見整隻館長，字才浮上來。
+            endAge+=dt;
+            plate.GetComponent<CanvasGroup>().alpha=Mathf.Clamp01((endAge-1.1f)*2.5f);
+            plate.rectTransform.anchoredPosition=new(0,84-14*(1-Mathf.SmoothStep(0,1,(endAge-1.1f)*2)));
+        }
         fade=Mathf.MoveTowards(fade,fadeTarget,dt*(fadeTarget>0?3:1.1f));
         veil.color=new(.02f,.015f,.06f,fade);
     }

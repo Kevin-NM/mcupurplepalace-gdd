@@ -1,0 +1,79 @@
+{
+ "name": "land_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": 0,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 300
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.1,
+    "release": 0.18,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_001.ogg",
+   "gain_db": -4,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep01.ogg",
+   "gain_db": -6,
+   "start": 0.0336,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak3.ogg",
+   "gain_db": -15,
+   "start": 0.0694,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -20,
+  "peak_db": -1.5,
+  "highpass": 42,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.6
+  }
+ },
+ "description": "\u5f9e\u4e8c\u6a13\u91cd\u91cd\u843d\u5730"
+}

@@ -84,7 +84,7 @@ internal sealed class ShyBook : MonoBehaviour
         {
             case Act.Hiding:
                 stare=Mathf.Max(0,stare-dt);
-                if(clock<=0 && !bright && (prized || near>1.5f)) { act=Act.Peeking; clock=prized?6:Random.Range(2.5f,6); if(near<7) cue(Center,prized?"giggle":"peek"); }
+                if(clock<=0 && !bright && (prized || near>1.5f)) { act=Act.Peeking; clock=prized?6:Random.Range(2.5f,6); if(near<(prized?7:3.6f)) cue(Center,prized?"giggle":"peek"); }
                 break;
             case Act.Peeking:
                 want=1;
@@ -112,8 +112,7 @@ internal sealed class ShyBook : MonoBehaviour
     void Startle()
     {
         stare=0; squash=1;
-        cue(Center,"startle");
-        if(!prized) { act=Act.Hiding; clock=Random.Range(2f,4.5f); return; }
+        if(!prized) { cue(Center,"startle"); act=Act.Hiding; clock=Random.Range(2f,4.5f); return; }
         if(act!=Act.Dizzy && ++escapes>=3)
         {
             act=Act.Dizzy; clock=8;
@@ -122,6 +121,7 @@ internal sealed class ShyBook : MonoBehaviour
             cue(Center,"dizzy");
             return;
         }
+        cue(Center,"flutter");
         act=Act.Fleeing; clock=1.5f;
         from=transform.localPosition;
         slot=nextSlot();
