@@ -1,0 +1,93 @@
+{
+ "name": "fold_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip3.ogg",
+   "gain_db": 0,
+   "start": 0.0298,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-2.ogg",
+   "gain_db": -2,
+   "start": 0.0409,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "at": [
+    0.13
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shove-4.ogg",
+   "gain_db": -1,
+   "start": 0.1996,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "at": [
+    0.23
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-4.ogg",
+   "gain_db": -1,
+   "start": 0.252,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "at": [
+    0.4
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -1.5,
+  "highpass": 160,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.06,
+   "decay": 0.3
+  }
+ },
+ "description": "\u65c5\u5ba2\u628a\u81ea\u5df1\u6298\u6210\u7d19\u98db\u6a5f"
+}

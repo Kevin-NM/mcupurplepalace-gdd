@@ -1,0 +1,247 @@
+{
+ "name": "giggle_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip2.ogg",
+   "gain_db": 0,
+   "start": 0.0346,
+   "length": 0.075,
+   "freq": 1.05,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.03,
+    "release": 0.04,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip3.ogg",
+   "gain_db": -2,
+   "start": 0.0298,
+   "length": 0.075,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.03,
+    "release": 0.04,
+    "curve": 1.6
+   },
+   "at": [
+    0.085
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip2.ogg",
+   "gain_db": 0,
+   "start": 0.0346,
+   "length": 0.075,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.03,
+    "release": 0.04,
+    "curve": 1.6
+   },
+   "at": [
+    0.17
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip3.ogg",
+   "gain_db": -2,
+   "start": 0.0298,
+   "length": 0.075,
+   "freq": 1.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.03,
+    "release": 0.04,
+    "curve": 1.6
+   },
+   "at": [
+    0.255
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip2.ogg",
+   "gain_db": 0,
+   "start": 0.0346,
+   "length": 0.075,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.03,
+    "release": 0.04,
+    "curve": 1.6
+   },
+   "at": [
+    0.4
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip3.ogg",
+   "gain_db": -2,
+   "start": 0.0298,
+   "length": 0.075,
+   "freq": 1.3,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.03,
+    "release": 0.04,
+    "curve": 1.6
+   },
+   "at": [
+    0.485
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip2.ogg",
+   "gain_db": 0,
+   "start": 0.0346,
+   "length": 0.075,
+   "freq": 1.35,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.03,
+    "release": 0.04,
+    "curve": 1.6
+   },
+   "at": [
+    0.57
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chip-lay-3.ogg",
+   "gain_db": -14,
+   "start": 0.0847,
+   "length": 0.06,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chip-lay-3.ogg",
+   "gain_db": -14,
+   "start": 0.0847,
+   "length": 0.06,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2000
+    }
+   ],
+   "at": [
+    0.17
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chip-lay-3.ogg",
+   "gain_db": -14,
+   "start": 0.0847,
+   "length": 0.06,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2000
+    }
+   ],
+   "at": [
+    0.4
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 250,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.6
+  }
+ },
+ "description": "\u6668\u66e6\u4e4b\u66f8\u5077\u7b11\uff1a\u66f8\u9801\u6296\u52d5"
+}

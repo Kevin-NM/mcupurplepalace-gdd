@@ -1,0 +1,37 @@
+{
+ "name": "lamp_on_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": 0,
+   "start": 0.0401,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_003.ogg",
+   "gain_db": -9,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 200,
+  "limit_db": 6
+ },
+ "description": "\u63d0\u71c8\u805a\u5149"
+}

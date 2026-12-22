@@ -1,0 +1,92 @@
+{
+ "name": "spit_02",
+ "layers": [
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     200
+    ],
+    [
+     0.05,
+     420
+    ],
+    [
+     0.09,
+     640
+    ]
+   ],
+   "gain_db": -2,
+   "env": {
+    "attack": 0.004,
+    "hold": 0.04,
+    "release": 0.06,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_003.ogg",
+   "gain_db": 0,
+   "start": 0.0163,
+   "length": 0.16,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalPot3.ogg",
+   "gain_db": -10,
+   "start": 0.0618,
+   "length": 0.22,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ],
+   "at": [
+    0.03
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": -7,
+   "start": 0.0747,
+   "length": 0.26,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.04
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -24,
+  "peak_db": -4.5,
+  "highpass": 80,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u541e\u541e\u5410\u51fa\u597d\u96fb\u6c60"
+}

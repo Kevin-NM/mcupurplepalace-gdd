@@ -14,8 +14,8 @@ public sealed partial class GlobeCustomsGame
     static readonly Color gold=new(1,.80f,.28f), mint=new(.46f,1,.72f), pink=new(1,.36f,.50f), navy=new(.10f,.16f,.32f), plate=new(1,.97f,.90f,.94f);
     static readonly Color greenInk=new(.03f,.42f,.17f), redInk=new(.80f,.03f,.06f);
     StageHud hud;
-    AudioSource voice, babble;
-    readonly Dictionary<string,AudioClip> clips=new();
+    internal SoundBoard sound;
+    float tone=1;
     readonly List<Image> hearts=new(), slots=new();
     Image patienceBar;
     RectTransform patienceFrame;
@@ -30,7 +30,7 @@ public sealed partial class GlobeCustomsGame
     string note;
     V eye, look, seen, faced;
 
-    void Say(string text,float pitch) { stage.speech.text=text; stage.speech.maxVisibleCharacters=0; spoken=0; babble.pitch=pitch; }
+    void Say(string text,float pitch) { stage.speech.text=text; stage.speech.maxVisibleCharacters=0; spoken=0; tone=Mathf.Lerp(1,pitch,.55f); }
     void Hush() => stage.speech.text="";
     void Note(string text,float seconds) { note=text; noteTime=seconds; }
 
@@ -40,33 +40,11 @@ public sealed partial class GlobeCustomsGame
         marker=stage.Card("Hint",stage.Square(1),markerGlow).transform;
     }
 
-    void Sounds()
-    {
-        voice=gameObject.AddComponent<AudioSource>();
-        babble=gameObject.AddComponent<AudioSource>();
-        voice.spatialBlend=babble.spatialBlend=0;
-        void Add(string n,float s,Func<float,float,float> w) => clips[n]=StageSound.Make(n,s,w);
-        Add("slap",.34f,(t,n)=>n*1.7f*Mathf.Exp(-t*55)+StageSound.Slide(t,210,62,.34f)*Mathf.Exp(-t*17)+.35f*StageSound.Sine(880,t)*Mathf.Exp(-t*70));
-        Add("giant",1.1f,(t,n)=>n*1.6f*Mathf.Exp(-t*9)+StageSound.Slide(t,130,28,1.1f)*Mathf.Exp(-t*4));
-        Add("tick",.05f,(t,n)=>(n*.8f+StageSound.Sine(1900,t)*.4f)*Mathf.Exp(-t*110));
-        Add("pin",.3f,(t,n)=>(StageSound.Pluck(t,0,784,13)+StageSound.Pluck(t,.06f,1175,11))*.34f);
-        Add("grab",.12f,(t,n)=>StageSound.Slide(t,320,620,.12f)*Mathf.Exp(-t*26)*.5f+n*.3f*Mathf.Exp(-t*60));
-        Add("paper",.34f,(t,n)=>n*1.1f*Mathf.Pow(Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/.34f)),2)*(.6f+.4f*Mathf.Sin(t*160)));
-        Add("yes",.7f,(t,n)=>(StageSound.Pluck(t,0,659,6)+StageSound.Pluck(t,.08f,784,6)+StageSound.Pluck(t,.16f,1046,4.5f))*.28f);
-        Add("no",.5f,(t,n)=>(StageSound.Sine(196,t)+.6f*StageSound.Sine(208,t)+.4f*StageSound.Sine(392,t))*Mathf.Exp(-t*6)*.36f);
-        Add("fly",.9f,(t,n)=>n*Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/.9f))*.7f+StageSound.Slide(t,420,1250,.9f)*.10f*Mathf.Exp(-t*2));
-        Add("fling",.9f,(t,n)=>StageSound.Slide(t,900,180,.9f)*Mathf.Exp(-t*2.4f)*.3f+n*.5f*Mathf.Exp(-t*9));
-        Add("ting",.7f,(t,n)=>(StageSound.Pluck(t,0,2093,7)+StageSound.Pluck(t,.04f,3136,8))*.22f);
-        Add("laugh",.8f,(t,n)=>StageSound.Sine(250+70*Mathf.Sin(t*48),t)*Mathf.Abs(Mathf.Sin(t*26))*.34f*Mathf.Exp(-t*1.6f));
-        Add("scan",.9f,(t,n)=>StageSound.Sine(520+180*t,t)*.10f*(.5f+.5f*Mathf.Sign(Mathf.Sin(t*70)))+n*.12f);
-        Add("bell",.9f,(t,n)=>(StageSound.Pluck(t,0,988,4.5f)+StageSound.Pluck(t,.22f,784,3.6f))*.26f);
-        Add("note",.4f,(t,n)=>(StageSound.Pluck(t,0,880,10)+StageSound.Pluck(t,.09f,1318,9))*.28f);
-        Add("pop",.2f,(t,n)=>StageSound.Slide(t,260,880,.2f)*Mathf.Exp(-t*16)*.55f);
-        Add("win",2.2f,(t,n)=>(StageSound.Pluck(t,0,523,3)+StageSound.Pluck(t,.14f,659,3)+StageSound.Pluck(t,.28f,784,3)+StageSound.Pluck(t,.42f,1046,1.8f)+StageSound.Pluck(t,.42f,1318,1.8f))*.24f);
-        Add("blip",.075f,(t,n)=>(StageSound.Sine(430,t)+.5f*StageSound.Sine(860,t)+.25f*StageSound.Sine(1290,t))*Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/.075f))*.42f);
-    }
-
-    void Play(string name,float volume=1,float pitch=1,float pan=0) { voice.pitch=pitch; voice.panStereo=pan; voice.PlayOneShot(clips[name],volume*.6f); }
+    /// 連續蓋對時一階一階往上，留在配樂的調性裡，不用改音高。
+    void Yes(int step) => Later("yes_"+Mathf.Clamp(step,1,3));
+    /// 對錯的回應比「啪」晚一點點，蓋章那一下才乾淨。
+    void Later(string cue,float wait=.13f) { next=cue; due=wait; }
+    string next; float due;
 
     void Hud()
     {
@@ -75,8 +53,9 @@ public sealed partial class GlobeCustomsGame
         hud.Build(plate,navy,"拖曳地球儀（或 WASD）　點地標選國家　1 綠章　2 紅章　左鍵蓋章　右鍵放下　R 重試　Esc 暫停");
         var left=hud.Picture("LibCard",null,new(0,1),new(98,-38),new(156,48),plate,-2);
         for(int i=0;i<3;i++) hearts.Add(hud.Picture("LibHeart",left.transform,Vector2.one*.5f,new((i-1)*44,0),new(36,36),pink));
-        var right=hud.Picture("LibCard",null,Vector2.one,new(-158,-28),new(284,34),plate,1);
-        for(int i=0;i<12;i++) slots.Add(hud.Picture("LibCard",right.transform,Vector2.one*.5f,new((i-5.5f)*22,0),new(16,16),Color.gray));
+        // 進度圓點排在愛心和耐心條之間，右上角留給航班看板。
+        var right=hud.Picture("LibCard",null,new(0,1),new(324,-24),new(276,32),plate,1);
+        for(int i=0;i<12;i++) slots.Add(hud.Picture("LibCard",right.transform,Vector2.one*.5f,new((i-5.5f)*21.5f,0),new(16,16),Color.gray));
         var frame=hud.Picture("LibCard",null,new(.5f,1),new(0,-26),new(330,28),plate);
         patienceFrame=frame.rectTransform;
         patienceBar=hud.Picture("LibCard",frame.transform,new(0,.5f),new(6,0),new(0,18),mint);
@@ -109,6 +88,7 @@ public sealed partial class GlobeCustomsGame
         if(mode==Mode.Inspect && patienceMax>0 && papers.Open && !hand.Busy && (patience-=dt)<=0) { Hurt("旅客等太久了，看完線索就蓋章"); verdict=Verdict.Timeout; }
         Draw(real);
         Panel(real);
+        if(next!=null && (due-=dt)<=0) { sound.Play(next); next=null; }
         hud.Say(Tip());
     }
 
@@ -145,7 +125,7 @@ public sealed partial class GlobeCustomsGame
             {
                 globeDrag=false;
                 int pick=dragged<=6 && mouse.leftButton.wasReleasedThisFrame?globe.Pick(view,pointer):-1;
-                if(pick>=0) { globe.Select(pick); Play("pin",1,.9f+.04f*pick,.35f); PaintedStage.Burst(stage.stars,globe.Spot(pick),8); }
+                if(pick>=0) { globe.Select(pick); sound.Play("pick",1,.35f); PaintedStage.Burst(stage.stars,globe.Spot(pick),8); }
             }
         }
         globe.dragging=globeDrag;
@@ -184,13 +164,13 @@ public sealed partial class GlobeCustomsGame
         V at=got?transform.InverseTransformPoint(boss.Center)+V.back*.42f:Float(ray,out _);
         hand.Slam(at,V.back,()=>
         {
-            Thump(transform.TransformPoint(at));
+            Thump(transform.TransformPoint(at),Proof.Person);
             if(!got || !boss) return;
             hits++;
             boss.Hurt();
             PaintedStage.Burst(stage.smoke,boss.Center,18);
             hud.Shout($"啪！ {hits} / 3",gold,.8f);
-            Play("yes",.8f,1+.14f*hits);
+            Yes(hits);
         });
     }
 
@@ -198,7 +178,7 @@ public sealed partial class GlobeCustomsGame
     {
         if(hand.Busy || hand.held==i) return;
         hand.Hold(i);
-        Play("grab",.8f,i==1?.85f:1);
+        sound.Play(i<0?"stamp_down":"stamp_up",1,.2f);
     }
 
     V Float(Ray ray,out V normal)
@@ -251,13 +231,14 @@ public sealed partial class GlobeCustomsGame
             int before=(int)spoken;
             spoken=Mathf.Min(length,spoken+dt*21);
             stage.speech.maxVisibleCharacters=(int)spoken;
-            if((int)spoken!=before && (int)spoken%2==0) babble.PlayOneShot(clips["blip"],UnityEngine.Random.Range(.20f,.32f));
+            if((int)spoken/3!=before/3) sound.Play("talk",1,-.05f,tone);
         }
         stage.bubble.localScale=V.Lerp(stage.bubble.localScale,V.one*(length>0?.86f:0),1-Mathf.Exp(-13*dt));
         if(guest) { guest.talking=length>0 && spoken<length; guest.Tick(dt); }
         foreach(var t in line) t.Tick(dt);
         foreach(var t in folk) t.Tick(dt);
         if(boss) boss.Tick(dt);
+        if(suitcase && caseAge<.2f && caseAge+dt>=.2f) sound.Play("case_in",1,-.4f);
         caseAge+=dt;
         if(suitcase)
         {
@@ -265,13 +246,14 @@ public sealed partial class GlobeCustomsGame
             float t=Mathf.Clamp01((caseAge-.25f)/1.1f);
             suitcase.localPosition=new(Mathf.Lerp(-.72f,-3.0f,t*t*(3-2*t)),.90f+.5f*Mathf.Max(0,1-caseAge*5),2.36f);
             suitcase.localScale=V.one*.62f;
-            if(t>=1) { Destroy(suitcase.gameObject); suitcase=null; stage.Scan(current?.items); Play("scan",.5f,1,-.5f); }
+            if(t>=1) { Destroy(suitcase.gameObject); suitcase=null; stage.Scan(current?.items); sound.Play("scan",1,-.5f); }
         }
         if(mode!=Mode.Won) stage.fog=Mathf.MoveTowards(stage.fog,phase>=4?.85f:1-progress*.045f,dt*.4f);
         stage.Tick(dt);
         papers.Tick(dt,hand.held==1);
         hand.Tick(dt,hoverPad);
         globe.Tick(view,real);
+        sound.Bed("globe_spin",Mathf.Clamp01(globe.Speed/170-.06f),1.002f+.35f*Mathf.Clamp01(globe.Speed/320));
         Hint(real);
 
         // 開場與結尾拉遠看到小熊，值勤時鏡頭跟著游標微微轉動。
@@ -315,6 +297,7 @@ public sealed partial class GlobeCustomsGame
 
     void Panel(float real)
     {
+        hud.shoutSide=seen.z<-4.6f?-190:0;     // 拉遠時大字讓開右邊的航班看板
         hud.Tick(real);
         float k=1-Mathf.Exp(-9*real);
         for(int i=0;i<3;i++)

@@ -1,0 +1,47 @@
+{
+ "name": "globe_tick_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/die-throw-1.ogg",
+   "gain_db": 0,
+   "start": 0.1573,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7500
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.03,
+    "release": 0.07,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_001.ogg",
+   "gain_db": -4,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -34,
+  "peak_db": -1.5,
+  "highpass": 200,
+  "limit_db": 6
+ },
+ "description": "\u5730\u7403\u5100\u8f49\u904e\u4e00\u683c"
+}

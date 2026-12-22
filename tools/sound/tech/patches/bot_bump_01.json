@@ -1,0 +1,40 @@
+{
+ "name": "bot_bump_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_000.ogg",
+   "gain_db": 0,
+   "length": 0.22,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_000.ogg",
+   "gain_db": -4,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -4.5,
+  "highpass": 120,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u6a5f\u5668\u4eba\u649e\u7246"
+}

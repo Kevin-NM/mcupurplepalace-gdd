@@ -1,0 +1,183 @@
+{
+ "name": "owl_hoot_02",
+ "layers": [
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     273.10380000000004
+    ],
+    [
+     0.05,
+     293.66
+    ],
+    [
+     0.11000000000000001,
+     293.66
+    ],
+    [
+     0.2,
+     261.63
+    ]
+   ],
+   "at": [
+    0
+   ],
+   "gain_db": -3,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -19,
+     0.7
+    ],
+    [
+     3,
+     -30,
+     0.5
+    ]
+   ],
+   "vibrato": {
+    "rate": 6.2,
+    "depth": 0.18
+   },
+   "env": {
+    "attack": 0.05,
+    "hold": 0.09000000000000001,
+    "release": 0.1,
+    "curve": 1.5
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -18,
+   "start": 0.0499,
+   "length": 0.22000000000000003,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.08000000000000002,
+    "release": 0.11000000000000001,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     364.56
+    ],
+    [
+     0.05,
+     392.0
+    ],
+    [
+     0.231,
+     392.0
+    ],
+    [
+     0.42,
+     329.63
+    ]
+   ],
+   "at": [
+    0.3
+   ],
+   "gain_db": 0,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -19,
+     0.7
+    ],
+    [
+     3,
+     -30,
+     0.5
+    ]
+   ],
+   "vibrato": {
+    "rate": 6.2,
+    "depth": 0.18
+   },
+   "env": {
+    "attack": 0.05,
+    "hold": 0.189,
+    "release": 0.21,
+    "curve": 1.5
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -15,
+   "start": 0.0499,
+   "length": 0.462,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.168,
+    "release": 0.231,
+    "curve": 1.5
+   },
+   "at": [
+    0.3
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 100,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.18,
+   "decay": 0.9
+  }
+ },
+ "description": "\u9928\u9577\u7684\u53eb\u8072"
+}

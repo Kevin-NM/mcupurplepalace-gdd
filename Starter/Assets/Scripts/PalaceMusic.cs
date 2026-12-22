@@ -175,8 +175,8 @@ public sealed class PalaceMusic : MonoBehaviour
         clip.name = track;
         source.ignoreListenerPause = track == "Title";
         source.clip = clip;
-        // 新的混音器目前只有 01、02、03 使用，其他曲子維持原本的輸出
-        source.outputAudioMixerGroup = track is "Rewrite" or "Roll" or "Slide" ? SoundBoard.Bus(SoundBus.Music) : null;
+        // 音效已換成新做法的關卡，配樂也接到混音器的 Music 軌；其他曲子維持原本的輸出
+        source.outputAudioMixerGroup = track is "Rewrite" or "Roll" or "Slide" or "Library" or "Tourism" or "Technology" ? SoundBoard.Bus(SoundBus.Music) : null;
         source.volume = 0;
         if (over != null) yield return LoadLayer(over);
         if (layer)

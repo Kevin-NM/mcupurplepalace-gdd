@@ -1,0 +1,98 @@
+{
+ "name": "bot_mad_03",
+ "layers": [
+  {
+   "wave": "square",
+   "duty": 0.35,
+   "freq": [
+    [
+     0.0,
+     293.6647679174076
+    ],
+    [
+     0.073,
+     273.99891691894106
+    ],
+    [
+     0.075,
+     220.0
+    ],
+    [
+     0.148,
+     205.26725813809762
+    ],
+    [
+     0.15,
+     293.6647679174076
+    ],
+    [
+     0.224,
+     273.99891691894106
+    ],
+    [
+     0.225,
+     220.0
+    ],
+    [
+     0.298,
+     205.26725813809762
+    ]
+   ],
+   "gain_db": -3,
+   "env": {
+    "attack": 0.008,
+    "hold": 0.28,
+    "release": 0.05,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "vibrato": {
+    "rate": 17,
+    "depth": 0.35
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": -8,
+   "start": 0.0401,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dice-shake-2.ogg",
+   "gain_db": -9,
+   "start": 0.2637,
+   "length": 0.3,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -4.5,
+  "highpass": 140,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.4
+  }
+ },
+ "description": "\u6a5f\u5668\u4eba\u751f\u6c23"
+}

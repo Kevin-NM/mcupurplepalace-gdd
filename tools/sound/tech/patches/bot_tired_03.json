@@ -1,0 +1,96 @@
+{
+ "name": "bot_tired_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": 0,
+   "start": 0.0499,
+   "length": 0.3,
+   "freq": 1.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.11,
+    "release": 0.16,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": -1,
+   "start": 0.0747,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 150
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.1,
+    "release": 0.14,
+    "curve": 1.5
+   },
+   "at": [
+    0.3
+   ]
+  },
+  {
+   "wave": "square",
+   "duty": 0.35,
+   "freq": [
+    [
+     0.0,
+     391.99543598174927
+    ],
+    [
+     0.235,
+     329.62755691286986
+    ]
+   ],
+   "gain_db": -8,
+   "env": {
+    "attack": 0.008,
+    "hold": 0.22,
+    "release": 0.05,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "at": [
+    0.3
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -4.5,
+  "highpass": 120,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.4
+  }
+ },
+ "description": "\u6a5f\u5668\u4eba\u5598\u6c23\uff0c\u53ef\u4ee5\u731b\u62fd"
+}

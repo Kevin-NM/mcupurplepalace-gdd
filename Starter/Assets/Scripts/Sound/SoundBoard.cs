@@ -72,7 +72,7 @@ public sealed class SoundBoard : MonoBehaviour
     {
         if(!sounds.TryGetValue(name,out var s)) { Missing++; Debug.LogWarning("[SoundBoard] 沒有這個音效 "+name); return; }
         if(Time.unscaledTime-s.when<s.entry.gap) return;
-        s.when=Time.unscaledTime; s.playing.RemoveAll(p=>!p.isPlaying);
+        s.when=Time.unscaledTime; s.playing.RemoveAll(p=>!p.isPlaying || Array.IndexOf(s.clips,p.clip)<0);     // 播完後被別的聲音借走的來源不算自己的，不然會把人家切斷
         AudioSource a; if(s.playing.Count>=s.entry.voices) { a=s.playing[0]; s.playing.RemoveAt(0); a.Stop(); } else a=Free();
         a.clip=s.clips[Deal(s)]; a.loop=false; a.panStereo=Mathf.Clamp(pan,-1,1); a.pitch=pitch*(1+s.entry.pitch*Spread());
         a.volume=Mathf.Clamp01(s.entry.volume*volume*Mathf.Pow(10,s.entry.gain*Spread()/20));
@@ -89,6 +89,7 @@ public sealed class SoundBoard : MonoBehaviour
     }
     void Update()
     {
+        if(AudioListener.pause) return;     // 暫停時音量也停在原地，回來才接著淡
         foreach(var (n,a) in beds) { a.volume=Mathf.MoveTowards(a.volume,goals[n],Time.unscaledDeltaTime*paces[n]); if(a.volume<=0 && goals[n]<=0 && a.isPlaying) a.Stop(); }
     }
     /// 測試用：每個名稱有幾個版本。

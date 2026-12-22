@@ -129,7 +129,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
     IEnumerator Intro()
     {
         ui.hud.Shout("電磁拔河",new Color(1,.86f,.42f),2.0f);
-        sound.Play("roar",.6f);
+        sound.Play("roar",.7f);
         Say("紫霧鑽進主機，機器人全都被紫電池弄壞了",3);
         yield return Wait(2.2f);
         ui.hud.Shout("核心大回收",new Color(.55f,1,.92f),1.4f);
@@ -143,7 +143,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         stage=Stage.Duo; stageTime=0;
         if(!quick) yield return Wait(1.6f);
         if(bots[1].mode==Mode.Fixed) { script=null; yield break; }
-        sound.At(lab.transform.TransformPoint(TechLab.Docks[0]),"door");
+        sound.At(lab.transform.TransformPoint(TechLab.Docks[0]),"shutter",1.6f);
         Say("左邊的車庫打開了，轉轉出來了！",3);
         for(float t=0;t<1;t+=Step*.8f) { lab.shutterOpen0=t; yield return null; }
         lab.shutterOpen0=1;
@@ -159,8 +159,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
     {
         ramOut=true;
         yield return Wait(.6f);
-        sound.At(lab.transform.TransformPoint(TechLab.Docks[1]),"door");
-        sound.At(lab.transform.TransformPoint(TechLab.Docks[1]),"rev",.8f);
+        sound.At(lab.transform.TransformPoint(TechLab.Docks[1]),"shutter",1.6f);
         ui.hud.Shout("衝衝暴走！",new Color(1,.45f,.35f),1.4f);
         Say("衝衝會直線衝撞。躲到線圈柱後面，讓牠自己撞上去",5);
         for(float t=0;t<1;t+=Step*1.2f) { lab.shutterOpen1=t; yield return null; }
@@ -187,16 +186,16 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         {
             var l=lab.latches[i];
             Vector3 a=bots[i].root.TransformPoint(new Vector3(0,1.1f,.4f)), b=l.position;
-            sound.At(b,"latch");
+            sound.At(b,"hook",1.4f);
             for(float t=0;t<.7f;t+=Step) { helpers.Add((a,b)); yield return null; }
             float to=i==1?100:-100;
             for(float t=0;t<1;t+=Step*3) { l.localRotation=Quaternion.Euler(0,0,to*Mathf.SmoothStep(0,1,t)); helpers.Add((a,b)); yield return null; }
-            sound.At(b,"clank",1.2f);
+            sound.At(b,"unlock",1.6f);
             PaintedStage.Burst(lab.sparks,b,30);
             shake=.25f;
         }
         yield return Wait(.4f);
-        sound.At(lab.transform.TransformPoint(TechLab.Mouth),"door",1.2f);
+        sound.At(lab.transform.TransformPoint(TechLab.Mouth),"hatch",1.6f);
         for(float t=0;t<1;t+=Step*.9f) { lab.hatch=t; yield return null; }
         lab.hatch=1;
         PaintedStage.Burst(lab.smoke,lab.transform.TransformPoint(TechLab.Mouth+Vector3.back*.6f),40);
@@ -223,7 +222,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
     {
         stage=Stage.Finale; stageTime=0;
         core.free=true;
-        sound.Play("pop",1.3f); sound.Play("roar",.7f,1.4f);
+        sound.Play("pop");
         ui.hud.Shout("啵！！",new Color(1,.92f,.6f),1.6f);
         ui.hud.Flash(new Color(1,1,1,.5f));
         shake=.8f;
@@ -239,13 +238,13 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         }
         core.root.gameObject.SetActive(false);
         gulp.Chew(1.8f);
-        sound.At(gulp.Mouth,"gulp",1.4f,.8f);
+        sound.At(gulp.Mouth,"gulp",1.6f,.8f);
         PaintedStage.Burst(lab.smoke,gulp.Mouth,50);
         yield return Wait(1.9f);
         // 吞吞打嗝吐出一顆大金電池，飛進主機嘴裡。
         var star=NewCell(true);
         star.localScale=Vector3.one*2.4f;
-        sound.At(gulp.Mouth,"spit",1.2f,.8f);
+        sound.At(gulp.Mouth,"spit",1.6f,.8f);
         a=gulp.Mouth-lab.transform.position; b=TechLab.Mouth+Vector3.forward*.4f; ctl=(a+b)*.5f+Vector3.up*4;
         for(float t=0;t<1;t+=Step/1.2f)
         {
@@ -255,7 +254,6 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
             yield return null;
         }
         star.localRotation=Quaternion.Euler(90,180,0);
-        sound.Play("install",1.2f);
         lab.clean=1; lab.mood=8;
         PaintedStage.Burst(lab.smoke,lab.transform.TransformPoint(new Vector3(0,4.6f,16.3f)),40);
         for(int i=0;i<3;i++) lab.lit[i]=1;
@@ -357,7 +355,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         {
             var d=input.sqrMagnitude>.01f?input.normalized:Quaternion.Euler(0,yaw,0)*Vector3.forward;
             vel=d*10.5f; dash=.17f; dashCool=.75f;
-            sound.Play("dash",.7f);
+            sound.Play("dash");
         }
         if(held!=null)
         {
@@ -367,7 +365,9 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
             return;
         }
         if(!hold || needRelease) { gun.beam=Beam.None; latch=0; return; }
-        if(gun.beam!=Beam.Seek) sound.Play("seek",.5f);
+        if(gun.beam!=Beam.Seek) seekAge=0;
+        // 一開就鉤住時只留「鉤住」的聲音
+        if(seekAge<.05f && (seekAge+=dt)>=.05f) sound.Play("beam_on");
         gun.beam=Beam.Seek;
         // 找準星附近可以吸的東西：機器人背上的電池、地上的電池、充電座上的好電池、巨核。
         Vector3 from=eye.transform.position, fwd=eye.transform.forward;
@@ -389,7 +389,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         if(it!=null)
         {
             gun.end=thing; latch+=dt;
-            if(latch>.22f) { Fly(it,null,false); sound.Play("latch",.7f); latch=0; needRelease=true; }
+            if(latch>.22f) { Fly(it,null,false); latch=0; needRelease=true; }
             return;
         }
         latch=0;
@@ -397,7 +397,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         if(!Latchable(bot,out why))
         {
             gun.end=bot==boss?core.Grip:bot.body.position+Vector3.up*.2f;
-            if(pick<=0) { sound.At(gun.end,"deflect",.8f); PaintedStage.Burst(lab.sparks,gun.end,10); pick=.35f; Say(why,2.2f); }
+            if(pick<=0) { sound.At(gun.end,"deflect",1.2f); PaintedStage.Burst(lab.sparks,gun.end,10); pick=.35f; Say(why,2.2f); }
             return;
         }
         Hook(bot);
@@ -446,8 +446,8 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         rest=b==boss?Mathf.Max(2.6f,d.magnitude-.6f):Mathf.Clamp(d.magnitude,2.6f,6.5f);
         strain=0; tension=0; sightStrain=0;
         gun.beam=Beam.Hooked;
-        sound.At(b==boss?core.Grip:b.Grip,"latch");
-        sound.At(b==boss?core.Grip:b.Grip,b==boss?"roar":"grr",.7f);
+        act=Act.Run; mad=.2f;
+        sound.At(b==boss?core.Grip:b.Grip,"hook",1.3f);
         notch=b.notch;
         if(tutorial<1 && b.kind==Kind.Push) { tutorial=1; Say("鉤住了！往箭頭的方向走，跟牠反方向拉",4); }
         else if(b.kind==Kind.Spin && !spinHint) { spinHint=true; Say("轉轉會繞著你轉圈，往牠跑的反方向斜著拉",4); }
@@ -525,7 +525,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         {
             yankCool=.7f;
             vel-=n*5;
-            sound.Play("yank");
+            if(!finalYank) sound.Play("yank");
             gun.Kick(1.4f);
             if(tired) { b.progress+=isBoss?.05f:.11f; ui.hud.Shout("猛拽！",new Color(1,.9f,.4f),.6f); PaintedStage.Burst(lab.sparks,grip,16); }
             else { yankSpike=9; b.progress+=.02f; }
@@ -559,13 +559,28 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         if(tired && !tiredHint) { tiredHint=true; Say("牠在喘氣！趁現在按空白鍵猛拽",3.5f); }
         gun.end=grip;
         shake=Mathf.Max(shake,b.act==Act.Surge?.12f*tension:.03f*tension);
-        if(b.act==Act.Tired && Random.value<dt*1.5f) sound.At(grip,"pant",.6f);
+        Mood(b,grip,dt);
     }
+
+    /// 暴衝前上緊發條、衝出去、喘氣，都先聽得到再看得到。
+    void Mood(LabBot b,Vector3 grip,float dt)
+    {
+        if(mad>0 && (mad-=dt)<=0) sound.At(grip,b==boss?"roar":"bot_mad",1.2f);
+        if(act!=b.act && !finalYank)
+        {
+            if(b.act==Act.Warn) sound.At(grip,"surge_warn",1.4f);
+            if(b.act==Act.Surge) { sound.At(grip,"surge",1.4f); if(b==boss) sound.At(grip,"roar"); }
+            if(b.act==Act.Tired) pant=0;
+        }
+        act=b.act;
+        if(act==Act.Tired && (pant-=dt)<=0) { pant=.85f; sound.At(grip,"bot_tired",1.4f); }
+    }
+    Act act; float pant, mad, seekAge;
 
     void Clink(LabBot b,Vector3 grip)
     {
         b.Stagger(.55f);
-        sound.At(grip,"clank",1.1f);
+        sound.At(grip,b.notch==1?"notch_1":"notch_2",1.4f);
         PaintedStage.Burst(lab.sparks,grip,24);
         gun.Kick(2);
         shake=.3f;
@@ -593,7 +608,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
     {
         Let(false);
         gun.Snap();
-        sound.Play("chomp",1.2f);
+        sound.Play("chomp");
         ui.hud.Shout("喀嚓！",new Color(.9f,.5f,1),1);
         ui.hud.Flash(new Color(.6f,.2f,.9f,.4f));
         vel=new Vector3(0,0,-11);
@@ -628,7 +643,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         needRelease=true;
         Vector3 n=b.pos-pos; n.y=0; n.Normalize();
         vel-=n*6;
-        sound.At(grip,"pop",1.2f);
+        sound.At(grip,"pop",1.4f);
         PaintedStage.Burst(lab.smoke,grip,26);
         PaintedStage.Burst(lab.stars,grip,18);
         gun.Kick(3);
@@ -657,7 +672,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         Vector3 from=eye.transform.position, fwd=eye.transform.forward;
         it.t.SetParent(transform,true);
         it.a=it.t.localPosition;
-        sound.Play("throw",.8f);
+        sound.Play("throw");
         gun.Kick(1.5f);
         if(!it.good && Near(from,fwd,gulp.Mouth,16,2.2f,out _)) { Fly(it,null,true); return; }
         if(it.good)
@@ -696,7 +711,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
                 {
                     var goal=transform.InverseTransformPoint(gun.muzzle.position+eye.transform.forward*.16f);
                     t.localPosition=Vector3.Lerp(it.a,goal,k);
-                    if(it.time>=1) { it.state=Held; sound.Play("clank",.5f); }
+                    if(it.time>=1) { it.state=Held; sound.Play("catch"); }
                     continue;
                 }
                 t.localPosition=(1-k)*(1-k)*it.a+2*(1-k)*k*it.ctl+k*k*it.b;
@@ -707,7 +722,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
                 if(it.target) { Install(it); continue; }
                 if((it.b-TechLab.PadTop).sqrMagnitude<.01f) { it.state=OnPad; t.localPosition=TechLab.PadTop; }
                 else { it.state=Loose; it.vel=Vector3.zero; }
-                sound.At(t.position,"clank",.6f);
+                sound.At(t.position,"cell_drop",1.2f);
                 continue;
             }
             if(it.state==Held)
@@ -728,7 +743,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
             var p=t.localPosition;
             it.vel+=Vector3.down*14*dt;
             p+=it.vel*dt;
-            if(p.y<.17f) { p.y=.17f; if(it.vel.y<-1.5f) sound.At(t.position,"clank",.3f); it.vel.y=-it.vel.y*.35f; it.vel.x*=.85f; it.vel.z*=.85f; }
+            if(p.y<.17f) { p.y=.17f; if(it.vel.y<-1.5f) sound.At(t.position,"cell_drop",Mathf.Clamp(-it.vel.y*.18f,.3f,1.2f)); it.vel.y=-it.vel.y*.35f; it.vel.x*=.85f; it.vel.z*=.85f; }
             if(lab.Collide(ref p,.18f)>=0) it.vel=new Vector3(-it.vel.x*.4f,it.vel.y,-it.vel.z*.4f);
             t.localPosition=p;
             t.localRotation=Quaternion.Euler(0,0,90)*Quaternion.Euler(0,p.x*80+p.z*60,0);
@@ -739,7 +754,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
     {
         it.state=Gone;
         gulp.Chew(1.1f);
-        sound.At(gulp.Mouth,"gulp");
+        sound.At(gulp.Mouth,"gulp",1.4f);
         PaintedStage.Burst(lab.smoke,gulp.Mouth,20);
         StartCoroutine(Spit());
     }
@@ -755,7 +770,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         it.state=Flying; it.a=c.localPosition; it.time=0;
         it.b=full?TechLab.PadTop+new Vector3(-1.6f,-.75f,.2f):TechLab.PadTop;
         it.ctl=(it.a+it.b)*.5f+Vector3.up*2.2f; it.dur=.8f;
-        sound.At(gulp.Mouth,"spit");
+        sound.At(gulp.Mouth,"spit",1.4f);
         if(tutorial==2) { tutorial=3; Say("吞吞把好電池吐到充電座上了，按住左鍵吸過來",5); }
     }
 
@@ -770,8 +785,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         int i=(int)b.kind;
         b.home=new[]{new Vector3(-5.4f,0,8.4f),new Vector3(5.2f,0,8.6f),new Vector3(-1.4f,0,3.2f)}[i];
         lab.lit[i]=1;
-        sound.At(b.Grip,"install");
-        sound.Play("fixed",.9f);
+        sound.Play("fixed");
         PaintedStage.Burst(lab.stars,b.Grip+Vector3.up*.5f,30);
         ui.hud.Shout(b.title+"修好了！",new Color(.55f,1,.92f),1.6f);
         b.Show(9,2.5f);
@@ -809,12 +823,13 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
             if(b!=hooked && b.Wander(pos,dt,out pillar)) Hit(b);
             else if(b!=hooked && pillar>=0)
             {
-                if(pillar<4) { lab.Zap(pillar); sound.At(b.Grip,"zap"); ui.hud.Shout("撞柱！",new Color(1,.86f,.42f),.8f); Say("衝衝撞暈了！趁現在繞到後面鉤住電池",3.5f); }
-                sound.At(b.Grip,"crash",.9f);
+                if(pillar<4) { lab.Zap(pillar); sound.At(b.Grip,"zap",1.2f); ui.hud.Shout("撞柱！",new Color(1,.86f,.42f),.8f); Say("衝衝撞暈了！趁現在繞到後面鉤住電池",3.5f); }
+                sound.At(b.Grip,"crash",1.3f);
                 PaintedStage.Burst(lab.stars,b.Grip+Vector3.up*.6f,20);
             }
-            if(b.mode==Mode.Notice && b.modeTime<dt*1.5f) sound.At(b.Grip,"rev");
-            if(b.bump) { b.bump=false; if(Random.value<.5f) sound.At(b.Grip,"clank",.25f,1.6f); }
+            if(b.mode==Mode.Notice && b.modeTime<dt*1.5f) sound.At(b.Grip,"rev",1.3f);
+            if(b.mode==Mode.Dizzy && b.modeTime<dt*1.5f) sound.At(b.Grip,"bot_dizzy",1.3f);
+            if(b.bump) { b.bump=false; if(Random.value<.5f) sound.At(b.Grip,"bot_bump"); }
             b.Pose(dt,b==hooked?tension:0);
         }
     }
@@ -828,7 +843,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         Vector3 push=b.kind==Kind.Ram?b.heading*8+d*3:d*4.5f;
         vel=push; knock=b.kind==Kind.Ram?.55f:.25f;
         shake=b.kind==Kind.Ram?.7f:.3f;
-        sound.Play(b.kind==Kind.Ram?"crash":"clank",b.kind==Kind.Ram?1:.6f);
+        sound.Play(b.kind==Kind.Ram?"hit_big":"hit");
         if(b.kind==Kind.Ram)
         {
             ui.hud.Flash(new Color(1,.4f,.3f,.35f)); hits++;
@@ -850,7 +865,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         shake=Mathf.MoveTowards(shake,0,dt*1.6f);
         float tm=Time.time, speed=new Vector2(vel.x,vel.z).magnitude;
         stride+=speed*dt*2.1f;
-        if((int)(stride/Mathf.PI)!=lastStride) { lastStride=(int)(stride/Mathf.PI); if(speed>.5f) sound.Play("step",.35f); }
+        if((int)(stride/Mathf.PI)!=lastStride) { lastStride=(int)(stride/Mathf.PI); if(speed>.5f) sound.Play("step"); }
         float bob=Mathf.Sin(stride*2)*.025f*Mathf.Clamp01(speed/3);
         Vector3 local=Quaternion.Euler(0,-yaw,0)*vel;
         roll=Mathf.Lerp(roll,hooked?-local.x*2.5f:-local.x*.6f,1-Mathf.Exp(-6*dt));

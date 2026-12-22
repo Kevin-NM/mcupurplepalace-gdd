@@ -57,9 +57,9 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         cap.SetParent(stage.Find("Bear_Head pivot"),false);
         cap.localPosition=new(0,.80f,-.02f);
         BuildMarker();
-        Sounds();
+        sound=SoundBoard.Open(transform,"Customs");
         Hud();
-        globe.tick=()=>Play("tick",.25f,UnityEngine.Random.Range(.95f,1.05f),.35f);
+        globe.tick=()=>sound.Play("globe_tick",Mathf.Lerp(.55f,1,globe.Speed/240),.35f);
         Cursor.lockState=CursorLockMode.None;
         Cursor.visible=true;
         seen=eye=wideEye; faced=look=wideLook;
@@ -75,7 +75,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         if(guest) Destroy(guest.gameObject);
         if(boss) Destroy(boss.gameObject);
         if(suitcase) Destroy(suitcase.gameObject);
-        guest=null; boss=null; suitcase=null; current=null; note=null;
+        guest=null; boss=null; suitcase=null; current=null; note=null; next=null;
         phase=first; lives=3; streak=hits=escapes=0; bossOpen=false;
         progress=0;
         for(int i=0;i<first;i++) progress+=shift[i];
@@ -100,7 +100,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         {
             Prepare();
             hud.Shout("紙雕海關",gold,1.7f);
-            Play("bell",.8f);
+            sound.Play("bell");
             yield return Wait(2.0f);
         }
         eye=deskEye; look=deskLook;
@@ -143,7 +143,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         var sitter=Doll(current.photo,null);
         sitter.Tick(0);
         papers.Put(current,stage.Shoot(sitter.gameObject,0));
-        Play("paper",.8f);
+        sound.Play("papers");
         Say(current.hello,current.voice);
     }
 
@@ -156,7 +156,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         if(phase>0)
         {
             hud.Shout(phase switch { 1=>"注意冒牌旅客！", 2=>"新規定！", _=>"X 光機啟動！" },phase==1?pink:gold,1.7f);
-            Play("note");
+            sound.Play("rule");
             Note(phase switch { 1=>"機票和他說的地方不同？拿紅章蓋在機票上", 2=>"比對照片，也看日曆確認效期。哪裡不對就蓋哪裡", _=>"看左邊螢幕的行李，也留意旅客背後" },5);
             yield return Wait(1.2f);
         }
@@ -204,7 +204,6 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
     {
         guest.Cheer(true);
         Say(UnityEngine.Random.value<.5f?"謝謝！那我出發囉！":"印章好漂亮！再見！",current.voice);
-        Play("yes",1,1+.05f*Mathf.Min(6,streak));
         stage.Depart(Flight,current.target,"<color=#5CFFB0>登機</color>");
         progress++;
         yield return Wait(.75f);
@@ -212,9 +211,9 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         yield return Wait(.35f);
         Hush();
         guest.Fold();
-        Play("paper");
+        sound.Play("fold");
         yield return Wait(.6f);
-        Play("fly");
+        sound.Play("plane");
         yield return Wait(.7f);
     }
 
@@ -227,11 +226,11 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         yield return Wait(.6f);
         papers.Return();
         guest.Unmask(false);
-        Play("fling");
+        sound.Play("torn_off");
         yield return Wait(.5f);
         Hush();
         yield return Wait(.9f);
-        Play("ting",.8f);
+        sound.Play("sparkle");
     }
 
     /// 放走冒牌旅客或讓人久等都不算數，同樣的考題換一位再來。
@@ -239,7 +238,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
     {
         bool fooled=verdict==Verdict.Fooled;
         Say(fooled?"嘻嘻嘻，謝謝放行！":"等太久了，我不等了！",fooled?.6f:current.voice);
-        if(fooled) { guest.Unmask(true); Play("laugh"); } else guest.Upset();
+        if(fooled) { guest.Unmask(true); sound.Play("laugh"); } else guest.Upset();
         papers.Return();
         yield return Wait(1.5f);
         Hush();
@@ -257,7 +256,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         stage.alarm=.55f;
         stage.scanning=false;
         hud.Shout("超可疑的旅客！",new Color(.92f,.62f,1),1.8f);
-        Play("laugh",1,.6f);
+        sound.Play("laugh_big");
         boss=new GameObject("Impostor").AddComponent<FogImpostor>();
         boss.transform.SetParent(transform,false);
         boss.Build(stage,true);
@@ -269,7 +268,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         sitter.Build(stage,false);
         sitter.size=.80f; sitter.Tick(0);
         papers.Put(current,stage.Shoot(sitter.gameObject,1.12f));
-        Play("paper");
+        sound.Play("papers");
         Say(current.hello,current.voice);
         bossOpen=true;
         mode=Mode.Inspect;
@@ -287,7 +286,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         Hush();
         PaintedStage.Burst(stage.smoke,boss.Center,60);
         hud.Shout("現出原形！",pink,1.3f);
-        Play("laugh",1,.8f);
+        sound.Play("laugh_big");
         shake=.4f; stage.alarm=1;
         boss.goal=new V(.12f,-2.6f,3.0f); boss.speed=4;
         yield return Wait(1.2f);
@@ -311,14 +310,14 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
             boss.size=FogImpostor.spots[spot].w;
             boss.Seat(at+V.down*2.6f);
             boss.goal=at; boss.speed=11;
-            Play("pop",1,.8f+.12f*spot);
+            sound.Play("pop_up",1,Mathf.Clamp(at.x*.18f,-.7f,.7f));
             int before=hits;
             for(float t=0;t<2.0f-.30f*hits && hits==before;t+=dt) yield return null;
             if(hits>before) yield return Wait(.65f);
             else
             {
                 escapes++;
-                Play("laugh",.8f,1.1f);
+                sound.Play("laugh");
                 if(escapes%3==0) Hurt("探頭三次都沒蓋到"); else Note("被牠躲掉了，再來！",1.2f);
             }
             boss.goal=at+V.down*2.8f; boss.speed=9;
@@ -334,10 +333,9 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         boss.size=1.15f;
         boss.Seat(new V(0,-3,4.4f)); boss.goal=new V(0,.05f,4.4f); boss.speed=5;
         eye=new V(0,3.5f,-3.4f); look=new V(0,2.5f,3);
-        Play("laugh");
+        sound.Play("laugh_big");
         yield return Wait(1.1f);
         boss.scared=true;
-        Play("note",1,.7f);
         hud.Shout("最後一章！",gold,1.1f);
         var giant=stage.Copy("StampRed",transform);
         giant.localScale=V.one*6;
@@ -347,7 +345,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         for(float t=0;t<1;t+=dt/.13f) { Drop(Mathf.Lerp(5.0f,.02f,t*t)); yield return null; }
         Drop(.02f);
         shake=1.1f; freeze=.10f;
-        Play("giant");
+        sound.Play("stamp_giant");
         hud.Flash(new Color(1,.95f,.85f,.8f));
         hud.Shout("啪！！",pink,1.2f);
         PaintedStage.Burst(stage.smoke,transform.TransformPoint(new V(0,.5f,4.0f)),70);
@@ -369,7 +367,6 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         PaintedStage.Burst(stage.smoke,flat.position,50);
         PaintedStage.Burst(stage.twinkle,flat.position+V.up,2);
         Destroy(flat.gameObject);
-        Play("ting");
     }
 
     IEnumerator Win()
@@ -379,7 +376,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         stage.Celebrate();
         eye=wideEye+V.up*.1f; look=wideLook+V.up*.25f;
         hud.Shout("全員出發！",gold,2.4f);
-        Play("win");
+        sound.Play("win");
         bear.cheering=true;
         foreach(var t in folk) if(t) Destroy(t.gameObject);
         folk.Clear();
@@ -424,7 +421,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         lives--;
         streak=0;
         shake=Mathf.Max(shake,.35f);
-        Play("no");
+        Later("no",freeze>0?.13f:0);
         hud.Flash(new Color(.9f,.1f,.3f,.35f));
         Note(why,4.5f);
         if(lives>0) return;
@@ -433,9 +430,11 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         hud.Shout("海關大亂！",pink,2.2f);
     }
 
-    void Thump(V world)
+    /// 全關的主角：桌上的證件、映像管螢幕、紙偶和紫霧，敲起來各是各的聲音。
+    void Thump(V world,Proof on)
     {
-        Play("slap",1,UnityEngine.Random.Range(.95f,1.05f));
+        float pan=Mathf.Clamp(transform.InverseTransformPoint(world).x*.14f,-.5f,.5f);
+        sound.Play(on==Proof.Bag?"stamp_screen":on==Proof.Person?"stamp_soft":"stamp",1,pan);
         shake=Mathf.Max(shake,.22f); freeze=.045f;
         PaintedStage.Burst(stage.ring,world,1);
         PaintedStage.Burst(stage.stars,world,7);
@@ -449,13 +448,14 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         V world=papers.Center(Proof.Passport);
         hand.Slam(transform.InverseTransformPoint(world),papers.transform.up,()=>
         {
-            Thump(world);
+            Thump(world,Proof.Passport);
             if(bossOpen) { hud.Shout("等等！",pink,1); Hurt("這位的證件破綻百出，要用紅章"); return; }
             papers.Print(Proof.Passport,world,"LibMark"+globe.selected,greenInk,.66f);
             if(current.flaw!=Flaw.None) { hud.Shout("被騙了！",pink,1.2f); Hurt(current.Reason); verdict=Verdict.Fooled; return; }
             if(globe.selected==current.target)
             {
                 streak++;
+                Yes(streak);
                 hud.Shout(streak>2?$"連續 {streak} 位！":"核准！",mint,.8f);
                 verdict=Verdict.Approved;
                 return;
@@ -486,13 +486,13 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         if(on is Proof.Ticket or Proof.Photo or Proof.Date) { world=papers.Center(on); normal=papers.transform.up; }
         hand.Slam(transform.InverseTransformPoint(world),normal,()=>
         {
-            Thump(world);
+            Thump(world,on);
             if(bossOpen)
             {
                 Mark(on,world);
                 bossProofs.Add(on);
                 hud.Shout($"破綻 {bossProofs.Count} / 3",gold,.9f);
-                Play("yes",.8f,1+.12f*bossProofs.Count);
+                Yes(bossProofs.Count);
                 return;
             }
             if((int)on==(int)current.flaw || current.flaw==Flaw.Photo && on==Proof.Person)
@@ -500,7 +500,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
                 Mark(on,world);
                 streak++;
                 hud.Shout(streak>2?$"連續 {streak} 位！":"退件！",new Color(1,.45f,.40f),.9f);
-                Play("yes",.8f,.9f+.05f*Mathf.Min(6,streak));
+                Yes(streak);
                 verdict=Verdict.Caught;
                 return;
             }
@@ -512,7 +512,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
                 hud.Shout("冤枉人了！",pink,1.1f);
                 Hurt($"這位旅客沒問題，{place}是正確的");
             }
-            else if(current.misses++==0) { Play("no",.7f); patience=Mathf.Max(6,patience-5); Note($"{place}沒問題。但他確實可疑，再找找別處",3); }
+            else if(current.misses++==0) { Later("no"); patience=Mathf.Max(6,patience-5); Note($"{place}沒問題。但他確實可疑，再找找別處",3); }
             else Hurt($"{place}沒問題，再對照一次檢查表");
         });
     }
@@ -537,7 +537,5 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         if(won) OnLevelCleared?.Invoke(); else OnLevelExited?.Invoke();
         done?.Invoke(won);
     }
-
-    void OnDestroy() { foreach(var c in clips.Values) Destroy(c); }
 }
 }

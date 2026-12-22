@@ -1,0 +1,302 @@
+{
+ "sounds": [
+  {
+   "name": "tiptoe",
+   "clips": [
+    "tiptoe_01",
+    "tiptoe_02",
+    "tiptoe_03",
+    "tiptoe_04",
+    "tiptoe_05",
+    "tiptoe_06"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.2,
+   "gap": 0.12,
+   "voices": 2
+  },
+  {
+   "name": "step",
+   "clips": [
+    "step_01",
+    "step_02",
+    "step_03",
+    "step_04",
+    "step_05",
+    "step_06",
+    "step_07"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.2,
+   "gap": 0.12,
+   "voices": 3
+  },
+  {
+   "name": "paper_soft",
+   "clips": [
+    "paper_soft_01",
+    "paper_soft_02",
+    "paper_soft_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "crumple",
+   "clips": [
+    "crumple_01",
+    "crumple_02",
+    "crumple_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 0,
+   "gap": 0.3,
+   "voices": 2
+  },
+  {
+   "name": "land",
+   "clips": [
+    "land_01",
+    "land_02",
+    "land_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "owl_stir",
+   "clips": [
+    "owl_stir_01",
+    "owl_stir_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.01,
+   "gain": 1.0,
+   "gap": 1.2,
+   "voices": 1
+  },
+  {
+   "name": "owl_wake",
+   "clips": [
+    "owl_wake_01",
+    "owl_wake_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 1.2,
+   "voices": 1
+  },
+  {
+   "name": "owl_hoot",
+   "clips": [
+    "owl_hoot_01",
+    "owl_hoot_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "owl_hush",
+   "clips": [
+    "owl_hush_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 1,
+   "voices": 1
+  },
+  {
+   "name": "owl_sleep",
+   "clips": [
+    "owl_sleep_01"
+   ],
+   "bus": "Ambience",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0,
+   "voices": 1
+  },
+  {
+   "name": "lamp_on",
+   "clips": [
+    "lamp_on_01",
+    "lamp_on_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.08,
+   "voices": 1
+  },
+  {
+   "name": "lamp_off",
+   "clips": [
+    "lamp_off_01",
+    "lamp_off_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.08,
+   "voices": 1
+  },
+  {
+   "name": "peek",
+   "clips": [
+    "peek_01",
+    "peek_02",
+    "peek_03",
+    "peek_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 2
+  },
+  {
+   "name": "startle",
+   "clips": [
+    "startle_01",
+    "startle_02",
+    "startle_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.12,
+   "voices": 2
+  },
+  {
+   "name": "giggle",
+   "clips": [
+    "giggle_01",
+    "giggle_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "flutter",
+   "clips": [
+    "flutter_01",
+    "flutter_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 0,
+   "gap": 0.8,
+   "voices": 1
+  },
+  {
+   "name": "dizzy",
+   "clips": [
+    "dizzy_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 1,
+   "voices": 1
+  },
+  {
+   "name": "take",
+   "clips": [
+    "take_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "step_paper",
+   "clips": [
+    "step_paper_01",
+    "step_paper_02",
+    "step_paper_03",
+    "step_paper_04",
+    "step_paper_05"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.09,
+   "voices": 3
+  },
+  {
+   "name": "portrait",
+   "clips": [
+    "portrait_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 1,
+   "voices": 1
+  },
+  {
+   "name": "book_home",
+   "clips": [
+    "book_home_01",
+    "book_home_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "finale",
+   "clips": [
+    "finale_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 1,
+   "voices": 1
+  }
+ ]
+}

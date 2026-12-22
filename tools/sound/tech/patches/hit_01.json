@@ -1,0 +1,41 @@
+{
+ "name": "hit_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_000.ogg",
+   "gain_db": 0,
+   "start": 0.006,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_medium_000.ogg",
+   "gain_db": -5,
+   "length": 0.28,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -24,
+  "peak_db": -4.5,
+  "highpass": 60,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.07,
+   "decay": 0.35
+  }
+ },
+ "description": "\u88ab\u6a5f\u5668\u4eba\u78b0\u5230"
+}

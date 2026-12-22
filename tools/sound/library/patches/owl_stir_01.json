@@ -1,0 +1,140 @@
+{
+ "name": "owl_stir_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": 0,
+   "start": 0.028,
+   "length": 0.32,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 150
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.12,
+    "release": 0.17,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/handleSmallLeather.ogg",
+   "gain_db": -5,
+   "start": 0.0796,
+   "length": 0.22,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ],
+   "at": [
+    0.12
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     273.10380000000004
+    ],
+    [
+     0.05,
+     293.66
+    ],
+    [
+     0.12100000000000001,
+     293.66
+    ],
+    [
+     0.22,
+     261.63
+    ]
+   ],
+   "at": [
+    0.22
+   ],
+   "gain_db": -13,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -19,
+     0.7
+    ],
+    [
+     3,
+     -30,
+     0.5
+    ]
+   ],
+   "vibrato": {
+    "rate": 6.2,
+    "depth": 0.18
+   },
+   "env": {
+    "attack": 0.05,
+    "hold": 0.099,
+    "release": 0.11,
+    "curve": 1.5
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -28,
+   "start": 0.0499,
+   "length": 0.24200000000000002,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.08800000000000001,
+    "release": 0.12100000000000001,
+    "curve": 1.5
+   },
+   "at": [
+    0.22
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.8
+  }
+ },
+ "description": "\u9928\u9577\u52d5\u4e86\u4e00\u4e0b\uff0c\u9084\u6c92\u9192"
+}

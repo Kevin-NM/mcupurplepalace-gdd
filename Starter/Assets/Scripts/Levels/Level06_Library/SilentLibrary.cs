@@ -24,7 +24,9 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
     LibraryLantern lamp;
     LibrarianOwl owl;
     LibraryHud hud;
-    LibrarySounds sounds;
+    internal SoundBoard sound;
+    float owlEar;
+    LibrarianOwl.Mood heard;
     ShyBook dawn;
     Vector3 pos, velocity;
     float yaw, pitch, noise, warn, stride, scan, open, scold, ending, start, idleTip;
@@ -38,9 +40,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
         hall=gameObject.AddComponent<LibraryHall>();
         hall.Build();
         View();
-        sounds=new GameObject("Sounds").AddComponent<LibrarySounds>();
-        sounds.transform.SetParent(transform,false);
-        sounds.Build(eye.transform);
+        sound=SoundBoard.Open(transform,"LibraryHall");
         lamp=new GameObject("Lantern").AddComponent<LibraryLantern>();
         lamp.Build(hall,eye.transform);
         owl=gameObject.AddComponent<LibrarianOwl>();
@@ -91,8 +91,31 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
         dawn=New();
         dawn.Build(hall,dens[0],n,true,Flee,Cue);
         ShyBook New() => new GameObject("Shy book").AddComponent<ShyBook>();
-        void Cue(Vector3 p,string name) => sounds.At(p,name);
+        void Cue(Vector3 p,string name) => At(p,name);
     }
+
+    /// 從某個位置傳來的聲音。校園的 AudioListener 留在原地，所以方位改用左右與遠近的音量表現。
+    void At(Vector3 world,string name,float volume=1) { var (pan,near)=Ear(world); sound.Play(name,volume*near,pan); }
+    (float pan,float near) Ear(Vector3 world)
+    {
+        Vector3 d=eye.transform.InverseTransformPoint(world);
+        return (Mathf.Clamp(d.x/Mathf.Max(1,d.magnitude),-.85f,.85f),1/(1+d.sqrMagnitude*.022f));
+    }
+
+    /// 館長的反應要聽得出來：睡著有呼吸聲，翻身是「再大聲就會醒」，醒來會叫一聲。
+    void Listen(LibrarianOwl.Mood mood,float dt)
+    {
+        if(mood!=heard)
+        {
+            if(mood==LibrarianOwl.Mood.Peeking && heard==LibrarianOwl.Mood.Asleep) OwlSay("owl_stir");
+            if(mood==LibrarianOwl.Mood.Awake && scold<=0) OwlSay("owl_wake");
+            heard=mood;
+        }
+        owlEar=Mathf.MoveTowards(owlEar,mood==LibrarianOwl.Mood.Asleep?1:0,dt*(mood==LibrarianOwl.Mood.Asleep?.5f:4));
+        sound.Bed("owl_sleep",owlEar*Mathf.Min(1,1.25f*Ear(owl.Face).near),1.002f);
+    }
+    /// 館長的反應關係到要不要停下來，站在門口也聽得到。
+    void OwlSay(string name) { var (pan,near)=Ear(owl.Face); sound.Play(name,Mathf.Clamp(1.3f*near,.62f,1),pan); }
 
     /// 選離玩家較遠、又不在同一座書架的位置。
     LibraryHall.Slot Flee()
@@ -168,7 +191,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
         bool walking=free && Walk(k,dt);
         Look();
         lamp.Tick(hold && free,mouse,walking,Sneaking,dt);
-        if(lamp.Focused!=wasFocused) { wasFocused=lamp.Focused; sounds.Play("click",.5f); }
+        if(lamp.Focused!=wasFocused) { wasFocused=lamp.Focused; sound.Play(wasFocused?"lamp_on":"lamp_off"); }
         if(!free) Scolded(dt);
         else if(noise>=100) Scold();
 
@@ -179,7 +202,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
         Carry(dt);
         owl.mood=!free?LibrarianOwl.Mood.Scolding:noise>70?LibrarianOwl.Mood.Awake:noise>38?LibrarianOwl.Mood.Peeking:LibrarianOwl.Mood.Asleep;
         owl.Watch(eye.transform.position,dt);
-        sounds.Snore(owl.Face,owl.mood==LibrarianOwl.Mood.Asleep,dt);
+        Listen(owl.mood,dt);
         foreach(var e in hall.portraitEyes) Follow(e);
         for(int i=0;i<2;i++)
         {
@@ -220,7 +243,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
             pos.y=Mathf.Max(ground,pos.y+velocity.y*dt);
             if(pos.y<=ground)
             {
-                if(velocity.y<-4) { noise+=quiet?24:38; sounds.Play("land"); Warn("落地聲太大了"); }
+                if(velocity.y<-4) { noise+=quiet?24:38; sound.Play("land",quiet?.7f:1); Warn("落地聲太大了"); }
                 grounded=true; velocity.y=0;
             }
         }
@@ -234,14 +257,14 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
         {
             float last=stride;
             stride+=moved.magnitude*2.15f;
-            if((int)(last/Mathf.PI)!=(int)(stride/Mathf.PI)) sounds.Play(quiet?"tiptoe":"step",quiet?.5f:.9f);
+            if((int)(last/Mathf.PI)!=(int)(stride/Mathf.PI)) sound.Play(quiet?"tiptoe":"step",quiet?1:Mathf.Lerp(.75f,1,noise/70),stride%(2*Mathf.PI)<Mathf.PI?-.08f:.08f);
             foreach(var w in hall.wads)
             {
                 Vector3 d=w.body.localPosition-pos;
                 if(w.rest>0 || d.x*d.x+d.z*d.z>.11f || pos.y>.4f) continue;
                 w.rest=.9f;
                 noise=Mathf.Min(100,noise+(quiet?9:46));
-                sounds.Play("crumple",quiet?.3f:1);
+                sound.Play(quiet?"paper_soft":"crumple");
                 if(!quiet) Warn("踩到紙團了，踮腳通過會安靜很多");
             }
         }
@@ -265,7 +288,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
             scan=Mathf.Clamp01(scan+dt*(onFace?.85f:-1.2f));
             progress=scan; target|=onFace;
             if(onFace) tip="畫像好像有話要說……";
-            if(scan>=1) { open=.001f; sounds.Play("secret"); sounds.At(face,"hoot"); }
+            if(scan>=1) { open=.001f; At(face,"portrait",1.3f); }
         }
         else if(open<1)
         {
@@ -280,7 +303,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
         {
             var p=transform.TransformPoint(s.home);
             if(!lamp.Hits(p,17,8)) continue;
-            if(s.life<=0) sounds.At(p,"peek");
+            if(s.life<=0) At(p,"step_paper",1.2f);
             s.life=7;
         }
 
@@ -311,7 +334,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
                 carrying=best;
                 LibraryHall.Shadows(books[best],false);
                 if(best==Dawn) dawn.act=ShyBook.Act.Caught;
-                sounds.Play("take");
+                sound.Play("take");
                 noise=Mathf.Min(99,noise+6);
             }
         }
@@ -350,16 +373,14 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
         b.localRotation=Quaternion.identity;
         b.localScale=Vector3.one;
         LibraryHall.Shadows(b,true);
-        sounds.Play("home");
         noise=4;
-        if(!returned[0] || !returned[1] || !returned[2]) { Warn($"《{names[i]}》回來了，還差 {2-Count()+1} 本"); return; }
+        if(!returned[0] || !returned[1] || !returned[2]) { sound.Play("book_home"); Warn($"《{names[i]}》回來了，還差 {2-Count()+1} 本"); return; }
         ending=6.5f;
         hall.Illuminate(true);
         owl.mood=LibrarianOwl.Mood.Pleased;
-        sounds.Play("secret");
-        sounds.At(owl.Face,"hoot");
+        sound.Play("finale");
         hud.Say("");
-        hud.Title("藏書歸位\n<size=26>館長向你點了點頭</size>",5.5f);
+        hud.Ending("藏書歸位","館長向你點了點頭");
     }
 
     int Count() => (returned[0]?1:0)+(returned[1]?1:0)+(returned[2]?1:0);
@@ -368,8 +389,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
     {
         scold=2.5f;
         lamp.Snuff(3.2f);
-        sounds.Play("hush",1.5f);
-        sounds.At(owl.Face,"hoot");
+        sound.Play("owl_hush");
         hud.Shout("噓———！",1.9f);
     }
 
@@ -393,6 +413,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
 
     void Finale(float dt)
     {
+        if(ending>4.6f && ending-dt<=4.6f) OwlSay("owl_hoot");
         ending-=dt;
         Vector3 d=transform.InverseTransformDirection(owl.Face-eye.transform.position);
         yaw=Mathf.LerpAngle(yaw,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg,1-Mathf.Exp(-2.5f*dt));
@@ -401,7 +422,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
         Look();
         lamp.Tick(false,Vector2.zero,false,true,dt);
         owl.Watch(eye.transform.position,dt);
-        sounds.Snore(owl.Face,false,dt);
+        Listen(owl.mood,dt);
         hud.Say("");
         hud.Show(4,0,returned,-1,0,false,dt);
         if(ending<1) hud.Fade(true);

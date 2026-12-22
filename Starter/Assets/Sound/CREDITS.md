@@ -342,6 +342,299 @@
 | RPG Audio | metalPot1.ogg | lost |
 | RPG Audio | metalPot3.ogg | lost |
 
+## 06《靜音金燈》（資料夾 LibraryHall）
+
+同樣全部來自 Kenney 的 CC0 音效包，共 75 段錄音。
+
+| 音效包 | 原始錄音 | 用在 |
+|---|---|---|
+| Casino Audio 1.1 | card-fan-1.ogg | crumple、step_paper |
+| Casino Audio 1.1 | card-place-1.ogg | startle |
+| Casino Audio 1.1 | card-place-2.ogg | startle |
+| Casino Audio 1.1 | card-place-4.ogg | startle |
+| Casino Audio 1.1 | card-shove-1.ogg | owl_hush、step_paper |
+| Casino Audio 1.1 | card-slide-1.ogg | peek |
+| Casino Audio 1.1 | card-slide-2.ogg | peek |
+| Casino Audio 1.1 | card-slide-3.ogg | owl_hush |
+| Casino Audio 1.1 | card-slide-4.ogg | owl_hush、paper_soft、step_paper |
+| Casino Audio 1.1 | card-slide-5.ogg | peek |
+| Casino Audio 1.1 | card-slide-7.ogg | owl_hush、step_paper |
+| Casino Audio 1.1 | card-slide-8.ogg | peek |
+| Casino Audio 1.1 | cards-pack-open-1.ogg | crumple |
+| Casino Audio 1.1 | cards-pack-open-2.ogg | crumple |
+| Casino Audio 1.1 | cards-pack-take-out-1.ogg | paper_soft |
+| Casino Audio 1.1 | cards-pack-take-out-2.ogg | crumple |
+| Casino Audio 1.1 | chip-lay-3.ogg | giggle |
+| Impact Sounds 1.0 | footstep_carpet_000.ogg | crumple、tiptoe |
+| Impact Sounds 1.0 | footstep_carpet_001.ogg | crumple、tiptoe |
+| Impact Sounds 1.0 | footstep_carpet_003.ogg | crumple、tiptoe |
+| Impact Sounds 1.0 | impactGlass_medium_000.ogg | finale |
+| Impact Sounds 1.0 | impactGlass_medium_004.ogg | portrait |
+| Impact Sounds 1.0 | impactPlank_medium_000.ogg | land |
+| Impact Sounds 1.0 | impactPlank_medium_001.ogg | land |
+| Impact Sounds 1.0 | impactPlank_medium_003.ogg | land |
+| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | land |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | land、owl_hush |
+| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | land |
+| Impact Sounds 1.0 | impactSoft_medium_000.ogg | step |
+| Impact Sounds 1.0 | impactSoft_medium_001.ogg | step |
+| Impact Sounds 1.0 | impactSoft_medium_002.ogg | step |
+| Impact Sounds 1.0 | impactSoft_medium_003.ogg | step |
+| Impact Sounds 1.0 | impactSoft_medium_004.ogg | step |
+| Impact Sounds 1.0 | impactTin_medium_000.ogg | book_home、dizzy、finale、portrait |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | book_home、dizzy、finale、portrait |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | book_home、dizzy、finale、portrait |
+| Impact Sounds 1.0 | impactTin_medium_003.ogg | book_home、finale |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | take |
+| Impact Sounds 1.0 | impactWood_light_000.ogg | lamp_off、startle |
+| Impact Sounds 1.0 | impactWood_light_001.ogg | lamp_on |
+| Impact Sounds 1.0 | impactWood_light_002.ogg | startle |
+| Impact Sounds 1.0 | impactWood_light_003.ogg | lamp_on |
+| Impact Sounds 1.0 | impactWood_light_004.ogg | lamp_off、startle |
+| Impact Sounds 1.0 | impactWood_medium_000.ogg | step |
+| Impact Sounds 1.0 | impactWood_medium_001.ogg | book_home、step |
+| Impact Sounds 1.0 | impactWood_medium_002.ogg | book_home、step |
+| Impact Sounds 1.0 | impactWood_medium_003.ogg | finale、step |
+| Impact Sounds 1.0 | impactWood_medium_004.ogg | step |
+| RPG Audio | bookClose.ogg | startle |
+| RPG Audio | bookFlip1.ogg | flutter |
+| RPG Audio | bookFlip2.ogg | dizzy、flutter、giggle、take |
+| RPG Audio | bookFlip3.ogg | crumple、dizzy、flutter、giggle、paper_soft、step_paper |
+| RPG Audio | bookOpen.ogg | take |
+| RPG Audio | bookPlace1.ogg | book_home、dizzy、peek、step_paper |
+| RPG Audio | bookPlace2.ogg | book_home、flutter、peek、step_paper |
+| RPG Audio | bookPlace3.ogg | finale、peek、step_paper |
+| RPG Audio | cloth1.ogg | owl_hush、owl_sleep、owl_wake、tiptoe |
+| RPG Audio | cloth2.ogg | owl_hush、owl_sleep、owl_stir、owl_wake、tiptoe |
+| RPG Audio | cloth3.ogg | owl_hoot、owl_stir、owl_wake、tiptoe |
+| RPG Audio | cloth4.ogg | owl_sleep、owl_stir、owl_wake、tiptoe |
+| RPG Audio | creak1.ogg | portrait |
+| RPG Audio | creak3.ogg | land |
+| RPG Audio | doorOpen_1.ogg | portrait |
+| RPG Audio | dropLeather.ogg | owl_stir |
+| RPG Audio | footstep00.ogg | land、step |
+| RPG Audio | footstep01.ogg | land、step |
+| RPG Audio | footstep02.ogg | step |
+| RPG Audio | footstep03.ogg | land、step |
+| RPG Audio | footstep04.ogg | step |
+| RPG Audio | footstep07.ogg | step |
+| RPG Audio | footstep08.ogg | step |
+| RPG Audio | handleSmallLeather.ogg | owl_stir、take |
+| RPG Audio | knifeSlice2.ogg | owl_hush |
+| RPG Audio | metalClick.ogg | lamp_off |
+| RPG Audio | metalLatch.ogg | lamp_on、portrait |
+
+## 07《紙雕海關》（資料夾 Customs）
+
+同樣全部來自 Kenney 的 CC0 音效包，共 97 段錄音。
+
+| 音效包 | 原始錄音 | 用在 |
+|---|---|---|
+| Casino Audio 1.1 | card-place-1.ogg | fold、rule、stamp、stamp_up、talk |
+| Casino Audio 1.1 | card-place-2.ogg | fold、pick、plane、stamp、stamp_up、talk |
+| Casino Audio 1.1 | card-place-4.ogg | fold、stamp、stamp_up、talk |
+| Casino Audio 1.1 | card-shove-1.ogg | fold、papers、talk |
+| Casino Audio 1.1 | card-shove-2.ogg | plane |
+| Casino Audio 1.1 | card-shove-4.ogg | fold |
+| Casino Audio 1.1 | card-slide-1.ogg | globe_spin |
+| Casino Audio 1.1 | card-slide-2.ogg | globe_spin |
+| Casino Audio 1.1 | card-slide-3.ogg | papers、plane |
+| Casino Audio 1.1 | card-slide-4.ogg | talk |
+| Casino Audio 1.1 | card-slide-5.ogg | globe_spin |
+| Casino Audio 1.1 | card-slide-7.ogg | papers、plane |
+| Casino Audio 1.1 | cards-pack-open-1.ogg | stamp_giant、torn_off |
+| Casino Audio 1.1 | cards-pack-open-2.ogg | torn_off |
+| Casino Audio 1.1 | cards-pack-take-out-1.ogg | stamp_soft |
+| Casino Audio 1.1 | cards-pack-take-out-2.ogg | stamp_soft |
+| Casino Audio 1.1 | chip-lay-1.ogg | globe_tick |
+| Casino Audio 1.1 | chip-lay-2.ogg | globe_tick |
+| Casino Audio 1.1 | chip-lay-3.ogg | globe_tick |
+| Casino Audio 1.1 | chips-handle-5.ogg | case_in |
+| Casino Audio 1.1 | dice-shake-1.ogg | case_in |
+| Casino Audio 1.1 | dice-shake-3.ogg | case_in |
+| Casino Audio 1.1 | dice-throw-3.ogg | stamp_giant |
+| Casino Audio 1.1 | die-throw-1.ogg | globe_tick |
+| Casino Audio 1.1 | die-throw-2.ogg | globe_tick |
+| Casino Audio 1.1 | die-throw-4.ogg | globe_tick |
+| Impact Sounds 1.0 | impactGlass_medium_000.ogg | bell、sparkle、win、yes_2、yes_3 |
+| Impact Sounds 1.0 | impactGlass_medium_002.ogg | sparkle、yes_3 |
+| Impact Sounds 1.0 | impactGlass_medium_004.ogg | win、yes_3 |
+| Impact Sounds 1.0 | impactMetal_medium_004.ogg | scan |
+| Impact Sounds 1.0 | impactPlank_medium_000.ogg | stamp、stamp_screen |
+| Impact Sounds 1.0 | impactPlank_medium_001.ogg | stamp、stamp_giant |
+| Impact Sounds 1.0 | impactPlank_medium_002.ogg | stamp、stamp_screen |
+| Impact Sounds 1.0 | impactPlank_medium_003.ogg | stamp |
+| Impact Sounds 1.0 | impactPlank_medium_004.ogg | stamp |
+| Impact Sounds 1.0 | impactPlate_light_001.ogg | stamp_screen |
+| Impact Sounds 1.0 | impactPlate_light_003.ogg | stamp_screen |
+| Impact Sounds 1.0 | impactPunch_heavy_000.ogg | stamp_soft |
+| Impact Sounds 1.0 | impactPunch_heavy_001.ogg | stamp_soft |
+| Impact Sounds 1.0 | impactPunch_heavy_002.ogg | stamp_giant |
+| Impact Sounds 1.0 | impactPunch_heavy_003.ogg | stamp_soft |
+| Impact Sounds 1.0 | impactPunch_heavy_004.ogg | stamp_soft |
+| Impact Sounds 1.0 | impactPunch_medium_000.ogg | laugh、laugh_big、pop_up、stamp |
+| Impact Sounds 1.0 | impactPunch_medium_001.ogg | laugh、laugh_big、pop_up、stamp、torn_off |
+| Impact Sounds 1.0 | impactPunch_medium_002.ogg | laugh、laugh_big、stamp |
+| Impact Sounds 1.0 | impactPunch_medium_003.ogg | laugh、laugh_big、pop_up、stamp |
+| Impact Sounds 1.0 | impactPunch_medium_004.ogg | laugh、laugh_big、stamp |
+| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | stamp、stamp_screen、stamp_soft |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | stamp、stamp_screen、stamp_soft |
+| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | stamp、stamp_giant |
+| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | stamp、stamp_soft |
+| Impact Sounds 1.0 | impactSoft_heavy_004.ogg | stamp、stamp_soft |
+| Impact Sounds 1.0 | impactSoft_medium_000.ogg | no、stamp_down |
+| Impact Sounds 1.0 | impactSoft_medium_001.ogg | case_in、no |
+| Impact Sounds 1.0 | impactSoft_medium_002.ogg | stamp_down |
+| Impact Sounds 1.0 | impactSoft_medium_003.ogg | stamp_down |
+| Impact Sounds 1.0 | impactTin_medium_000.ogg | bell、pick、yes_1、yes_2、yes_3 |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | no、pick、scan、yes_2、yes_3 |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | no、pick、rule、win、yes_1、yes_3 |
+| Impact Sounds 1.0 | impactTin_medium_003.ogg | bell、yes_1、yes_2、yes_3 |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | win、yes_3 |
+| Impact Sounds 1.0 | impactWood_heavy_000.ogg | stamp、stamp_screen |
+| Impact Sounds 1.0 | impactWood_heavy_001.ogg | stamp、stamp_giant、stamp_screen |
+| Impact Sounds 1.0 | impactWood_heavy_002.ogg | stamp |
+| Impact Sounds 1.0 | impactWood_heavy_003.ogg | stamp |
+| Impact Sounds 1.0 | impactWood_heavy_004.ogg | stamp |
+| Impact Sounds 1.0 | impactWood_light_000.ogg | globe_tick、pick、stamp_up、win |
+| Impact Sounds 1.0 | impactWood_light_001.ogg | globe_tick、rule、win |
+| Impact Sounds 1.0 | impactWood_light_002.ogg | globe_tick、pick、stamp_up、win |
+| Impact Sounds 1.0 | impactWood_light_003.ogg | globe_tick、pick |
+| Impact Sounds 1.0 | impactWood_light_004.ogg | globe_tick、stamp_up |
+| Impact Sounds 1.0 | impactWood_medium_000.ogg | stamp_down |
+| Impact Sounds 1.0 | impactWood_medium_002.ogg | stamp_down |
+| Impact Sounds 1.0 | impactWood_medium_003.ogg | stamp_down |
+| RPG Audio | bookFlip2.ogg | fold、papers |
+| RPG Audio | bookFlip3.ogg | fold、papers、plane、talk、torn_off |
+| RPG Audio | bookOpen.ogg | papers |
+| RPG Audio | bookPlace1.ogg | papers、stamp、stamp_down、stamp_giant、stamp_soft |
+| RPG Audio | bookPlace2.ogg | papers、stamp、stamp_soft |
+| RPG Audio | bookPlace3.ogg | papers、stamp、stamp_down、stamp_soft |
+| RPG Audio | chop.ogg | stamp、stamp_giant、stamp_screen |
+| RPG Audio | cloth1.ogg | pop_up |
+| RPG Audio | cloth2.ogg | pop_up |
+| RPG Audio | cloth3.ogg | globe_spin |
+| RPG Audio | cloth4.ogg | laugh、laugh_big、plane、pop_up |
+| RPG Audio | creak2.ogg | laugh_big |
+| RPG Audio | doorClose_4.ogg | case_in、stamp_giant |
+| RPG Audio | dropLeather.ogg | case_in |
+| RPG Audio | handleSmallLeather.ogg | stamp_up |
+| RPG Audio | knifeSlice.ogg | torn_off |
+| RPG Audio | metalLatch.ogg | scan |
+| RPG Audio | metalPot1.ogg | stamp_screen |
+| RPG Audio | metalPot2.ogg | stamp_screen |
+| UI Audio | switch12.ogg | scan |
+| UI Audio | switch13.ogg | scan |
+| UI Audio | switch14.ogg | scan |
+| UI Audio | switch24.ogg | scan |
+
+## 08《電磁拔河》（資料夾 Tech）
+
+同樣全部來自 Kenney 的 CC0 音效包，共 100 段錄音。
+
+| 音效包 | 原始錄音 | 用在 |
+|---|---|---|
+| Casino Audio 1.1 | card-slide-2.ogg | skid |
+| Casino Audio 1.1 | card-slide-8.ogg | skid |
+| Casino Audio 1.1 | chip-lay-3.ogg | catch |
+| Casino Audio 1.1 | chips-collide-1.ogg | chomp、gulp |
+| Casino Audio 1.1 | chips-collide-2.ogg | crash、gulp |
+| Casino Audio 1.1 | chips-collide-3.ogg | gulp |
+| Casino Audio 1.1 | chips-collide-4.ogg | gulp |
+| Casino Audio 1.1 | chips-handle-3.ogg | beam_crackle、zap |
+| Casino Audio 1.1 | chips-stack-1.ogg | cell_drop |
+| Casino Audio 1.1 | chips-stack-2.ogg | cell_drop、motor、rev、surge、surge_warn |
+| Casino Audio 1.1 | chips-stack-3.ogg | cell_drop |
+| Casino Audio 1.1 | chips-stack-4.ogg | cell_drop |
+| Casino Audio 1.1 | dice-shake-2.ogg | bot_mad |
+| Casino Audio 1.1 | dice-throw-1.ogg | crash |
+| Casino Audio 1.1 | dice-throw-2.ogg | bot_dizzy |
+| Casino Audio 1.1 | die-throw-1.ogg | cell_drop |
+| Casino Audio 1.1 | die-throw-2.ogg | cell_drop |
+| Casino Audio 1.1 | die-throw-3.ogg | cell_drop |
+| Casino Audio 1.1 | die-throw-4.ogg | cell_drop |
+| Impact Sounds 1.0 | footstep_carpet_001.ogg | skid |
+| Impact Sounds 1.0 | footstep_concrete_000.ogg | dash、skid、step |
+| Impact Sounds 1.0 | footstep_concrete_001.ogg | step |
+| Impact Sounds 1.0 | footstep_concrete_002.ogg | dash、step |
+| Impact Sounds 1.0 | footstep_concrete_003.ogg | skid、step |
+| Impact Sounds 1.0 | footstep_concrete_004.ogg | dash、step |
+| Impact Sounds 1.0 | impactBell_heavy_002.ogg | beam |
+| Impact Sounds 1.0 | impactGeneric_light_000.ogg | cell_drop、throw |
+| Impact Sounds 1.0 | impactGeneric_light_001.ogg | cell_drop、motor、rev、surge、surge_warn、throw |
+| Impact Sounds 1.0 | impactGeneric_light_002.ogg | cell_drop |
+| Impact Sounds 1.0 | impactGeneric_light_003.ogg | cell_drop、throw |
+| Impact Sounds 1.0 | impactGlass_medium_004.ogg | fanfare、fixed、pop |
+| Impact Sounds 1.0 | impactMetal_heavy_000.ogg | unlock |
+| Impact Sounds 1.0 | impactMetal_heavy_001.ogg | fanfare、fixed、notch_1、unlock |
+| Impact Sounds 1.0 | impactMetal_heavy_003.ogg | notch_2、unlock |
+| Impact Sounds 1.0 | impactMetal_light_000.ogg | deflect |
+| Impact Sounds 1.0 | impactMetal_light_001.ogg | deflect |
+| Impact Sounds 1.0 | impactMetal_light_003.ogg | deflect |
+| Impact Sounds 1.0 | impactMetal_medium_000.ogg | bot_bump、chomp、deflect、gulp、hook、snap、surge、zap |
+| Impact Sounds 1.0 | impactMetal_medium_001.ogg | bot_bump、cell_drop、deflect、fanfare、fixed、gulp、hook、notch_1、step、surge |
+| Impact Sounds 1.0 | impactMetal_medium_002.ogg | beam_on、catch、cell_drop、gulp、shutter、step |
+| Impact Sounds 1.0 | impactMetal_medium_003.ogg | bot_bump、deflect、gulp、hook、notch_2、snap |
+| Impact Sounds 1.0 | impactMetal_medium_004.ogg | beam_on、bot_bump、catch、cell_drop、step |
+| Impact Sounds 1.0 | impactPlank_medium_002.ogg | gulp |
+| Impact Sounds 1.0 | impactPlate_heavy_000.ogg | chomp、crash、hit_big、unlock |
+| Impact Sounds 1.0 | impactPlate_heavy_002.ogg | crash、hatch、hit_big、unlock |
+| Impact Sounds 1.0 | impactPlate_heavy_004.ogg | crash、hatch、shutter、unlock |
+| Impact Sounds 1.0 | impactPlate_light_000.ogg | bot_bump、deflect |
+| Impact Sounds 1.0 | impactPlate_light_001.ogg | bot_bump、deflect、shutter |
+| Impact Sounds 1.0 | impactPlate_light_003.ogg | bot_bump、deflect、shutter |
+| Impact Sounds 1.0 | impactPlate_light_004.ogg | bot_bump |
+| Impact Sounds 1.0 | impactPlate_medium_000.ogg | hit、hook |
+| Impact Sounds 1.0 | impactPlate_medium_001.ogg | hit、hook |
+| Impact Sounds 1.0 | impactPlate_medium_002.ogg | hook |
+| Impact Sounds 1.0 | impactPlate_medium_003.ogg | hit |
+| Impact Sounds 1.0 | impactPunch_heavy_000.ogg | hit_big、pop、surge |
+| Impact Sounds 1.0 | impactPunch_heavy_001.ogg | crash、pop、surge |
+| Impact Sounds 1.0 | impactPunch_heavy_002.ogg | hit_big |
+| Impact Sounds 1.0 | impactPunch_heavy_004.ogg | pop |
+| Impact Sounds 1.0 | impactPunch_medium_000.ogg | hit、spit、yank |
+| Impact Sounds 1.0 | impactPunch_medium_001.ogg | hit、yank |
+| Impact Sounds 1.0 | impactPunch_medium_002.ogg | gulp |
+| Impact Sounds 1.0 | impactPunch_medium_003.ogg | hit、spit、yank |
+| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | crash、hit_big、hook、pop、snap、unlock |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | chomp、fanfare、fixed、hook、notch_1、pop、roar、unlock |
+| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | crash、hatch、hit_big |
+| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | hook、notch_2、roar、snap、unlock |
+| Impact Sounds 1.0 | impactSoft_heavy_004.ogg | crash、pop |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | fanfare、fixed、snap |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | fanfare、fixed、notch_1、snap |
+| Impact Sounds 1.0 | impactTin_medium_003.ogg | pop |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | fanfare、fixed、notch_2 |
+| Impact Sounds 1.0 | impactWood_light_000.ogg | fanfare |
+| Impact Sounds 1.0 | impactWood_light_001.ogg | fanfare |
+| RPG Audio | cloth1.ogg | dash、roar、surge、throw |
+| RPG Audio | cloth2.ogg | bot_tired、spit、throw |
+| RPG Audio | cloth3.ogg | bot_tired、dash、roar、surge、throw |
+| RPG Audio | cloth4.ogg | dash、pop |
+| RPG Audio | clothBelt.ogg | hit_big |
+| RPG Audio | clothBelt2.ogg | yank |
+| RPG Audio | creak1.ogg | beam_strain、hatch、roar |
+| RPG Audio | creak2.ogg | beam_strain、roar |
+| RPG Audio | creak3.ogg | beam_strain、roar、yank |
+| RPG Audio | doorClose_1.ogg | chomp |
+| RPG Audio | doorClose_3.ogg | gulp |
+| RPG Audio | doorOpen_2.ogg | hatch |
+| RPG Audio | drawKnife3.ogg | beam_strain |
+| RPG Audio | footstep00.ogg | step |
+| RPG Audio | footstep01.ogg | step |
+| RPG Audio | footstep02.ogg | step |
+| RPG Audio | footstep06.ogg | step |
+| RPG Audio | footstep07.ogg | step |
+| RPG Audio | footstep08.ogg | step |
+| RPG Audio | knifeSlice2.ogg | snap |
+| RPG Audio | metalClick.ogg | beam_crackle、beam_on、zap |
+| RPG Audio | metalLatch.ogg | beam_crackle、bot_mad、catch、fanfare、fixed、hook、motor、notch_1、notch_2、rev、shutter、surge、surge_warn、unlock、zap |
+| RPG Audio | metalPot1.ogg | crash |
+| RPG Audio | metalPot2.ogg | bot_dizzy |
+| RPG Audio | metalPot3.ogg | crash、pop、rev、spit、surge、surge_warn |
+| UI Audio | switch12.ogg | beam_crackle、motor、rev、surge、surge_warn、zap |
+| UI Audio | switch24.ogg | beam_crackle、pop、zap |
+
 ## 自製
 
 - `rule_made`、`rule_broken`、`hint`、`nobody`、`solved`、`fanfare`：Kenney 的鐵罐與玻璃敲擊調到音階上，加自製的木槌音底。
@@ -351,3 +644,7 @@
 - 配樂 `Roll.ogg`：`tools/roll_music/compose.py` 自製，放在 `LocalMusic/`，不進版本庫。
 - 03 的 `note`、`perfect`、`combo`、`refuse`、`full`、`start`、`open`、`stage`、`clear`、`over`、`purify`、`fanfare`：鐵罐與玻璃敲擊調到 C 大調五聲。`bell`、`bellfull`：大鐘的錄音加速成桌上的叫人鈴。
 - 配樂 `Slide.ogg` 與尖峰疊加層 `SlideRush.ogg`：`tools/slide_music/compose.py` 自製，放在 `LocalMusic/`，不進版本庫。
+
+- 06 的 `owl_stir`、`owl_wake`、`owl_hoot`：素材裡沒有貓頭鷹，叫聲是自製的柔和哨音，底下墊真實布料當氣聲。`owl_sleep`、`owl_hush` 是布料與紙的摩擦切成小段疊成。`dizzy`、`portrait`、`book_home`、`finale`：鐵罐與玻璃敲擊調到 A 小調五聲。
+- 07 的 `yes_1` 到 `yes_3`、`no`、`rule`、`bell`、`win`、`pick`、`sparkle`：同樣做法，D 大調五聲。`talk`、`laugh`、`laugh_big`：自製音加紙片與悶擊。
+- 08 的 `beam`：一段真實鐘聲切碎重疊並調到 C。`bot_mad`、`bot_tired`、`bot_dizzy` 是自製的機器人聲。`pop`、`spit`、`gulp` 的滑音是自製，其餘是錄音。`fixed`、`fanfare`、`notch` 的音高是 C 大調五聲。

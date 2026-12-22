@@ -24,3 +24,5 @@ UserSettings/
 *.slnx
 /LocalMusic/
 /Release/
+# 06 圖書館的音效配方，不是 Unity 的 Library
+!/tools/sound/library/

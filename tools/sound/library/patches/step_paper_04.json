@@ -1,0 +1,55 @@
+{
+ "name": "step_paper_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shove-1.ogg",
+   "gain_db": 0,
+   "start": 0.117,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.1,
+    "release": 0.13,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": -9,
+   "start": 0.0235,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -1.5,
+  "highpass": 140,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u7d19\u968e\u88ab\u7167\u4eae"
+}
