@@ -64,7 +64,7 @@ public sealed class LevelPause : MonoBehaviour
     void Open()
     {
         Frozen=true; scale=Time.timeScale; audioWas=AudioListener.pause; locked=Cursor.lockState; seenCursor=Cursor.visible;
-        Time.timeScale=0; AudioListener.pause=true; body.enabled=false; level.Paused(); Show(); DisplaySettingsMenu.Click(2);
+        Time.timeScale=0; AudioListener.pause=true; body.enabled=false; level.Paused(); Show(); DisplaySettingsMenu.Cue("open");
     }
 
     void Show()
@@ -76,7 +76,7 @@ public sealed class LevelPause : MonoBehaviour
 
     void Continue()
     {
-        DisplaySettingsMenu.Click(1); sheet.gameObject.SetActive(false); Cursor.lockState=locked; Cursor.visible=seenCursor; quiet=0; step=Step.LetGo;
+        DisplaySettingsMenu.Cue("close"); sheet.gameObject.SetActive(false); Cursor.lockState=locked; Cursor.visible=seenCursor; quiet=0; step=Step.LetGo;
     }
 
     void Thaw() { if(!Frozen) return; Frozen=false; Time.timeScale=scale; AudioListener.pause=audioWas; }

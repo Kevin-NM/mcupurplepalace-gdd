@@ -5,7 +5,7 @@ from kit import *
 import kit, functools
 import numpy as np, soundfile as sf
 kit.PACK.update({'knif': 'rpg-audio'})
-kit.midi = lambda n: STEP[n[0]] + ('#' in n) + 12 * (int(n[-1]) + 1)          # chime() in the keys that have sharps
+kit.midi = lambda n: STEP[n[0]] + ('#' in n) - ('b' in n) + 12 * (int(n[-1]) + 1)          # chime() in the keys that have sharps or flats
 SR = 44100; WOVEN = {}
 sys.path.insert(0, os.path.dirname(SFX))
 
@@ -58,7 +58,7 @@ def weave(grains, seconds, rate, lo, hi, lufs, seed=1, size=(.08, .19), pitch=(.
         sf.write(path, z * .5, SR, 'PCM_16'); r = subprocess.run(['ffmpeg', '-hide_banner', '-nostats', '-stream_loop', '4', '-i', path, '-af', 'ebur128', '-f', 'null', '-'], capture_output=True, text=True, encoding='utf8').stderr
         now = float(r.rsplit('I:', 1)[1].split()[0]); z = z * .5 * 10 ** ((lufs - now) / 20); sf.write(path, np.clip(z, -.9, .9), SR, 'PCM_16'); print(f'{os.path.basename(path)}: {seconds} s loop, {lufs} LUFS, peak {np.abs(z).max():.2f}, seam {abs(z[0] - z[-1]):.4f}, usual step {np.abs(np.diff(z)).mean():.4f}')
     return make
-def shot(grains, seconds, rate, lo, hi, lufs, level, seed=1, size=(.05, .12), pitch=(.8, 1.15), even=0, warp=1, room=None, also=()):
+def shot(grains, seconds, rate, lo, hi, lufs, level, seed=1, size=(.05, .12), pitch=(.8, 1.15), even=0, warp=1, room=None, also=(), trim=False):
     """a one-shot with a shape: level and warp (playback speed) are curves over its length. also: [(recording, start in s, gain dB, speed, lowpass)] laid on top as they are"""
     def make(path):
         import doctor, sfx
@@ -68,6 +68,7 @@ def shot(grains, seconds, rate, lo, hi, lufs, level, seed=1, size=(.05, .12), pi
             kit.used.add(f); d = raw(f)[int(on(f) * SR):]; d = np.interp(np.arange(0, len(d) - 1, q), np.arange(len(d)), d); d = sosfiltfilt(butter(2, top, fs=SR, output='sos'), d); d = d / np.abs(d).max() * 10 ** (g / 20); i = int(at * SR)
             if len(y) < i + len(d): y = np.pad(y, (0, i + len(d) - len(y)))
             y[i:i + len(d)] += d
+        if trim: y = y[:int(seconds * SR)]                                              # nothing on top may ring past the end
         k = int(.05 * SR); y[-k:] *= np.linspace(1, 0, k) ** 1.5; y[:40] *= np.linspace(0, 1, 40)
         if room: y = np.asarray(sfx.reverb(list(y), *room)); a = np.flatnonzero(np.abs(y) > np.abs(y).max() * .002)[-1] + 1; y = y[:a]; k = min(len(y), 1200); y[-k:] *= np.linspace(1, 0, k)
         y = y * 10 ** ((lufs - doctor.loudness(list(y), SR)) / 20); top = 10 ** (-4 / 20)
@@ -93,3 +94,7 @@ def finish(recipe, folder, says):
 _weave, _shot = weave, shot
 def weave(grains, *a, **k): m = _weave(grains, *a, **k); m.grains = [f for f, _ in grains]; return m
 def shot(grains, *a, **k): m = _shot(grains, *a, **k); m.grains = [f for f, _ in grains] + [x[0] for x in k.get('also', ())]; return m
+THROAT = [('doorOpen_2', 0), ('doorOpen_1', 0), ('doorClose_2', -1), ('impactPunch_medium_000', -1), ('drawKnife3', -2), ('creak3', -4), ('footstep_wood_003', -2)]
+def snarl(seconds, level, lufs, seed=1, rate=27, warp=1, hi=1500, lo=75, **k):
+    """a creature without a creature recording: dull doors and knocks fired some 27 times a second, the way a rolled r works. rate and warp falling = angry, rising = afraid"""
+    return shot(THROAT, seconds, rate, lo, hi, lufs, level, seed=seed, size=(.045, .075), pitch=(.62, .80), even=.82, warp=warp, **k)

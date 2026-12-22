@@ -1,0 +1,42 @@
+{
+ "name": "close_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace3.ogg",
+   "gain_db": 0,
+   "start": 0.04,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shove-4.ogg",
+   "gain_db": -6,
+   "start": 0.1996,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.25
+  }
+ },
+ "description": "\u95d4\u4e0a\u624b\u5e33\uff0c\u7e7c\u7e8c\u73a9"
+}

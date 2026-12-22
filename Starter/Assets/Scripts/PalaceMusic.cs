@@ -166,7 +166,7 @@ public sealed class PalaceMusic : MonoBehaviour
         source.ignoreListenerPause = track == "Title";
         source.clip = clip;
         // 音效已換成新做法的關卡，配樂也接到混音器的 Music 軌；其他曲子維持原本的輸出
-        source.outputAudioMixerGroup = track is "Rewrite" or "Roll" or "Library" or "Tourism" or "Technology" ? SoundBoard.Bus(SoundBus.Music) : null;
+        source.outputAudioMixerGroup = track is "Rewrite" or "Roll" or "Library" or "Tourism" or "Technology" or "Title" or "Lobby" or "Gate" or "Side" or "Garden" or "Housing" ? SoundBoard.Bus(SoundBus.Music) : null;
         source.volume = 0;
         source.Play();
         Debug.Log($"[PalaceMusic] {track} ({clip.length:F1}s)");

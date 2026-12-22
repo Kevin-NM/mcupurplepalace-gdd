@@ -30,7 +30,7 @@ namespace MingChuan.CampusCore
         readonly Dictionary<string,Sprite> sprites=new();
         readonly List<TextMeshProUGUI> words=new();
         float until,pop;
-        bool travel,open,loud;
+        bool travel,open,loud,slip;
         int pick;
         Vector2 lastMouse;
         const float High=694;
@@ -154,7 +154,7 @@ namespace MingChuan.CampusCore
         public void Notify(string text,bool gate=false)
         {
             until=Time.unscaledTime+(gate?5:2.4f);
-            loud=gate;
+            loud=gate; slip=true;
             message.text=text;
             float w=Mathf.Clamp(message.GetPreferredValues(text).x+70,300,1000);
             foreach(Transform c in toast.transform)
@@ -223,6 +223,7 @@ namespace MingChuan.CampusCore
         void Update()
         {
             toast.gameObject.SetActive(Time.unscaledTime<until && !PlayerContext.PanelOpen && PlayerContext.Zone==PalaceId.None && !PurificationDirector.Playing);
+            if(slip && toast.gameObject.activeSelf) { slip=false; DisplaySettingsMenu.Cue("note"); }
             if(PurificationDirector.Playing && loud) until=Mathf.Max(until,Time.unscaledTime+4.5f);       // 演出蓋住的重要消息，演完再出現
             if (travel || !PlayerContext.Root || PlayerContext.Zone!=PalaceId.None || PurificationDirector.Playing ||
                 DebugWeatherToggle.Visible || (!open && PlayerContext.PanelOpen)) return;
@@ -230,7 +231,7 @@ namespace MingChuan.CampusCore
             if (k!=null && (k.mKey.wasPressedThisFrame || open && k.escapeKey.wasPressedThisFrame))
             {
                 if (open) StartCoroutine(Close());
-                else Show(true);
+                else { Show(true); DisplaySettingsMenu.Cue("map_open"); }
                 return;
             }
             if (!open) return;
@@ -249,7 +250,7 @@ namespace MingChuan.CampusCore
                 if(k.leftArrowKey.wasPressedThisFrame||k.aKey.wasPressedThisFrame) next=Step(Vector2.left);
                 if(k.rightArrowKey.wasPressedThisFrame||k.dKey.wasPressedThisFrame) next=Step(Vector2.right);
                 if(k.tabKey.wasPressedThisFrame) next=(pick+(k.shiftKey.isPressed?16:1))%17;
-                if(next!=pick) Pick(next);
+                if(next!=pick) { Pick(next); DisplaySettingsMenu.Cue("move"); }
                 go=k.enterKey.wasPressedThisFrame||k.numpadEnterKey.wasPressedThisFrame||k.eKey.wasPressedThisFrame||k.spaceKey.wasPressedThisFrame;
             }
             var mouse=Mouse.current;
@@ -260,7 +261,7 @@ namespace MingChuan.CampusCore
                 for(int i=0;i<17 && over<0;i++) if(Hit(tags[i])||Hit(rows[i])) over=i;
                 if(over<0) { float least=float.MaxValue; for(int i=0;i<17;i++) if(Hit(bright[i].rectTransform)) { float d=((Vector2)bright[i].rectTransform.position-at).sqrMagnitude; if(d<least) { least=d; over=i; } } }
                 bool click=mouse.leftButton.wasPressedThisFrame;
-                if(over>=0 && over!=pick && ((at-lastMouse).sqrMagnitude>4||click)) Pick(over);
+                if(over>=0 && over!=pick && ((at-lastMouse).sqrMagnitude>4||click)) { Pick(over); DisplaySettingsMenu.Cue("move"); }
                 lastMouse=at;
                 go|=click && (over>=0 || Hit(detail));
             }
@@ -269,7 +270,7 @@ namespace MingChuan.CampusCore
 
         IEnumerator Close()
         {
-            travel=true;
+            travel=true; DisplaySettingsMenu.Cue("map_close");
             yield return null;
             Show(false);
             travel=false;
@@ -277,7 +278,7 @@ namespace MingChuan.CampusCore
 
         IEnumerator Travel(ZoneRuntimeData z)
         {
-            travel=true;
+            travel=true; DisplaySettingsMenu.Cue("map_go");
             yield return Fade(true);
             panel.gameObject.SetActive(false);
             PlayerContext.Teleport(z.spawn,z.yaw);

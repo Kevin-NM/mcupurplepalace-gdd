@@ -130,7 +130,7 @@ namespace MingChuan.CampusCore
                 foreach(var b in birds)
                 {
                     if(b.flock!=f) continue;
-                    if(scare && b.air<0 && Random.value<dt*9) { b.air=0; b.from=b.t.position; var away=(b.from-player); away.y=0; b.to=b.from+away.normalized*Random.Range(13,22)+new V(Random.Range(-6,6f),Random.Range(9,14f),Random.Range(-6,6f)); }
+                    if(scare && b.air<0 && Random.value<dt*9) { b.air=0; stage.sound.Play("flock"); b.from=b.t.position; var away=(b.from-player); away.y=0; b.to=b.from+away.normalized*Random.Range(13,22)+new V(Random.Range(-6,6f),Random.Range(9,14f),Random.Range(-6,6f)); }
                     b.phase+=dt;
                     if(b.air>=0)
                     {
@@ -181,7 +181,7 @@ namespace MingChuan.CampusCore
         internal string Where() => string.Join(" ",toys.Select(t=>t.body.name+t.body.position.ToString("F1")+t.home.ToString("F1")));
         internal void Kick(Rigidbody b,V dir,bool run)
         {
-            foreach(var t in toys) if(t.body==b) { dir.y=0; b.linearVelocity=V.Lerp(b.linearVelocity,dir.normalized*(run?10.5f:5.2f)+V.up*(run?3.6f:1.3f),.9f); t.still=0; return; }
+            foreach(var t in toys) if(t.body==b) { dir.y=0; b.linearVelocity=V.Lerp(b.linearVelocity,dir.normalized*(run?10.5f:5.2f)+V.up*(run?3.6f:1.3f),.9f); t.still=0; stage.sound.Play("kick",run?1:.65f,0,b.mass>.7f?.75f:1); return; }
         }
         void Roll(float dt,V player)
         {
@@ -191,7 +191,7 @@ namespace MingChuan.CampusCore
                 bool lost=p.y<stage.plan.Height(p.x,p.z)-1.5f || p.x<-55 || p.x>33 || p.z<-15.4f || p.z>141;
                 if(t.foot && Time.time>goalAt+2 && Mathf.Abs(p.x+21)<2.9f && (p.z>46.0f && p.z<48 || p.z<14 && p.z>12))
                 {
-                    goalAt=Time.time; PaintedStage.Burst(gold,p+V.up*1.2f,70); t.still=0; t.body.linearVelocity*=.2f;
+                    goalAt=Time.time; PaintedStage.Burst(gold,p+V.up*1.2f,70); stage.sound.Play("goal",Mathf.Clamp01(14/(p-player).magnitude)); t.still=0; t.body.linearVelocity*=.2f;
                 }
                 if(lost || t.still>25 && (p-player).sqrMagnitude>400 && (p-t.home).sqrMagnitude>4 || t.foot && Time.time>goalAt+2.2f && Time.time<goalAt+2.4f && Mathf.Abs(p.z-30)>15.5f)
                 { t.body.linearVelocity=t.body.angularVelocity=V.zero; t.body.position=t.home; t.body.transform.position=t.home; t.still=0; }

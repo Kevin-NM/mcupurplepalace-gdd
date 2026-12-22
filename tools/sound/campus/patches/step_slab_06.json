@@ -1,0 +1,63 @@
+{
+ "name": "step_slab_06",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep06.ogg",
+   "gain_db": 0,
+   "start": 0.0023,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 110
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.06,
+    "release": 0.1,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_002.ogg",
+   "gain_db": -11,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_002.ogg",
+   "gain_db": -3,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -35,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.3
+  }
+ },
+ "description": "\u8d70\u5728\u77f3\u677f\u8207\u53f0\u968e"
+}

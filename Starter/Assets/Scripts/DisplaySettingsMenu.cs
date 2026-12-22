@@ -31,8 +31,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
     bool askTitle, askNew, dragging;
     MenuPaper paper;
     TitleCover cover;
-    AudioSource voice;
-    AudioClip tick, press, turn;
+    SoundBoard sound;
     RectTransform sheet, hint, bar;
     Image veil, knob, fill;
     TextMeshProUGUI volumeText, screenText;
@@ -119,7 +118,6 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         ReleaseSlots();
         if (latest != null && latest.thumbnail) Destroy(latest.thumbnail);
         paper?.Release();
-        foreach (var c in new[] { tick, press, turn }) if (c) Destroy(c);
     }
 
     void Ready()
@@ -131,11 +129,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         paper.Box(hint, Vector2.zero, new(128, 38), new Color32(49, 30, 70, 240));
         paper.Text(hint, "Esc　暫停", Vector2.zero, new(120, 32), 16, MenuPaper.Cream);
         veil = paper.Veil(null, new Color(.13f, .08f, .22f, 1));
-        voice = gameObject.AddComponent<AudioSource>();
-        voice.playOnAwake = false; voice.spatialBlend = 0; voice.ignoreListenerPause = true; voice.volume = .5f;
-        tick = StageSound.Make("menu tick", .07f, (t, n) => .16f * n * Mathf.Exp(-t * 90) + .05f * StageSound.Sine(1300, t) * Mathf.Exp(-t * 80));
-        press = StageSound.Make("menu press", .22f, (t, n) => .34f * n * Mathf.Exp(-t * 38) + .16f * StageSound.Sine(210, t) * Mathf.Exp(-t * 26));
-        turn = StageSound.Make("menu turn", .34f, (t, n) => .30f * n * Mathf.Sin(Mathf.Clamp01(t / .34f) * Mathf.PI) * (.6f + .4f * Mathf.Sin(t * 60)));
+        sound = SoundBoard.Open(transform, "Menu", true);      // 關卡暫停時選單照樣出聲
         cover = gameObject.AddComponent<TitleCover>();
         if (page == Page.Title) { ShowTitle(); StartCoroutine(Fade(0, .9f)); }
         else veil.color = Color.clear;
@@ -144,11 +138,13 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
     /// 其他手帳畫面共用的紙聲：0 移動、1 按下、2 翻開。
     internal static void Click(int kind)
     {
-        var m = FindFirstObjectByType<DisplaySettingsMenu>();
-        if (m) m.Sound(kind == 0 ? m.tick : kind == 1 ? m.press : m.turn);
+        Cue(kind == 0 ? "move" : kind == 1 ? "pick" : "turn");
     }
+    /// 手帳、地圖、暫停畫面共用的紙聲，名稱見 tools/sound/menu/make.py。
+    internal static void Cue(string name) { if (!shared) shared = FindFirstObjectByType<DisplaySettingsMenu>(); if (shared) shared.Sound(name); }
+    static DisplaySettingsMenu shared;
 
-    void Sound(AudioClip c) { if (voice && c && !Application.isBatchMode) voice.PlayOneShot(c); }
+    void Sound(string name) { if (sound) sound.Play(name); }
 
     IEnumerator Fade(float to, float seconds)
     {
@@ -319,7 +315,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
     {
         if (caption && caption.maxVisibleCharacters < Story[beat].Length) { age = 99; return; }      // 先把字顯示完
         if (++beat >= Story.Length) { Begin(); return; }
-        Sound(turn);
+        Sound("turn");
         ShowStory();
     }
 
@@ -394,6 +390,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
     void OpenSettings()
     {
         from = page;
+        Sound("turn");
         volume = savedVolume = Mathf.RoundToInt(AudioListener.volume * 100);
         selection = 0;
         if (!Screen.fullScreen)
@@ -450,7 +447,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
 
     void Back()
     {
-        Sound(turn);
+        Sound("turn");
         if (title) ShowTitle(latest != null ? 3 : 2);
         else ShowPause();
     }
@@ -471,7 +468,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
             if (!free || keys == null || !(keys.f10Key.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame)) return;
             Hold(true);
             title = false;
-            Sound(turn);
+            Sound("open");
             ShowPause();
             if (keys.f10Key.wasPressedThisFrame) OpenSettings();
             return;
@@ -518,36 +515,37 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
             switch (page)
             {
                 case Page.Story: Begin(); return;
-                case Page.Pause: Sound(turn); Resume(); return;
+                case Page.Pause: Resume(); return;
                 case Page.Settings: LeaveSettings(); return;
                 case Page.Album: LeaveAlbum(); return;
                 default: return;
             }
         }
-        if (k.f10Key.wasPressedThisFrame && page is Page.Title or Page.Pause) { Sound(turn); OpenSettings(); return; }
+        if (k.f10Key.wasPressedThisFrame && page is Page.Title or Page.Pause) { OpenSettings(); return; }
         if (page == Page.Settings && focus == 0)
         {
-            if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) { volume = Mathf.Max(0, volume - 5); Sound(tick); return; }
-            if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) { volume = Mathf.Min(100, volume + 5); Sound(tick); return; }
+            if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) { volume = Mathf.Max(0, volume - 5); Sound("notch"); return; }
+            if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) { volume = Mathf.Min(100, volume + 5); Sound("notch"); return; }
         }
         int next = focus;
         if (k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame) next = Step(Vector2.up);
         else if (k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame) next = Step(Vector2.down);
         else if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) next = Step(Vector2.left);
         else if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) next = Step(Vector2.right);
-        if (next != focus) { focus = next; Sound(tick); Moved(); }
+        if (next != focus) { focus = next; Sound("move"); Moved(); }
         if (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame) Press();
     }
 
     /// 等這一格的 Esc 過去再交還操作，免得同一下又把選單叫出來。
-    void Resume() => StartCoroutine(Late());
+    void Resume() { Sound("close"); StartCoroutine(Late()); }
     IEnumerator Late() { busy = true; yield return null; Close(); }
 
     void Press()
     {
         if (focus >= picks.Count) return;
-        Sound(press);
-        picks[focus].press?.Invoke();
+        // 會翻頁、闔上或存檔的項目自己有聲音，這裡只管按下去那一下
+        var go = picks[focus].press; if (go != Resume && go != OpenSettings) Sound("pick");
+        go?.Invoke();
     }
 
     void Moved()
@@ -573,7 +571,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         for (int i = 0; i < picks.Count; i++)
         {
             if (!RectTransformUtility.RectangleContainsScreenPoint(picks[i].area, at)) continue;
-            if (focus != i) { focus = i; Sound(tick); int before = picks.Count; Moved(); if (picks.Count != before) return; }
+            if (focus != i) { focus = i; Sound("move"); int before = picks.Count; Moved(); if (picks.Count != before) return; }
             if (click && picks[i].press != null) Press();
             return;
         }

@@ -1,0 +1,47 @@
+{
+ "name": "notch_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-slide-4.ogg",
+   "gain_db": 0,
+   "start": 0.0998,
+   "length": 0.05,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 600
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.012,
+    "release": 0.034,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_003.ogg",
+   "gain_db": -8,
+   "length": 0.05,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -37,
+  "peak_db": -1.5,
+  "highpass": 300,
+  "limit_db": 6
+ },
+ "description": "\u97f3\u91cf\u4e00\u683c"
+}
