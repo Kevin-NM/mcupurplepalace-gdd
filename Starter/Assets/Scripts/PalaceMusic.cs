@@ -35,6 +35,20 @@ public sealed class PalaceMusic : MonoBehaviour
     /// 關卡可以暫時壓低配樂（1 為原本音量），換區或離開關卡時回到 1。
     public void Duck(float level) => duck = Mathf.Clamp01(level);
 
+    float narrow;
+    AudioHighPassFilter thin;
+
+    /// 側門壓成 2D 時音樂也變薄（0 為原音，1 像紙盒裡的喇叭），換區或離開關卡時回到 0。大廳音樂自己用著低通，不受影響。
+    public void Narrow(float amount)
+    {
+        narrow = Mathf.Clamp01(amount);
+        if (!lobby || source.clip && source.clip.name == "Lobby") return;
+        if (!thin) thin = gameObject.AddComponent<AudioHighPassFilter>();
+        lobby.enabled = thin.enabled = narrow > .005f;
+        lobby.cutoffFrequency = Mathf.Lerp(20000, 4200, Mathf.Sqrt(narrow));
+        thin.cutoffFrequency = Mathf.Lerp(10, 260, narrow);
+    }
+
     void Update()
     {
         if (steady && source && source.clip)
@@ -101,6 +115,8 @@ public sealed class PalaceMusic : MonoBehaviour
         if (challenge != null && !playTitle && !File.Exists(Path.Combine(directory, name + ".ogg")))
             name = "Lobby";
         lobby.enabled = name == "Lobby";
+        narrow = 0;
+        if (thin) thin.enabled = false;
         initialCutoff = BuildingInfection.PurifiedCount > 0 ? 9000 : 1600;
         lobby.cutoffFrequency = initialCutoff;
         if (switching != null) StopCoroutine(switching);
