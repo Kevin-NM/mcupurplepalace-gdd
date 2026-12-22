@@ -44,7 +44,7 @@ internal class PaintedStage : MonoBehaviour
     {
         if(paints.TryGetValue(name,out var m)) return m;
         m=Keep(new Material(Resources.Load<Shader>("LibrarySurface")));
-        var map=Resources.Load<Texture2D>(name);
+        var map=Resources.Load<Texture2D>(name=="LibStopLit"?"LibStopPrint":name);
         if(map) m.SetTexture("_BaseMap",map);
         (float spec,float gloss,float metal,float emit)=name switch
         {
@@ -78,6 +78,11 @@ internal class PaintedStage : MonoBehaviour
             "LibMoveSky" => (0,20,0,.75f),
             "LibVinyl" => (.30f,40,0,0),
             "LibDormPoster" => (.12f,20,0,.03f),
+            "LibStopPrint" => (.12f,20,0,.06f),
+            "LibStopLit" => (.10f,24,0,.80f),   // 同一張印刷，換成有燈的燈箱
+            "LibStopRoad" => (.55f,26,0,0),
+            "LibStopSky" => (0,20,0,.90f),
+            "LibStopDorm" => (0,20,0,.55f),
             _ => (.07f,14,0,0f)
         };
         m.SetFloat("_Spec",spec);

@@ -16,7 +16,7 @@ internal sealed class StageHud : MonoBehaviour
     string current;
     Color plate;
     internal bool dark;
-    internal float shoutHeight=96;
+    internal float shoutHeight=96, shoutSide;
 
     internal Sprite Icon(string name)
     {
@@ -107,7 +107,7 @@ internal sealed class StageHud : MonoBehaviour
         shoutAge+=dt;
         float pop=shoutAge<.12f?Mathf.Lerp(1.9f,.94f,shoutAge/.12f):Mathf.Lerp(.94f,1,(shoutAge-.12f)*10);
         shout.rectTransform.localScale=Vector3.one*pop;
-        shout.rectTransform.anchoredPosition=new(0,shoutHeight);
+        shout.rectTransform.anchoredPosition=new(shoutSide,shoutHeight);
         shout.alpha=Mathf.Clamp01((shoutLife-shoutAge)*5);
         shout.rectTransform.localRotation=Quaternion.Euler(0,0,3);
         var c=flash.color; c.a=Mathf.MoveTowards(c.a,0,dt*3.2f); flash.color=c;

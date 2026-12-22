@@ -12,7 +12,10 @@ internal sealed class BearRig : MonoBehaviour
     internal bool cheering;
     /// 10 法庭：slam 雙手拍桌、point 右手往前指人，預設 0 不影響其他關。
     internal float slam, point;
+    /// 15 候車亭：hail 右手高舉攔車，預設 0。
+    internal float hail;
     internal Transform Head => head;
+    internal Transform Arm(int i) => arms[i];
 
     internal void Build(PaintedStage stage)
     {
@@ -88,6 +91,7 @@ internal sealed class BearRig : MonoBehaviour
             legL=new(-20*j,0,-8*j); legR=new(-20*j,0,8*j); twist=15*Mathf.Sin(Time.time*3.2f); lean=-6;
         }
         if(point>0) { armR=Vector3.Lerp(armR,new(-92,0,6),point); lean=Mathf.Lerp(lean,-5,point); twist=Mathf.Lerp(twist,-12,point); }
+        if(hail>0) { armR=Vector3.Lerp(armR,new(-20,0,124+17*Mathf.Sin(Time.time*24)),hail); armL=Vector3.Lerp(armL,new(10,0,-34),hail); lean=Mathf.Lerp(lean,-7,hail); bob+=.07f*hail; }
         if(slam>0) { armL=Vector3.Lerp(armL,new(-64,0,-14),slam); armR=Vector3.Lerp(armR,new(-64,0,14),slam); lean=Mathf.Lerp(lean,24,slam); bob-=.05f*slam; }
         float spin=hurt<1?360*Mathf.SmoothStep(0,1,hurt)*2:0;
         if(hurt<1) { armL=new(0,0,-120); armR=new(0,0,120); lean=18*Mathf.Sin(hurt*20)*(1-hurt); bob+=.5f*Mathf.Sin(hurt*Mathf.PI); }

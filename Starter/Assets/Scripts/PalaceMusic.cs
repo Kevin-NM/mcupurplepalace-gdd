@@ -56,10 +56,21 @@ public sealed class PalaceMusic : MonoBehaviour
     }
     public static bool HasDiningTrack { get; private set; }
 
+    /// 候車亭的譜面要和音樂逐取樣對齊，由關卡自己播；這裡只淡出並安靜等它結束，不會兩首疊在一起。
+    static bool SelfScored(string challenge) => challenge == nameof(MingChuan.CampusCore.ZoneId.Stop);
+    static string folder;
+    /// 本機音樂的完整路徑，沒有這個檔案時是 null。
+    public static string LocalFile(string track)
+    {
+        string path = folder == null ? null : Path.Combine(folder, track + ".ogg");
+        return path != null && File.Exists(path) ? path : null;
+    }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
     {
         HasDiningTrack = false;
+        folder = null;
         // Player 可與 LocalMusic 並排，也支援工作區的 Starter 和 local_test/建置目錄。
         var root = Directory.GetParent(Application.dataPath);
         for (int i = 0; root != null && i < 3; i++, root = root.Parent)
@@ -67,7 +78,7 @@ public sealed class PalaceMusic : MonoBehaviour
             string path = Path.Combine(root.FullName, "LocalMusic");
             if (!Directory.Exists(path)) continue;
             var player = new GameObject("Palace Music").AddComponent<PalaceMusic>();
-            player.directory = path;
+            player.directory = folder = path;
             break;
         }
     }
@@ -94,7 +105,7 @@ public sealed class PalaceMusic : MonoBehaviour
         lobby.cutoffFrequency = initialCutoff;
         if (switching != null) StopCoroutine(switching);
         string file = Path.Combine(directory, name + ".ogg");
-        bool exists = File.Exists(file);
+        bool exists = File.Exists(file) && (playTitle || !SelfScored(challenge));
         HasDiningTrack = zone == PalaceId.Dining && exists;
         switching = StartCoroutine(SwitchTrack(name, exists ? file : null));
     }

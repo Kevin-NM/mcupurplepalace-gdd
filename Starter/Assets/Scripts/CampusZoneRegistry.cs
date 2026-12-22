@@ -12,6 +12,7 @@ using MingChuan.Level11_Teaching;
 using MingChuan.Level12_Dorm;
 using MingChuan.Level13_Moving;
 using MingChuan.Level14_Garden;
+using MingChuan.Level15_Stop;
 using MingChuan.Level17_FinalBoss;
 
 namespace MingChuan.CampusCore
@@ -63,7 +64,7 @@ namespace MingChuan.CampusCore
             new(ZoneId.Dorm,"N 第一宿舍",2,-21,25,true),
             new(ZoneId.Housing,"T/O 學生宿舍",2,-22,13,true),
             new(ZoneId.Garden,"明園",1,-7.5f,40,true),
-            new(ZoneId.Stop,"宿舍候車亭",2,-18.65f,14),
+            new(ZoneId.Stop,"宿舍候車亭",2,-18.65f,14,true),
             new(ZoneId.Side,"側門",3,-17,-1),
             new(ZoneId.Gate,"正門",3,0,-1,true)
         };
@@ -214,6 +215,7 @@ namespace MingChuan.CampusCore
                 case ZoneId.Dorm: session.AddComponent<NightWatchGame>().Begin(Finish); break;
                 case ZoneId.Housing: session.AddComponent<MovingDayGame>().Begin(Finish); break;
                 case ZoneId.Garden: session.AddComponent<SeasonGardenGame>().Begin(Finish); break;
+                case ZoneId.Stop: session.AddComponent<LastBusGame>().Begin(Finish); break;
                 case ZoneId.Gate: session.AddComponent<FogBossGame>().Begin(Finish); break;
                 default: Finish(false); break;
             }
