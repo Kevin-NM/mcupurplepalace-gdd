@@ -131,6 +131,8 @@ internal sealed class LabBot : MonoBehaviour
                 actTime=act==Act.Warn?.55f:Random.Range(1.5f,1.9f);
                 break;
             case Act.Warn: act=Act.Surge; actTime=kind==Kind.Ram?1.05f:.9f; break;
+            // 第一段被拔出來時會發火暴衝一次，之後才喘氣：一路硬拉到底一定會撞上暴衝。
+            case Act.Stagger when notch==1 && kind!=Kind.Core: act=Act.Warn; actTime=.55f; cycle=1; break;
             case Act.Surge: act=Act.Run; actTime=Random.Range(1.4f,2.2f); if(Random.value<.5f) side=-side; break;
             default: act=Act.Run; actTime=Random.Range(1.6f,2.4f); if(Random.value<.4f) side=-side; break;
         }

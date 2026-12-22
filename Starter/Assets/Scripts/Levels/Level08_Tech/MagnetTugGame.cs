@@ -503,7 +503,10 @@ public sealed class MagnetTugGame : MonoBehaviour
         bool blocked=TechLab.Blocked(pos,b.pos);
         float extra=(off>55?.9f:0)+(blocked?1.8f:0);
         float red=isBoss?Red+3:Red;
-        if(teff>red) strain+=((teff-red)/4+1.1f)*dt;
+        // 暴衝時還往後拉（斜著拉也算），撐不過一次暴衝就會斷。
+        float stubborn=!isBoss&&b.act==Act.Surge?1.7f*Mathf.Clamp01((Vector3.Dot(input,-n)-.3f)/.3f):0;
+        float load=Mathf.Max(teff>red?(teff-red)/4+1.1f:0,stubborn);
+        if(load>0) strain+=load*dt;
         else strain=Mathf.Max(0,strain-.5f*dt);
         strain+=extra*dt;
         if(!finalYank)
@@ -511,6 +514,7 @@ public sealed class MagnetTugGame : MonoBehaviour
             if(teff<lo) b.progress=Mathf.Max(b.notch/3f,b.progress-.05f*dt);
             else b.progress+=Mathf.Clamp01((teff-lo)/(Red-lo))*.24f*(tired?1.8f:1)*(hot?1.1f:1)*(isBoss?.30f:1)*dt;
         }
+        bool surging=!isBoss && b.act==Act.Surge;
         if(yank && yankCool<=0)
         {
             yankCool=.7f;
@@ -527,6 +531,8 @@ public sealed class MagnetTugGame : MonoBehaviour
             ui.hud.Shout("最後一拽！按空白鍵",new Color(1,.9f,.4f),2.5f);
         }
         if(finalYank) { strain=0; b.act=Act.Surge; }
+        // 暴衝中電池卡得死緊，要等牠衝完才會鬆出下一段。
+        if(surging) b.progress=Mathf.Min(b.progress,(b.notch+1)/3f-.001f);
         while(b.notch<3 && b.progress>=(b.notch+1)/3f)
         {
             b.notch++;
