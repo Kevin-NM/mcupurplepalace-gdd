@@ -32,7 +32,7 @@ internal sealed class CourtHud : MonoBehaviour
     {
         hud=gameObject.AddComponent<StageHud>();
         hud.Build(Navy,Cream,"");
-        hud.shoutHeight=150;
+        hud.shoutHeight=215;
         root=new GameObject("Court UI",typeof(RectTransform)).GetComponent<RectTransform>();
         root.SetParent(transform,false); root.anchorMin=Vector2.zero; root.anchorMax=Vector2.one; root.offsetMin=root.offsetMax=Vector2.zero;
         group=root.gameObject.AddComponent<CanvasGroup>(); group.interactable=false; group.blocksRaycasts=false;
@@ -68,6 +68,7 @@ internal sealed class CourtHud : MonoBehaviour
         BuildInfo(R); BuildCards(R); BuildChoice(R); BuildRecord(R); BuildLog(R);
         bubble=hud.Picture("LibObjection",R,Vector2.one*.5f,new(0,40),new(880,448),new Color(1,1,1,0));
         stamp=hud.Picture("LibInnocent",R,Vector2.one*.5f,new(0,70),new(620,349),new Color(1,1,1,0));
+        cry=hud.Text("",R,new(.5f,0),new(0,150),new(1180,80),46,Gold); cry.fontStyle=FontStyles.Bold; StageHud.Drop(cry,4); Cry("");
         Cross(false); Trust(false); ShowBox(false); Tip(""); Title("");
     }
 
@@ -248,12 +249,16 @@ internal sealed class CourtHud : MonoBehaviour
     internal void Pop(string sprite,float seconds=1.1f,float x=0,float size=1) { bubble.sprite=hud.Icon(sprite); bubbleAge=0; bubbleLife=seconds; bubbleX=x; bubbleSize=size; }
     internal void Stamp(string sprite) { stamp.sprite=hud.Icon(sprite); stampAge=0; }
     internal void HideStamp() => stampAge=99;
+    TMP_Text cry; float cryAge=99;
+    /// 敲槌前喊的那一句，放在畫面下方。
+    internal void Cry(string text) { cry.text=text; cryAge=0; cry.gameObject.SetActive(text.Length>0); }
     internal void Focus(float amount) => focusAmount=Mathf.Max(focusAmount,amount);
     internal void Fade(float alpha) => group.alpha=alpha;
 
     internal void Tick(float dt,int trust,int line,int lines)
     {
         hud.Tick(dt);
+        cryAge+=dt; cry.rectTransform.localScale=Vector3.one*(cryAge<.14f?Mathf.Lerp(1.5f,.97f,cryAge/.14f):1);
         bubbleAge+=dt; stampAge+=dt; bandAge+=dt; placeAge+=dt; giftAge+=dt;
         float pop=bubbleAge<.10f?Mathf.Lerp(1.8f,.95f,bubbleAge/.10f):Mathf.Lerp(.95f,1,(bubbleAge-.10f)*8);
         float shakeB=bubbleAge<.45f?(.45f-bubbleAge)*24:0;

@@ -200,9 +200,10 @@ bubble('LibHoldIt', '等一下！', (40, 110, 236, 255), (14, 40, 110, 255), 900
 bubble('LibGotcha', '就是這個！', (250, 170, 30, 255), (140, 70, 8, 255), 1000, 480, 18, 150, -3, (150, 80, 10))
 def stamp(name, text, col):
     im = Image.new('RGBA', (640, 360), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.rounded_rectangle((10, 10, 630, 350), 46, outline=(255, 252, 240, 255), width=46); d.text((320, 186), text, font=K(220), fill=(255, 252, 240, 255), anchor='mm', stroke_width=16, stroke_fill=(255, 252, 240, 255))
     d.rounded_rectangle((20, 20, 620, 340), 40, outline=col, width=26)
     d.text((320, 186), text, font=K(220), fill=col, anchor='mm', stroke_width=4, stroke_fill=col)
-    a = np.asarray(im).astype(float); n = noise(360, 640, 30, 50, 3); a[..., 3] *= np.clip(n * 1.8 - .25, 0, 1)
+    a = np.asarray(im).astype(float); n = noise(360, 640, 30, 50, 3); a[..., 3] *= np.clip(n * 2.4 + .1, .55, 1)
     Image.fromarray(a.astype('uint8')).rotate(-6, resample=Image.BICUBIC).save('tex/' + name + '.png')
 stamp('LibGuilty', '有罪', (210, 30, 40, 255)); stamp('LibInnocent', '無罪', (30, 120, 210, 255))
 # trust gavel icon

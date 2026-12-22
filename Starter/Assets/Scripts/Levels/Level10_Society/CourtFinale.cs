@@ -31,10 +31,10 @@ public sealed partial class PaperCourtGame
     /// 第一個鏡頭從吊燈開始：歪歪的，還滴了一滴紫色的水。然後才往下看到整間法庭。
     IEnumerator Opening()
     {
-        mode=Mode.Busy; Cut(C.First); hud.hud.Shout("紙片大法庭",CourtHud.Gold,3.0f); hud.hud.shoutHeight=-60; stage.DripNow(); sound.Play("creak");
+        mode=Mode.Busy; Cut(C.First); hud.hud.Shout("紙片大法庭",CourtHud.Gold,3.0f); hud.hud.shoutHeight=-190; stage.DripNow(); sound.Play("creak");
         for(float t=0;t<2.7f && !(t>.5f && Advance());t+=Time.deltaTime) yield return null;
         Ease(C.Wide,1.5f); for(float t=0;t<2.0f && !(t>.4f && Advance());t+=Time.deltaTime) yield return null;
-        hud.hud.shoutHeight=150;
+        hud.hud.shoutHeight=215;
     }
 
     /// 鷹川從檢方席走到證人台。
@@ -121,12 +121,12 @@ public sealed partial class PaperCourtGame
             float side=hit%2==0?1:-1; V hinge=fogAt+new V(3.22f*side,1.5f,-.3f);
             void Swing(float a) { g.localPosition=hinge; g.localRotation=Quaternion.Euler(0,0,a*side)*Quaternion.Euler(0,side>0?180:0,0)*Quaternion.Euler(90*side,0,0); }
             sound.Play("rise"); for(float t=0;t<1;t+=Time.deltaTime/.55f) { Swing(Mathf.Lerp(-110,-42,Mathf.SmoothStep(0,1,t))); yield return null; }
-            mode=Mode.Gavel; hud.hud.shoutHeight=-190; hud.hud.Shout(cry[hit],CourtHud.Gold,60); Hint("按空白鍵或左鍵，敲下法槌！"); float wobble=0;
+            mode=Mode.Gavel; hud.Cry(cry[hit]); Hint("按空白鍵或左鍵，敲下法槌！"); float wobble=0;
             while(true) { wobble+=Time.deltaTime; Swing(-42-5*Mathf.Sin(wobble*5)); if(wobble>.35f && input.go) break; yield return null; }
-            mode=Mode.Busy; hud.Tip(""); hud.hud.Shout("",CourtHud.Gold,.01f);
+            mode=Mode.Busy; hud.Tip(""); hud.Cry("");
             for(float t=0;t<1;t+=Time.deltaTime/.1f) { Swing(Mathf.Lerp(-52,3,t*t)); yield return null; }
             Swing(3); fogHit=1; bool last=hit==2; if(last) { settled=true; clinging=false; CourtProgress.Save(3); }
-            sound.Play("boom",1,0,1-.06f*hit); sound.Play("gavel"); shake=last?1.5f:.9f; freeze=last?.12f:.07f; hud.hud.Flash(new Color(1,.95f,.8f,last?.95f:.6f)); hud.hud.shoutHeight=150; hud.hud.Shout(last?"咚！！！":hit==0?"咚！":"咚！！",CourtHud.Gold,1);
+            sound.Play("boom",1,0,1-.06f*hit); sound.Play("gavel"); shake=last?1.5f:.9f; freeze=last?.12f:.07f; hud.hud.Flash(new Color(1,.95f,.8f,last?.95f:.6f)); hud.hud.shoutHeight=-60; hud.hud.Shout(last?"咚！！！":hit==0?"咚！":"咚！！",CourtHud.Gold,1);
             PaintedStage.Burst(stage.smoke,stage.thief.position+V.up*.4f,30+hit*25); PaintedStage.Burst(stage.stars,stage.thief.position+V.up*.6f,20+hit*15); PaintedStage.Burst(stage.ring,stage.thief.position+V.up*.4f,1);
             stage.thief.localScale=V.one*(1.25f-.28f*hit); stage.costume[Mathf.Min(hit,1)].gameObject.SetActive(false); stage.sway=2.4f; yield return Wait(.45f);
             if(last) break;
@@ -142,6 +142,7 @@ public sealed partial class PaperCourtGame
     /// 吊燈降到眼前，天平自己飛回台座，左右晃一晃就平衡了。
     IEnumerator Settle()
     {
+        hud.hud.shoutHeight=215;
         mode=Mode.Busy; hud.ShowBox(false); locked=null; Ease(C.Front,1.6f); sound.Play("chain"); stage.sway=.6f;
         for(float t=0;t<1;t+=Time.deltaTime/2.2f) { stage.lowered=Mathf.SmoothStep(0,1,t)*2.3f; stage.crank.localRotation=Quaternion.Euler(0,0,-900*t); yield return null; }
         yield return Wait(.25f);
@@ -169,7 +170,7 @@ public sealed partial class PaperCourtGame
     {
         mode=Mode.Won; hud.ShowBox(false); bear.Hurt(); sound.Play("solved"); Cut(C.Push); yield return Wait(1.2f);
         Cut(C.Wide); Ease(new Shot(new(0,4.6f,-8.5f),new(0,2.6f,4.5f),48),.25f); foreach(var w in new[]{Who.Ali,Who.Fox,Who.Goose}) Of(w).cheering=true; bear.cheering=true; stage.Cheer(1); sound.Play("cheer",.8f);
-        hud.hud.Shout("BB 社會科學大樓　淨化！",CourtHud.Gold,3.4f); hud.hud.shoutHeight=170;
+        hud.hud.Shout("BB 社會科學大樓　淨化！",CourtHud.Gold,3.4f); hud.hud.shoutHeight=215;
         for(float t=0;t<4.0f && !(t>1.2f && Advance());t+=Time.deltaTime) yield return null;
         music.Play("stop"); hud.hud.dark=true; hud.Fade(0); yield return Wait(1.1f);
         Finish(true);

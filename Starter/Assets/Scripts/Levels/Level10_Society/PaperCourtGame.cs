@@ -107,7 +107,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
         Offstage(Who.Goose); Offstage(Who.Fox); Seat();
         stage.fog=fogGoal=.55f; stage.glory=0; stage.party=0; stage.drawn=0; stage.thief.gameObject.SetActive(false); stage.gavel.gameObject.SetActive(false);
         stage.thief.localScale=V.one; stage.CleanCard(false); stage.Disguise(true); beamAge=9; bear.cheering=false; slamPose=pointPose=0; bear.point=bear.slam=0;
-        hud.HideStamp(); hud.hud.dark=false; hud.Fade(1); hud.Title(""); hud.Tip(""); hud.Cross(false); hud.Trust(false); hud.ShowBox(false); hud.Info(null,false); hud.GiftOff(); hud.Markers(null,null,null,-1); hud.Aim(false,false);
+        hud.HideStamp(); hud.Cry(""); hud.hud.shoutHeight=215; hud.hud.dark=false; hud.Fade(1); hud.Title(""); hud.Tip(""); hud.Cross(false); hud.Trust(false); hud.ShowBox(false); hud.Info(null,false); hud.GiftOff(); hud.Markers(null,null,null,-1); hud.Aim(false,false);
         Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
         ShowItems();
     }

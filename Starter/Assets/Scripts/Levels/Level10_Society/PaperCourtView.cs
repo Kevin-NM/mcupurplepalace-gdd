@@ -36,7 +36,7 @@ public sealed partial class PaperCourtGame
             case Who.Judge: return near?C.JudgeNear:C.Judge;
             case Who.Ali: return near?C.AliNear:C.Ali;
             case Who.Crowd: return walking?C.CrowdNear:C.Gallery;
-            case Who.Fog: return C.LampNear;
+            case Who.Fog: return C.Fog;
             case Who.Bear:
                 if(!walking) return thought?C.Think:near?C.Push:C.Defense;
                 { var p=bear.transform.localPosition; foreach(float turn in new[]{20f,-20,55,-55,90,-90,130,-130,180}) { var e=p+Quaternion.Euler(0,bearYaw+turn,0)*V.forward*2.35f+V.up*1.6f; var o=new Vector2(e.x,e.z-2.2f); if(Mathf.Abs(e.x)>9 || e.z>5.7f || e.z<-3.2f || o.magnitude<1.3f || Crowded(e,p)) continue; return new Shot(e,p+V.up*1.14f,36); } return new Shot(p+new V(1.2f,1.7f,-2),p+V.up*1.14f,36); }
