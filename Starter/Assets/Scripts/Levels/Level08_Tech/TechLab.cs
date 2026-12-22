@@ -170,17 +170,21 @@ internal sealed class TechLab : PaintedStage
         mainFace=Card("Main face",Sheet(new(-1.62f,-.62f,0),new(1.62f,-.62f,0),new(1.62f,.62f,0),new(-1.62f,.62f,0)),face).transform;
         mainFace.localPosition=new(0,4.42f,16.50f);
         // 牆上的海報與看板。
-        Poster("LibBlue",new(-8.84f,3.9f,8.6f),Quaternion.Euler(0,-90,0),new(2.4f,1.6f));
+        Poster("LibBlue",new(-8.84f,3.9f,7.0f),Quaternion.Euler(0,-90,0),new(2.4f,1.6f));
         Poster("LibRecycle",new(8.84f,1.55f,4.75f),Quaternion.Euler(0,90,0),new(.75f,1.0f));
-        Poster("LibSafety",new(-3.7f,2.2f,4.86f),Quaternion.identity,new(.42f,.42f));
-        Poster("LibSafety",new(3.7f,2.2f,4.86f),Quaternion.identity,new(.42f,.42f));
+        // 掛在線圈前面的橘色線槽外側，不會被管子壓住。
+        Poster("LibSafety",new(-3.7f,2.2f,4.83f),Quaternion.identity,new(.42f,.42f));
+        Poster("LibSafety",new(3.7f,2.2f,4.83f),Quaternion.identity,new(.42f,.42f));
     }
 
     void Poster(string name,Vector3 p,Quaternion turn,Vector2 size)
     {
         var m=Own(Paint(name));
         m.SetFloat("_Emit",.12f);
-        var t=Card(name,Sheet(new(size.x/2,-size.y/2,0),new(-size.x/2,-size.y/2,0),new(-size.x/2,size.y/2,0),new(size.x/2,size.y/2,0)),m).transform;
+        // 紙面從 -z 那一側看，圖的左邊要落在 -x，字才不會左右相反；頂點順序照舊，光才打在正面。
+        var sheet=Sheet(new(size.x/2,-size.y/2,0),new(-size.x/2,-size.y/2,0),new(-size.x/2,size.y/2,0),new(size.x/2,size.y/2,0));
+        sheet.uv=new Vector2[]{new(1,0),new(0,0),new(0,1),new(1,1)};
+        var t=Card(name,sheet,m).transform;
         t.localPosition=p; t.localRotation=turn;
     }
 

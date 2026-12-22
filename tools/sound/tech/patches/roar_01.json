@@ -1,0 +1,91 @@
+{
+ "name": "roar_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak1.ogg",
+   "gain_db": 0,
+   "start": 0.1727,
+   "length": 1.35,
+   "freq": 0.24,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 420
+    }
+   ],
+   "env": {
+    "attack": 0.1,
+    "hold": 0.55,
+    "release": 0.68,
+    "curve": 1.5
+   },
+   "drive": 1.6
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak2.ogg",
+   "gain_db": -3,
+   "start": 0.0273,
+   "length": 1.4,
+   "freq": 0.27,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 460
+    }
+   ],
+   "env": {
+    "attack": 0.12,
+    "hold": 0.5,
+    "release": 0.75,
+    "curve": 1.5
+   },
+   "drive": 1.2
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -5,
+   "start": 0.0499,
+   "length": 0.9,
+   "freq": 0.42,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.4,
+    "release": 0.45,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_003.ogg",
+   "gain_db": -2,
+   "length": 0.6,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 220
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -22,
+  "peak_db": -4.5,
+  "highpass": 45,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.18,
+   "decay": 1.0
+  }
+ },
+ "description": "\u7d2b\u9727\u5de8\u6838\u4f4e\u543c"
+}

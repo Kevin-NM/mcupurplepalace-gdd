@@ -1,6 +1,6 @@
 # 音效風格
 
-2026-12-22 起的共用做法，已用在 01《語法改寫室》與 02《靈感滾雪球》。之後各關換音效時照這份做。04–17 與校園目前還是舊音效，換一關、改一關。
+2026-12-22 起的共用做法，已用在 01《語法改寫室》、02《靈感滾雪球》、06《靜音金燈》、07《紙雕海關》與 08《電磁拔河》。之後各關換音效時照這份做。其餘各關與校園目前還是舊音效，換一關、改一關。
 
 ## 三條原則
 
@@ -14,6 +14,9 @@
 |---|---|---|
 | 01 語法改寫室 | 木製鉛字塊、稿紙、紙箱、橡皮大印章、舊電腦開關 | card-shove／card-slide（摩擦）、impactWood_light／medium（木頭）、bookFlip／bookPlace（紙）、cloth（霧） |
 | 02 靈感滾雪球 | 一顆什麼都黏的球。黏上的聲音分八種：紙、木、金屬、布、塑膠、玻璃陶石膏、橡膠、植物，底下共用一層很輕的「貼上去」 | card-place（紙）、impactPlank／chop（木）、metalPot／metalClick（金屬）、cloth（布）、chip-lay／die-throw（塑膠）、impactGlass_light（玻璃）、impactPunch（橡膠）、footstep_grass（植物）、footstep_concrete／carpet（滾動） |
+| 06 靜音金燈 | 夜裡的書庫：木地板、地毯、舊書、銅提燈。小聲和太大聲是兩種材質，不是同一個檔案調音量：踮腳是布鞋碰地毯，走路是鞋底踩木地板 | footstep_carpet＋cloth（踮腳）、footstep0x＋impactWood_medium（走路）、cards-pack-open（踩紙團）、bookFlip／bookPlace／card-slide（書）、metalLatch（燈）、creak＋doorOpen（畫像） |
+| 07 紙雕海關 | 紙和木頭做的櫃檯、木柄橡皮章、銅軸地球儀、老映像管 X 光機 | impactWood_heavy＋impactPlank＋bookPlace＋chop 對齊在同一瞬間（啪）、bookFlip／card-slide／card-place（證件）、chip-lay／die-throw（地球儀格子）、dice-shake 放慢（輸送帶）、switch（繼電器） |
+| 08 電磁拔河 | 鐵皮發條玩具、鋼地板、一條磁束。磁束是一口不停的鋼鐘，張力高時加上繩索吱嘎與接點劈啪 | impactBell_heavy_002（磁束）、creak（繩索）、metalClick／switch（接點、發條）、impactMetal／impactPlate／metalPot（機器人與撞擊）、footstep_concrete（走路） |
 
 換關時先在這張表加一列，再開始挑錄音。同一種材質在不同關用同一批錄音，聽起來才是同一個世界。
 
@@ -35,6 +38,11 @@
 |---|---|---|
 | 01 | G 大調，84 拍 | G A B D E（G 大調五聲） |
 | 02 | F 大調，112 拍 | F G A C D（F 大調五聲） |
+| 06 | C 大調／A 小調 | A C D E G（A 小調五聲） |
+| 07 | D 大調，129 拍 | D E F♯ A B（D 大調五聲） |
+| 08 | C 大調，129 拍 | C D E G A（C 大調五聲） |
+
+06 到 08 是使用者的配樂，調性由程式估計，不是看譜。
 
 - 成立、往前：往上走。散掉、失去：一條往下的線，不換和弦。
 - 高音不超過 B5，低通約 5 kHz，避免刺耳。
@@ -55,6 +63,22 @@
 - 音高跟著球的大小變低，從 4 公分到 4 公尺大約低一個八度。
 - 滾動聲用 `Bed(名稱, 強度, 音高)`，每格跟著速度與大小改，停下來就沒有聲音。循環檔由幾百小段真實摩擦與腳步疊成，不用雜訊。
 
+## 會一直響著、又要傳達狀態的聲音
+
+08 磁束的做法。
+
+- 用一段真實的鐘聲切成小段重疊成循環，低通 1.5 kHz 以下，音高隨張力升到大約一個小七度，不必變大聲也聽得出變緊。
+- 危險不要只靠音量：過了安全範圍才加第二層（繩索吱嘎），快斷才加第三層（劈啪）。
+- 每格都呼叫 `Bed`，音高不要剛好給 1（給 1 會走慢速淡入）。
+
+## 夜裡或安靜的關卡
+
+06 的做法。
+
+- 玩家要靠耳朵判斷大小聲時，兩種狀態用不同材質的錄音。踮腳 −34、走路 −26、踩爛紙團 −19 LUFS。
+- 和規則無關的差別不要做出來：地毯和木地板在規則上一樣吵，就用同一組腳步。
+- 角色的反應先給預告：館長先翻身（快吵醒了），再醒來，最後才噓人。
+
 ## 檔案規格
 
 - WAV、44.1 kHz、16 位元、單聲道。
@@ -65,6 +89,7 @@
 
 ```
 tools/sound/kit.py                  各關共用的剪輯、調音與輸出
+tools/sound/weave.py                06 起多用這份：自動找起音、把好幾個錄音對齊成一下、把錄音小段織成循環或有形狀的單發
 tools/sound/<關>/make.py            配方：用哪些錄音、怎麼疊。要改聲音就改這裡再重跑
 tools/sound/<關>/kenney/*.ogg       有用到的原始錄音（CC0）
 tools/sound/<關>/patches/*.json     make.py 產生，game-sfx 的格式
@@ -85,7 +110,8 @@ sound.Bed("roll_small", level, pitch);            // 每格更新音高，例如
 ```
 
 - 設定頁的主音量是 `AudioListener.volume`，在混音器之後，對所有軌都有效。
-- 混音器目前只有 01、02 的音效與 `Rewrite.ogg`、`Roll.ogg` 走。其他關換音效時，配樂也一起接到 Music 軌。
+- 混音器目前有 01、02、06、07、08 的音效與配樂走。其他關換音效時，配樂也一起接到 Music 軌（`PalaceMusic.SwitchTrack` 那一行加曲名）。
+- 資料夾不能叫 `Library`，`.gitignore` 會整個略過，06 用 `LibraryHall`。
 
 ## 驗收
 

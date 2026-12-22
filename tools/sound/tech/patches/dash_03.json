@@ -1,0 +1,52 @@
+{
+ "name": "dash_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": 0,
+   "start": 0.028,
+   "length": 0.3,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "env": {
+    "attack": 0.008,
+    "hold": 0.11,
+    "release": 0.17,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_004.ogg",
+   "gain_db": -4,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -4.5,
+  "highpass": 90,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.3
+  }
+ },
+ "description": "\u9583\u8eab"
+}

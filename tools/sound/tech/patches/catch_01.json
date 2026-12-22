@@ -1,0 +1,57 @@
+{
+ "name": "catch_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_002.ogg",
+   "gain_db": 0,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chip-lay-3.ogg",
+   "gain_db": -4,
+   "start": 0.0847,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": -8,
+   "start": 0.0401,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.03
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -4.5,
+  "highpass": 120,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.06,
+   "decay": 0.3
+  }
+ },
+ "description": "\u96fb\u6c60\u5438\u5230\u69cd\u53e3"
+}

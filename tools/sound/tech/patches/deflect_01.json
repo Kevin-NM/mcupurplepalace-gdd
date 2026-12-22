@@ -1,0 +1,52 @@
+{
+ "name": "deflect_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_000.ogg",
+   "gain_db": 0,
+   "length": 0.26,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_000.ogg",
+   "gain_db": -9,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_000.ogg",
+   "gain_db": -3,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -4.5,
+  "highpass": 140,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u78c1\u675f\u6253\u5728\u5916\u6bbc\u4e0a"
+}

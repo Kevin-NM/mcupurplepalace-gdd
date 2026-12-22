@@ -1,0 +1,61 @@
+{
+ "name": "beam_on_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": 0,
+   "start": 0.0872,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_002.ogg",
+   "gain_db": -9,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     195.99771799087463
+    ],
+    [
+     0.12,
+     261.6255653005986
+    ]
+   ],
+   "gain_db": -9,
+   "env": {
+    "attack": 0.02,
+    "hold": 0.05,
+    "release": 0.1,
+    "curve": 1.6
+   }
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -4.5,
+  "highpass": 130,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.06,
+   "decay": 0.3
+  }
+ },
+ "description": "\u6253\u958b\u78c1\u675f"
+}

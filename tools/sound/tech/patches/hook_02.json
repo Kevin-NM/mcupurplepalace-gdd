@@ -1,0 +1,69 @@
+{
+ "name": "hook_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_001.ogg",
+   "gain_db": 0,
+   "length": 0.26,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_medium_001.ogg",
+   "gain_db": -4,
+   "length": 0.32,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": -6,
+   "start": 0.0401,
+   "length": 0.11,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": -3,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 280
+    }
+   ],
+   "drive": 0.8
+  }
+ ],
+ "master": {
+  "lufs": -21,
+  "peak_db": -4.5,
+  "highpass": 50,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u9264\u4f4f\u4e86"
+}
