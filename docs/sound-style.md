@@ -1,6 +1,6 @@
 # 音效風格
 
-2026-12-22 起的共用做法，已用在 01《語法改寫室》、02《靈感滾雪球》、06《靜音金燈》、07《紙雕海關》與 08《電磁拔河》。之後各關換音效時照這份做。其餘各關與校園目前還是舊音效，換一關、改一關。
+2026-12-22 起的共用做法，已用在 01《語法改寫室》、02《靈感滾雪球》、06《靜音金燈》、07《紙雕海關》、08《電磁拔河》、13《爆倉大搬家》、14《明園》、16《紙片摺疊》、17《期中期末巨獸》、校園與手帳選單。之後各關換音效時照這份做。其餘各關還是舊音效，換一關、改一關。
 
 ## 三條原則
 
@@ -17,6 +17,12 @@
 | 06 靜音金燈 | 夜裡的書庫：木地板、地毯、舊書、銅提燈。小聲和太大聲是兩種材質，不是同一個檔案調音量：踮腳是布鞋碰地毯，走路是鞋底踩木地板 | footstep_carpet＋cloth（踮腳）、footstep0x＋impactWood_medium（走路）、cards-pack-open（踩紙團）、bookFlip／bookPlace／card-slide（書）、metalLatch（燈）、creak＋doorOpen（畫像） |
 | 07 紙雕海關 | 紙和木頭做的櫃檯、木柄橡皮章、銅軸地球儀、老映像管 X 光機 | impactWood_heavy＋impactPlank＋bookPlace＋chop 對齊在同一瞬間（啪）、bookFlip／card-slide／card-place（證件）、chip-lay／die-throw（地球儀格子）、dice-shake 放慢（輸送帶）、switch（繼電器） |
 | 08 電磁拔河 | 鐵皮發條玩具、鋼地板、一條磁束。磁束是一口不停的鋼鐘，張力高時加上繩索吱嘎與接點劈啪 | impactBell_heavy_002（磁束）、creak（繩索）、metalClick／switch（接點、發條）、impactMetal／impactPlate／metalPot（機器人與撞擊）、footstep_concrete（走路） |
+| 13 爆倉大搬家 | 家當落進瓦楞紙箱：每次落箱都是「東西本身」加「底下的空紙箱」。膠帶、標籤、封箱章是獎勵 | cloth／metalPot／impactPlate_light／impactWood（家當）、bookPlace＋impactSoft（紙箱）、cards-pack-open 密集連撕（膠帶） |
+| 14 明園 | 很安靜的庭園，八種地面、四季各一條幾乎聽不到的空氣聲。素材沒有水，水泡用真實氣泡那種短促上滑的音，底下墊布與雪 | footstep_grass／snow（草、落葉、雪）、impactGlass_light（結冰）、impactMining（石磨） |
+| 16 紙片摺疊 | 整條紙街往下收，0.34 秒時啪一聲闔上；撐開是一張張紙往上彈 | card-shove／slide（往下收）、bookPlace＋impactPlank（闔上）、card-place（彈起） |
+| 17 期中期末巨獸 | 考卷、課桌、校鐘堆成的巨獸，對上一枝紅筆。每一招的預警是不同材質：印泥、滾動的鉛筆、畫線、手搖鈴 | doorOpen／doorClose 每秒敲二十幾下（吼聲）、card-shuffle（考卷）、impactBell（鈴與鐘）、chop＋impactPlank（紅筆） |
+| 校園 | 最常聽到，所以最小聲。四種地面各六七個腳步，其餘只在玩家碰到東西時才響，沒有風聲鳥鳴的循環 | footstep_concrete、footstep0x、footstep_grass（腳步） |
+| 手帳選單 | 會疊在每一首曲子上，所以完全沒有音高，全部是紙、鉛筆與日期章 | bookFlip、card-slide、bookPlace |
 
 換關時先在這張表加一列，再開始挑錄音。同一種材質在不同關用同一批錄音，聽起來才是同一個世界。
 
@@ -41,8 +47,13 @@
 | 06 | C 大調／A 小調 | A C D E G（A 小調五聲） |
 | 07 | D 大調，129 拍 | D E F♯ A B（D 大調五聲） |
 | 08 | C 大調，129 拍 | C D E G A（C 大調五聲） |
+| 13 | G 大調，和 G 小調很接近 | G A C D E（兩邊都不衝突的五聲） |
+| 14 | G 小調 | G B♭ C D F（G 小調五聲） |
+| 16 | G 大調 | G A B D E（G 大調五聲） |
+| 17 | F 大調 | F G A C D（F 大調五聲） |
+| 校園 | G 大調 | G A B D E（只有淨化與進球用到） |
 
-06 到 08 是使用者的配樂，調性由程式估計，不是看譜。
+06 之後都是使用者的配樂，調性由程式估計，不是看譜。
 
 - 成立、往前：往上走。散掉、失去：一條往下的線，不換和弦。
 - 高音不超過 B5，低通約 5 kHz，避免刺耳。
@@ -70,6 +81,16 @@
 - 用一段真實的鐘聲切成小段重疊成循環，低通 1.5 kHz 以下，音高隨張力升到大約一個小七度，不必變大聲也聽得出變緊。
 - 危險不要只靠音量：過了安全範圍才加第二層（繩索吱嘎），快斷才加第三層（劈啪）。
 - 每格都呼叫 `Bed`，音高不要剛好給 1（給 1 會走慢速淡入）。
+
+## 沒有素材的生物
+
+`weave.py` 的 `snarl()`：悶的開門聲與敲擊聲每秒連打二十幾下，像彈舌的 R。次數和速度往下掉是生氣，往上是害怕。只靠放慢的吱嘎聲會剩下低頻，小喇叭聽不到。
+
+## 預警聲
+
+- 長度和舊版一樣，在該躲的那一刻收尾，尾巴不能拖過去。
+- 每一招用不同材質，不只是不同音高。
+- 程式裡的觸發點不動，只換聲音。
 
 ## 夜裡或安靜的關卡
 
@@ -110,7 +131,8 @@ sound.Bed("roll_small", level, pitch);            // 每格更新音高，例如
 ```
 
 - 設定頁的主音量是 `AudioListener.volume`，在混音器之後，對所有軌都有效。
-- 混音器目前有 01、02、06、07、08 的音效與配樂走。其他關換音效時，配樂也一起接到 Music 軌（`PalaceMusic.SwitchTrack` 那一行加曲名）。
+- 混音器目前有 01、02、06、07、08、13、14、16、17、校園、選單的音效，以及這些地方的配樂走。
+- 選單用 `SoundBoard.Open(transform,"Menu",true)`，關卡暫停時照樣出聲；其他手帳畫面用 `DisplaySettingsMenu.Cue(名稱)`。其他關換音效時，配樂也一起接到 Music 軌（`PalaceMusic.SwitchTrack` 那一行加曲名）。
 - 資料夾不能叫 `Library`，`.gitignore` 會整個略過，06 用 `LibraryHall`。
 
 ## 驗收
