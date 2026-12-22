@@ -1,0 +1,115 @@
+{
+ "name": "stamp_screen_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_heavy_000.ogg",
+   "gain_db": 0,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_000.ogg",
+   "gain_db": -3,
+   "start": 0.0067,
+   "length": 0.28,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.06,
+    "release": 0.21,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chop.ogg",
+   "gain_db": -5,
+   "start": 0.0518,
+   "length": 0.12,
+   "freq": 0.92,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7000
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.02,
+    "release": 0.09,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_000.ogg",
+   "gain_db": -3,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 280
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.1,
+    "release": 0.23,
+    "curve": 2
+   },
+   "drive": 1.2
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_001.ogg",
+   "gain_db": -4,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalPot1.ogg",
+   "gain_db": -16,
+   "start": 0.0873,
+   "length": 0.4,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -19,
+  "peak_db": -1.5,
+  "highpass": 45,
+  "limit_db": 8,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.35
+  }
+ },
+ "description": "\u84cb\u5728 X \u5149\u87a2\u5e55\u4e0a"
+}

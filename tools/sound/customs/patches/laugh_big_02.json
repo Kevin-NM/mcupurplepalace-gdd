@@ -1,0 +1,465 @@
+{
+ "name": "laugh_big_02",
+ "layers": [
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     207.19687671851528
+    ],
+    [
+     0.05,
+     184.9972113558172
+    ],
+    [
+     0.09,
+     166.49749022023548
+    ]
+   ],
+   "at": [
+    0.0
+   ],
+   "gain_db": -5.0,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -9,
+     0.8
+    ],
+    [
+     3,
+     -15,
+     0.6
+    ]
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.03,
+    "release": 0.06,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_000.ogg",
+   "gain_db": -6.0,
+   "start": 0.006,
+   "length": 0.1,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -14,
+   "start": 0.028,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     164.45227003374825
+    ],
+    [
+     0.05,
+     146.8323839587038
+    ],
+    [
+     0.09,
+     132.1491455628334
+    ]
+   ],
+   "at": [
+    0.15
+   ],
+   "gain_db": -5.8,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -9,
+     0.8
+    ],
+    [
+     3,
+     -15,
+     0.6
+    ]
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.03,
+    "release": 0.06,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_001.ogg",
+   "gain_db": -6.6,
+   "start": 0.0057,
+   "length": 0.1,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.15
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -14,
+   "start": 0.028,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.15
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     138.28732435171477
+    ],
+    [
+     0.05,
+     123.47082531403103
+    ],
+    [
+     0.09,
+     111.12374278262793
+    ]
+   ],
+   "at": [
+    0.3
+   ],
+   "gain_db": -6.6,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -9,
+     0.8
+    ],
+    [
+     3,
+     -15,
+     0.6
+    ]
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.03,
+    "release": 0.06,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_002.ogg",
+   "gain_db": -7.2,
+   "start": 0.0201,
+   "length": 0.1,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.3
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -14,
+   "start": 0.028,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.3
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     164.45227003374825
+    ],
+    [
+     0.05,
+     146.8323839587038
+    ],
+    [
+     0.09,
+     132.1491455628334
+    ]
+   ],
+   "at": [
+    0.45
+   ],
+   "gain_db": -7.4,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -9,
+     0.8
+    ],
+    [
+     3,
+     -15,
+     0.6
+    ]
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.03,
+    "release": 0.06,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_003.ogg",
+   "gain_db": -7.8,
+   "start": 0.0163,
+   "length": 0.1,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.45
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -14,
+   "start": 0.028,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.45
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     123.20000000000002
+    ],
+    [
+     0.05,
+     110.0
+    ],
+    [
+     0.09,
+     99.0
+    ]
+   ],
+   "at": [
+    0.6
+   ],
+   "gain_db": -8.2,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -9,
+     0.8
+    ],
+    [
+     3,
+     -15,
+     0.6
+    ]
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.03,
+    "release": 0.06,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_004.ogg",
+   "gain_db": -8.4,
+   "start": 0.0201,
+   "length": 0.1,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.6
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -14,
+   "start": 0.028,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.6
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak2.ogg",
+   "gain_db": -13,
+   "start": 0.0273,
+   "length": 0.6,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.3,
+    "release": 0.25,
+    "curve": 1.5
+   }
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -1.5,
+  "highpass": 60,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.18,
+   "decay": 0.9
+  }
+ },
+ "description": "\u7d2b\u9727\u5927\u7b11"
+}

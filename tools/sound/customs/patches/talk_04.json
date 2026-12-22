@@ -1,0 +1,52 @@
+{
+ "name": "talk_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-slide-4.ogg",
+   "gain_db": 0,
+   "start": 0.0998,
+   "length": 0.045,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.015,
+    "release": 0.025,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "triangle",
+   "freq": "A4",
+   "gain_db": -1,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.018,
+    "release": 0.035,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1100
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -33,
+  "peak_db": -1.5,
+  "highpass": 170,
+  "limit_db": 6
+ },
+ "description": "\u7d19\u5076\u65c5\u5ba2\u8aaa\u8a71"
+}

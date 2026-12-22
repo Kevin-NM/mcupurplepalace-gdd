@@ -1,0 +1,154 @@
+{
+ "name": "stamp_giant_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_002.ogg",
+   "gain_db": 2,
+   "length": 0.9,
+   "freq": 0.62,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 240
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.3,
+    "release": 0.55,
+    "curve": 1.8
+   },
+   "drive": 1.6
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_heavy_001.ogg",
+   "gain_db": 0,
+   "length": 0.6,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_001.ogg",
+   "gain_db": 0,
+   "length": 0.9,
+   "freq": 0.55,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": 1,
+   "start": 0.0681,
+   "length": 0.3,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chop.ogg",
+   "gain_db": -3,
+   "start": 0.0518,
+   "length": 0.25,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/doorClose_4.ogg",
+   "gain_db": -2,
+   "start": 0.1043,
+   "length": 0.5,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_heavy_002.ogg",
+   "gain_db": -3,
+   "start": 0.0135,
+   "length": 0.4,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cards-pack-open-1.ogg",
+   "gain_db": -14,
+   "start": 0.372,
+   "length": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "at": [
+    0.16
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dice-throw-3.ogg",
+   "gain_db": -17,
+   "start": 0.054,
+   "length": 0.45,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.3
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -17,
+  "peak_db": -1.5,
+  "highpass": 34,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.2,
+   "decay": 1.1
+  }
+ },
+ "description": "\u6700\u5f8c\u7684\u5927\u5370\u7ae0"
+}

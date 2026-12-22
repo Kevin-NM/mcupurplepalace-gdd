@@ -1,0 +1,445 @@
+{
+ "name": "laugh_02",
+ "layers": [
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     492.80000000000007
+    ],
+    [
+     0.05,
+     440.0
+    ],
+    [
+     0.09,
+     396.0
+    ]
+   ],
+   "at": [
+    0.0
+   ],
+   "gain_db": -5.0,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -9,
+     0.8
+    ],
+    [
+     3,
+     -15,
+     0.6
+    ]
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.03,
+    "release": 0.06,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_000.ogg",
+   "gain_db": -6.0,
+   "start": 0.006,
+   "length": 0.1,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -14,
+   "start": 0.028,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     414.39375343703057
+    ],
+    [
+     0.05,
+     369.9944227116344
+    ],
+    [
+     0.09,
+     332.99498044047095
+    ]
+   ],
+   "at": [
+    0.105
+   ],
+   "gain_db": -5.8,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -9,
+     0.8
+    ],
+    [
+     3,
+     -15,
+     0.6
+    ]
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.03,
+    "release": 0.06,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_001.ogg",
+   "gain_db": -6.6,
+   "start": 0.0057,
+   "length": 0.1,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.105
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -14,
+   "start": 0.028,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.105
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     369.1828637424143
+    ],
+    [
+     0.05,
+     329.6275569128699
+    ],
+    [
+     0.09,
+     296.66480122158293
+    ]
+   ],
+   "at": [
+    0.21
+   ],
+   "gain_db": -6.6,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -9,
+     0.8
+    ],
+    [
+     3,
+     -15,
+     0.6
+    ]
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.03,
+    "release": 0.06,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_002.ogg",
+   "gain_db": -7.2,
+   "start": 0.0201,
+   "length": 0.1,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.21
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -14,
+   "start": 0.028,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.21
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     328.9045400674965
+    ],
+    [
+     0.05,
+     293.6647679174076
+    ],
+    [
+     0.09,
+     264.2982911256668
+    ]
+   ],
+   "at": [
+    0.315
+   ],
+   "gain_db": -7.4,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -9,
+     0.8
+    ],
+    [
+     3,
+     -15,
+     0.6
+    ]
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.03,
+    "release": 0.06,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_003.ogg",
+   "gain_db": -7.8,
+   "start": 0.0163,
+   "length": 0.1,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.315
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -14,
+   "start": 0.028,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.315
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     369.1828637424143
+    ],
+    [
+     0.05,
+     329.6275569128699
+    ],
+    [
+     0.09,
+     296.66480122158293
+    ]
+   ],
+   "at": [
+    0.42
+   ],
+   "gain_db": -8.2,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -9,
+     0.8
+    ],
+    [
+     3,
+     -15,
+     0.6
+    ]
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.03,
+    "release": 0.06,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_004.ogg",
+   "gain_db": -8.4,
+   "start": 0.0201,
+   "length": 0.1,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.42
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -14,
+   "start": 0.028,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.42
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.6
+  }
+ },
+ "description": "\u7d2b\u9727\u5077\u7b11"
+}

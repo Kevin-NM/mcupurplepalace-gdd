@@ -59,6 +59,8 @@ internal sealed class GlobeDesk : MonoBehaviour
     }
 
     internal void Select(int i) { selected=i; pop=0; Show(); }
+    /// 現在轉多快（度／秒），聲音用。
+    internal float Speed => Mathf.Abs(yawSpeed)+Mathf.Abs(pitchSpeed)*.5f;
     internal void Push(Vector2 delta) { yawSpeed=-delta.x; pitchSpeed=delta.y; }
 
     internal bool Hit(Ray ray,out float distance)
