@@ -49,16 +49,15 @@ v2 以 §1、§3 和下列驗收順序為準。原有 Main、天氣、傳送、�
 ### 1.4 天氣 → 宮殿規則（WeatherRuleHub 唯一輸出）
 | 條件（可同時成立） | 判定 | 效果 |
 |---|---|---|
-| 濃霧／高濕 | `Weather` 含「霧」或 `RelativeHumidity ≥ 90` | 宮殿 PS1 距離霧（Linear，End 14 m）；守衛視線 ×0.6 |
-| 下雨 | `Weather` 含「雨」 | 雨滴粒子跟隨玩家；跑步噪音 ×0（背對的守衛聽不到） |
-| 高溫 | `AirTemperature ≥ 30` | 宮殿紅色警戒燈閃爍＋紅紫霧；守衛巡邏速度 ×1.25 |
+| 濃霧／高濕 | `Weather` 含「霧」或 `RelativeHumidity ≥ 90` | 宮殿 PS1 距離霧（Linear，End 14 m） |
+| 下雨 | `Weather` 含「雨」 | 雨滴粒子跟隨玩家 |
+| 高溫 | `AirTemperature ≥ 30` | 宮殿紅色警戒燈閃爍＋紅紫霧 |
 | 都不成立 | — | 標準數值 |
 | 缺值 | 數值 ≤ -90（含 -99）視為缺值；`Weather` 為 `-99`／空字串視為無 | 該條件不成立，看板顯示 `--` |
 | 離線／無金鑰／找不到測站 | — | 套用標準規則，看板顯示「離線：標準規則」 |
 
 ### 1.5 硬性限制檢查表（所有外包產出都要對照）
 - [ ] 無 `SceneManager.LoadScene`：單一場景 `Main.unity`，宮殿在地底
-- [ ] 無 `NavMeshAgent`：守衛 = Waypoints 直線移動＋轉向
 - [ ] 無自訂 Shader／Shader Graph：感染＝`infectedMaterial`／`cleanMaterial` 材質切換（URP/Lit＋Emission 可用）
 - [ ] 無 `MeshCollider`：一律 BoxCollider（方塊自帶、掃描物自動包 Box）
 - [ ] 無舊版 `Input.*`：只用 `Keyboard.current`／`Mouse.current`
@@ -129,17 +128,14 @@ Main
 | B3 | InfoTag | 任何要顯示資訊牌的物件 | IInfoDisplay | — | — | — |
 | 1 | WeatherRuleHub | _Systems | — | `WeatherRules.Publish` | `PlayerContext.ZoneChanged` | — |
 | 2 | BuildingInfection | BLD_* 根 | — | `RaiseAllPurified` | `PalacePurified`, `AllPurified` | — |
-| 3 | DoorPortal | Door_*（Entrance）、宮殿 Exit | IClickable | `RaisePalacePurified`、（F8）`RaiseCoreDestroyed` | `PlayerCaught`, `CoreDestroyed` | Zone（`SetZone`）、`Teleport` |
-| 5 | SimpleGuard | 每個守衛根 | — | `RaisePlayerCaught` | `PlayerCaught` | — |
+| 3 | DoorPortal | Door_*（Entrance）、宮殿 Exit | IClickable | `RaisePalacePurified`、（F8）`RaiseCoreDestroyed` | `CoreDestroyed` | Zone（`SetZone`）、`Teleport` |
 | 6 | PalaceCore | 核心根（可為舊掃描物件） | IClickable | `RaiseCoreDestroyed` | — | — |
 
 ### 2.2 事件流程
 ```
-WeatherRuleHub ──Publish(PalaceRules)──► WeatherRules.Current ◄──讀── SimpleGuard
+WeatherRuleHub ──Publish(PalaceRules)──► WeatherRules.Current ◄──讀── 校園天光與地面
 DoorPortal(Entrance) ──Teleport + SetZone(palace)──► PlayerContext.ZoneChanged ──► WeatherRuleHub（切換室內外霧）
 
-SimpleGuard ──RaisePlayerCaught(id)──► DoorPortal(Entrance id)：Teleport(palaceSpawn)
-                                    └► 所有 SimpleGuard(id)：警戒歸零
 
 ClickSelector ──OnClick──► PalaceCore ──(第3下) RaiseCoreDestroyed(id)──► DoorPortal(Entrance id)
      等 returnDelay → Teleport(outdoorReturn) → SetZone(None) → 等 purifyDelay → RaisePalacePurified(id)
@@ -153,11 +149,11 @@ ClickSelector ──OnClick──► PalaceCore ──(第3下) RaiseCoreDestroy
 | `enum PalaceId` | `None, Info, Design, Dining` |
 | `interface IClickable` | `bool CanClick {get;}`　`void OnClick(Vector3 hitPoint)` |
 | `interface IInfoDisplay` | `void SetInfo(string title, string body, Color accent)` |
-| `interface IPlayerMotion` | `bool IsMoving {get;}`　`bool IsRunning {get;}`　`bool AllowRun {get;set;}`　`float SpeedMultiplier {get;set;}` |
-| `struct PalaceRules` | `fog, rain, hot`　`guardViewMul, guardSpeedMul, noiseMul`　`summary`　`static Standard` |
+| `interface IPlayerMotion` | `bool IsMoving {get;}`　`bool IsRunning {get;}` |
+| `struct PalaceRules` | `fog, rain, hot`　`summary`　`static Standard` |
 | `static WeatherRules` | `Current`　`event Changed`　`Publish(rules)` |
 | `static PlayerContext` | `Root, Motion`　`Zone`　`event ZoneChanged`　`IsRunning`　`HeadPosition`　`IsPlayer(Collider)`　`SetZone(id)`　`Teleport(Vector3, float yaw)`　`Teleport(Transform)` |
-| `static GameEvents` | `PlayerCaught, CoreDestroyed, PalacePurified`（`Action<PalaceId>`）　`AllPurified`（`Action`）　`RaiseXxx(...)` |
+| `static GameEvents` | `CoreDestroyed, PalacePurified`（`Action<PalaceId>`）　`AllPurified`（`Action`）　`RaiseXxx(...)` |
 | `static GameLayers` | `Player = "Player"`, `Obstacle = "Obstacle"` |
 
 ### 2.4 各腳本公開成員（鎖死；可加 private，不可增減 public）
@@ -170,7 +166,6 @@ ClickSelector ──OnClick──► PalaceCore ──(第3下) RaiseCoreDestroy
 | **WeatherSnapshot**（同檔 class） | `string stationName, weather, obsTime`　`float temperature, humidity`（缺值 NaN）　`bool valid` | — |
 | **BuildingInfection** | `PalaceId palace`　`string displayName`　`Material infectedMaterial`　`Material cleanMaterial`　`Renderer[] targets`　`Light infectionLight`　`GameObject infectionFx`　`float purifyDuration=2`　`GameObject winBanner`　`Color infectedColor`　`Color cleanColor` | `bool IsPurified {get;}`　`void SetInfected()`　`void Purify(bool instant=false)`　`static int PurifiedCount`　`static int TotalCount` |
 | **DoorPortal**（同檔 `enum PortalMode {Entrance, Exit}`） | `PalaceId palace`　`PortalMode mode=Entrance`　`Transform palaceSpawn`　`Transform outdoorReturn`　`float returnDelay=1`　`float purifyDelay=0.6`　`GameObject caughtFlash` | `bool IsCompleted {get;}`　IClickable　`void Use()`　`void EnterPalace()`　`void ExitToOutdoor()`　`static DoorPortal GetEntrance(PalaceId)` |
-| **SimpleGuard**（同檔 `enum GuardState {Patrol, Investigate, Alert}`） | `PalaceId palace`　`Transform[] waypoints`　`bool pingPong`　`float patrolSpeed=2`　`float turnSpeed=240`　`float waitAtPoint=0.5`　`float viewDistance=8`　`float viewAngle=90`　`float eyeHeight=1.6`　`float hearingRadius=7`　`float investigateTime=2`　`float timeToSpot=0.6`　`float catchRadius=1`　`LayerMask obstacleMask`　`SpriteRenderer body`　`Sprite frontSprite, backSprite`　`GameObject suspiciousIcon, alertIcon` | `GuardState State {get;}`　`float Awareness {get;}`（0–1） |
 | **PalaceCore** | `PalaceId palace`　`int hitsToDestroy=3`　`Light coreLight`　`GameObject breakFx`　`bool bob=true`　`float bobHeight=0.15`　`float spinSpeed=30`　`bool fitBoxCollider=true` | `bool IsDestroyed {get;}`　`int HitsLeft {get;}`　IClickable |
 
 ### 2.5 課程保底相容
@@ -241,9 +236,9 @@ ClickSelector ──OnClick──► PalaceCore ──(第3下) RaiseCoreDestroy
 **成品目標：可愛的 2.5D 立體紙雕校園。** 保留第一人稱探索與低模 3D 空間，搭配白邊紙片角色。參考《紙片瑪利歐》的手作紙材與立體書層次，角色、建築、圖案與介面均採原創設計。以銘傳山坡校園的日常暖色襯托宮殿的神祕紫霧。
 
 - **校園入口示範**：從校門看上坡道，先做一段紙磚步道、扶手和一棟校舍立面。用厚紙板牆、凸窗框、分層招牌、剪紙樹叢與雲朵表現遠近，以暖光和柔和陰影凸顯紙張厚度。
-- **宮殿辨識**：資訊用螢幕與機櫃、設計用畫筆與畫架、學餐用餐具與餐桌。守衛沿用正背面紙片，加上輕微步行擺動，保留清楚的「？」與「！」。
+- **宮殿辨識**：資訊用螢幕與機櫃、設計用畫筆與畫架、學餐用餐具與餐桌。
 - **感染與淨化**：感染時以紫色紙晶、藤蔓和漂浮紙屑包圍入口。淨化時沿用由下往上的變色順序，紫霧散去、原色恢復、紙花展開。遵守 §1.5，以內建材質切換、燈光與動畫實作，不使用自訂 Shader。
-- **示範驗收**：在遊戲視角確認三棟入口、天氣看板與感染狀態易辨識，裝飾不擋準星、動線或守衛視線。先比較同一視角的感染與淨化效果，再批次製作其他素材。沿用可用素材，僅為缺少的角色與特殊插畫生圖，減少重複生成與截圖分析。
+- **示範驗收**：在遊戲視角確認三棟入口、天氣看板與感染狀態易辨識，裝飾不擋準星或動線。先比較同一視角的感染與淨化效果，再批次製作其他素材。沿用可用素材，僅為缺少的角色與特殊插畫生圖，減少重複生成與截圖分析。
 
 #### 給繪圖 AI：2D 紙片與貼圖清單
 
@@ -257,10 +252,6 @@ playful handmade papercraft, rounded silhouettes, subtle paper grain, centered, 
 | 檔名 | 尺寸 | 用途 | Prompt（接在前綴後） |
 |---|---|---|---|
 | `player_portrait.png` | 256² | HUD 頭像（第一人稱看不到自己） | `bust portrait of a generic Taiwanese university student, hoodie and backpack, determined look` |
-| `guard_info_front/back.png` | 512×1024 | 資訊宮殿守衛 | `character sheet, front view and back view side by side, full body paper security guard whose head is an old CRT monitor showing a glowing purple eye, purple mist around feet` |
-| `guard_design_front/back.png` | 512×1024 | 設計宮殿守衛 | `character sheet, front view and back view side by side, full body paper guard with a giant paintbrush for a head dripping purple paint, smock apron` |
-| `guard_dining_front/back.png` | 512×1024 | 學餐宮殿守衛 | `character sheet, front view and back view side by side, full body paper cafeteria chef guard, tall chef hat, holding a ladle, purple steam` |
-| `icon_question.png`／`icon_alert.png` | 128² | 守衛頭上「？」「！」 | `a bold yellow question mark`／`a bold red exclamation mark, comic style` |
 | `icon_sun/fog/rain/heat.png` | 128² | 天氣看板圖示 | `weather icon: sun`／`fog`／`rain cloud`／`red thermometer, hot` |
 
 **貼圖**（改用這個前綴：`seamless tileable texture, top-down flat, layered colored paper, subtle paper fibers, simple shapes, no text`；保留 1024 原圖，依示範場景的觀看距離調整匯入尺寸）：
@@ -277,7 +268,7 @@ playful handmade papercraft, rounded silhouettes, subtle paper grain, centered, 
 | `fx_purple_smoke.png` | 紫霧粒子（Additive，黑底即可） | `single soft round purple smoke puff on pure black background, not tileable` |
 | `fx_rain_streak.png` | 雨滴粒子（Additive） | `thin white vertical rain streak on pure black background, not tileable` |
 
-**Unity 匯入設定**：Sprite → Texture Type `Sprite (2D and UI)`、Compression `None`，守衛 Pixels Per Unit = 圖高 px ÷ 1.7（約 1.7 m）。平鋪貼圖 → Wrap `Repeat`。灰盒階段沿用現有像素素材與 `Point` 設定。紙雕示範先試 `Bilinear`，以白邊清晰、紙紋不閃爍為準。
+**Unity 匯入設定**：Sprite → Texture Type `Sprite (2D and UI)`、Compression `None`。平鋪貼圖 → Wrap `Repeat`。灰盒階段沿用現有像素素材與 `Point` 設定。紙雕示範先試 `Bilinear`，以白邊清晰、紙紋不閃爍為準。
 
 ### 4.2 歷史封存（v1 單檔發包與驗收，已由 v2 開發順序取代）
 
@@ -316,15 +307,13 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
     public float pitchLimit = 80f;
     public bool IsMoving { get; }
     public bool IsRunning { get; }
-    public bool AllowRun { get; set; }      // 預設 true
-    public float SpeedMultiplier { get; set; } // 預設 1
 }
 行為：
 - OnEnable：PlayerContext.Root = transform; PlayerContext.Motion = this。OnDisable：若 Motion == this 則 Root、Motion 設 null。
 - 游標：Start 鎖定（Locked + 隱藏）；Esc 解鎖；未鎖定時按左鍵重新鎖定。未鎖定時不轉視角、不移動。
 - 視角：delta = Mouse.current.delta.ReadValue() * mouseSensitivity（絕對不乘 Time.deltaTime）。左右 = transform.Rotate(0, delta.x, 0)（不要另存 yaw 變數，因為瞬移會直接改 transform 旋轉）；上下 = 累積 pitch，Clamp ±pitchLimit，寫入 cameraPivot.localRotation。
-- 移動：WASD 取得方向（相對 transform），Shift 且 AllowRun 時用 runSpeed，乘 SpeedMultiplier；重力：isGrounded 且下落時 vy = -2；CharacterController.Move 一次完成。
-- IsMoving = 輸入向量長度 > 0.1；IsRunning = IsMoving && Shift && AllowRun。
+- 移動：WASD 取得方向（相對 transform），Shift 時用 runSpeed；重力：isGrounded 且下落時 vy = -2；CharacterController.Move 一次完成。
+- IsMoving = 輸入向量長度 > 0.1；IsRunning = IsMoving && Shift。
 - 不做跳躍。
 驗收：俯仰停在 ±80°；從桃園校區入口沿圓環可到達三座宮殿；PlayerContext.Teleport 後視角方向等於傳送點方向。
 ```
@@ -399,8 +388,6 @@ public class WeatherRuleHub : MonoBehaviour
     [Header("門檻與倍率")]
     public float hotThreshold = 30f;
     public float fogHumidityThreshold = 90f;
-    public float fogViewMul = 0.6f;
-    public float hotSpeedMul = 1.25f;
     [Header("表現")]
     public ParticleSystem rainFx;
     public Light[] heatAlarmLights;
@@ -428,8 +415,8 @@ public class WeatherRuleHub : MonoBehaviour
 - 本機檔模式一律取 Station[0]，不比對 stationName。
 - 金鑰不可出現在 Log 或畫面上。
 規則 Evaluate：fog = weather 含「霧」或 humidity >= fogHumidityThreshold；rain = weather 含「雨」；hot = temperature >= hotThreshold（NaN 一律不成立）。
-  由 PalaceRules.Standard 起算：fog → guardViewMul = fogViewMul；rain → noiseMul = 0；hot → guardSpeedMul = hotSpeedMul。
-  summary 例：「濃霧：守衛視線×0.6／下雨：跑步無聲／高溫：守衛加速」，皆不成立 → 「晴朗普通：標準規則」。
+  由 PalaceRules.Standard 起算，設定 fog、rain、hot 三個旗標。
+  summary 例：「濃霧：校園起霧，看不遠／高溫：陽光更強」，皆不成立 → 「一般天氣：沒有特別變化」。
 - Start 先 Publish(PalaceRules.Standard)，取得資料後 ApplySnapshot → Evaluate → WeatherRules.Publish → 更新表現。
 表現（規則改變或 PlayerContext.ZoneChanged 時重套）：
 - 霧：RenderSettings.fog、fogMode = Linear、fogStartDistance = 1。在宮殿（Zone != None）：一律開，End = fog ? palaceFogEndFoggy : palaceFogEndNormal，顏色 = hot ? hotFogColor : palaceFogColor。在室外：fog 時開（End = outdoorFogEndFoggy，outdoorFogColor），否則關。
@@ -507,7 +494,6 @@ public class DoorPortal : MonoBehaviour, IClickable
 - EnterPalace：IsCompleted 則不動作；PlayerContext.Teleport(palaceSpawn); PlayerContext.SetZone(palace)。
 - ExitToOutdoor：Exit 模式透過 GetEntrance(palace) 找到對應入口，Teleport(入口.outdoorReturn); SetZone(None)。
 - 只有 Entrance 訂閱事件：
-  · GameEvents.PlayerCaught（id == palace）→ caughtFlash 閃 0.3 秒；Teleport(palaceSpawn)。
   · GameEvents.CoreDestroyed（id == palace 且未完成）→ Coroutine：等 returnDelay → Teleport(outdoorReturn) → SetZone(None) → IsCompleted = true → 等 purifyDelay → GameEvents.RaisePalacePurified(palace)。
 - 除錯（只在 #if UNITY_EDITOR || DEVELOPMENT_BUILD）：按 F8 → 在所有未完成的 Entrance 中，PalaceId 最小的那個呼叫 GameEvents.RaiseCoreDestroyed(自己的 palace)；用 static frame 記錄確保同一幀只觸發一次。
 - OnDrawGizmos：Entrance 畫線連到 palaceSpawn 與 outdoorReturn。
@@ -519,47 +505,8 @@ public class DoorPortal : MonoBehaviour, IClickable
 > 2026-12-22 移除。各關都不再有守衛，按 C 或右鍵套紙箱已經沒有用途。原規格可從提交 `016cdfe` 查看。
 
 #### P5｜SimpleGuard.cs（紙片守衛）
-```
-任務：寫 SimpleGuard.cs，掛在守衛根物件（無 Collider、無 Rigidbody）。只用 Waypoints 直線移動，禁止 NavMeshAgent。
-骨架：
-public enum GuardState { Patrol, Investigate, Alert }
-public class SimpleGuard : MonoBehaviour
-{
-    public PalaceId palace;
-    public Transform[] waypoints;
-    public bool pingPong = false;          // false = 循環
-    public float patrolSpeed = 2f;
-    public float turnSpeed = 240f;         // 度／秒
-    public float waitAtPoint = 0.5f;
-    public float viewDistance = 8f;
-    public float viewAngle = 90f;          // 全角
-    public float eyeHeight = 1.6f;
-    public float hearingRadius = 7f;
-    public float investigateTime = 2f;
-    public float timeToSpot = 0.6f;
-    public float catchRadius = 1f;
-    public LayerMask obstacleMask;         // 設為 Obstacle
-    public SpriteRenderer body;            // 子物件，掛 Billboard(lockY = true)
-    public Sprite frontSprite, backSprite;
-    public GameObject suspiciousIcon, alertIcon;
-    public GuardState State { get; }
-    public float Awareness { get; }        // 0~1
-}
-行為：
-- 只在 PlayerContext.Zone == palace 時運作；否則停在原地、圖示全關。
-- 巡邏：朝下一個 waypoint 水平移動（忽略 y，保持自身高度），速度 = patrolSpeed * WeatherRules.Current.guardSpeedMul；先用 Quaternion.RotateTowards 轉向（turnSpeed）再前進；到點等 waitAtPoint 秒；循環或來回。waypoints 空 → 原地站崗。
-- 視覺：eye = transform.position + up * eyeHeight，目標 = PlayerContext.HeadPosition。
-  有效距離 = viewDistance * WeatherRules.Current.guardViewMul * PlayerContext.Visibility；
-  看得到 = 距離 <= 有效距離 && 水平夾角 <= viewAngle/2 && !Physics.Linecast(eye, 目標, obstacleMask, QueryTriggerInteraction.Ignore)。
-- 看得到：Awareness += dt / timeToSpot，State = Alert，停下並轉向玩家。看不到：Awareness -= dt / (timeToSpot * 2)，降到 0 回 Patrol。
-- 聽覺：看不到時，若 PlayerContext.IsRunning 且距離 <= hearingRadius * WeatherRules.Current.noiseMul → State = Investigate：停下，轉向「聽到當下的玩家位置」，持續 investigateTime 秒後回巡邏（聽覺不增加 Awareness）。
-- 抓到：Awareness >= 1 或水平距離 <= catchRadius → GameEvents.RaisePlayerCaught(palace)。
-- 訂閱 GameEvents.PlayerCaught（id == palace）→ Awareness = 0、State = Patrol（所有同宮殿守衛一起重置）。
-- 圖示：suspiciousIcon = Investigate 或 (Alert 且 Awareness < 0.5)；alertIcon = Alert 且 Awareness >= 0.5。
-- 正背面：Vector3.Dot(transform.forward, (相機位置 - 自身位置) 水平化) >= 0 → frontSprite，否則 backSprite。
-- OnDrawGizmosSelected：視錐兩條邊線、聽覺半徑圓、waypoint 路徑。
-驗收：雨天（noiseMul = 0）從背後跑過不會回頭；晴天會回頭。
-```
+
+> 2026-12-22 移除。最後一個守衛在餐飲宮殿，早已停用。原規格可從提交 `016cdfe` 查看。
 
 #### P6｜PalaceCore.cs（感染核心，可用舊掃描物件）
 ```

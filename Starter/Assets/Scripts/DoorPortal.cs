@@ -16,7 +16,6 @@ public class DoorPortal : MonoBehaviour, IClickable
     public Transform outdoorReturn;
     public float returnDelay = 1f;
     public float purifyDelay = 0.6f;
-    public GameObject caughtFlash;
 
     public bool IsCompleted { get; private set; }
     public bool CanClick => isActiveAndEnabled && (mode == PortalMode.Exit || !pendingPurification && !PurificationDirector.Playing);
@@ -43,7 +42,6 @@ public class DoorPortal : MonoBehaviour, IClickable
     {
         if (mode != PortalMode.Entrance) return;
         entrances[palace] = this;
-        GameEvents.PlayerCaught += OnCaught;
         GameEvents.CoreDestroyed += OnDestroyed;
         if (pendingPurification) StartCoroutine(Purify());
         else if (returning) StartCoroutine(ReturnAfterDelay());
@@ -52,10 +50,8 @@ public class DoorPortal : MonoBehaviour, IClickable
     private void OnDisable()
     {
         if (GetEntrance(palace) == this) entrances.Remove(palace);
-        GameEvents.PlayerCaught -= OnCaught;
         GameEvents.CoreDestroyed -= OnDestroyed;
         StopAllCoroutines();
-        if (caughtFlash) caughtFlash.SetActive(false);
     }
 
     private void OnTriggerEnter(Collider other)
@@ -98,19 +94,6 @@ public class DoorPortal : MonoBehaviour, IClickable
         var entrance = GetEntrance(palace);
         if (isActiveAndEnabled && entrance && !entrance.returning)
             Travel(entrance.outdoorReturn, PalaceId.None);
-    }
-
-    private void OnCaught(PalaceId id)
-    {
-        if (id != palace || returning || IsCompleted) return;
-        if (Travel(palaceSpawn, palace) && caughtFlash) StartCoroutine(Flash());
-    }
-
-    private IEnumerator Flash()
-    {
-        caughtFlash.SetActive(true);
-        yield return new WaitForSeconds(0.3f);
-        if (caughtFlash) caughtFlash.SetActive(false);
     }
 
     private void OnDestroyed(PalaceId id)

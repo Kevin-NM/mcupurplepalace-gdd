@@ -25,8 +25,6 @@ public interface IPlayerMotion
 {
     bool IsMoving { get; }
     bool IsRunning { get; }
-    bool AllowRun { get; set; }
-    float SpeedMultiplier { get; set; }
 }
 
 /// 天氣輸出的全域宮殿規則。由 WeatherRuleHub 計算並 Publish，其他腳本只讀。
@@ -34,17 +32,11 @@ public interface IPlayerMotion
 public struct PalaceRules
 {
     public bool fog, rain, hot;
-    public float guardViewMul;   // 守衛視線距離倍率（濃霧 0.6）
-    public float guardSpeedMul;  // 守衛巡邏速度倍率（高溫 1.25）
-    public float noiseMul;       // 跑步噪音倍率（下雨 0）
     public string summary;       // 顯示用一句話
 
     public static PalaceRules Standard => new PalaceRules
     {
-        guardViewMul = 1f,
-        guardSpeedMul = 1f,
-        noiseMul = 1f,
-        summary = "晴朗普通：標準規則"
+        summary = "一般天氣：沒有特別變化"
     };
 }
 
@@ -75,7 +67,7 @@ public static class PlayerContext
 
     public static bool IsRunning => Motion != null && Motion.IsRunning;
 
-    /// 玩家眼睛位置（守衛視線檢查用）。
+    /// 玩家眼睛位置。
     public static Vector3 HeadPosition
     {
         get
@@ -125,23 +117,21 @@ public static class PlayerContext
 /// 全域遊戲事件。流程：PalaceCore → CoreDestroyed → DoorPortal 傳回室外 → PalacePurified → BuildingInfection 變色 → AllPurified。
 public static class GameEvents
 {
-    public static event Action<PalaceId> PlayerCaught;    // SimpleGuard 發出；DoorPortal 接收（重生回宮殿起點）
     public static event Action<PalaceId> CoreDestroyed;   // PalaceCore 發出；DoorPortal 接收（傳回室外）
     public static event Action<PalaceId> PalacePurified;  // DoorPortal 發出；BuildingInfection 接收（換回乾淨材質）
     public static event Action AllPurified;               // BuildingInfection 發出（最後一棟淨化時）
 
-    public static void RaisePlayerCaught(PalaceId id) => PlayerCaught?.Invoke(id);
     public static void RaiseCoreDestroyed(PalaceId id) => CoreDestroyed?.Invoke(id);
     public static void RaisePalacePurified(PalaceId id) => PalacePurified?.Invoke(id);
     public static void RaiseAllPurified() => AllPurified?.Invoke();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-    static void ResetStatics() { PlayerCaught = null; CoreDestroyed = null; PalacePurified = null; AllPurified = null; }
+    static void ResetStatics() { CoreDestroyed = null; PalacePurified = null; AllPurified = null; }
 }
 
 /// 專案固定的 Layer 名稱（需在 Tags and Layers 手動建立）。
 public static class GameLayers
 {
     public const string Player = "Player";     // 兩個 Rig
-    public const string Obstacle = "Obstacle"; // 宮殿牆壁、掩體（擋守衛視線）
+    public const string Obstacle = "Obstacle"; // 宮殿牆壁、掩體
 }

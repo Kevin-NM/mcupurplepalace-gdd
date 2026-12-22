@@ -26,8 +26,6 @@ public class WeatherRuleHub : MonoBehaviour
     [Header("門檻與倍率")]
     public float hotThreshold = 30f;
     public float fogHumidityThreshold = 90f;
-    public float fogViewMul = 0.6f;
-    public float hotSpeedMul = 1.25f;
     [Header("表現")]
     public ParticleSystem rainFx;
     public Light[] heatAlarmLights;
@@ -219,18 +217,15 @@ public class WeatherRuleHub : MonoBehaviour
         rules.hot = s.temperature >= hotThreshold;
         if (rules.fog)
         {
-            rules.guardViewMul = fogViewMul;
-            summary.Add($"濃霧：守衛視線×{fogViewMul}");
+            summary.Add("濃霧：校園起霧，看不遠");
         }
         if (rules.rain)
         {
-            rules.noiseMul = 0;
-            summary.Add("下雨：跑步無聲");
+            summary.Add("下雨：校園下雨、天色變暗");
         }
         if (rules.hot)
         {
-            rules.guardSpeedMul = hotSpeedMul;
-            summary.Add("高溫：守衛加速");
+            summary.Add("高溫：陽光更強");
         }
         if (summary.Count > 0) rules.summary = string.Join("／", summary);
         return rules;
