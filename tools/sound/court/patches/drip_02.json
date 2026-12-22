@@ -1,0 +1,59 @@
+{
+ "name": "drip_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_001.ogg",
+   "gain_db": 0,
+   "length": 0.05,
+   "freq": 0.62,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.012,
+    "release": 0.035,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_001.ogg",
+   "gain_db": -3,
+   "length": 0.1,
+   "freq": 1.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "at": [
+    0.02
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -1.5,
+  "highpass": 180,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.2,
+   "decay": 0.7
+  }
+ },
+ "description": "\u7d2b\u8272\u6c34\u6ef4"
+}

@@ -17,25 +17,34 @@ internal readonly struct Shot
 internal sealed class CourtStage : PaintedStage
 {
     internal static readonly V JudgeAt=new(0,1.95f,7.65f), WitnessAt=new(0,.12f,2.52f), BearAt=new(-6.15f,.24f,.25f), AliAt=new(-6.2f,.24f,1.9f), EagleAt=new(6.15f,.24f,.8f);
-    internal static readonly V Pedestal=new(0,4.38f,11.05f), Offstage=new(3.6f,.12f,3.4f);
+    internal static readonly V Pedestal=new(0,4.38f,11.05f), Offstage=new(3.6f,.12f,3.4f), LampAt=new(0,7,6), GooseSeat=new(2.75f,0,-4.42f), FoxSeat=new(1.55f,0,-4.42f), WinchAt=new(-9.7f,1.5f,5.6f);
+    internal const float ScaleSize=.85f, Ceiling=9.4f;
     internal static readonly Shot Wide=new(new(0,6.0f,-11.4f),new(0,2.0f,3.5f),50), Judge=new(new(0,2.6f,4.3f),new(0,3.05f,7.6f),34),
         Witness=new(new(0,2.3f,-1.3f),new(0,1.55f,2.5f),28), Defense=new(new(-2.95f,1.75f,-1.25f),new(-6.0f,1.2f,.9f),40),
         Prosecution=new(new(3.6f,1.8f,-1.1f),new(6.05f,1.45f,.9f),36), Desk=new(new(-3.2f,2.25f,-.75f),new(-5.0f,.80f,.6f),40),
         Push=new(new(-3.45f,1.6f,-.55f),new(-6.1f,1.3f,.85f),33), Gallery=new(new(0,2.5f,.6f),new(0,1.25f,-7),46),
-        Climax=new(new(0,2.8f,-2.5f),new(0,3.6f,3.3f),52), Niche=new(new(0,5.0f,6.6f),new(0,4.75f,11),40);
+        Climax=new(new(0,2.3f,-1.6f),new(0,4.9f,6),50), Niche=new(new(0,5.2f,5.4f),new(0,4.75f,11),38),
+        JudgeNear=new(new(.12f,3.05f,5.55f),new(0,3.12f,7.6f),30), WitnessNear=new(new(.42f,1.95f,.35f),new(0,1.78f,2.5f),34), EagleNear=new(new(4.35f,1.75f,-.05f),new(6.1f,1.72f,.8f),34),
+        Ali=new(new(-4.45f,1.45f,.35f),new(-6.15f,1.12f,1.75f),36), AliNear=new(new(-4.95f,1.35f,1.2f),new(-6.2f,1.15f,1.9f),34), Think=new(new(-4.05f,1.55f,-.75f),new(-6.0f,1.38f,.45f),32),
+        First=new(new(2.3f,5.0f,.4f),new(0,6.9f,6),44), Lamp=new(new(1.3f,5.0f,2.6f),new(0,6.45f,6),40), LampNear=new(new(.75f,5.9f,3.7f),new(0,6.35f,6),40), Winch=new(new(-8.1f,1.85f,4.15f),new(-9.72f,1.5f,5.62f),40),
+        ThinkNear=new(new(-4.4f,1.52f,-.45f),new(-6.0f,1.36f,.62f),32), WitnessLeft=new(new(-1.5f,2.0f,-.75f),new(0,1.6f,2.5f),30), WitnessRight=new(new(1.45f,2.45f,-.7f),new(0,1.55f,2.5f),30), WitnessWide=new(new(0,2.9f,-3.2f),new(0,1.6f,2.5f),36), CrowdNear=new(new(-2.6f,1.6f,-2.4f),new(-2.9f,1.15f,-5.3f),40),
+        Front=new(new(0,3.1f,-1.9f),new(0,2.5f,6),46), Seats=new(new(1.35f,1.85f,-1.0f),new(2.05f,1.2f,-4.42f),40);
     internal Camera view;
-    internal ParticleSystem smoke, stars, confetti, shards, sparkle, ring, gold, glitter;
-    internal Transform scale, beam, panL, panR, thief, gavel, puddle;
-    internal readonly Transform[] items=new Transform[3];
-    internal readonly V[] itemHome=new V[3];
-    internal readonly Quaternion[] itemTurn=new Quaternion[3];
+    internal ParticleSystem smoke, stars, confetti, shards, sparkle, ring, gold, glitter, feathers;
+    internal Transform scale, beam, panL, panR, thief, gavel, puddle, hanging, rope, drape, crank, stain;
+    /// 天平還偽裝成吊燈的時候戴著的東西：假蠟燭、珠串和紫霧。
+    internal readonly List<Transform> costume=new();
+    internal readonly Dictionary<string,Transform> items=new(); internal readonly Dictionary<string,V> itemHome=new(); internal readonly Dictionary<string,Quaternion> itemTurn=new();
+    /// 絞盤放下多少（公尺）、窗簾拉開多少、天平搖晃的幅度。
+    internal float lowered, drawn, sway=1, beamTilt=11, leak;
+    Transform drop; float dropAge=-4, dropWait=6; internal event System.Action Dripped;
     internal float fog=1, party, glory, hush, near;
     internal Light lamp, key;
     internal Material goo;
     readonly List<(Transform t,V home,float seed)> folk=new(), mist=new();
     readonly List<Material> shafts=new();
     Material mistGlow, nicheGlow, paneLight;
-    Light stageSpot, nicheLight;
+    Light stageSpot, nicheLight, lampGlow;
     float age, cheer, murmur;
 
     internal TMP_Text Text3(Transform parent,V p,Vector2 size,float points,Color color,Quaternion turn,TextAlignmentOptions align=TextAlignmentOptions.Center)
@@ -75,6 +84,8 @@ internal sealed class CourtStage : PaintedStage
         confetti=Puffs("Confetti",new Color(.9f,.9f,1),4.5f,.18f,8,.35f);
         var c=confetti.main; c.startColor=new ParticleSystem.MinMaxGradient(new Color(1,.78f,.30f),new Color(.40f,.62f,1));
         var m=shards.main; m.maxParticles=600;
+        drips=Puffs("Drip splash",new Color(.62f,.26f,.95f),.5f,.10f,1.6f,1.2f);
+        feathers=Puffs("Feathers",new Color(.52f,.34f,.22f),2.6f,.24f,5,.35f,"LibFeather");
         Tick(0);
     }
 
@@ -98,7 +109,8 @@ internal sealed class CourtStage : PaintedStage
         key.transform.localRotation=Quaternion.LookRotation(new V(1.5f,0,1.4f)-key.transform.localPosition);
         key.spotAngle=42; key.innerSpotAngle=30;
         Sharp(key);
-        foreach(float y in new[]{-7.0f,-1.0f,5.0f}) Lamp("Chandelier",LightType.Point,new(0,6.6f,y),new Color(1,.80f,.56f),7,11);
+        foreach(float y in new[]{-7.0f,-.5f}) Lamp("Chandelier",LightType.Point,new(0,6.6f,y),new Color(1,.80f,.56f),7,11);
+        lampGlow=Lamp("Chandelier",LightType.Point,new(0,6.6f,LampAt.z),new Color(1,.80f,.56f),7,11);
         foreach(float z in new[]{-7.0f,-1.5f,4.0f}) Lamp("Sconce",LightType.Point,new(9.3f,3.6f,z),new Color(1,.78f,.52f),2.2f,5);
         stageSpot=Lamp("Witness light",LightType.Spot,new(0,8.6f,-1.6f),new Color(1,.93f,.82f),26,16);
         stageSpot.transform.localRotation=Quaternion.LookRotation(new V(0,1.3f,2.5f)-stageSpot.transform.localPosition);
@@ -140,25 +152,80 @@ internal sealed class CourtStage : PaintedStage
         Take("Scale_Base",scale);
         beam=Take("Scale_Beam",scale);
         panL=Take("Scale_PanL",beam); panR=Take("Scale_PanR",beam);
-        scale.localPosition=Pedestal;
-        scale.gameObject.SetActive(false);
+        costume.Add(Take("Fake_L",panL)); costume.Add(Take("Fake_R",panR)); costume.Add(Take("Fake_Goo",scale));
+        scale.localPosition=Pedestal; scale.localScale=V.one*ScaleSize;
         puddle=Card("Pedestal goo",Flat(.9f),goo).transform; puddle.localPosition=Pedestal+V.up*.012f;
         thief=Take("Fog_Body"); thief.gameObject.SetActive(false);
         gavel=Copy("Gavel",transform); gavel.gameObject.SetActive(false);
-        // 三件證物擺在辯方席的綠絨桌上。
-        itemHome[0]=new(-4.95f,.93f,-.25f); itemTurn[0]=Quaternion.Euler(0,-20,0);
-        itemHome[1]=new(-4.85f,.862f,.55f); itemTurn[1]=Quaternion.Euler(90,0,12);
-        itemHome[2]=new(-5.05f,.862f,1.30f); itemTurn[2]=Quaternion.Euler(90,0,-14);
-        V[] box={new(.10f,.155f,.10f),new(.175f,.11f,.012f),new(.215f,.16f,.01f)};
-        for(int i=0;i<3;i++)
+        Hang();
+        // 證物擺在辯方席的綠絨桌上，拿到了才出現。
+        void Lay(string id,V at,Quaternion turn,V box)
         {
-            items[i]=Take(CourtCase.items[i].part);
-            items[i].localPosition=itemHome[i]; items[i].localRotation=itemTurn[i];
-            var c=items[i].gameObject.AddComponent<BoxCollider>(); c.size=box[i];
+            var t=Take(id); items[id]=t; itemHome[id]=at; itemTurn[id]=turn; t.localPosition=at; t.localRotation=turn;
+            t.gameObject.AddComponent<BoxCollider>().size=box; t.gameObject.SetActive(false);
         }
-        var badge=Take("Badge"); badge.gameObject.SetActive(false);
+        Quaternion Lie(float yaw) => Quaternion.Euler(90,0,yaw);
+        Lay("Tea",new(-4.95f,.93f,-.25f),Quaternion.Euler(0,-20,0),new(.10f,.155f,.10f));
+        Lay("Card",new(-4.85f,.862f,.55f),Lie(12),new(.175f,.11f,.012f));
+        Lay("Note",new(-5.05f,.862f,1.30f),Lie(-14),new(.215f,.16f,.01f));
+        Lay("Plaque",new(-5.12f,.925f,.12f),Quaternion.Euler(0,-70,0),new(.20f,.13f,.05f));
+        Lay("Photo",new(-4.78f,.862f,1.02f),Lie(24),new(.20f,.145f,.01f));
+        Lay("Postcard",new(-4.80f,.862f,1.62f),Lie(6),new(.215f,.145f,.01f));
+        Lay("Memo",new(-5.10f,.862f,.82f),Lie(-6),new(.165f,.22f,.01f));
+        Lay("Corner",new(-4.72f,.862f,.32f),Lie(40),new(.056f,.045f,.012f));
+        cardClean=Paint("LibAccessClean"); cardFogged=Paint("LibAccess"); bitFogged=Paint("LibAccessBit");
+        badge=Take("Badge");
         Hide("Gavel");
     }
+
+    internal Transform badge; Material cardClean, cardFogged, bitFogged; bool cleanCard;
+
+    /// 碎角拼上去之後，紫霧散開，門禁卡和碎角都換成看得到名字的印刷。
+    internal void CleanCard(bool on)
+    {
+        if(on==cleanCard) return; cleanCard=on;
+        foreach(var id in new[]{"Card","Corner"}) foreach(var r in items[id].GetComponentsInChildren<Renderer>(true))
+        {
+            var m=r.sharedMaterials; var dull=id=="Card"?cardFogged:bitFogged;
+            for(int i=0;i<m.Length;i++) if(m[i]==(on?dull:cardClean)) m[i]=on?cardClean:dull;
+            r.sharedMaterials=m;
+        }
+    }
+
+    /// 法官席上方的吊燈、把它吊起來的鋼索，還有窗簾後面的絞盤。
+    void Hang()
+    {
+        hanging=Take("Lamp"); rope=Take("Lamp_Rope"); drape=Take("Drape"); crank=Take("Winch_Crank");
+        drop=GameObject.CreatePrimitive(PrimitiveType.Sphere).transform; Destroy(drop.GetComponent<Collider>()); drop.SetParent(transform,false); drop.GetComponent<Renderer>().sharedMaterial=goo; drop.localScale=V.one*.07f; drop.gameObject.SetActive(false);
+        stain=Card("Goo on the bench",Flat(.34f),goo).transform; stain.localPosition=new V(.42f,2.606f,6.42f); stain.localScale=V.one*.4f;
+    }
+
+    /// 把天平掛到吊燈底下打扮成吊燈的一部分，或放回台座。
+    internal void Disguise(bool on)
+    {
+        scale.gameObject.SetActive(true); lowered=0;
+        scale.SetParent(on?hanging:transform,false); scale.localPosition=on?new V(0,-1.02f,0):Pedestal; scale.localRotation=Quaternion.identity; scale.localScale=V.one*ScaleSize;
+        foreach(var c in costume) c.gameObject.SetActive(on);
+        beamTilt=on?11:0; sway=on?1:0; stain.gameObject.SetActive(on); leak=on?1:0; drop.gameObject.SetActive(false); dropAge=-5;
+        puddle.gameObject.SetActive(on);
+    }
+    internal V LampSpot => hanging.position+V.down*.7f;
+    internal void DripNow() { if(leak>0) dropAge=0; }
+
+    void Swing(float dt)
+    {
+        float s=Mathf.Sin(age*1.25f)*sway;
+        hanging.localPosition=LampAt+V.down*lowered; hanging.localRotation=Quaternion.Euler(1.1f*s,0,1.6f*Mathf.Sin(age*1.02f+1)*sway);
+        rope.localScale=new V(1,Ceiling-(LampAt.y+.97f-lowered),1);
+        drape.localScale=new V(1,1,1-.80f*Mathf.SmoothStep(0,1,drawn));
+        lampGlow.transform.localPosition=LampAt+V.down*(lowered+.4f);
+        // 紫霧一滴一滴落在審判長桌上
+        if(leak<=0) return; dropAge+=dt; if(dropAge>dropWait) { dropAge=0; dropWait=7+5*Random.value; }
+        const float top=5.72f, bottom=2.62f; float fall=dropAge<.7f?0:4.9f*(dropAge-.7f)*(dropAge-.7f); bool air=dropAge>=0 && top-fall>bottom;
+        if(drop.gameObject.activeSelf && !air && dropAge>0) { Burst(drips,transform.TransformPoint(new V(.42f,bottom+.03f,6.42f)),7); stain.localScale=V.one*Mathf.Min(1.5f,stain.localScale.x+.12f); Dripped?.Invoke(); }
+        drop.gameObject.SetActive(air); if(air) { drop.localPosition=new V(.42f,top-fall,6.42f); float g=Mathf.Clamp01(dropAge/.7f); drop.localScale=new V(.07f,.07f+.05f*(dropAge>.7f?1:0),.07f)*g; }
+    }
+    ParticleSystem drips;
 
     void Signs(string dateText)
     {
@@ -196,6 +263,8 @@ internal sealed class CourtStage : PaintedStage
     internal void Tick(float dt,V eye=default)
     {
         age+=dt;
+        Swing(dt);
+        beam.localRotation=Quaternion.Euler(0,0,beamTilt+sway*1.5f*Mathf.Sin(age*1.7f)); panL.localRotation=panR.localRotation=Quaternion.Inverse(beam.localRotation);
         murmur=Mathf.MoveTowards(murmur,0,dt*.6f);
         if(party>0)
         {
@@ -224,6 +293,7 @@ internal sealed class CourtStage : PaintedStage
         nicheGlow.SetColor("_Color",Color.Lerp(new Color(.40f,.12f,.55f)*f,new Color(1.0f,.62f,.20f),glory)*(.85f+.15f*Mathf.Sin(age*2)));
         nicheLight.intensity=glory*14+(1-glory)*f*7; nicheLight.color=Color.Lerp(new Color(.7f,.35f,1),new Color(1,.74f,.32f),glory);
         stageSpot.intensity=26+10*glory;
+        lampGlow.color=Color.Lerp(new Color(1,.80f,.56f),new Color(.86f,.62f,1),sway*.35f); lampGlow.intensity=(7+3*sway+.6f*sway*Mathf.Sin(age*9)*Mathf.Sin(age*2.3f));
         if(puddle.gameObject.activeSelf) puddle.localScale=V.one*(1+.06f*Mathf.Sin(age*3));
         Air(Color.Lerp(new Color(.46f,.47f,.56f),new Color(.42f,.38f,.52f),f),Color.Lerp(new Color(.40f,.30f,.22f),new Color(.34f,.26f,.28f),f),
             Color.Lerp(new Color(.70f,.66f,.62f),new Color(.44f,.32f,.54f),f),.003f+.003f*f,new Color(.10f,.09f,.08f),0);

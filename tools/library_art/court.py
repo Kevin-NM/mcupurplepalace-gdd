@@ -1,8 +1,10 @@
-# Sunlit wooden courtroom for level 10, the three pieces of evidence and the paper cast.
+# Sunlit wooden courtroom for level 10: the hall, the chandelier that hides the scale, the winch behind the curtain, eight pieces of evidence and the paper cast.
 # blender -b -P court.py -- court|cast      writes Court.fbx or Cast.fbx into the current folder
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+for _n in ('AccessBit', 'WinchPlate', 'CourtPhoto', 'CourtPostcard', 'CourtMemo', 'CourtPlaque'):
+    MATS[_n] = bpy.data.materials.new('Lib' + _n); MI.append(_n)
 S = (-1, 1)
 OAK = (.80, .53, .27); OAK2 = (.62, .38, .18); DOAK = (.36, .20, .10); NAVY = (.15, .22, .42); NAVY2 = (.07, .10, .22); GILT = (.98, .72, .30)
 CRM = (.95, .91, .82); GREEN = (.10, .38, .30); INK = (.05, .035, .07); KRAFT = (.76, .55, .35); WHITE = (.97, .96, .93); CUT = (.97, .95, .89)
@@ -176,6 +178,8 @@ def room():
                 z = .3 + t * (TOP - .4); w = .35 + .55 * (z - 3) / (TOP - 3) if z > 3 else .35 + .35 * (3 - z) / 2.7
                 y = yc + q * (WW + .95 - w * (1 - s)); x = -9.88 + .06 * math.sin(s * 8 * PI) * w / .9
                 return Vector((x, y, z))
+            if yc == WIN[2] and q == 1:  # origin on the far edge: scaling it along the wall draws it open
+                dr = Mesh('Drape', (-9.88, 6.30, 0)); dr.grid((0, 0, 0), (1, 0, 0), (0, 1, 0), 18, 12, 'Cloth', GREEN, (1.5, 4), fn=lambda p, s, t: Vector((-9.12 + .07 * math.sin(s * 10 * PI) - .5 * t ** 6, 4.95 + 1.35 * s, .06 + t * (TOP - .16)))); dr.build(False); continue
             o.grid((0, 0, 0), (1, 0, 0), (0, 1, 0), 18, 12, 'Cloth', GREEN, (1.5, 4), fn=drape)
             o.tube([(-9.84, yc + q * (WW + .55), 3.0), (-9.80, yc + q * (WW + .98), 3.05)], .04, 'Brass', GILT, 8)
     o.box((0, FRONT + .08, 1.9), (2.8, .16, 3.8), 'Wood', DOAK, .03)
@@ -254,14 +258,8 @@ def room():
             x0, x1 = q * 1.3, q * 9.0; c = (x0 + x1) / 2; L = abs(x1 - x0)
             f.box((c, y, .46), (L, .52, .07), 'Wood', OAK, .02); f.box((c, y + .30, .80), (L, .07, .55), 'Wood', OAK2, .02, rot=(-.12, 0, 0))
             for x in (x0, x1, c): f.box((x, y + .05, .45), (.08, .62, .9), 'Wood', DOAK, .02)
-    # chandeliers and wall lamps
-    for y in (-7.0, -1.0, 5.0):
-        f.tube([(0, y, CEIL), (0, y, 7.6)], .025, 'Brass', GILT, 6); f.lathe((0, y, 7.0), [(0, 0), (.16, .05), (.22, .3), (.12, .55), (.05, .62), (.03, .9), (0, .9)], 'Brass', GILT, 16)
-        f.tube([(.95 * math.cos(a), y + .95 * math.sin(a), 7.15) for a in np.linspace(0, 2 * PI, 33)], .03, 'Brass', GILT, 8, False)
-        for k in range(8):
-            a = k * PI / 4; p = Vector((.95 * math.cos(a), y + .95 * math.sin(a), 7.15))
-            f.tube([(0, y, 7.2), (p.x * .5, y + (p.y - y) * .5, 7.05), p], .02, 'Brass', GILT, 6); f.lathe(p, [(0, 0), (.06, .02), (.07, .07), (0, .07)], 'Brass', GILT, 10)
-            f.ball(p + Vector((0, 0, .16)), (.06, .06, .09), 'Glow', (1, .85, .6), 10)
+    # chandeliers and wall lamps. the one over the bench is its own part: it can be lowered on the rope of the winch
+    for y in (-7.0, -.5): chandelier(f, y)
     for y in (-7.0, -1.5, 4.0):
         f.box((9.92, y, 3.3), (.06, .24, .4), 'Brass', GILT, .02); f.tube([(9.9, y, 3.2), (9.6, y, 3.25), (9.55, y, 3.45)], .02, 'Brass', GILT, 6)
         f.lathe((9.55, y, 3.45), [(0, 0), (.07, 0), (.09, .06), (0, .06)], 'Brass', GILT, 10); f.ball((9.55, y, 3.62), (.07, .07, .11), 'Glow', (1, .85, .6), 10)
@@ -289,7 +287,53 @@ def room():
     b.build()
 
 
+def chandelier(f, y, top=CEIL):
+    f.tube([(0, y, top), (0, y, 7.6)], .025, 'Brass', GILT, 6); f.lathe((0, y, 7.0), [(0, 0), (.16, .05), (.22, .3), (.12, .55), (.05, .62), (.03, .9), (0, .9)], 'Brass', GILT, 16)
+    f.tube([(.95 * math.cos(a), y + .95 * math.sin(a), 7.15) for a in np.linspace(0, 2 * PI, 33)], .03, 'Brass', GILT, 8, False)
+    for k in range(8):
+        a = k * PI / 4; p = Vector((.95 * math.cos(a), y + .95 * math.sin(a), 7.15))
+        f.tube([(0, y, 7.2), (p.x * .5, y + (p.y - y) * .5, 7.05), p], .02, 'Brass', GILT, 6); f.lathe(p, [(0, 0), (.06, .02), (.07, .07), (0, .07)], 'Brass', GILT, 10)
+        f.ball(p + Vector((0, 0, .16)), (.06, .06, .09), 'Glow', (1, .85, .6), 10)
+
+
 # ---------------------------------------------------------------- props that move
+LAMP = 6.0; WY = 5.68; WZ = 1.55     # the chandelier over the bench, and the winch behind the curtain
+def hanging():
+    """the third chandelier, what dresses the scale up as a part of it, and the winch that lifts both"""
+    l = Mesh('Lamp', (0, LAMP, 7.0)); chandelier(l, LAMP, 7.95); l.ball((0, LAMP, 7.97), .06, 'Steel', (.6, .62, .66), 10); l.build(False)
+    r = Mesh('Lamp_Rope', (0, LAMP, CEIL)); r.tube([(0, LAMP, CEIL), (0, LAMP, CEIL - 1)], .02, 'Steel', (.55, .57, .62), 8); r.build(False)
+    # fake candles, bead strings and goo, in the scale's own coordinates
+    for q, n in ((-1, 'L'), (1, 'R')):
+        X = q * .52; k = Mesh('Fake_' + n, (X, 0, .98))
+        for i in range(4 if q < 0 else 2):
+            a = i * 2 * PI / (4 if q < 0 else 2) + .4; c = Vector((X + .19 * math.cos(a), .19 * math.sin(a), .56)); k.lathe(c, [(0, 0), (.035, 0), (.03, .09), (0, .09)], 'Plain', WHITE, 10); k.ball(c + Vector((0, 0, .14)), (.035, .035, .055), 'Glow', (1, .85, .6), 8)
+        for i in range(7): a = i * 2 * PI / 7; [k.ball((X + .24 * math.cos(a), .24 * math.sin(a), .52 - j * .055), .018 - j * .003, 'Glow', (.9, .75, 1), 6) for j in range(3)]
+        k.build(False)
+    g = Mesh('Fake_Goo')
+    for x, y, z, s in ((0, 0, .06, .30), (.16, -.10, .10, .16), (-.18, .06, .10, .15), (.02, .04, .62, .09), (0, 0, 1.08, .12)): g.ball((x, y, z), (s, s * .95, s * .55), 'Goo', (1, 1, 1), 16, fn=lambda p: (p[0] * (1 + .12 * math.sin(p[2] * 6 + p[1] * 5)), p[1], p[2]))
+    for x, y, L in ((.10, -.16, .20), (-.12, .10, .28), (.20, .06, .14), (-.02, -.22, .24)): g.tube([(x, y, .04), (x, y, .04 - L * .7), (x * 1.02, y, .04 - L)], .022, 'Goo', (1, 1, 1), 8); g.ball((x * 1.02, y, .04 - L), (.034, .034, .045), 'Goo', (1, 1, 1), 8)
+    g.build(False)
+    # the winch: an iron plate on the wall, a rope drum between two cheeks, two gears and a crank
+    IRON = (.30, .34, .40); w = Mesh('Winch'); X = -9.88
+    w.box((X, WY, WZ), (.06, .78, 1.0), 'Steel', IRON, .02)
+    for a in S:
+        for b in S: w.ball((X + .04, WY + a * .33, WZ + b * .43), (.03, .035, .035), 'Brass', GILT, 8)
+    for q in S: w.box((X + .20, WY + q * .20, WZ + .12), (.36, .05, .52), 'Steel', (.38, .42, .48), .03)
+    w.lathe((X + .22, WY - .18, WZ + .16), [(0, 0), (.17, 0), (.17, .03), (.10, .04), (.10, .32), (.17, .33), (.17, .36), (0, .36)], 'Wood', OAK2, 24, axis=(0, 1, 0))
+    for k in range(11): w.tube([(X + .22 + .115 * math.cos(a), WY - .135 + k * .027 + .013 * a / PI, WZ + .16 + .115 * math.sin(a)) for a in np.linspace(0, 2 * PI, 17)], .015, 'Steel', (.62, .64, .68), 6)
+    w.tube([(X + .22 - .115, WY, WZ + .18), (X + .10, WY, WZ + .9), (X + .08, WY, 5.0), (X + .08, WY, CEIL - .25)], .018, 'Steel', (.62, .64, .68), 8)
+    w.lathe((X + .10, WY - .04, CEIL - .22), [(0, 0), (.13, 0), (.10, .04), (.13, .08), (0, .08)], 'Brass', GILT, 18, axis=(0, 1, 0)); w.tube([(X + .10, WY, CEIL - .10), (-5.0, LAMP - .05, CEIL - .12), (0, LAMP, CEIL - .10)], .016, 'Steel', (.62, .64, .68), 6)
+    def gear(m, c, r, n, col, y0=0):
+        m.lathe(c, [(0, 0), (r, 0), (r, .05), (r * .55, .05), (r * .5, .07), (0, .07)], 'Brass', col, 28, axis=(0, -1, 0))
+        for k in range(n): a = 2 * PI * k / n + y0; m.box((c[0] + (r + .015) * math.cos(a), c[1] - .025, c[2] + (r + .015) * math.sin(a)), (.045, .05, .035), 'Brass', col, .004, rot=(0, -a, 0))
+    gear(w, (X + .22, WY - .235, WZ + .16), .17, 18, GILT); w.box((X + .05, WY + .02, WZ - .34), (.03, .50, .22), 'Wood', DOAK, .01)
+    w.ball((X + .28, WY + .27, WZ - .02), (.07, .05, .06), 'Goo', (1, 1, 1), 12); w.build(False)
+    c = Mesh('Winch_Crank', (X + .22, WY - .25, WZ - .10)); gear(c, (X + .22, WY - .235, WZ - .10), .075, 9, (.86, .60, .26), .2)
+    c.tube([(X + .22, WY - .26, WZ - .10), (X + .22, WY - .42, WZ - .10), (X + .50, WY - .42, WZ - .10), (X + .50, WY - .60, WZ - .10)], .022, 'Steel', (.55, .57, .62), 10); c.lathe((X + .50, WY - .46, WZ - .10), [(0, 0), (.035, 0), (.045, .06), (.04, .14), (0, .15)], 'Wood', (.70, .22, .20), 14, axis=(0, -1, 0))
+    c.ball((X + .50, WY - .50, WZ - .06), (.05, .06, .035), 'Goo', (1, 1, 1), 12); c.build(False)
+    p = Mesh('Winch_Plate'); y0, z0 = WY - .21, WZ - .44; p.add([(X + .068, y0, z0), (X + .068, y0 + .46, z0), (X + .068, y0 + .46, z0 + .20), (X + .068, y0, z0 + .20)], [[0, 1, 2, 3]], [[(0, 0), (1, 0), (1, 1), (0, 1)]], 'WinchPlate', (1, 1, 1)); done(p)
+
+
 def props():
     s = Mesh('Scale_Base'); s.lathe((0, 0, 0), [(0, 0), (.34, 0), (.35, .04), (.28, .08), (.25, .12), (.13, .17), (.07, .24), (.05, .40), (.07, .44), (.05, .48), (.045, .92), (.07, .95), (.06, 1.0), (0, 1.0)], 'Brass', GILT, 24)
     s.ball((0, 0, 1.12), .055, 'Brass', GILT, 14); s.lathe((0, 0, .96), [(0, 0), (.03, 0), (.025, .12), (0, .12)], 'Brass', GILT, 10); s.build(False)
@@ -309,7 +353,7 @@ def props():
     b.box((0, -.014, .0), (.008, .004, .07), 'Brass', (.7, .45, .15), .002); b.box((0, -.014, .026), (.07, .004, .008), 'Brass', (.7, .45, .15), .002)
     for q in S: b.lathe((q * .032, -.013, -.012), [(0, 0), (.016, 0), (.016, .003), (0, .003)], 'Brass', (.7, .45, .15), 8, axis=(0, -1, 0))
     b.build(False)
-    evidence(); thief()
+    evidence(); thief(); hanging()
 
 
 def evidence():
@@ -335,8 +379,8 @@ def evidence():
             o += [(cx + r * math.cos(a0 + PI / 2 * k / 5), cz + r * math.sin(a0 + PI / 2 * k / 5)) for k in range(6)]
         return o
     o = rr(-W / 2, -Hc / 2, W / 2, Hc / 2)
-    cut = [(W / 2 - .040, Hc / 2), (W / 2 - .034, Hc / 2 - .008), (W / 2 - .026, Hc / 2 - .006), (W / 2 - .022, Hc / 2 - .016), (W / 2 - .012, Hc / 2 - .018), (W / 2 - .010, Hc / 2 - .028), (W / 2, Hc / 2 - .032)]
-    o = [p for p in o if not (p[0] > W / 2 - .041 and p[1] > Hc / 2 - .033)]
+    bite = [(W / 2 - .056, Hc / 2), (W / 2 - .049, Hc / 2 - .010), (W / 2 - .052, Hc / 2 - .017), (W / 2 - .040, Hc / 2 - .023), (W / 2 - .034, Hc / 2 - .035), (W / 2 - .022, Hc / 2 - .034), (W / 2 - .016, Hc / 2 - .043), (W / 2, Hc / 2 - .045)]; cut = bite
+    whole = o; o = [p for p in o if not (p[0] > W / 2 - .057 and p[1] > Hc / 2 - .046)]
     # put the jagged corner between the right edge and the top edge
     idx = max(i for i, p in enumerate(o) if p[0] > W / 2 - .001)
     o = o[:idx + 1] + cut[::-1] + o[idx + 1:]
@@ -347,6 +391,23 @@ def evidence():
     c.add(back, [list(range(m))[::-1]], [[(.5 + (.5 - o[i][0] / W) * .5, o[i][1] / Hc + .5) for i in range(m)][::-1]], 'Access', (1, 1, 1))
     side = front + back; c.add(side, [[i, m + i, m + (i + 1) % m, (i + 1) % m] for i in range(m)], [[(.99, .5)] * 4] * m, 'Plain', (.92, .92, .95))
     c.build(False)
+    k = [p for p in whole if p[0] > W / 2 - .057 and p[1] > Hc / 2 - .046]; k = bite + k   # from the top edge down the break, then up around the rounded corner
+    if sum(a[0] * b[1] - b[0] * a[1] for a, b in zip(k, k[1:] + k[:1])) < 0: k = k[::-1]
+    CX, CZ = W / 2 - .026, Hc / 2 - .020; m = len(k); c = Mesh('Corner', (CX, 0, CZ))
+    front = [(p[0], -T / 2, p[1]) for p in k]; back = [(p[0], T / 2, p[1]) for p in k]
+    c.add(front, [list(range(m))], [[((k[i][0] / W + .5) * .5, k[i][1] / Hc + .5) for i in range(m)]], 'AccessBit', (1, 1, 1)); c.add(back, [list(range(m))[::-1]], [[(.5 + (.5 - k[i][0] / W) * .5, k[i][1] / Hc + .5) for i in range(m)][::-1]], 'AccessBit', (1, 1, 1))
+    c.add(front + back, [[i, m + i, m + (i + 1) % m, (i + 1) % m] for i in range(m)], [[(.99, .5)] * 4] * m, 'Plain', (.92, .92, .95)); c.build(False)
+    # flat prints share one sheet: the photo, the postcard and the signed record. each has a front and a back
+    for i, (nm, pw, ph) in enumerate((('Photo', .20, .145), ('Postcard', .215, .145), ('Memo', .165, .22))):
+        g = Mesh(nm); T2 = .0014; v = [(-pw / 2, -ph / 2), (pw / 2, -ph / 2), (pw / 2, ph / 2), (-pw / 2, ph / 2)]
+        g.add([(x, -T2 / 2, z) for x, z in v], [[0, 1, 2, 3]], [[(0, 0), (.5, 0), (.5, 1), (0, 1)]], 'Court' + nm, (1, 1, 1)); g.add([(x, T2 / 2, z) for x, z in v], [[3, 2, 1, 0]], [[(1, 1), (.5, 1), (.5, 0), (1, 0)]], 'Court' + nm, (1, 1, 1))
+        g.add([(x, -T2 / 2, z) for x, z in v] + [(x, T2 / 2, z) for x, z in v], [[j, 4 + j, 4 + (j + 1) % 4, (j + 1) % 4] for j in range(4)], [[(0, 0)] * 4] * 4, 'Plain', (.96, .95, .92)); g.build(False)
+    # the brass plaque that stood in front of the scale, on its little wooden foot
+    b = Mesh('Plaque'); b.box((0, 0, .012), (.20, .115, .012), 'Brass', GILT, .004, rot=(PI / 2, 0, 0)); b.box((0, .008, -.056), (.15, .05, .02), 'Wood', DOAK, .006)
+    for y, u0, d in ((-.0068, 0, 1), (.0068, .5, -1)):
+        v = [(-.092 * d, y, -.040), (.092 * d, y, -.040), (.092 * d, y, .064), (-.092 * d, y, .064)]; b.add(v, [[0, 1, 2, 3]], [[(u0, 0), (u0 + .5, 0), (u0 + .5, 1), (u0, 1)]], 'CourtPlaque', (1, 1, 1))
+    for q in S: b.ball((q * .088, -.006, .062), (.004, .003, .004), 'Brass', (1, .86, .5), 6)
+    b.build(False)
     # torn note: printed flyer on the front, handwriting on the back
     rnd = random.Random(10); Wn, Hn = .21, .15; o = []
     for k in range(12): o.append((-Wn / 2 + Wn * k / 12, -Hn / 2 + rnd.uniform(-.002, .002)))
@@ -444,6 +505,11 @@ def goose():
     f = Mesh('Goose_Face2', (0, 0, 1.12)); eyes2(f, .088, 1.37, .060, .068, -.026, (0, 0), pr=.22); brows(f, .09, 1.47, .045, -.18, -.028); bill(f, .13)
     drop(f, .25, 1.44, .028, -.030); drop(f, -.25, 1.40, .024, -.030); drop(f, .20, 1.30, .02, -.030); done(f)
     f = Mesh('Goose_Face3', (0, 0, 1.12)); eyes2(f, .085, 1.35, .045, .05, -.026, (0, -1), lid=.45); brows(f, .085, 1.42, .04, -.35, -.028); bill(f); blush(f, .13, 1.29, .04, -.024); drop(f, .23, 1.40, .022, -.030); done(f)
+    f = Mesh('Goose_Face4', (0, 0, 1.12)); happy(f, .085, 1.36, .048, -.026); brows(f, .085, 1.455, .045, -.35, -.028, .014); bill(f, .10); blush(f, .14, 1.28, .04, -.024)
+    for a in range(4): line(f, [(.26 + .012 * math.cos(a * PI / 2), 1.46 + .012 * math.sin(a * PI / 2)), (.26 + .045 * math.cos(a * PI / 2), 1.46 + .045 * math.sin(a * PI / 2))], .008, -.034, (1, .80, .25))
+    done(f)
+    f = Mesh('Goose_Face5', (0, 0, 1.12)); eyes2(f, .085, 1.36, .045, .055, -.026, (.5, 1.1)); line(f, [(-.13, 1.44), (-.05, 1.43)], .012, -.028); line(f, [(.05, 1.45), (.13, 1.48)], .012, -.028); bill(f)
+    done(f)
     a = Mesh('Goose_Arm', (.30, 0, .76)); wing = spline([(.28, .80), (.44, .74), (.56, .56), (.58, .40), (.50, .36), (.42, .46), (.30, .62)])
     standee(a, wing, .010); ink(a, wing, -.012, WH)
     for k in range(3): line(a, [(.42 + k * .04, .50 - k * .02), (.50 + k * .025, .40 + k * .01)], .005, -.020, (.75, .72, .70))
@@ -494,6 +560,13 @@ def fox():
     drop(f, .31, 1.32, .03, -.034); drop(f, -.31, 1.30, .03, -.034); drop(f, .26, 1.16, .022, -.034); done(f)
     f = Mesh('Fox_Face4', (0, 0, .94)); eyes2(f, .10, 1.18, .05, .062, -.030, (0, -.3), pr=.5); brows(f, .10, 1.27, .04, -.12, -.034); nose(f)
     ink(f, ell(0, 1.035, .018, .02, 12), -.036, (.40, .06, .12), t=.003, rim=.005, grad=0); blush(f, .19, 1.10, .04, -.028); done(f)
+    f = Mesh('Fox_Face5', (0, 0, .94)); eyes2(f, .10, 1.18, .052, .058, -.030, (0, .2), pr=.62); brows(f, .10, 1.275, .045, -.42, -.034); nose(f); line(f, [(-.04 + k * .016, 1.035 + .008 * (-1) ** k) for k in range(6)], .006, -.036)
+    for q in S: ink(f, ell(q * .145, 1.115, .018, .026, 12), -.038, SWEAT, t=.003, rim=.005, grad=0)
+    blush(f, .20, 1.09, .035, -.028); done(f)
+    lidcol[0] = FUR
+    f = Mesh('Fox_Face6', (0, 0, .94)); eyes2(f, .10, 1.18, .05, .052, -.030, (0, -.1), lid=.36, pr=.5); brows(f, .10, 1.255, .045, .02, -.034); nose(f); line(f, [(-.035, 1.04), (.035, 1.04)], .006, -.036); done(f); lidcol[0] = WHITE
+    f = Mesh('Fox_Face7', (0, 0, .94)); eyes2(f, .10, 1.185, .05, .06, -.030, (0, .1), pr=.55); brows(f, .10, 1.28, .042, -.10, -.034); nose(f)
+    ink(f, spline(sym([(0, 1.055), (.075, 1.062), (.06, 1.01), (0, .985)])), -.036, (.40, .06, .12), t=.003, rim=.006, grad=0); blush(f, .19, 1.10, .04, -.028); done(f)
     a = Mesh('Fox_Arm', (.27, 0, .80)); arm = stroke([(.27, .80), (.44, .66), (.53, .80)], .052)
     standee(a, arm, .010); ink(a, arm, -.012, SHIRT)
     ink(a, ell(.54, .84, .055, .055), -.016, MAGENTA); line(a, [(.53, .80), (.63, 1.10)], .012, -.014, (.60, .40, .20)); ink(a, soft([(.615, 1.08), (.655, 1.09), (.66, 1.18), (.64, 1.20)], 1), -.016, MAGENTA, rim=.006)
@@ -540,6 +613,32 @@ def eagle():
     f = Mesh('Eagle_Face2', (0, 0, 1.06)); irises(f, (0, 0), .4, .25); brows(f, .09, 1.34, .06, .55, -.034, .016); beak(f)
     for a in range(4): line(f, [(.15, 1.42), (.15 + .03 * math.cos(a * PI / 2 + .78), 1.42 + .03 * math.sin(a * PI / 2 + .78))], .007, -.034, (.86, .10, .16))
     done(f)
+    f = Mesh('Eagle_Face3', (0, 0, 1.06)); happy(f, .09, 1.30, .045, -.030); line(f, [(-.15, 1.39), (-.05, 1.365)], .013, -.034); line(f, [(.05, 1.365), (.15, 1.39)], .013, -.034); beak(f, .035); done(f)
+    f = Mesh('Eagle_Face4', (0, 0, 1.06)); irises(f, (1.1, .1), .38, 0); brows(f, .09, 1.385, .045, -.30, -.034, .012); beak(f); line(f, [(-.05 + k * .02, 1.045 + .009 * (-1) ** k) for k in range(6)], .006, -.036)
+    drop(f, .25, 1.38, .028, -.034); drop(f, -.24, 1.34, .022, -.034); done(f)
+    f = Mesh('Eagle_Face5', (0, 0, 1.06))     # the fog looks out of him: glowing violet eyes in a shadow
+    dot(f, spline(sym([(0, 1.235), (.16, 1.23), (.215, 1.31), (.16, 1.39), (0, 1.38)])), -.024, (.24, .10, .34))
+    for q in S: ink(f, [(q * .035, 1.285), (q * .155, 1.335), (q * .15, 1.27), (q * .08, 1.258)], -.030, (.86, .50, 1.0), t=.003, rim=.006, grad=0); dot(f, ell(q * .10, 1.29, .012, .016), -.036, (1, .95, 1))
+    beak(f, .05)
+    for q in S: line(f, [(q * .06, 1.13), (q * .11, 1.16), (q * .13, 1.20)], .007, -.034, (.55, .28, .75))
+    done(f)
+    f = Mesh('Eagle_Face6', (0, 0, 1.06)); irises(f, (0, -.6), .58, .30); brows(f, .09, 1.375, .045, -.32, -.034, .010); beak(f); blush(f, .15, 1.21, .03, -.028); done(f)
+    f = Mesh('Eagle_Face7', (0, 0, 1.06))
+    for q in S: ink(f, ell(q * .09, 1.305, .065, .072, 22), -.026, (1, .97, .90), t=.003, rim=.008, grad=0); line(f, [(q * .09 + .05 * (k / 22) * math.cos(k * .62), 1.305 + .055 * (k / 22) * math.sin(k * .62)) for k in range(23)], .007, -.032)
+    brows(f, .09, 1.42, .055, -.42, -.034, .015); beak(f, .085)
+    for x, z, s in ((.27, 1.40, .032), (-.27, 1.38, .03), (.24, 1.24, .024), (-.23, 1.22, .024)): drop(f, x, z, s, -.034)
+    done(f)
+    # spread wings for the great flying excuse
+    for q, n in ((-1, 'L'), (1, 'R')):
+        g = Mesh('Eagle_Wing' + n, (q * .28, 0, .90)); P = [(.24, .98), (.44, 1.14), (.72, 1.26), (1.02, 1.28), (.96, 1.16), (1.04, 1.08), (.92, 1.00), (.94, .88), (.78, .86), (.74, .74), (.60, .78), (.48, .70), (.34, .76), (.24, .80)]
+        wing = [(q * x, z) for x, z in P]; standee(g, wing, .012); ink(g, wing, -.006, BROWN)
+        ink(g, [(q * x, z) for x, z in ((.28, .96), (.46, 1.08), (.70, 1.17), (.66, 1.02), (.44, .92))], -.012, (.56, .36, .22), rim=.007)
+        for a, b in (((.62, .84), (.66, .98)), ((.80, .92), (.80, 1.06)), ((.94, 1.06), (.90, 1.14)), ((.48, .78), (.52, .92))): line(g, [(q * a[0], a[1]), (q * b[0], b[1])], .007, -.016, (.24, .13, .08))
+        done(g)
+    # fog that crawls out of his collar, and the cracks in his composure
+    v = Mesh('Eagle_Veil')
+    for x, z, rx, rz, nn in ((-.20, 1.02, .15, .10, 7), (.20, 1.03, .15, .10, 7), (0, .98, .12, .08, 6), (-.34, .74, .10, .16, 6), (.35, .66, .10, .16, 6), (.02, .12, .34, .12, 9)): card(v, puffy(x, z, rx, rz, nn, .22), -.050, (1, 1, 1), 'Goo', t=.004, rim=0, grad=0)
+    done(v)
     a = Mesh('Eagle_Arm', (.30, 0, .92)); arm = stroke([(.30, .92), (.50, .84), (.64, .86)], .055)
     standee(a, arm, .010); ink(a, arm, -.012, SUIT); ink(a, soft([(.62, .82), (.80, .86), (.83, .89), (.66, .92)], 1), -.016, BROWN); ink(a, soft([(.63, .88), (.76, .93), (.74, .95), (.62, .92)], 1), -.018, BROWN)
     ink(a, rect(.62, .87, .06, .10, .01), -.014, WH, rim=.006); done(a)
@@ -572,6 +671,8 @@ def judge():
     f = Mesh('Judge_Face0', (0, 0, .98)); eyes2(f, .095, 1.22, .035, .038, -.030, (0, -.3), lid=.55); line(f, [(-.06, 1.10), (0, 1.09), (.06, 1.10)], .007, -.034); done(f)
     f = Mesh('Judge_Face1', (0, 0, .98)); eyes2(f, .095, 1.225, .05, .055, -.030, (0, 0), pr=.28); brows(f, .095, 1.31, .04, -.15, -.034); ink(f, ell(0, 1.09, .03, .04, 16), -.034, (.36, .10, .12), t=.003, rim=.005, grad=0); done(f)
     f = Mesh('Judge_Face2', (0, 0, .98)); eyes2(f, .095, 1.215, .035, .036, -.030, (0, 0), lid=.25); brows(f, .095, 1.28, .05, .45, -.034, .014); line(f, [(-.06, 1.09), (0, 1.105), (.06, 1.09)], .007, -.034); done(f)
+    f = Mesh('Judge_Face3', (0, 0, .98)); happy(f, .095, 1.215, .036, -.030); line(f, [(.07 * math.cos(a), 1.125 + .045 * math.sin(a)) for a in np.linspace(PI + .3, 2 * PI - .3, 10)], .008, -.034); blush(f, .14, 1.13, .028, -.028); done(f)
+    f = Mesh('Judge_Face4', (0, 0, .98)); eyes2(f, .095, 1.22, .035, .038, -.030, (.4, 1.2), lid=.2); line(f, [(-.14, 1.29), (-.06, 1.30)], .010, -.034); line(f, [(.05, 1.31), (.13, 1.335)], .010, -.034); line(f, [(-.03, 1.095), (.04, 1.105)], .008, -.034); done(f)
     lidcol[0] = WHITE
     a = Mesh('Judge_Arm', (.30, 0, .82)); arm = stroke([(.30, .82), (.46, .70), (.56, .78)], .06)
     gav = [rect(.60, .92, .035, .32, .01), turn(rect(.60, 1.10, .22, .09, .02), 0, .60, 1.10)]
@@ -613,6 +714,8 @@ def ali():
     f = Mesh('Ali_Face3', (0, 0, .76)); happy(f, .12, .975, .04, -.030, False)
     for q in S: line(f, [(q * .12, .955), (q * .13, .86), (q * .12, .80)], .014, -.034, SWEAT)
     ink(f, ell(0, .82, .05, .03, 16), -.034, (.45, .08, .12), t=.003, rim=.005, grad=0); done(f)
+    f = Mesh('Ali_Face4', (0, 0, .76)); eyes2(f, .12, .97, .042, .048, -.030, (.3, 1.2)); line(f, [(-.16, 1.045), (-.08, 1.04)], .010, -.032); line(f, [(.08, 1.055), (.16, 1.075)], .010, -.032); line(f, [(-.02, .825), (.035, .835)], .006, -.032); done(f)
+    f = Mesh('Ali_Face5', (0, 0, .76)); eyes2(f, .12, .975, .052, .06, -.030, (0, 0), pr=.26); brows(f, .12, 1.065, .036, -.2, -.032); ink(f, ell(0, .82, .035, .042, 16), -.034, (.45, .08, .12), t=.003, rim=.005, grad=0); done(f)
     lidcol[0] = WHITE
 
 

@@ -1,0 +1,48 @@
+{
+ "name": "talk_ali_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": 0,
+   "start": 0.04,
+   "length": 0.085,
+   "freq": 1.12,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 260
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "env": {
+    "attack": 0.006,
+    "hold": 0.03,
+    "release": 0.045,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_003.ogg",
+   "gain_db": -5,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 700
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6
+ },
+ "description": "\u89d2\u8272\u8aaa\u8a71\u8072"
+}

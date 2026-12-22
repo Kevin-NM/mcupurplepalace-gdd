@@ -1,0 +1,38 @@
+{
+ "name": "step_05",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_wood_004.ogg",
+   "gain_db": 0,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_carpet_004.ogg",
+   "gain_db": -7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -29,
+  "peak_db": -1.5,
+  "highpass": 100,
+  "limit_db": 6
+ },
+ "description": "\u8abf\u67e5\u6642\u5c0f\u718a\u8d70\u8def"
+}
