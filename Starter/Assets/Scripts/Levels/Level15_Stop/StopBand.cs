@@ -10,10 +10,11 @@ namespace MingChuan.Level15_Stop
 internal sealed class StopBand : MonoBehaviour
 {
     sealed class Voice { internal AudioSource s; internal object owner; internal double start, end; }
-    readonly Dictionary<string,AudioClip> clips=new(); readonly List<Voice> voices=new();
+    /// 一種聲音：有音高的每個音各錄一個檔，沒有音高的有一到三個版本輪流播。gains 把響度對齊到原本的音量設定。
+    [Serializable] sealed class Tone { public string name; public string[] clips; public float[] notes, gains; [NonSerialized] internal AudioClip[] audio; [NonSerialized] internal int turn; }
+    [Serializable] sealed class Sheet { public Tone[] sounds; }
+    readonly Dictionary<string,Tone> tones=new(); readonly List<Voice> voices=new();
     AudioSource vamp, song, drums; AudioClip full; const float Loud=.85f, Backing=.40f;
-    /// 每個音色錄的是哪個音高（MIDI），其餘音高改播放速度。
-    static float Root(string n) => n switch{ "horn" or "gold" or "ghost" or "mask"=>69, "mini"=>79, "twin"=>57, "ding"=>81, "hey"=>62, "wave"=>72, "tap"=>93, _=>0 };
     static float Level(string n) => n switch{ "horn"=>.42f, "mini" or "ding"=>.36f, "gold" or "twin" or "ghost" or "mask" or "hey"=>.46f, _=>.4f };
     internal bool Ready { get; private set; }
     internal bool HasSong => full;
@@ -23,13 +24,14 @@ internal sealed class StopBand : MonoBehaviour
 
     internal void Build()
     {
-        foreach(var n in new[]{"horn","gold","mini","twin","ghost","mask","ding","hey","count","wave","waveoff","tap","tapoff","nope","swish","brake","door","zoom","cough","boo","lick","phew","clap","jump","win","lose"}) clips[n]=Resources.Load<AudioClip>("Stop_"+n);
+        foreach(var t in JsonUtility.FromJson<Sheet>(Resources.Load<TextAsset>("Sound/Stop/sounds").text).sounds) { t.audio=Array.ConvertAll(t.clips,c=>Resources.Load<AudioClip>("Sound/Stop/"+c)); tones[t.name]=t; }
         for(int i=0;i<28;i++) voices.Add(new Voice{s=Source(1,false)});
         vamp=Source(Backing*Loud,true); vamp.clip=Resources.Load<AudioClip>("StopVamp"); drums=Source(Backing*Loud,true); drums.clip=Resources.Load<AudioClip>("StopDrums"); song=Source(Backing*Loud,false);
+        var effects=SoundBoard.Bus(SoundBus.Effects); foreach(var v in voices) v.s.outputAudioMixerGroup=effects; vamp.outputAudioMixerGroup=drums.outputAudioMixerGroup=song.outputAudioMixerGroup=SoundBoard.Bus(SoundBus.Music);
         StartCoroutine(Fetch());
     }
 
-    /// 伴奏放在 LocalMusic（不進版本庫）。整首解開放進記憶體，才能從任何一拍準確開始。
+    /// 伴奏由 PalaceMusic.LocalFile 找（LocalMusic 或隨遊戲附的 StreamingAssets/Music）。整首解開放進記憶體，才能從任何一拍準確開始。
     IEnumerator Fetch()
     {
         string file=PalaceMusic.LocalFile("Stop");
@@ -67,17 +69,23 @@ internal sealed class StopBand : MonoBehaviour
         foreach(var v in voices) { if(v.end<now) return v; if(v.start<old.start) old=v; }
         old.s.Stop(); return old;
     }
+    /// 挑最接近的那個音的檔案，剩下的差距（多半是零）才改播放速度，起音的時間就不會跟著伸縮。
+    void Load(Voice v,string name,float note,float volume)
+    {
+        var t=tones[name]; int k=0; if(t.notes[0]>0 && note>0) { for(int i=1;i<t.notes.Length;i++) if(Mathf.Abs(t.notes[i]-note)<Mathf.Abs(t.notes[k]-note)) k=i; } else k=t.turn++%t.audio.Length;
+        v.s.clip=t.audio[k]; v.s.pitch=t.notes[k]>0 && note>0?Mathf.Pow(2,(note-t.notes[k])/12):1; v.s.volume=Mathf.Clamp01(volume*Loud*t.gains[k]);
+    }
     /// owner 讓車開走時能把還沒響的門鈴收回。
     internal void Cue(string name,double dsp,float note,object owner=null,float volume=-1)
     {
         double now=AudioSettings.dspTime; if(dsp<now-.05) return;
-        var v=Free(); var c=clips[name]; float root=Root(name); v.s.clip=c; v.s.pitch=root>0 && note>0?Mathf.Pow(2,(note-root)/12):1; v.s.volume=(volume<0?Level(name):volume)*Loud; v.s.panStereo=0;
-        v.owner=owner; v.start=Math.Max(dsp,now); v.end=v.start+c.length/v.s.pitch+.05; v.s.PlayScheduled(v.start); played++;
+        var v=Free(); Load(v,name,note,volume<0?Level(name):volume); v.s.panStereo=0;
+        v.owner=owner; v.start=Math.Max(dsp,now); v.end=v.start+v.s.clip.length/v.s.pitch+.05; v.s.PlayScheduled(v.start); played++;
     }
     internal void Take(object owner,double after) { foreach(var v in voices) if(v.owner==owner && v.start>after) { v.s.Stop(); v.end=0; v.owner=null; } }
     internal void Now(string name,float volume=.4f,float note=0,float pan=0)
     {
-        var v=Free(); var c=clips[name]; float root=Root(name); double now=AudioSettings.dspTime; v.s.clip=c; v.s.pitch=root>0 && note>0?Mathf.Pow(2,(note-root)/12):1; v.s.volume=volume*Loud; v.s.panStereo=pan; v.owner=null; v.start=now; v.end=now+c.length/v.s.pitch+.05; v.s.Play(); played++;
+        var v=Free(); double now=AudioSettings.dspTime; Load(v,name,note,volume); v.s.panStereo=pan; v.owner=null; v.start=now; v.end=now+v.s.clip.length/v.s.pitch+.05; v.s.Play(); played++;
     }
     void OnDestroy() { if(full) Destroy(full); }
 }

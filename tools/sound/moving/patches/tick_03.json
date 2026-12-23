@@ -1,0 +1,47 @@
+{
+ "name": "tick_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-2.ogg",
+   "gain_db": 0,
+   "start": 0.0409,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 8000
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.03,
+    "release": 0.055,
+    "curve": 1.7
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_002.ogg",
+   "gain_db": -9,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -38,
+  "peak_db": -1.5,
+  "highpass": 300,
+  "limit_db": 6
+ },
+ "description": "\u6307\u5230\u3001\u79fb\u52d5\u4e00\u683c"
+}

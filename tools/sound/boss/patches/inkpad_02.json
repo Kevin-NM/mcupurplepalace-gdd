@@ -1,0 +1,157 @@
+{
+ "name": "inkpad_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_002.ogg",
+   "gain_db": 0,
+   "length": 0.16,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dropLeather.ogg",
+   "gain_db": -5,
+   "start": 0.0493,
+   "length": 0.14,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace2.ogg",
+   "gain_db": -8,
+   "start": 0.0802,
+   "length": 0.1,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_002.ogg",
+   "gain_db": 0,
+   "length": 0.16,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ],
+   "at": [
+    0.12
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dropLeather.ogg",
+   "gain_db": -5,
+   "start": 0.0493,
+   "length": 0.14,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.12
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace2.ogg",
+   "gain_db": -8,
+   "start": 0.0802,
+   "length": 0.1,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "at": [
+    0.12
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_002.ogg",
+   "gain_db": 0,
+   "length": 0.16,
+   "freq": 1.06,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ],
+   "at": [
+    0.24
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dropLeather.ogg",
+   "gain_db": -5,
+   "start": 0.0493,
+   "length": 0.14,
+   "freq": 1.06,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.24
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace2.ogg",
+   "gain_db": -8,
+   "start": 0.0802,
+   "length": 0.1,
+   "freq": 1.06,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "at": [
+    0.24
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -4.5,
+  "highpass": 90,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.5
+  }
+ },
+ "description": "\u5927\u5370\u7ae0\u6cbe\u5370\u6ce5\uff08\u9810\u8b66\uff09"
+}

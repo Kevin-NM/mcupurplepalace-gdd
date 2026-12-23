@@ -13,6 +13,7 @@ namespace MingChuan.CampusCore
         internal static CampusStage Instance { get; private set; }
         internal CampusPlan plan;
         internal CampusFog fog;
+        internal SoundBoard sound;
         internal Transform world;                                   // 看得到的東西，關卡內會關掉
         internal readonly Dictionary<string,Transform> parts=new();
         readonly Dictionary<string,Material> papers=new();
@@ -29,6 +30,7 @@ namespace MingChuan.CampusCore
             Solid();
             fog=gameObject.AddComponent<CampusFog>();
             fog.Begin(plan);
+            sound=SoundBoard.Open(transform,"Campus"); gameObject.AddComponent<CampusSteps>().stage=this;
             foreach(var n in new[]{"CampusLand","CampusYard","CampusFar","CampusBeds"}) Bring(n);
             for(int i=1;i<=17;i++) Bring($"CampusZ{i:00}");
             Plant();

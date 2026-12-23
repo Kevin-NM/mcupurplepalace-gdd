@@ -1,0 +1,63 @@
+{
+ "name": "step_pave_06",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep08.ogg",
+   "gain_db": 0,
+   "start": 0.0071,
+   "length": 0.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 130
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.05,
+    "release": 0.1,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_000.ogg",
+   "gain_db": -4,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGeneric_light_000.ogg",
+   "gain_db": -14,
+   "length": 0.08,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -35,
+  "peak_db": -1.5,
+  "highpass": 100,
+  "limit_db": 6
+ },
+ "description": "\u8d70\u5728\u78da\u9053"
+}

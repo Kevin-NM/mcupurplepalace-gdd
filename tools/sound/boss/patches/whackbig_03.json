@@ -1,0 +1,151 @@
+{
+ "name": "whackbig_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/chop.ogg",
+   "gain_db": -3,
+   "start": 0.0518,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_heavy_004.ogg",
+   "gain_db": 0,
+   "start": 0.0183,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_004.ogg",
+   "gain_db": 0,
+   "length": 0.5,
+   "freq": 0.75,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 240
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.15,
+    "release": 0.34,
+    "curve": 1.8
+   },
+   "drive": 1.4
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace3.ogg",
+   "gain_db": -1,
+   "start": 0.04,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_004.ogg",
+   "gain_db": -6,
+   "freq": 1.03766,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4400
+    }
+   ],
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "F5",
+   "at": [
+    0.02
+   ],
+   "gain_db": -15,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.5,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": "F5",
+   "at": [
+    0.02
+   ],
+   "gain_db": -28,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.35,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1560.0
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -20,
+  "peak_db": -4.5,
+  "highpass": 44,
+  "limit_db": 11,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u91cd\u6253"
+}

@@ -1,0 +1,97 @@
+{
+ "name": "break_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/chop.ogg",
+   "gain_db": 0,
+   "start": 0.047,
+   "length": 0.18,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_002.ogg",
+   "gain_db": -6,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4800
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cards-pack-open-2.ogg",
+   "gain_db": -5,
+   "start": 0.0065,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4800
+    }
+   ],
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": -3,
+   "length": 0.4,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 240
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.12,
+    "release": 0.272,
+    "curve": 1.8
+   },
+   "drive": 1.4
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dice-throw-1.ogg",
+   "gain_db": -9,
+   "start": 0.0317,
+   "length": 0.4,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -21,
+  "peak_db": -4.5,
+  "highpass": 48,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.8
+  }
+ },
+ "description": "\u5c01\u689d\u788e\u6389"
+}

@@ -1,0 +1,77 @@
+{
+ "name": "lampon_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/switch22.ogg",
+   "gain_db": 0,
+   "start": 0.0933,
+   "length": 0.22,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_heavy_001.ogg",
+   "gain_db": -3,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": -4,
+   "start": 0.0401,
+   "length": 0.11,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.03
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": -4,
+   "length": 0.4,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 240
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.12,
+    "release": 0.272,
+    "curve": 1.8
+   },
+   "drive": 1.4
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -4.5,
+  "highpass": 50,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.8
+  }
+ },
+ "description": "\u63a2\u7167\u71c8\u6253\u958b"
+}

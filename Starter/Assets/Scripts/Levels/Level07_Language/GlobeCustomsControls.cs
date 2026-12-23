@@ -267,6 +267,8 @@ public sealed partial class GlobeCustomsGame
             lean=new(Mathf.Clamp(m.x/Screen.width*2-1,-1,1),Mathf.Clamp(m.y/Screen.height*2-1,-1,1));
         }
         sway=Vector2.Lerp(sway,lean,1-Mathf.Exp(-3*real));
+        // 畫面比 16:9 窄（例如 16:10）時把上下拉開，左右看到的範圍不變，桌邊的立牌才不會被切掉。
+        view.fieldOfView=2*Mathf.Atan(Mathf.Tan(25*Mathf.Deg2Rad)*Mathf.Max(1,16f/9/Mathf.Max(.5f,view.aspect)))*Mathf.Rad2Deg;
         view.transform.localPosition=seen+new V(Mathf.Sin(Time.time*71),Mathf.Sin(Time.time*83),0)*shake*.07f;
         view.transform.localRotation=Quaternion.LookRotation(faced-seen)*Quaternion.Euler(-1.0f*sway.y,1.6f*sway.x,shake*1.2f*Mathf.Sin(Time.time*60));
         bool outside=seen.z<-4.6f;

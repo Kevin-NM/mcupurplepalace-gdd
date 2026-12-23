@@ -1,5 +1,5 @@
 """第 05 關《地板是紫霧》的備用配樂：校園運動會的鼓號樂隊在跑大隊接力。C 大調，138 拍，48 小節無縫循環。沿用 tools/stop_music/synth.py 的樂器與混音。
-正式的曲子是 LocalMusic/GymRelay.ogg；它不在的時候遊戲才放這一首。分成兩個等長的檔案：GymTune 是平常聽到的，GymTuneRush 是大逃跑時疊上去的一層。
+正式的曲子是隨遊戲附的 GymRelay.ogg 與 GymRelayRush.ogg（tools/campus_music），這一首已經沒有用到，留作備份。分成兩個等長的檔案：GymTune 是平常聽到的，GymTuneRush 是大逃跑時疊上去的一層。
 python tools/gym_music/compose.py      -> local_test/GymAudio/*.wav、LocalMusic/GymTune.ogg、LocalMusic/GymTuneRush.ogg（不進 Git），並印出量測"""
 import os, sys, subprocess, shutil
 import numpy as np, soundfile as sf

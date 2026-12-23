@@ -1,0 +1,66 @@
+{
+ "name": "crisp_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_grass_003.ogg",
+   "gain_db": 0,
+   "length": 0.22,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cards-pack-open-2.ogg",
+   "gain_db": -5,
+   "start": 0.3065,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip3.ogg",
+   "gain_db": -9,
+   "start": 0.0298,
+   "length": 0.08,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -35,
+  "peak_db": -1.5,
+  "highpass": 160,
+  "limit_db": 6
+ },
+ "description": "\u8d70\u5728\u843d\u8449"
+}

@@ -1,0 +1,70 @@
+{
+ "name": "step_grass_06",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_grass_001.ogg",
+   "gain_db": 0,
+   "start": 0.1,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 170
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 11000
+    }
+   ],
+   "env": {
+    "attack": 0.006,
+    "hold": 0.14,
+    "release": 0.19,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": -6,
+   "start": 0.0747,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.07,
+    "release": 0.12,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_carpet_003.ogg",
+   "gain_db": -8,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -35,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6
+ },
+ "description": "\u8d70\u5728\u8349\u5730"
+}

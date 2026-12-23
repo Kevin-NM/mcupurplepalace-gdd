@@ -36,9 +36,10 @@ public sealed class SoundBoard : MonoBehaviour
     public int Played { get; private set; } public string LastClip { get; private set; } public int Missing { get; private set; }
 
     /// 讀進一個資料夾的音效。parent 被刪掉時聲音也一起收掉。
-    public static SoundBoard Open(Transform parent,string folder)
+    /// through 為 true 時，暫停（AudioListener.pause）期間照樣出聲，給選單用。
+    public static SoundBoard Open(Transform parent,string folder,bool through=false)
     {
-        var b=new GameObject("Sound "+folder).AddComponent<SoundBoard>(); b.transform.SetParent(parent,false);
+        var b=new GameObject("Sound "+folder).AddComponent<SoundBoard>(); b.through=through; b.transform.SetParent(parent,false);
         var text=Resources.Load<TextAsset>("Sound/"+folder+"/sounds"); if(!text) { Debug.LogWarning("[SoundBoard] 找不到 "+folder+"/sounds.json"); return b; }
         foreach(var e in JsonUtility.FromJson<Sheet>(text.text).sounds)
         {
@@ -49,7 +50,8 @@ public sealed class SoundBoard : MonoBehaviour
         return b;
     }
 
-    AudioSource Source() { var s=gameObject.AddComponent<AudioSource>(); s.playOnAwake=false; s.spatialBlend=0; s.dopplerLevel=0; return s; }
+    AudioSource Source() { var s=gameObject.AddComponent<AudioSource>(); s.playOnAwake=false; s.spatialBlend=0; s.dopplerLevel=0; s.ignoreListenerPause=through; return s; }
+    bool through;
     AudioSource Free()
     {
         foreach(var s in pool) if(!s.isPlaying) return s;
@@ -89,7 +91,7 @@ public sealed class SoundBoard : MonoBehaviour
     }
     void Update()
     {
-        if(AudioListener.pause) return;     // 暫停時音量也停在原地，回來才接著淡
+        if(AudioListener.pause && !through) return;     // 暫停時音量也停在原地，回來才接著淡
         foreach(var (n,a) in beds) { a.volume=Mathf.MoveTowards(a.volume,goals[n],Time.unscaledDeltaTime*paces[n]); if(a.volume<=0 && goals[n]<=0 && a.isPlaying) a.Stop(); }
     }
     /// 測試用：每個名稱有幾個版本。

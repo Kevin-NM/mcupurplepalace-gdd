@@ -1,0 +1,92 @@
+{
+ "name": "slam_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": 1,
+   "length": 1.0,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 240
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.3,
+    "release": 0.68,
+    "curve": 1.8
+   },
+   "drive": 1.4
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_heavy_001.ogg",
+   "gain_db": -1,
+   "length": 0.5,
+   "freq": 0.55,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_001.ogg",
+   "gain_db": -2,
+   "length": 0.8,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/doorClose_4.ogg",
+   "gain_db": -4,
+   "start": 0.2003,
+   "length": 0.5,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dice-throw-3.ogg",
+   "gain_db": -13,
+   "start": 0.054,
+   "length": 0.45,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.12
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -18,
+  "peak_db": -4.5,
+  "highpass": 34,
+  "limit_db": 12,
+  "reverb": {
+   "mix": 0.18,
+   "decay": 1.0
+  }
+ },
+ "description": "\u96d9\u62f3\u7838\u5730"
+}

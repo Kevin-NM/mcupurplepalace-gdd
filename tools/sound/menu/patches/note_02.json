@@ -1,0 +1,51 @@
+{
+ "name": "note_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shove-2.ogg",
+   "gain_db": 0,
+   "start": 0.2062,
+   "length": 0.18,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5000
+    }
+   ],
+   "env": {
+    "attack": 0.006,
+    "hold": 0.07,
+    "release": 0.1,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace3.ogg",
+   "gain_db": -9,
+   "start": 0.0103,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -34,
+  "peak_db": -1.5,
+  "highpass": 180,
+  "limit_db": 6
+ },
+ "description": "\u7d19\u689d\u901a\u77e5"
+}

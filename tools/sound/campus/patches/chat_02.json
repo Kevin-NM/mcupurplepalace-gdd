@@ -1,0 +1,87 @@
+{
+ "name": "chat_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-4.ogg",
+   "gain_db": 0,
+   "start": 0.252,
+   "length": 0.06,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.02,
+    "release": 0.035,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip2.ogg",
+   "gain_db": -2,
+   "start": 0.0346,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.02,
+    "release": 0.04,
+    "curve": 1.6
+   },
+   "at": [
+    0.09
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-2.ogg",
+   "gain_db": -4,
+   "start": 0.0409,
+   "length": 0.08,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.02,
+    "release": 0.05,
+    "curve": 1.6
+   },
+   "at": [
+    0.19
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -36,
+  "peak_db": -1.5,
+  "highpass": 220,
+  "limit_db": 6
+ },
+ "description": "\u540c\u5b78\u8aaa\u8a71"
+}

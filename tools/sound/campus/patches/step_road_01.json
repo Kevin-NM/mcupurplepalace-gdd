@@ -1,0 +1,47 @@
+{
+ "name": "step_road_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_000.ogg",
+   "gain_db": 0,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep00.ogg",
+   "gain_db": -4,
+   "start": 0.0254,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 150
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3400
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.05,
+    "release": 0.09,
+    "curve": 1.8
+   }
+  }
+ ],
+ "master": {
+  "lufs": -35,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6
+ },
+ "description": "\u8d70\u5728\u67cf\u6cb9\u8def"
+}
