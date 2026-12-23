@@ -38,13 +38,13 @@ internal sealed class ExamHall : PaintedStage
         new(){name="午後",sky="LibDaySky",hour=14,minute=40,emit=.10f,sunAt=new(-19,15,12.5f),sunTo=new(-2.2f,.8f,8.6f),sun=new(1,.86f,.62f),power=5200,angle=34,up=new(.62f,.63f,.64f),down=new(.52f,.47f,.41f),lamp=new(.95f,.98f,1),tube=1.7f},
         new(){name="轉陰",sky="LibExamSky1",hour=15,minute=50,emit=.16f,sunAt=new(-19,14,10.5f),sunTo=new(-2.0f,.8f,8.4f),sun=new(.86f,.92f,1),power=1500,angle=36,up=new(.54f,.58f,.62f),down=new(.42f,.42f,.42f),lamp=new(.95f,.98f,1),tube=1.7f},
         new(){name="下雨",sky="LibExamSky2",hour=16,minute=50,emit=.26f,sunAt=new(-19,14,10.5f),sunTo=new(-2.0f,.8f,8.4f),sun=new(.70f,.82f,1),power=420,angle=38,up=new(.36f,.42f,.50f),down=new(.27f,.29f,.33f),lamp=new(1,.97f,.88f),tube=2.6f,rain=1},
-        new(){name="黃昏",sky="LibExamSky3",hour=17,minute=50,emit=.62f,sunAt=new(-21,8.6f,10.2f),sunTo=new(4.5f,.6f,8.8f),sun=new(1,.52f,.20f),power=3600,angle=36,up=new(.42f,.33f,.40f),down=new(.38f,.26f,.22f),lamp=new(1,.88f,.70f),tube=1.1f},
+        new(){name="黃昏",sky="LibExamSky3",hour=17,minute=50,emit=.62f,sunAt=new(-21,8.6f,10.2f),sunTo=new(4.5f,.6f,8.8f),sun=new(1,.64f,.38f),power=2500,angle=36,up=new(.42f,.33f,.40f),down=new(.38f,.26f,.22f),lamp=new(1,.88f,.70f),tube=1.1f},
         new(){name="入夜",sky="LibExamSky4",hour=19,minute=10,emit=.80f,sunAt=new(-19,14,10.5f),sunTo=new(-2.0f,.8f,8.4f),sun=new(.42f,.56f,1),power=420,angle=38,up=new(.19f,.21f,.34f),down=new(.15f,.15f,.23f),lamp=new(1,.93f,.78f),tube=3.0f},
         new(){name="走廊",sky="LibExamSky3",hour=17,minute=10,emit=.80f,sunAt=V.up,sunTo=V.zero,sun=Color.black,power=0,angle=30,up=new(.44f,.35f,.42f),down=new(.38f,.28f,.26f),lamp=new(1,.92f,.80f),tube=0},
-        new(){name="停電",sky="LibExamSky4",hour=18,minute=30,emit=.22f,sunAt=new(-19,13,11.5f),sunTo=new(0,.8f,8.6f),sun=new(.80f,.88f,1),power=5200,angle=58,up=new(.075f,.085f,.15f),down=new(.05f,.05f,.09f),lamp=new(.03f,.03f,.05f),tube=0,rain=1},
+        new(){name="停電",sky="LibExamSky4",hour=18,minute=30,emit=.22f,sunAt=new(-19,13,11.5f),sunTo=new(0,.8f,8.6f),sun=new(.80f,.88f,1),power=2100,angle=58,up=new(.046f,.052f,.095f),down=new(.030f,.030f,.055f),lamp=new(.03f,.03f,.05f),tube=0,rain=1},
         new(){name="樓梯間",sky="LibExamSky4",hour=18,minute=50,emit=.80f,sunAt=V.up,sunTo=V.zero,sun=Color.black,power=0,angle=30,up=new(.40f,.40f,.48f),down=new(.30f,.28f,.32f),lamp=new(1,.95f,.86f),tube=0},
         new(){name="深夜",sky="LibExamSky4",hour=19,minute=55,emit=.80f,sunAt=new(-19,14,10.5f),sunTo=new(-2.0f,.8f,8.4f),sun=new(.62f,.42f,1),power=700,angle=38,up=new(.23f,.20f,.36f),down=new(.17f,.14f,.24f),lamp=new(1,.92f,.80f),tube=2.9f},
-        new(){name="深夜",sky="LibExamSky4",hour=19,minute=55,emit=.20f,sunAt=new(-19,13,11.5f),sunTo=new(0,.8f,8.6f),sun=new(.80f,.74f,1),power=4200,angle=58,up=new(.085f,.075f,.16f),down=new(.055f,.05f,.10f),lamp=new(.03f,.03f,.05f),tube=0},
+        new(){name="深夜",sky="LibExamSky4",hour=19,minute=55,emit=.20f,sunAt=new(-19,13,11.5f),sunTo=new(0,.8f,8.6f),sun=new(.80f,.74f,1),power=1900,angle=58,up=new(.056f,.050f,.110f),down=new(.036f,.033f,.068f),lamp=new(.03f,.03f,.05f),tube=0},
     };
     /// 每一步是哪個時間。
     internal static int HourOf(Step s) => s switch { Step.Learn => 0, Step.Easy => 1, Step.Plain => 2, Step.Hall => 5, Step.Roll => 3, Step.Dark => 6, Step.Stair => 7, Step.Hard => 4, Step.Eyes => 9, _ => 8 };
@@ -234,7 +234,7 @@ internal sealed class ExamHall : PaintedStage
     internal static readonly V[] profSpots={new(-3.3f,0,12.3f),new(0,0,11.25f),new(3.3f,0,12.3f)};
     internal static V BoxSpot(int i) => new(-.68f+.68f*i,1.055f,11.85f);
     readonly Transform[] boxes3=new Transform[2]; readonly TMP_Text[] labels3=new TMP_Text[2]; internal readonly ExamStandee[] rogues=new ExamStandee[2];
-    readonly Transform[] tells=new Transform[5], faults=new Transform[5]; Transform handIn; GameObject roster, rosterFull; Material eyeGlow;
+    readonly Transform[] tells=new Transform[5], faults=new Transform[5]; Transform handIn; GameObject roster, rosterFull; Material eyeGlow; Transform eyeHalo;
     readonly ExamStandee[] profAt=new ExamStandee[3]; readonly Transform[] boxAt=new Transform[3]; internal int liar=-1, liarTell=-1; int trio; internal int bite=-1; internal float biting;
     internal Transform HandIn => handIn;
 
@@ -247,10 +247,21 @@ internal sealed class ExamHall : PaintedStage
         var sheet=Sheet(new(-.13f,0,-.18f),new(.13f,0,-.18f),new(.13f,0,.18f),new(-.13f,0,.18f)); sheet.uv=new[]{new Vector2(.5f,.5f),new(1,.5f),new(1,1),new(.5f,1)};
         tells[3]=Card("Fake paper",sheet,Paint("LibExam")).transform; var pm=Skin(tells[3],"LibExam"); pm.SetColor("_Tint",new Color(.66f,.32f,1.0f)); pm.SetFloat("_Emit",.30f);
         faults[1]=Copy("Fake_PTie",transform); faults[2]=Copy("Fake_PTail",transform); faults[3]=Copy("Fake_PEyes",transform); faults[4]=Copy("Fake_PCurl",transform);
-        eyeGlow=Skin(tells[4],"LibGlow");
+        eyeGlow=Skin(tells[4],"LibGlow"); eyeHalo=Halo(tells[4],new Color(.60f,.46f,.14f)); eyeHalo.localPosition=new V(0,.26f,-.09f);
         Hide("Fake_Curl","Fake_Tail","Fake_Eyes","Fake_PTie","Fake_PTail","Fake_PEyes","Fake_PCurl");
         for(int i=0;i<2;i++) { rogues[i]=prof.Twin(transform); rogues[i].proctor=true; }
+        // 夕陽會把紫色照成粉紅：偽裝和紫色同學自己帶一點亮度，任何時間看都是紫色
+        var bright=new Dictionary<Material,Material>(); foreach(var t in tells) if(t!=tells[2] && t!=tells[3] && t!=tells[4]) Lift(this,t,.34f,bright); foreach(var t in faults) if(t) Lift(this,t,.26f,bright); Lift(this,guest.transform,.20f,new());
         Undress();
+    }
+    internal static void Lift(PaintedStage stage,Transform t,float emit,Dictionary<Material,Material> made)
+    {
+        foreach(var r in t.GetComponentsInChildren<Renderer>(true))
+        {
+            var m=r.sharedMaterials;
+            for(int i=0;i<m.Length;i++) { if(!m[i].HasProperty("_Emit") || made.ContainsValue(m[i])) continue; if(!made.TryGetValue(m[i],out var own)) { own=stage.Own(m[i]); own.SetFloat("_Emit",Mathf.Max(emit,m[i].GetFloat("_Emit"))); made[m[i]]=own; } m[i]=own; }
+            r.sharedMaterials=m;
+        }
     }
 
     static void Pin(Transform part,Transform parent) { part.SetParent(parent,false); part.localPosition=V.zero; part.localRotation=Quaternion.identity; part.gameObject.SetActive(true); }
@@ -625,7 +636,7 @@ internal sealed class ExamHall : PaintedStage
         beyond.SetActive(doorOpen>.01f);
         bell.localRotation=Quaternion.Euler(0,0,ring*7*Mathf.Sin(age*70));
         sun.intensity=day.power*(1+.4f*glory)*dim*(dark?bolt:1);
-        var up=day.up*(1+.35f*glory)+new Color(.42f,.48f,.60f)*bolt; var down=day.down*(1+.35f*glory)+new Color(.30f,.32f,.38f)*bolt;
+        var up=day.up*(1+.35f*glory)+new Color(.33f,.38f,.48f)*bolt; var down=day.down*(1+.35f*glory)+new Color(.24f,.26f,.31f)*bolt;
         if(odd==Sea) { float w=.5f+.5f*Mathf.Sin(age*1.7f); up=Color.Lerp(up,new Color(.55f,.88f,.95f),.45f+.15f*w); down=Color.Lerp(down,new Color(.30f,.56f,.62f),.4f); }
         Air(Color.Lerp(up*dim,new Color(1.3f,.25f,1.0f),flash),Color.Lerp(down*dim,new Color(.9f,.2f,.7f),flash),day.up,.0015f,new Color(.12f,.11f,.10f)*dim,0);
     }
@@ -641,7 +652,7 @@ internal sealed class ExamHall : PaintedStage
     /// 發亮的眼睛會眨，閃電亮的時候閉起來裝沒事；咬人的交卷箱會跳。
     void Pretend(float dt)
     {
-        if(liarTell==4) { float c=age%3.4f; float open=c<.22f?Mathf.Abs(c/.11f-1):1; if(dark && !lit && boltEvery>4) open=Mathf.Min(open,1-bolt); tells[4].localScale=new V(1,Mathf.Max(.02f,open),1); tells[4].localPosition=V.up*.26f*(1-tells[4].localScale.y); eyeGlow.SetFloat("_Emit",dark?2.4f:1.2f); }
+        if(liarTell==4) { float c=age%3.4f; float open=c<.22f?Mathf.Abs(c/.11f-1):1; if(dark && !lit && boltEvery>4) open=Mathf.Min(open,1-bolt); tells[4].localScale=new V(1,Mathf.Max(.02f,open),1); tells[4].localPosition=V.up*.26f*(1-tells[4].localScale.y); eyeGlow.SetFloat("_Emit",dark?2.4f:1.2f); eyeHalo.gameObject.SetActive(dark); eyeHalo.localScale=V.one*(.62f+.06f*Mathf.Sin(age*3)); }
         if(liarTell==2) tells[2].localRotation=pencils[liar].localRotation;
         if(biting>0 && bite>=0) { biting-=dt; float w=Mathf.Clamp01(biting)*Mathf.Sin(biting*26); boxAt[bite].localRotation=Quaternion.Euler(-14*Mathf.Abs(w),0,9*w); boxAt[bite].localScale=new V(1+.12f*Mathf.Abs(w),1+.3f*Mathf.Abs(w),1); if(biting<=0) { boxAt[bite].localRotation=Quaternion.identity; boxAt[bite].localScale=V.one; } }
     }

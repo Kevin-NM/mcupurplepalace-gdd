@@ -74,7 +74,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
         if(fresh==0) return;
         ulong bits=0; foreach(int i in album) bits|=1UL<<i; PlayerPrefs.SetString(Slot,bits.ToString()); PlayerPrefs.Save(); hud.Count(album.Count);
     }
-    static readonly string[] tellShort={"紫煙同學","尾巴同學","紫色鉛筆","紫色考卷","發亮的眼睛"}, doorShort={"地墊不對","窗簾不對","掛牌不對"}, mirrorShort={"鏡中仙人掌","留下來考試","少了滅火器","倒立的椅子","紅色水桶","8F","微笑時鐘"}, faultShort={"沒角教授","紫領帶教授","尾巴教授","亮眼教授","冒煙教授"};
+    static readonly string[] tellShort={"紫煙同學","尾巴同學","紫色鉛筆","紫色考卷","發亮的眼睛"}, doorShort={"地墊不對","窗簾不對","掛牌不對"}, mirrorShort={"鏡中仙人掌","留下來考試","少了滅火器","倒立的椅子","紅色水桶","樓層變八樓","微笑時鐘"}, faultShort={"沒角教授","紫領帶教授","尾巴教授","亮眼教授","冒煙教授"};
     internal static string StampName(int i) => i<ExamRun.StampTell?H.names[i]:i<ExamRun.StampDoor?tellShort[i-ExamRun.StampTell]:i<ExamRun.StampMirror?doorShort[i-ExamRun.StampDoor]:i<ExamRun.StampFault?mirrorShort[i-ExamRun.StampMirror]:i<ExamRun.StampEight?faultShort[i-ExamRun.StampFault]:i==ExamRun.StampEight?"第 8 號小霧":"一次都沒錯";
 
     // ---------------------------------------------------------------- 擺出這一步
@@ -176,7 +176,8 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
         Setup(); freeze=true;
         yield return Wait(.12f); yield return Part(.32f);
         if(fresh>0 && good) { body+=$"　　圖鑑＋{fresh}"; sound.Play("stamp",.8f); }
-        hud.Reveal(head,body,accent,seconds); Announce(Mathf.Min(seconds,2.0f)+.1f); if(run.step==Step.Dark || run.step==Step.Eyes) sound.Play("power");
+        if(run.step is not (Step.Learn or Step.Easy or Step.Plain or Step.Hard)) seconds=Mathf.Min(seconds,good?2.0f:3.2f); // 後面接著規則牌，兩張不疊在一起
+        hud.Reveal(head,body,accent,seconds); Announce(seconds+.1f); if(run.step==Step.Dark || run.step==Step.Eyes) sound.Play("power");
         freeze=false;
     }
     bool freeze; // 眼睛張開之前不能動

@@ -626,15 +626,15 @@ def walkway():
 
 
 # what tells one EE-008 from another: three door mats, three curtains, three hanging signs, and the easel at the entrance that shows the real door
-MATC = ((.24, .42, .78), (.84, .30, .30), (.30, .62, .40)); CURT = ((.98, .80, .34), (.52, .80, .88), (.96, .62, .72))
+MATC = ((.24, .42, .78), (.84, .30, .30), (.30, .62, .40)); CURT = ((1.0, .84, .30), (.30, .62, .92), (.86, .24, .26))
 def doorlooks():
     for k, c in enumerate(MATC):                                                    # x = out of the wall, y = along it
         m = Mesh(f'Hall_Mat{k}'); m.box((0, 0, .012), (.62, .98, .022), 'Cloth', tuple(v * .72 for v in c), .008); m.box((0, 0, .020), (.50, .86, .014), 'Cloth', c, .006)
         for q in S: m.box((0, q * .34, .028), (.44, .05, .003), 'Cloth', WHITE, .001)
         for a, b, r in ((-.05, 0, .085), (.075, -.10, .038), (.10, -.035, .042), (.10, .035, .042), (.075, .10, .038)): m.add([(a + r * math.cos(t), b + r * math.sin(t), .0300) for t in np.linspace(0, 2 * PI, 16, endpoint=False)], [list(range(16))], [[(0, 0)] * 16], 'Cloth', WHITE)
         m.build(False)
-        m = Mesh(f'Hall_Curtain{k}'); wave = lambda p, s, t: Vector((p.x - .012 * math.sin(s * 38), p.y, p.z)); m.grid((-.020, .19, -.27), (0, -.38, 0), (0, 0, .54), 34, 3, 'Cloth', c, (1, 1.4), fn=wave)
-        for z in (-.13, .0, .13): m.box((-.036, 0, z), (.004, .37, .028), 'Cloth', tuple(min(1, v * 1.1 + .12) for v in c), .001)
+        m = Mesh(f'Hall_Curtain{k}'); wave = lambda p, s, t: Vector((p.x - .012 * math.sin(s * 38), p.y, p.z)); m.grid((-.020, .19, -.27), (0, -.38, 0), (0, 0, .54), 34, 3, 'Cloth', CURT[k], (1, 1.4), fn=wave)
+        for z in (-.13, .0, .13): m.box((-.036, 0, z), (.004, .37, .028), 'Cloth', tuple(min(1, v * 1.1 + .12) for v in CURT[k]), .001)
         m.tube([(-.030, .22, .28), (-.030, -.22, .28)], .010, 'Steel', ALU, 8); m.build(False)
         m = Mesh(f'Hall_Sign{k}'); m.box((-.014, 0, 0), (.014, .58, .21), 'Wood', WOODT, .004); y1 = 1 - k * 170 / 512; note(m, (-.0225, .275, -.092), (0, -.55, 0), (0, 0, .184), 0, 1, y0=y1 - 170 / 512, y1=y1)
         for q in S: m.tube([(-.014, q * .20, .10), (-.010, 0, .22)], .004, 'Rubber', INK, 5)

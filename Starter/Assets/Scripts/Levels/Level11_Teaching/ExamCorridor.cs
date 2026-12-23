@@ -13,7 +13,7 @@ internal sealed class ExamCorridor : PaintedStage
     internal enum Room { Right, Broom, Wall, Papers }
     static readonly string[] jokes={"","裡面是掃具間，掃把們都在午睡","後面是一面牆，牆還跟你打招呼","裡面在改考卷，還剩 9999 份"};
     static readonly string[] feature={"地墊的顏色","窗簾的顏色","掛的牌子"};
-    static readonly string[][] looks={new[]{"藍色地墊","紅色地墊","綠色地墊"},new[]{"黃色窗簾","藍色窗簾","粉紅窗簾"},new[]{"「考試中」","「午休中」","「自習中」"}};
+    static readonly string[][] looks={new[]{"藍色地墊","紅色地墊","綠色地墊"},new[]{"黃色窗簾","藍色窗簾","紅色窗簾"},new[]{"「考試中」","「午休中」","「自習中」"}};
     readonly GameObject[,,] dress=new GameObject[5,3,3]; // 四扇門加布告上的小門
     Question q;
     internal readonly Room[] order=new Room[4];
@@ -36,7 +36,7 @@ internal sealed class ExamCorridor : PaintedStage
         var sky=Skin(Find("Walk_Sky"),"LibDaySky"); sky.SetTexture("_BaseMap",Resources.Load<Texture2D>("LibExamSky3")); sky.SetFloat("_Emit",.75f);
         lampGlow=Skin(Find("Walk_Lamps"),"LibGlow"); lampGlow.SetColor("_Tint",new Color(1,.93f,.82f));
         foreach(float z in new[]{1.8f,5.4f,9.0f,12.6f,16.2f}) tubes.Add(Lamp("Walk tube",LightType.Point,new V(0,2.95f,z),new Color(1,.93f,.82f),1.0f,5));
-        sun=Lamp("Walk sun",LightType.Spot,new V(-17,8.6f,9),new Color(1,.46f,.18f),1150,46); sun.transform.localRotation=Quaternion.LookRotation(new V(1.2f,.2f,9)-sun.transform.localPosition); sun.spotAngle=56; sun.innerSpotAngle=44; Sharp(sun);
+        sun=Lamp("Walk sun",LightType.Spot,new V(-17,8.6f,9),new Color(1,.62f,.38f),700,46); sun.transform.localRotation=Quaternion.LookRotation(new V(1.2f,.2f,9)-sun.transform.localPosition); sun.spotAngle=56; sun.innerSpotAngle=44; Sharp(sun);
         for(int i=0;i<4;i++)
         {
             leaves[i]=Take("Walk_Door"+i);
@@ -47,12 +47,14 @@ internal sealed class ExamCorridor : PaintedStage
         Take("Hall_Easel").localPosition=Easel;
         var mini=Group("Mini door",Easel+new V(0,.50f,-.022f)); mini.localRotation=Quaternion.Euler(0,-90,0); mini.localScale=V.one*.5f;
         var leaf=Copy("Walk_Door0",mini); leaf.localPosition=new V(0,0,.53f);
+        var bright=new Dictionary<Material,Material>(); // 夕陽照不照得到，顏色都要一樣
         for(int d=0;d<5;d++) for(int k=0;k<3;k++)
         {
             var mat=Copy("Hall_Mat"+k,d<4?transform:mini); var cur=Copy("Hall_Curtain"+k,d<4?transform:mini); var sign=Copy("Hall_Sign"+k,d<4?transform:mini);
             var at=d<4?new V(1.7f,0,DoorZ[d]):V.zero; mat.localPosition=at+new V(-.44f,0,0); cur.localPosition=at+new V(-.012f,1.55f,-.14f); sign.localPosition=at+new V(-.022f,1.12f,-.02f);
             if(d<4) { cur.SetParent(leaves[d],true); sign.SetParent(leaves[d],true); }
             else { mat.SetParent(transform,false); mat.localScale=V.one*.5f; mat.localPosition=Easel+new V(0,.33f,-.02f); mat.localRotation=Quaternion.LookRotation(V.right,V.back); }
+            foreach(var t in new[]{mat,cur,sign}) ExamHall.Lift(this,t,.42f,bright);
             dress[d,0,k]=mat.gameObject; dress[d,1,k]=cur.gameObject; dress[d,2,k]=sign.gameObject;
         }
         for(int k=0;k<3;k++) Hide("Hall_Mat"+k,"Hall_Curtain"+k,"Hall_Sign"+k);
