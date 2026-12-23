@@ -82,7 +82,7 @@ internal sealed class PackHud : MonoBehaviour
         bubbleText.enableWordWrapping=false; thingStory.enableWordWrapping=true;
         void Box(string n,TMP_Text t,Image plate) => boxes.Add((n,t,plate.rectTransform));
         Box("箱號",boxHead,boxCard); Box("箱主",boxName,boxCard); Box("剩餘",boxLeft,boxCard); Box("轉向",padHead,pad); Box("俯視圖",mapHead,map); foreach(var l in layerNames) Box("層",l,map);
-        Box("家當",thingName,thingCard); Box("標示",thingMark,thingCard); Box("來歷",thingStory,thingCard); Box("落點",bubbleText,bubble); Box("字卡",popText,popPlate); Box("平衡",gaugeHead,gauge); Box("左重",gaugeLeft,gauge); Box("右重",gaugeRight,gauge); Box("操作",keysText,strip); Box("標題",titleText,titlePlate); Box("標題內文",titleBody,titlePlate);
+        Box("家當",thingName,thingCard); Box("標示",thingMark,thingCard); Box("來歷",thingStory,thingCard); Box("落點",bubbleText,bubble); Box("字卡",popText,popPlate); Box("平衡",gaugeHead,gauge); Box("左重",gaugeLeft,gauge); Box("右重",gaugeRight,gauge); Box("操作",keysText,strip); Box("提示",hud.TipCard.GetComponentInChildren<TMP_Text>(),hud.TipCard); Box("標題",titleText,titlePlate); Box("標題內文",titleBody,titlePlate);
         Play(false); Bubble(false,false,"",Vector2.zero); Card(null); Show(false); Gauge(false);
     }
 
@@ -92,7 +92,7 @@ internal sealed class PackHud : MonoBehaviour
     /// 平衡尺：at 是指針，-1 到 1；zone 是綠色範圍的一半寬；next 是放下去之後會到哪裡（沒有就給 9）。
     internal void Gauge(bool on,string head="",float at=0,float zone=.2f,string left="",string right="",float next=9)
     {
-        gauge.gameObject.SetActive(on); if(!on) return;
+        on&=!titlePlate.gameObject.activeSelf; gauge.gameObject.SetActive(on); if(!on) return;
         const float Half=158; gaugeHead.text=head; gaugeLeft.text=left; gaugeRight.text=right; needleAt=at; gaugeZone.rectTransform.sizeDelta=new(Half*2*zone,24);
         gaugeHead.color=Mathf.Abs(at)<=zone?Leaf:Red; mark.gameObject.SetActive(next<5); if(next<5) mark.rectTransform.anchoredPosition=new(Half*Mathf.Clamp(next,-1,1),24);
     }
@@ -101,7 +101,7 @@ internal sealed class PackHud : MonoBehaviour
     void Show(bool on) { titlePlate.gameObject.SetActive(on); titleEdge.gameObject.SetActive(on); }
 
     /// 封箱與過場時收起操作介面。
-    internal void Play(bool on) { playing=on; boxCard.gameObject.SetActive(on); pad.gameObject.SetActive(on); map.gameObject.SetActive(on); if(!on) { Gauge(false); Card(null); Bubble(false,false,"",Vector2.zero); } }
+    internal void Play(bool on) { playing=on; if(on) Show(false); boxCard.gameObject.SetActive(on); pad.gameObject.SetActive(on); map.gameObject.SetActive(on); if(!on) { Gauge(false); Card(null); Bubble(false,false,"",Vector2.zero); } }
 
     internal void Box(int n,int all,string place,PackBox b,int left)
     {
@@ -179,7 +179,15 @@ internal sealed class PackHud : MonoBehaviour
     internal int KeyAt(Vector2 screen) { if(playing) for(int i=0;i<6;i++) if(RectTransformUtility.RectangleContainsScreenPoint(keys[i].rectTransform,screen)) return i; return -1; }
     /// 滑鼠在左下的轉向板上時，不當成點場景。
     internal bool OnPad(Vector2 screen) => playing && RectTransformUtility.RectangleContainsScreenPoint(pad.rectTransform,screen);
-    internal void Say(string text) => hud.Say(text);
+    /// 提示列：太長就折成兩行，不碰到左下的轉向板。
+    internal void Say(string text)
+    {
+        if(text==said) return; said=text; hud.Say(text); if(!tip) tip=hud.TipCard.GetComponentInChildren<TMP_Text>();
+        const float Widest=800; float w=tip.GetPreferredValues(text,1150,44).x; bool two=w+60>Widest; tip.enableWordWrapping=two;
+        if(two) hud.TipCard.rectTransform.sizeDelta=new(Widest,76); tip.rectTransform.sizeDelta=two?new(Widest-48,68):new(1100,44);
+        hud.TipCard.rectTransform.anchoredPosition=new(0,two?77:62);
+    }
+    string said=""; TMP_Text tip;
 
     internal void Tick(float dt,bool holding)
     {
@@ -208,7 +216,7 @@ internal sealed class PackHud : MonoBehaviour
     {
         var bad=new List<string>(); var c=new Vector3[4]; var all=new List<(string n,Rect r)>();
         void Add(string n,Image i,bool fixedPlate) { if(!i.gameObject.activeInHierarchy || i.color.a<.05f) return; i.rectTransform.GetWorldCorners(c); var r=Rect.MinMaxRect(c[0].x,c[0].y,c[2].x,c[2].y); if(r.xMin<-1 || r.yMin<-1 || r.xMax>Screen.width+1 || r.yMax>Screen.height+1) bad.Add(n+" 超出畫面"); if(fixedPlate) all.Add((n,r)); }
-        Add("箱子卡",boxCard,true); Add("家當卡",thingCard,true); Add("轉向板",pad,true); Add("俯視圖",map,true); Add("平衡尺",gauge,true); Add("操作列",strip,true); Add("提示列",hud.TipCard,true); Add("標題卡",titlePlate,!gauge.gameObject.activeSelf); Add("落點標籤",bubble,false); Add("字卡",popPlate,false);
+        Add("箱子卡",boxCard,true); Add("家當卡",thingCard,true); Add("轉向板",pad,true); Add("俯視圖",map,true); Add("平衡尺",gauge,true); Add("操作列",strip,true); Add("提示列",hud.TipCard,true); Add("標題卡",titlePlate,true); Add("落點標籤",bubble,false); Add("字卡",popPlate,false);
         for(int i=0;i<all.Count;i++) for(int j=i+1;j<all.Count;j++) if(all[i].r.Overlaps(all[j].r)) bad.Add(all[i].n+" 蓋到 "+all[j].n);
         return bad;
     }

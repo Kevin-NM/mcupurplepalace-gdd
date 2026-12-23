@@ -88,7 +88,7 @@ public sealed partial class MovingDayGame
     /// 從中間接著玩：照解答把這一箱擺好。
     void Rebuild(int n)
     {
-        Clear(); number=n; var b=boxes[n]; grid=new PackGrid(b); order.Clear(); given=kept.given;
+        Clear(); number=n; var b=boxes[n]; grid=new PackGrid(b); order.Clear(); given=-1;
         carton=new GameObject("Carton "+(n+1)).AddComponent<Carton>(); carton.transform.SetParent(transform,false); carton.spot=b.frame=="Van"?new V(0,.435f,0):MovingYard.TableTop; carton.Build(yard,b);
         for(int i=0;i<b.things.Length;i++) { var it=new GameObject(b.things[i].name).AddComponent<PackItem>(); it.transform.SetParent(carton.transform,false); it.Build(yard,b.things[i],i); items.Add(it); }
         foreach(var s in PackSolver.Find(b,grid,-1,-1,-1,8)??new List<Step>())

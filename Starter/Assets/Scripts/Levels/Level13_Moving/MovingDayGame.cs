@@ -72,8 +72,8 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
         music=FindFirstObjectByType<PalaceMusic>();
         if(music) music.Duck(.75f);
         Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
-        boxes=PackBox.All(); step=kept.step; given=kept.given; Photos();
-        yard.Go(boxes[Mathf.Max(0,BoxAt(step))].place); Wide(1); yard.Cut();
+        boxes=PackBox.All(); step=kept.step;
+        yard.Go(boxes[BoxAt(step)].place); Photos(); Wide(1); yard.Cut();
         StartCoroutine(Run());
     }
 
@@ -93,7 +93,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
         }
     }
     float orbit;      // 車廂不能轉，改成人繞著看
-    void Work(float speed) => yard.Frame(new V(0,.72f+.10f*(boxes[number].h-2),.18f),boxes[number].d>3?6.9f:6.5f,tiltView,orbit,36,speed);
+    void Work(float speed) => yard.Frame(new V(0,.72f+.10f*(boxes[number].h-2),.18f),boxes[number].h>2?7.3f:boxes[number].d>3?6.9f:6.5f,tiltView,orbit,36,speed);
 
     IEnumerator Run()
     {
@@ -140,7 +140,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
     {
         mode=Mode.Intro; number=n; var b=boxes[n];
         tiltView=b.h>2 || b.d>3?52:46; orbit=0; Work(2.6f);
-        fullLayer=new bool[3]; placedCount=0; idle=0; order.Clear(); held=hover=null; over=false; thinking=null; if(b.Gives) { given=-1; kept.given=-1; }
+        fullLayer=new bool[3]; placedCount=0; idle=0; order.Clear(); held=hover=null; over=false; thinking=null; given=-1; if(b.Gives) kept.given=-1;
         grid=new PackGrid(b); arrived=b.queue?PackSolver.Here(b,grid):-1;
         foreach(var it in items) if(it) Destroy(it.gameObject); items.Clear(); critters.Clear();
         yield return Wait(.35f);
@@ -201,7 +201,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
     internal void Pick(PackItem it)
     {
         if(held || mode!=Mode.Pack) return;
-        if(it.where==PackItem.Where.Falling || it.where==PackItem.Where.Toss) it.Finish();
+        if(it.where==PackItem.Where.Falling || it.where==PackItem.Where.Toss) { it.Finish(); if(mode!=Mode.Pack) return; }
         if(it.where==PackItem.Where.Packed)
         {
             int on=grid.Above(it.id);
@@ -353,7 +353,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
     void Restart()
     {
         restarts++; guide.Off(); guide.Hint(null,0,0); hud.Bubble(false,false,"",Vector2.zero); held=null; hover=null; over=false; thinking=null;
-        overBasket=false; given=kept.given=boxes[number].Gives?-1:given; int k=0;
+        mode=Mode.Intro; overBasket=false; given=-1; if(boxes[number].Gives) kept.given=-1; int k=0;
         foreach(var it in items)
         {
             if(it.where==PackItem.Where.Falling) it.Finish();
@@ -364,7 +364,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
         var b=boxes[number]; grid=new PackGrid(b); order.Clear(); carton.slope=0;
         foreach(var p in critters) if(p) Destroy(p.gameObject); critters.Clear(); foreach(var f in b.fog) { var puff=yard.Puff(Den(f),1,carton.transform); puff.cell=f; critters.Add(puff); }
         fullLayer=new bool[3]; placedCount=0;
-        sound.Play("crumple",.6f); Tell("這一箱重新開始",1.6f);
+        mode=Mode.Pack; sound.Play("crumple",.6f); Tell("這一箱重新開始",1.6f);
         if(tutorial>0) tutorial=0;
     }
 
@@ -398,7 +398,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
     {
         guide.Off(); guide.Hint(null,0,0); hud.Say(""); sayClock=0; bool full=number==0;      // 第一箱完整演一次，後面的俐落一點
         yield return Wait(.45f);
-        hud.Play(false); yard.Basket.gameObject.SetActive(false);
+        hud.Play(false);
         var c=carton; var b=boxes[number]; c.slope=0;
         yard.Cheer(true); hud.Pop("裝滿了！",PackHud.Leaf,1.4f); sound.Play("hooray",1);
         for(int y=0;y<grid.H;y++) { guide.Sweep(grid,y); foreach(var it in items) it.Bounce(-.22f); yield return Wait(.24f); }
