@@ -217,10 +217,13 @@ public sealed class PalaceMusic : MonoBehaviour
         layer.outputAudioMixerGroup = source.outputAudioMixerGroup;
     }
 
+    int fades;
+    /// 一次只准一個淡入淡出：換曲換到一半又換時，停掉外層的協程不會停掉這裡，兩個會互相拉扯。
     IEnumerator Fade(float target)
     {
-        float rate = Mathf.Abs(source.volume - target) / FadeSeconds;
-        while (source.volume != target)
+        int mine = ++fades;
+        float rate = Mathf.Max(.05f, Mathf.Abs(source.volume - target)) / FadeSeconds;
+        while (mine == fades && source.volume != target)
         {
             source.volume = Mathf.MoveTowards(source.volume, target, rate * Time.unscaledDeltaTime);
             yield return null;
