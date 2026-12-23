@@ -32,8 +32,8 @@ internal static class CourtProgress
     /// 一章演完就存一次自動存檔。關卡裡校園的鏡頭是關著的，存檔縮圖要借它拍一張。
     internal static bool Save(int chapter)
     {
-        if(chapter>Done) Done=chapter;
         if(Free.On) return true;     // 自由模式不寫存檔，也不算讀過
+        if(chapter>Done) Done=chapter;
         Flush();
         var registry=CampusZoneRegistry.Instance; if(!registry || !registry.saveProgress) return true;
         var campus=GameObject.FindWithTag("MainCamera"); var cam=campus?campus.GetComponent<Camera>():null; bool was=cam && cam.enabled;

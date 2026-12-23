@@ -60,7 +60,7 @@ public sealed class FreePage : MonoBehaviour
         r.back=paper.Box(g,Vector2.zero,new(RowW,high),new Color(.93f,.86f,.72f,.55f));
         Line(g,k.name,new(-126,high*.17f),new(200,28),18,MenuPaper.Ink,TextAlignmentOptions.Left); Line(g,k.note,new(-126,-high*.22f),new(200,22),13.5f,Soft,TextAlignmentOptions.Left);
         RectTransform Arrow(float x,string mark) { var b=paper.Group(g,mark,new(x,0),new(38,Mathf.Min(48,high-6))); paper.Box(b,Vector2.zero,b.sizeDelta,MenuPaper.Cream); paper.Text(b,mark,Vector2.zero,new(36,34),20,MenuPaper.Plum); return b; }
-        r.less=Arrow(4,"◀"); r.more=Arrow(210,"▶"); r.value=paper.Text(g,"",new(107,high*.12f),new(150,32),20,MenuPaper.Plum);
+        r.less=Arrow(4,"←"); r.more=Arrow(210,"→"); r.value=paper.Text(g,"",new(107,high*.12f),new(150,32),20,MenuPaper.Plum);
         int n=k.values.Length; float gap=Mathf.Min(16,140f/n); for(int i=0;i<n;i++) r.dots.Add(paper.Box(g,new(107+(i-(n-1)*.5f)*gap,-high*.27f),Vector2.one*(i==k.normal?9:7),Dot));
         return r;
     }
