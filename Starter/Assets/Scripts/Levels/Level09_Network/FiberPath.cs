@@ -18,7 +18,11 @@ public sealed class FiberPath
     float yaw, pitch, bank;          // 度。pitch 往上為正，bank 往右傾為正
     Vector3 at;
 
-    public FiberPath(float from,Vector3 start) { From=from; at=start; Put(Turned(0,0,0)); }
+    /// 平穩路線：不翻轉，彎道只微微內傾。只影響看起來的樣子，長度與轉彎都不變。
+    readonly bool calm;
+    float Lean(float a) => !calm?a:MathF.Abs(a)>=360?0:Math.Clamp(a*.3f,-8,8);
+
+    public FiberPath(float from,Vector3 start,bool calm=false) { this.calm=calm; From=from; at=start; Put(Turned(0,0,0)); }
     public float End => From+(pos.Count-1)*Step;
     public Vector3 Tip => at;
 
@@ -32,6 +36,7 @@ public sealed class FiberPath
     /// 走 len 公尺：轉 turn 度（右正左負），坡度變成 climb，傾斜變成 tilt，lean 是轉彎途中暫時的內傾。
     public FiberPath Go(float len,float turn=0,float climb=0,float lean=0,float tilt=0)
     {
+        lean=Lean(lean); tilt=Lean(tilt);
         int n=(int)MathF.Round(len/Step);
         float y0=yaw, p0=pitch, b0=bank;
         for(int i=1;i<=n;i++)
@@ -59,6 +64,8 @@ public sealed class FiberPath
     /// 直立的大迴圈。先偏一點方向再翻一整圈，出口才會落在入口旁邊。
     public FiberPath Loop(float len,float skew)
     {
+        // 平穩路線改走一座一樣長的緩坡
+        if(calm) { float q=(len+48)/4; return Go(q,0,8).Go(q).Go(q,0,-8).Go(q); }
         Go(24,skew);
         var axis=Vector3.Transform(Vector3.UnitX,Turned(yaw-skew,0,0));
         var q0=Turned(yaw,0,0);

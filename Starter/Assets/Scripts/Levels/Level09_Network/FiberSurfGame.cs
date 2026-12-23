@@ -33,6 +33,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel
     {
         done=finish;
         transform.position=new(-4200,300,-900);
+        FiberCourse.Calm=!DisplaySettingsMenu.RideFlips;
         sim=new FiberSim();
         world=gameObject.AddComponent<FiberWorld>();
         world.Build(sim);
@@ -112,7 +113,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => ended;
     bool ILevel.Cleared => sim.state==Ride.Won;
-    string ILevel.LeaveNote => "離開的話，下次要從起點重新出發";
+    string ILevel.LeaveNote => FiberCourse.Calm?"離開的話，下次要從起點重新出發":"會暈的話，可以到設定關掉鏡頭翻轉\n離開的話，下次要從起點重新出發";
     void ILevel.Leave() { bool won=sim.state==Ride.Won; ended=true; done(won); }
     float ILevel.Runway => .9f;
 
@@ -298,7 +299,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel
             var s0=sim.Around(back-camBack); var s1=sim.Around(back+9);
             at=s0.On(camX,camY); to=s1.On(lookX,lookY); up=s0.up.U();
             // 傾斜時地平線稍微扶正，翻轉的地方完全跟著光纖
-            up=Vector3.Slerp(up,Vector3.up,.32f*Mathf.InverseLerp(.25f,.9f,up.y));
+            up=FiberCourse.Calm?Vector3.up:Vector3.Slerp(up,Vector3.up,.32f*Mathf.InverseLerp(.25f,.9f,up.y));
             if(won && wonTime>2.6f)
             {
                 // 先看著城市升起，再繞到小熊前面
@@ -308,7 +309,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel
                 at=Vector3.Lerp(at,ring,Mathf.Clamp01(orbit*6)); to=Vector3.Lerp(to,bear+here.up.U()*1.55f,orbit); up=Vector3.up;
             }
         }
-        camRoll=Mathf.Lerp(camRoll,sim.state==Ride.Go?-sim.xVel*.9f-turning*3.5f:0,dt<=0?1:1-Mathf.Exp(-6*dt));
+        camRoll=Mathf.Lerp(camRoll,sim.state==Ride.Go&&!FiberCourse.Calm?-sim.xVel*.9f-turning*3.5f:0,dt<=0?1:1-Mathf.Exp(-6*dt));
         Vector3 jolt=new Vector3(Mathf.PerlinNoise(tm*26,1)-.5f,Mathf.PerlinNoise(tm*26,2)-.5f,0)*shake*.35f;
         float hum=sim.state==Ride.Go&&sim.grounded?.010f*fast*(Mathf.PerlinNoise(tm*24,5)-.5f)*2:0;
         var turn=Quaternion.LookRotation(to-at,up);

@@ -79,7 +79,9 @@ public static class FiberCourse
     }
     static readonly int[] All={-1,0,1};
 
-    static FiberPath Path() => new FiberPath(-48,new Vector3(0,0,-48))
+    /// 設定裡關掉鏡頭翻轉時是 true，在建立 FiberSim 之前設好。障礙、長度與判定完全一樣。
+    public static bool Calm;
+    static FiberPath Path() => new FiberPath(-48,new Vector3(0,0,-48),Calm)
         .Go(348)
         // 資料城：出門俯衝，左右大彎穿過環形大樓
         .Go(50).Go(64,0,-12).Go(56).Go(110,55,0,24).Go(140,-80,4,28).Go(50,0,4).Go(110,50,-4,24).Go(80)
@@ -133,7 +135,7 @@ public static class FiberCourse
         Gap(904,7,All); Arc(907,0,17);
         Mover(934,1,0); Wall(934,-1);
         // ---- 2 光纖峽谷：側牆、飛越斷崖、捷徑
-        Tip(964,"貼著側牆衝！光纖會把衝浪板吸住");
+        Tip(964,Calm?"沿著峽谷的峭壁衝！":"貼著側牆衝！光纖會把衝浪板吸住");
         Crate(996,0,1); Bits(988,1006,-1);
         Gap(1024,7,All); Arc(1027.5f,0,19);
         Wall(1056,1,0);
@@ -173,7 +175,7 @@ public static class FiberCourse
         Tip(2242,"超頻！速度全開");
         Gate(2278,0); Crate(2302,All);
         Mover(2342,-1,1); Hoop(2366,0);
-        Tip(2384,"衝上大迴圈！光纖會吸住你");
+        Tip(2384,Calm?"衝過雲海！":"衝上大迴圈！光纖會吸住你");
         Gate(2424,1); Weave(2440,20,0,-1,0);
         Panes(2506,"OCO"); Crate(2540,-1,1); Bits(2530,2556,0);
         Panes(2584,"COO"); Weave(2596,18,-1,0,1);

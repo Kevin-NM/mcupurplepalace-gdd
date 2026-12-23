@@ -14,6 +14,10 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
     enum Page { Closed, Title, Story, Pause, Settings, Album }
     const string Preference = "Display.WindowWidth";
     const string VolumeKey = "Audio.MasterVolume";
+    /// 測試器會換成自己的名稱，不動到玩家的設定。
+    internal static string RideSlot = "Comfort.RideFlips";
+    /// 09 的鏡頭跟著大迴圈與旋轉隧道翻轉。關掉後走平穩路線，進關時生效。
+    internal static bool RideFlips => PlayerPrefs.GetInt(RideSlot, 1) != 0;
     static readonly int[] Widths = { 960, 1280, 1600, 1920, 2560 };
     static readonly string[] Story = {
         "早八前，小熊照常走上木棧道，一架紙飛機輕輕掉在頭上。",
@@ -28,13 +32,14 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
     CursorLockMode previous;
     Vector3 start;
     int beat, focus, volume, savedVolume, selection, savedSelection;
-    bool askTitle, askNew, dragging;
+    bool askTitle, askNew, dragging, flips;
     MenuPaper paper;
     TitleCover cover;
     SoundBoard sound;
     RectTransform sheet, hint, bar;
     Image veil, knob, fill;
-    TextMeshProUGUI volumeText, screenText;
+    TextMeshProUGUI volumeText, screenText, flipText;
+    Image flipDot;
     readonly List<MenuPaper.Pick> picks = new();
     readonly List<(int width, Image dot, Image face)> modes = new();
     RawImage picture;
@@ -410,6 +415,9 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         paper.Text(book, "操作", new(-262, -30), new(380, 36), 22, MenuPaper.Ink);
         string[] keys = { "WASD　走路", "Shift　跑步", "滑鼠　看四周", "E／左鍵　進門", "M　校園地圖", "Esc　暫停" };
         for (int i = 0; i < keys.Length; i++) paper.Text(book, keys[i], new(-358 + 200 * (i % 2), -80 - 38 * (i / 2)), new(186, 30), 17, MenuPaper.Ink, TextAlignmentOptions.Left);
+        flips = RideFlips;
+        var ride = paper.Group(book, "鏡頭翻轉", new(-262, -214), new(388, 44)); var rideFace = paper.Box(ride, Vector2.zero, new(388, 42), MenuPaper.Kraft);
+        flipDot = paper.Box(ride, new(-166, 0), new(20, 20), MenuPaper.Plum); flipText = paper.Text(ride, "", new(18, 0), new(316, 36), 17, MenuPaper.Ink, TextAlignmentOptions.Left);
         paper.Text(book, "畫面", new(262, 222), new(380, 40), 26, MenuPaper.Ink);
         screenText = paper.Text(book, "", new(262, 184), new(380, 28), 15, new Color32(120, 98, 136, 255));
         float y = 140;
@@ -423,6 +431,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         }
         Mode(0, "全螢幕");
         foreach (int w in Widths) if (w <= MaxWidth) Mode(w, $"視窗　{w} × {w * 9 / 16}");
+        picks.Add(new MenuPaper.Pick { area = ride, press = () => flips = !flips, look = on => rideFace.color = on ? MenuPaper.Gold : MenuPaper.Kraft });
         Add(book, new(168, -200), new(184, 50), "返回　Esc", null, LeaveSettings, 18, 0);
         Add(book, new(356, -200), new(184, 50), "套用", null, SaveSettings, 20, 0);
     }
@@ -438,6 +447,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         if (selection != savedSelection) { Apply(selection); PlayerPrefs.SetInt(Preference, selection); }
         AudioListener.volume = volume / 100f;
         PlayerPrefs.SetFloat(VolumeKey, AudioListener.volume);
+        PlayerPrefs.SetInt(RideSlot, flips ? 1 : 0);
         PlayerPrefs.Save();
         Back();
     }
@@ -501,6 +511,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
             fill.rectTransform.sizeDelta = new(Mathf.Max(16, 388 * volume / 100f), 16); knob.rectTransform.anchoredPosition = new(388 * volume / 100f, 0);
             volumeText.text = volume == 0 ? "靜音" : volume + "%"; AudioListener.volume = volume / 100f;
             screenText.text = $"目前 {Screen.width} × {Screen.height}";
+            flipText.text = flips ? "09 鏡頭翻轉　開" : "09 鏡頭翻轉　關，路線變平穩"; flipDot.color = flips ? MenuPaper.Rose : new Color(.36f, .26f, .50f, .22f);
             foreach (var (w, dot, _) in modes) dot.color = w == selection ? MenuPaper.Rose : new Color(.36f, .26f, .50f, .22f);
         }
     }
@@ -529,6 +540,12 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         else if (k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame) next = Step(Vector2.down);
         else if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) next = Step(Vector2.left);
         else if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) next = Step(Vector2.right);
+        if (page == Page.Settings)
+        {
+            // 左頁走到底接右頁第一項，照閱讀順序就走得完
+            int ride = modes.Count + 1; bool down = k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame, up = k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame;
+            if (focus == ride && down) next = 1; else if (focus == 1 && up) next = ride;
+        }
         if (next != focus) { focus = next; Sound("move"); Moved(); }
         if (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame) Press();
     }
