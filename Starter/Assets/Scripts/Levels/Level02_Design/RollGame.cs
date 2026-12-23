@@ -150,7 +150,7 @@ public sealed class RollGame : MonoBehaviour, ILevel, IKeepsake
     string ILevel.LeaveNote => sim.stage==0?"離開後要從桌面重新滾":$"再進來會從第 {sim.stage+1} 段接著滾，關掉遊戲就要重來";
     void ILevel.Leave() => Close(sim.won); float ILevel.Runway => mode==Mode.Play?.6f:0; void ILevel.Paused() { sim.Advance(0,default,false); }
     /// 紀念冊：球上有幾種東西。同樣的東西黏再多也只算一種。
-    (int,int) IKeepsake.Gathered { get { var kinds=new HashSet<string>(); foreach(var t in sim.stuck) kinds.Add(t.kind.label); return (kinds.Count,Kinds); } } internal const int Kinds=100;
+    (int,int) IKeepsake.Gathered { get { var kinds=new HashSet<string>(); foreach(var t in sim.world.things) if(t.state is RollState.Stuck or RollState.Buried) kinds.Add(t.kind.label); return (kinds.Count,Kinds); } } internal const int Kinds=100;
     bool IKeepsake.Feat => retries==0; bool IKeepsake.Patchy => kept!=null;
 
     void Update()

@@ -11,7 +11,7 @@ using UnityEngine.UI;
 public sealed class AlbumBook : MonoBehaviour
 {
     const int PerPage=3, Spreads=1+(Album.Zones+PerPage*2-1)/(PerPage*2);
-    static readonly Color Soft=new Color32(120,98,136,255), Faint=new(.36f,.26f,.50f,.45f);
+    static readonly Color Soft=new Color32(120,98,136,255), Faint=new(.36f,.26f,.50f,.62f);
     static readonly string[] Kinds={"過關","收集","挑戰"};
     static readonly Color[] Tints={MenuPaper.Mint,new Color32(214,132,16,255),MenuPaper.Rose};
     static float asked=-9;
@@ -194,19 +194,19 @@ public sealed class AlbumBook : MonoBehaviour
         var e=Album.Of(id); var about=Album.About(id); int marks=Album.Marks(id), total=Album.Total(id);
         var registry=CampusZoneRegistry.Instance; var z=registry.Get(id);
         var g=paper.Group(book,"Zone "+id,at,new(484,166));
-        paper.Box(g,new(0,69),new(478,30),new Color(.93f,.86f,.72f,.75f));
-        paper.Box(g,new(-216,69),new(28,28),Color.white,"LibCampIcon"+(int)id);
-        Line(g,z.name,new(-88,69),new(216,28),18,MenuPaper.Ink,TextAlignmentOptions.Left);
-        Line(g,CampusPlan.Load().At(id).title,new(128,69),new(204,26),14,Soft,TextAlignmentOptions.Right);
+        paper.Box(g,new(0,71),new(478,30),new Color(.93f,.86f,.72f,.75f));
+        paper.Box(g,new(-216,71),new(28,28),Color.white,"LibCampIcon"+(int)id);
+        Line(g,z.name,new(-88,71),new(216,28),18,MenuPaper.Ink,TextAlignmentOptions.Left);
+        Line(g,CampusPlan.Load().At(id).title,new(128,71),new(204,26),14,Soft,TextAlignmentOptions.Right);
 
         void Column(int kind,string name,string hint,float part)
         {
             bool got=(marks>>kind&1)!=0; float x=-160+160*kind;
-            Pop(Seal(g,new(x,15),76,kind,got,id,part),got?.03f*(order*3+kind):-1);
-            Line(g,name,new(x,-34),new(156,24),15,got?Tints[kind]:MenuPaper.Ink);
-            paper.Text(g,hint,new(x,-63),new(154,38),13,Soft,TextAlignmentOptions.Top,true);
+            Pop(Seal(g,new(x,17),76,kind,got,id,part),got?.03f*(order*3+kind):-1);
+            Line(g,name,new(x,-33),new(156,24),16,got?Tints[kind]:MenuPaper.Ink);
+            Line(g,hint,new(x,-65),new(156,42),14.5f,Soft,TextAlignmentOptions.Top);
         }
-        Column(0,"過關",e.cleared?"紫霧散了，門一直開著":z.state==ZoneState.Locked?$"再淨化 {registry.Remaining} 區，正門就會打開":"走進去，把紫霧趕走",0);
+        Column(0,"過關",e.cleared?"紫霧散了\n門一直開著":z.state==ZoneState.Locked?$"再淨化 {registry.Remaining} 區\n正門就會打開":"走進去\n把紫霧趕走",0);
         if(!about.Open) { Column(1,"收集","這枚章還在刻",0); Column(2,"挑戰","這枚章還在刻",0); return; }
         Column(1,$"{about.gather}　{Score(e.best,total,about.unit)}",about.how,(float)e.best/total);
         Column(2,about.feat,about.dare,0);

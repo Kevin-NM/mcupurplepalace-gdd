@@ -178,6 +178,7 @@ namespace MingChuan.CampusCore
             {
                 Album.Report(ZoneId.Teaching,ExamLoopGame.AlbumCount,ExamLoopGame.AlbumTotal,false);
                 Album.fresh.Clear();
+                Album.feasts.Clear();
             }
             Unlock();
             Restoring=false;
