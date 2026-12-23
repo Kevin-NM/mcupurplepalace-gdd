@@ -125,10 +125,47 @@ static class Proof
         if(w!=null) lock(gate) { fails++; why=w; }
     }
 
+    /// one player on the road: sees the lean late, presses with a dead zone, sometimes the wrong key for a moment. thinks once per frame.
+    static (bool done,int spills,float time) Drive(int seed,float late,float zone,float slip,float fps,float firm,int cap)
+    {
+        var s=new RideSim{firm=firm}; var rnd=new System.Random(seed); var seen=new Queue<(float t,float v)>(); float time=0, debt=0, wrong=0, want=0;
+        while(time<600)
+        {
+            float dt=1/fps; time+=dt; debt+=dt; seen.Enqueue((time,s.lean+.30f*s.rate)); while(seen.Count>1 && seen.Peek().t<time-late) want=seen.Dequeue().v;
+            wrong-=dt; if(rnd.NextDouble()<slip*dt) wrong=.25f;
+            float steer=late>=9?0:MathF.Abs(want)<zone?0:-MathF.Sign(want); if(s.fogSide!=0 && late<9 && s.lean*s.fogSide>-.45f) steer=-s.fogSide; if(wrong>0) steer=-steer; s.steer=steer;
+            while(debt>=RideSim.Step) { debt-=RideSim.Step; s.Tick(); }
+            if(s.spilled) { if(s.spills>=cap) return (false,s.spills,time); s.Again(); time+=1.5f; seen.Clear(); }
+            if(s.arrived) { if(s.leg==RideSim.Legs-1) return (true,s.spills,time); s.Begin(s.leg+1); seen.Clear(); }
+        }
+        return (false,s.spills,time);
+    }
+
+    static void Ride(int rounds)
+    {
+        foreach(var (n,late,zone,slip,limit) in new[]{("skilled",.12f,.10f,0f,.2f),("average",.24f,.16f,.10f,1.2f),("novice",.36f,.22f,.25f,4f)})
+            foreach(float fps in new[]{15f,30f,60f,144f})
+            {
+                var r=Enumerable.Range(0,rounds).Select(i => Drive(i,late,zone,slip,fps,.5f,40)).ToArray();
+                Check(r.All(q => q.done) && r.Average(q => q.spills)<=limit,$"ride {n} at {fps} fps: {r.Count(q => q.done)}/{rounds} arrive, {r.Average(q => q.spills):F2} spills on average, {r.Average(q => q.time):F0} s");
+            }
+        var idle=Drive(0,9,0,0,60,1,1); Check(!idle.done,"hands off the keys: something falls off even with a perfect load");
+        float W(float firm) { var s=new RideSim{firm=firm}; var q=0f; for(int leg=0;leg<3;leg++) { s.Begin(leg); while(!s.arrived && !s.spilled) { s.steer=Math.Clamp(-(s.lean*3+s.rate),-1,1); s.Tick(); } q+=s.worst; } return q/3; }
+        Check(W(1)<W(0)*.9f,$"a tight load swings less: worst lean {W(1):F2} against {W(0):F2} when loose");
+    }
+
+    static void Small()
+    {
+        int far=0, most=0; for(int seed=0;seed<400;seed++) { var h=new CatHunt(seed); var rnd=new System.Random(seed); int n=0; while(!h.over && n++<200) { while(!h.guessing) h.Tick(1/60f); if(Math.Abs(h.at-h.from)>2) far++; h.Guess(rnd.Next(CatHunt.Boxes)); } most=Math.Max(most,h.misses); if(!h.over) far+=1000; }
+        Check(far==0,$"cat hunt: 400 players who only guess all find the cat, {most} misses at worst"); { var h=new CatHunt(1); float t=0; while(!h.over) { t+=1/60f; h.Tick(1/60f); if(h.guessing) h.Guess(h.at); } Check(t>5 && t<14,$"cat hunt takes at least {t:F1} s"); }
+        foreach(float fps in new[]{15f,60f,144f}) { var l=new LidPress(); float t=0; while(!l.Over && t<60) { t+=1/fps; l.Tick(1/fps); if(l.Ready) l.Press(); } Check(l.Over && l.slips==0,$"lid: pressing when it is down closes it at {fps} fps in {t:F1} s"); }
+        int ok=0; for(int seed=0;seed<200;seed++) { var l=new LidPress(); var rnd=new System.Random(seed); float t=0; while(!l.Over && t<120) { t+=1/60f; l.Tick(1/60f); if(rnd.Next(30)==0) l.Press(); } if(l.Over) ok++; } Check(ok==200,$"lid: {ok}/200 random mashers still close it");
+    }
+
     static void Main(string[] a)
     {
         var all=PackBox.All(); int rounds=60; var watch=System.Diagnostics.Stopwatch.StartNew();
-        foreach(var what in a.Length==0?new[]{"boxes"}:a) switch(what) { case "boxes": Boxes(all); break; case "rules": Rules(all); break; case "hints": Hints(all,rounds); break; default: rounds=int.Parse(what); break; }
+        foreach(var what in a.Length==0?new[]{"boxes"}:a) switch(what) { case "boxes": Boxes(all); break; case "ride": Ride(rounds); break; case "small": Small(); break; case "rules": Rules(all); break; case "hints": Hints(all,rounds); break; default: rounds=int.Parse(what); break; }
         Console.WriteLine($"{(bad==0?"ALL PASS":bad+" FAILED")} {watch.ElapsedMilliseconds} ms"); Environment.Exit(bad==0?0:1);
     }
 }

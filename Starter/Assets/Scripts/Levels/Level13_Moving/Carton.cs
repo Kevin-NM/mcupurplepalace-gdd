@@ -35,17 +35,21 @@ internal sealed class Carton : MonoBehaviour
     internal bool Turning => Mathf.Abs(Mathf.DeltaAngle(yaw,yawGoal))>1.5f;
     internal float Lid => height+Wall*2;
 
-    internal void Build(MovingYard stage,PackBox b,int index)
+    internal bool Van => box.frame=="Van";
+    internal float slope;                 // 左右不一樣重時整箱斜多少度
+    float slopeNow;
+    internal void Build(MovingYard stage,PackBox b)
     {
         yard=stage; box=b; hx=b.w*K*.5f+.008f; hz=b.d*K*.5f+.008f; height=b.h*K+.012f;
-        string n="Box"+(index+1)+"_"; string sides="EWNS";
+        string n=$"{b.frame}{b.w}{b.h}{b.d}_"; string sides="EWNS"; if(Van) yaw=yawGoal=0;
         yard.Piece(n+"Floor",transform);
         for(int i=0;i<4;i++)
         {
-            walls[i]=yard.Piece(n+sides[i],transform); flaps[i]=yard.Piece(n+"Flap"+sides[i],transform);
+            walls[i]=yard.Piece(n+sides[i],transform); if(!Van) flaps[i]=yard.Piece(n+"Flap"+sides[i],transform);
             // 切低的箱壁留一片淡淡的框，邊界還是看得出來
             float half=i<2?hz:hx; V at=Normals[i]*(i<2?hx:hz), u=(i<2?V.forward:V.right)*half;
             var m=yard.Guide(0,new Color(1,.97f,.88f,.75f)); m.SetFloat("_Fill",.02f); m.SetFloat("_Line",.10f);
+            if(b.balance>=0 && i<2) { var tab=yard.Card("Side",yard.Sheet(at-u*.97f+V.up*(height+.006f)-Normals[i]*.01f,at-u*.97f+V.up*(height+.006f)+Normals[i]*.075f,at+u*.97f+V.up*(height+.006f)+Normals[i]*.075f,at+u*.97f+V.up*(height+.006f)-Normals[i]*.01f),yard.Guide(2,i==0?PackHud.RedSide:PackHud.BlueSide,Texture2D.whiteTexture),transform); tab.transform.SetParent(walls[i],true); }
             panes[i]=yard.Card("Pane",yard.Sheet(at-u,at+u,at+u+V.up*height,at-u+V.up*height),m,transform);
         }
         if(b.cat.Length>0)
@@ -57,7 +61,7 @@ internal sealed class Carton : MonoBehaviour
         yard.Card("Tape strip",tape,yard.Paint("LibMovePrint"),transform);
         slip=yard.Card("Slip",yard.Print(MovingYard.Slip,.70f,.4375f),yard.Paint("LibMovePrint"),transform).transform;
         stamp=yard.Card("Stamp",yard.Print(new Rect(0,0,1,1),.44f,.44f),yard.Guide(2,new Color(.78f,.10f,.08f,.95f),Resources.Load<Texture2D>("LibMoveStamp")),transform).transform;
-        float shift=Mathf.Min(.36f,hx*.5f);
+        float shift=Mathf.Min(.36f,hx*.5f); if(b.frame!="Kraft") { shift=.30f; }
         slip.localPosition=new V(-shift+.02f,Lid+.030f,-hz*.52f); stamp.localPosition=new V(shift+.06f,Lid+.030f,-hz*.52f); stamp.localRotation=Quaternion.Euler(0,-12,0);
         for(int i=0;i<3;i++)
         {
@@ -93,7 +97,7 @@ internal sealed class Carton : MonoBehaviour
     }
     internal V TapeEnd(float k) => new(Mathf.Lerp(-hx-Wall,hx+Wall,k),Lid+.03f,0);
 
-    internal void Turn(int step) { quarter=(quarter+step+4)%4; yawGoal+=90*step; }
+    internal void Turn(int step) { if(Van) return; quarter=(quarter+step+4)%4; yawGoal+=90*step; }
     internal void Face() { quarter=0; yawGoal=Mathf.Round(yaw/360)*360; }
     /// 落箱或蓋章時整箱往下一沉再彈回。
     internal void Jolt(float k,float lean=0) { joltSpeed-=k; tiltSpeed+=lean*60; }
@@ -107,16 +111,17 @@ internal sealed class Carton : MonoBehaviour
         float grow=pop<1?1+1.9f*Mathf.Pow(pop-1,3)+.9f*Mathf.Pow(pop-1,2):1;
         transform.localScale=new V(1-jolt*.6f,1+jolt*1.4f,1-jolt*.6f)*Mathf.Max(.01f,grow);
         transform.localPosition=spot;
-        transform.localRotation=Quaternion.Euler(0,yaw,0)*Quaternion.Euler(0,0,tilt);
+        slopeNow=Mathf.Lerp(slopeNow,sealing?0:slope,1-Mathf.Exp(-5*dt)); transform.localRotation=Quaternion.Euler(0,yaw,0)*Quaternion.Euler(0,0,tilt-slopeNow);
         var to=eye-transform.position; to.y=0; to.Normalize();
         for(int i=0;i<4;i++)
         {
             float toward=V.Dot(transform.rotation*Normals[i],to);
-            bool lower=!sealing && toward>.2f; seen[i]=!lower;
+            bool lower=!sealing && (toward>.2f || Van && i==3); seen[i]=!lower;
             cut[i]=Mathf.MoveTowards(cut[i],lower?1:0,dt*5);
             float e=Mathf.SmoothStep(0,1,cut[i]);
             walls[i].localScale=new V(1,Mathf.Lerp(sealing && i>1?1+Wall*1.2f/height:1,.09f,e),1);   // 封箱時前後壁頂到大蓋，不露縫
             panes[i].SetActive(e>.5f);
+            if(!flaps[i]) continue;
             flaps[i].gameObject.SetActive(e<.6f);
             float wide=Mathf.Lerp(238,116,Mathf.Clamp01(-toward*1.6f-.5f)), want=wide*(i<2?side:top);
             angle[i]=Mathf.Lerp(angle[i],want,1-Mathf.Exp(-(sealing?15:9)*dt));
