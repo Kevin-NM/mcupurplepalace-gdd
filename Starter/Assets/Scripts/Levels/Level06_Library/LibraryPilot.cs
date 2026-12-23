@@ -9,7 +9,8 @@ namespace MingChuan.Level06_Library
 /// think 是看懂一件事要想多久，turn 是每秒轉幾度，slip 是該小聲卻走快的機率，roam 是多繞幾個地方。
 public sealed class LibraryPilot
 {
-    public float think=.15f, turn=420, slip, roam; public string stage=""; public readonly List<(string what,float at,int scolds)> log=new(); public Action<string> Mark;
+    public float think=.15f, turn=420, slip, roam; public bool deaf;       // deaf：不理雷聲與書架聲，想走就走
+     public string stage=""; public readonly List<(string what,float at,int scolds)> log=new(); public Action<string> Mark;
     readonly LibrarySim s; readonly Random dice; readonly IEnumerator<Pad> script; float yaw,pitch; int placed=-1; bool careless; float carelessFor;
     const float Cell=.25f; const int W=160,H=252; const float X0=-23,Z0=-28.5f; readonly bool[] wall=new bool[W*H]; readonly float[] cost=new float[W*H]; readonly int[] from=new int[W*H]; List<V> route=new(); float planned=-9; V routeTo;
 
@@ -160,7 +161,7 @@ public sealed class LibraryPilot
         else foreach(var p in Go(new V(x0+side*1.0f,0,g),.45f,null,1)) yield return p;
         yield return default;
     }
-    IEnumerable<Pad> Masked(V to,float need) { for(float e=s.clock+40;s.clock<e && s.Thunder<need;) yield return default; foreach(var p in Think(1)) yield return p; foreach(var p in Go(to)) yield return p; }
+    IEnumerable<Pad> Masked(V to,float need) { for(float e=s.clock+40;!deaf && s.clock<e && s.Thunder<need;) yield return default; foreach(var p in Think(1)) yield return p; foreach(var p in Go(to)) yield return p; }
     IEnumerable<Pad> Storm()
     {
         if(s.carrying>=0) yield break;
@@ -168,7 +169,7 @@ public sealed class LibraryPilot
         foreach(var p in Masked(P(-8.8f,21.4f),1.6f)) yield return p; if(s.scold>0 || s.pos.Z<19) yield break; foreach(var p in Think(2)) yield return p;
         foreach(var p in Masked(P(-4.8f,24.9f),1.6f)) yield return p; if(s.scold>0 || s.pos.Z<22) yield break; foreach(var p in Think(2)) yield return p;
         foreach(var p in Masked(P(-9.4f,30.9f),3.0f)) yield return p; if(s.scold>0 || s.pos.Z<28) yield break; foreach(var p in Think(2)) yield return p;
-        for(float e=s.clock+60;s.clock<e && s.carrying<0 && s.scold<=0;) { Face(s.BookPos(3)); yield return new Pad{Hold=s.Thunder>.25f && s.aimed==LibrarySim.Aimed.Pull}; }
+        for(float e=s.clock+60;s.clock<e && s.carrying<0 && s.scold<=0;) { Face(s.BookPos(3)); yield return new Pad{Hold=(deaf || s.Thunder>.25f) && s.aimed==LibrarySim.Aimed.Pull}; }
     }
     IEnumerable<Pad> Glass()
     {

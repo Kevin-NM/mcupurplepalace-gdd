@@ -34,6 +34,7 @@ internal sealed class LibraryHud : MonoBehaviour
     Image Box(string name,Transform parent,Vector2 anchor,Vector2 p,Vector2 size,float alpha) { var i=Add<Image>(name,parent,anchor,p,size); i.sprite=round; i.type=Image.Type.Sliced; i.color=new(ink.r,ink.g,ink.b,alpha); return i; }
     Sprite Cut(string name,Rect? part=null) { var t=Resources.Load<Texture2D>(name); var s=Sprite.Create(t,part??new Rect(0,0,t.width,t.height),Vector2.one*.5f); made.Add(s); return s; }
 
+    Sprite disc; Sprite Disc() { if(disc) return disc; const int n=64; var t=new Texture2D(n,n,TextureFormat.RGBA32,false); var c=new Color32[n*n]; for(int i=0;i<c.Length;i++) { float x=i%n-31.5f,y=i/n-31.5f; c[i]=new Color32(255,255,255,(byte)(255*Mathf.Clamp01(31-Mathf.Sqrt(x*x+y*y)))); } t.SetPixels32(c); t.Apply(false,true); made.Add(t); disc=Sprite.Create(t,new Rect(0,0,n,n),Vector2.one*.5f); made.Add(disc); return disc; }
     internal void Build(int listeners)
     {
         canvas=gameObject.AddComponent<Canvas>(); canvas.renderMode=RenderMode.ScreenSpaceOverlay; canvas.sortingOrder=500;
@@ -46,7 +47,7 @@ internal sealed class LibraryHud : MonoBehaviour
         for(int i=0;i<listeners;i++)
         {
             var g=new GameObject("Ear",typeof(RectTransform),typeof(CanvasGroup)); var r=(RectTransform)g.transform; r.SetParent(transform,false); r.anchorMin=r.anchorMax=Vector2.zero; r.sizeDelta=new(44,44);
-            var back=Add<Image>("Back",r,Vector2.one*.5f,Vector2.zero,new(44,44)); back.sprite=round; back.color=new(ink.r,ink.g,ink.b,.72f); var fill=Add<Image>("Fill",r,Vector2.one*.5f,Vector2.zero,new(48,48)); fill.sprite=ringSprite; fill.type=Image.Type.Filled; fill.fillMethod=Image.FillMethod.Radial360; fill.fillOrigin=(int)Image.Origin360.Top; var ear=Add<Image>("Ear icon",r,Vector2.one*.5f,Vector2.zero,new(27,27)); ear.sprite=earSprite; marks.Add((r,ear,back,fill,g.GetComponent<CanvasGroup>()));
+            var back=Add<Image>("Back",r,Vector2.one*.5f,Vector2.zero,new(50,50)); back.sprite=Disc(); back.color=new(ink.r,ink.g,ink.b,.80f); var fill=Add<Image>("Fill",r,Vector2.one*.5f,Vector2.zero,new(56,56)); fill.sprite=ringSprite; fill.type=Image.Type.Filled; fill.fillMethod=Image.FillMethod.Radial360; fill.fillOrigin=(int)Image.Origin360.Top; var ear=Add<Image>("Ear icon",r,Vector2.one*.5f,Vector2.zero,new(36,36)); ear.sprite=earSprite; marks.Add((r,ear,back,fill,g.GetComponent<CanvasGroup>()));
         }
 
         var corner=new GameObject("Meter",typeof(RectTransform)).GetComponent<RectTransform>(); corner.SetParent(transform,false); corner.anchorMin=corner.anchorMax=new(0,1); corner.anchoredPosition=new(92,-92);
@@ -110,10 +111,10 @@ internal sealed class LibraryHud : MonoBehaviour
             if(on)
             {
                 var v=eye.WorldToViewportPoint(origin+LibraryFolk.Head(e)+Vector3.up*(e.kind==EarKind.Worm?.62f:.72f)); bool ahead=v.z>0 && v.x>.02f && v.x<.98f && v.y>.02f && v.y<.98f; var size=((RectTransform)transform).rect.size; Vector2 p;
-                if(ahead) p=new(v.x*size.x,Mathf.Clamp(v.y*size.y,40,size.y-40)); else { Vector3 d=eye.transform.InverseTransformPoint(origin+LibraryFolk.Head(e)); var q=new Vector2(d.x,d.z>0?d.y:-1).normalized; p=size/2+new Vector2(q.x*size.x*.40f,q.y*size.y*.34f); }
+                if(ahead) p=new(v.x*size.x,Mathf.Clamp(v.y*size.y,40,size.y-(Mathf.Abs(v.x-.5f)<.36f && speechFade.alpha>.05f?126:40))); else { Vector3 d=eye.transform.InverseTransformPoint(origin+LibraryFolk.Head(e)); var q=new Vector2(d.x,d.z>0?d.y:-1).normalized; p=size/2+new Vector2(q.x*size.x*.40f,q.y*size.y*.34f); }
                 t.anchoredPosition=p; float near=Mathf.Clamp01(1.2f-LibMath.Flat(e.pos,sim.pos)/14); a=ahead?Mathf.Max(.62f*near+.30f,e.alert/60):e.alert/45; t.localScale=Vector3.one*(.86f+.30f*Mathf.Clamp01(e.alert/80)+(e.calm>.4f?.12f:0));
             }
-            fadeOut.alpha=Mathf.MoveTowards(fadeOut.alpha,Mathf.Clamp01(a),dt*5); fill.fillAmount=e.alert/100; var c=e.alert<30?calm:e.alert<70?warm:hot; fill.color=c; ear.color=sim.Masked?new Color(1,1,1,.30f):Color.Lerp(cream,c,Mathf.Clamp01(e.alert/40));
+            fadeOut.alpha=Mathf.MoveTowards(fadeOut.alpha,Mathf.Clamp01(a),dt*5); fill.fillAmount=Mathf.Max(.04f,e.alert/100); var c=e.alert<30?calm:e.alert<70?warm:hot; fill.color=c; ear.color=sim.Masked?new Color(1,1,1,.30f):Color.Lerp(cream,c,Mathf.Clamp01(e.alert/40));
         }
 
         for(int i=0;i<slots.Length;i++)

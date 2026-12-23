@@ -165,7 +165,7 @@ public sealed partial class LibrarySim
         ripples.Add(new Ripple{at=at,radius=radius,heard=heard,decoy=decoy});
     }
     /// 耳朵有多靈。館長每拿回一本就更信任你；同一區失敗過，也會悄悄放寬。
-    public float Keen(Listener e) => (e.kind==EarKind.Owl?Math.Max(.7f,1.25f-.1f*Count):1)*Math.Max(.6f,1-.12f*tries[(int)e.room])*(e.distract>0 && e.kind is EarKind.Guard or EarKind.Owl?.4f:1);
+    public float Keen(Listener e) => (e.kind==EarKind.Owl?Math.Max(.8f,1.7f-.15f*Count):1)*Math.Max(.6f,1-.12f*tries[(int)e.room])*(e.distract>0 && e.kind is EarKind.Guard or EarKind.Owl?.4f:1);
 
     void Tick(Listener e)
     {

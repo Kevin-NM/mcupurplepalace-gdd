@@ -10,18 +10,18 @@
    "filters": [
     {
      "type": "highpass",
-     "cutoff": 300
+     "cutoff": 200
     },
     {
      "type": "lowpass",
-     "cutoff": 6200
+     "cutoff": 10000
     }
    ]
   },
   {
    "wave": "sample",
    "file": "../kenney/impactWood_light_002.ogg",
-   "gain_db": -4,
+   "gain_db": -6,
    "length": 0.12,
    "filters": [
     {

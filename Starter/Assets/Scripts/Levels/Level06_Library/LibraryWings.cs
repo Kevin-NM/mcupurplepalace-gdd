@@ -13,10 +13,10 @@ internal sealed class LibraryWings : MonoBehaviour
     static readonly Color[] dyes={new(1,.16f,.18f),new(.22f,.45f,1),new(1,.68f,.16f)};
     LibraryHall hall; LibrarySim sim; Transform eye;
     internal readonly Transform[] rooms=new Transform[5];
-    readonly List<(Transform left,Transform right,V at,Vector2 way,int door)> doors=new(); readonly float[] ajar=new float[4]; float gate,near,far,lockGlow,chaseGlow;
+    readonly List<(Transform left,Transform right,V at)> doors=new(); readonly float[] ajar=new float[4]; float gate,drawn,lockGlow,chaseGlow;
     readonly List<(Light light,float power,float seed)> candles=new();
     // 迴轉書庫
-    readonly List<(Transform body,int row,float off)> cases=new(); readonly Transform[] finds=new Transform[6]; readonly List<(Material m,int row,float z)> stars=new(); Transform hand; float handTurn;
+    readonly List<(Transform body,int row,float off)> cases=new(); readonly Transform[] finds=new Transform[6]; readonly List<(Material m,int row,float z)> stars=new(); Transform hand;
     // 閱覽室
     Material sky; readonly List<Light> bolts=new(); ParticleSystem rain; float flash; Transform[] cloth=new Transform[2];
     // 彩窗室
@@ -25,7 +25,7 @@ internal sealed class LibraryWings : MonoBehaviour
     // 地下書庫
     Transform[] gates=new Transform[2]; Material crystal; Light crystalLight; Transform lockHalo;
     // 撿得起來的東西
-    readonly List<Transform> wads=new(),plates=new(); readonly List<Material> plateGlow=new(); Transform thrown; internal float squashRate;
+    readonly List<Transform> wads=new(),plates=new(); readonly List<Material> plateGlow=new(); Transform thrown;
     // 聲音的圈
     sealed class Ring { public LineRenderer t; public Material m; public float age,size; public bool heard; } readonly List<Ring> rings=new(); int ringNext;
 
@@ -56,7 +56,7 @@ internal sealed class LibraryWings : MonoBehaviour
         {
             var d=sim.map.doors[i]; bool wide=d.w>2; string k=wide?"Wide":"Door"; var g=new GameObject("Door "+d.name).transform; g.SetParent(hall.transform,false); g.localPosition=new(d.x,0,d.z); g.localRotation=Quaternion.Euler(0,d.yaw-(i==0?180:0),0);
             hall.Copy(k+"Frame",g); hall.Find("DoorSign"+i).gameObject.SetActive(true); hall.Take("DoorSign"+i).SetParent(g,false); g.GetChild(g.childCount-1).localPosition=V.zero; g.GetChild(g.childCount-1).localRotation=Quaternion.identity;
-            var l=hall.Copy(k+"LeafL",g); var r=hall.Copy(k+"LeafR",g); l.localPosition=new(-d.w/2,0,.02f); r.localPosition=new(d.w/2,0,.02f); doors.Add((l,r,g.localPosition,Vector2.zero,i));
+            var l=hall.Copy(k+"LeafL",g); var r=hall.Copy(k+"LeafR",g); l.localPosition=new(-d.w/2,0,.02f); r.localPosition=new(d.w/2,0,.02f); doors.Add((l,r,g.localPosition));
         }
     }
 
@@ -95,7 +95,6 @@ internal sealed class LibraryWings : MonoBehaviour
             bloomLight[i]=hall.Lamp("Bloom light",LightType.Point,new(sim.map.flowers[i].x,1.8f,sim.map.flowers[i].z),dyes[i],0,6,t);
             hall.Lamp("Pane glow",LightType.Point,new(sim.map.panes[i].x,1.5f,sim.map.panes[i].z),dyes[i],.35f,2.6f,t);
         }
-        foreach(var m in t.GetComponentsInChildren<Renderer>(true)) if(m.sharedMaterial==hall.Paint("LibShiny") && m.name.StartsWith("MirrorDisc")) m.sharedMaterial.SetFloat("_Emit",0);
         heart=hall.Skin(hall.Find("RoseHeart"),"LibWingGlass"); roseLight=hall.Lamp("Rose light",LightType.Point,new(8,4,29.4f),new Color(.52f,.56f,1),2.6f,12,t); hall.Lamp("Room fill",LightType.Point,new(8,4.6f,21),new Color(.36f,.40f,.95f),1.8f,13,t);
         spotLight=hall.Lamp("Colour spot",LightType.Point,V.zero,Color.white,0,4,t); spotGlow=hall.Glow(7,Color.black,Resources.Load<Texture2D>("LibSoft")); spotHalo=hall.Card("Colour halo",hall.Square(1.6f),spotGlow,t).transform; nightLamp=hall.Skin(hall.Find("NightLamp"),"LibGlow");
         hall.Lamp("Night lamp",LightType.Point,new(sim.map.nightlamp.x+.3f,1.6f,sim.map.nightlamp.z),new Color(.5f,1,.78f),1.2f,4,t);
@@ -149,7 +148,7 @@ for(int i=0;i<8;i++) { var m=hall.Glow(0,Color.black); var l=new GameObject("Rip
         // 門：開放之後走近才推開，走遠自己關上，關著的時候後面不用畫。
         for(int i=0;i<4;i++)
         {
-            var (l,r,at,_,k)=doors[i]; float d=new Vector2(at.x-p.x,at.z-p.z).magnitude; bool want=sim.Open(i+1) && (d<4.6f || here==i+1 && d<6.5f); ajar[i]=Mathf.MoveTowards(ajar[i],want?1:0,dt*(want?1.6f:1.1f)); float a=102*Mathf.SmoothStep(0,1,ajar[i]);
+            var (l,r,at)=doors[i]; float d=new Vector2(at.x-p.x,at.z-p.z).magnitude; bool want=sim.Open(i+1) && (d<4.6f || here==i+1 && d<6.5f); ajar[i]=Mathf.MoveTowards(ajar[i],want?1:0,dt*(want?1.6f:1.1f)); float a=102*Mathf.SmoothStep(0,1,ajar[i]);
             l.localRotation=Quaternion.Euler(0,-a,0); r.localRotation=Quaternion.Euler(0,a,0);
         }
         for(int i=0;i<5;i++) { bool on=here==i || (i==0?ajar[here-1]>.01f:here==0 && ajar[i-1]>.01f); if(rooms[i].gameObject.activeSelf!=on) rooms[i].gameObject.SetActive(on); }
@@ -175,14 +174,14 @@ for(int i=0;i<8;i++) { var m=hall.Glow(0,Color.black); var l=new GameObject("Rip
         }
         for(int i=0;i<finds.Length;i++) { bool on=sim.FindOut(i) && !(i==sim.answer && (sim.carrying==(int)Tome.Index || sim.returned[(int)Tome.Index])); finds[i].gameObject.SetActive(on); if(!on) continue; float bob=Mathf.Sin(Time.time*1.6f+i*2); finds[i].localPosition=U(sim.FindPos(i))+V.right*(sim.map.finds[i].side*.05f*bob); finds[i].localScale=V.one*1.08f; }
         bool soon=sim.UntilSlide<2.2f || sim.Sliding; foreach(var (m,row,z) in stars) { bool next=Mathf.Abs(sim.NextGap(row)-z)<.1f; m.SetColor("_Color",new Color(1,.66f,.22f)*(next?soon?.42f+.30f*Mathf.Sin(Time.time*9):.13f:.0f)); }
-        float turn=sim.mazeClock/LibrarySim.Beat*360; handTurn=turn; hand.localRotation=Quaternion.Euler(0,0,turn);
+        float turn=sim.mazeClock/LibrarySim.Beat*360; hand.localRotation=Quaternion.Euler(0,0,turn);
     }
 
     void ShowStorm(float dt)
     {
         float t=sim.SinceFlash,k=0; if(sim.Room==Hall.Storm && t>=0 && t<1.2f) { k=Mathf.Exp(-t*7); if(sim.BigNext && t>.4f) k+=1.25f*Mathf.Exp(-(t-.4f)*5); }
         flash=Mathf.Max(k,flash-dt*4); sky.SetColor("_Color",new Color(.55f,.62f,.85f)*(.55f+3.2f*flash)); foreach(var b in bolts) b.intensity=26*flash;
-        float want=sim.passage?1:0; near=Mathf.MoveTowards(near,want,dt*.8f); far=near; for(int i=0;i<2;i++) cloth[i].localScale=new(1+.8f*near,1,Mathf.Lerp(1,.16f,Mathf.SmoothStep(0,1,near)));
+        float want=sim.passage?1:0; drawn=Mathf.MoveTowards(drawn,want,dt*.8f); foreach(var c in cloth) c.localScale=new(1+.8f*drawn,1,Mathf.Lerp(1,.16f,Mathf.SmoothStep(0,1,drawn)));
     }
 
     void ShowGlass(float dt)
@@ -222,7 +221,7 @@ for(int i=0;i<8;i++) { var m=hall.Glow(0,Color.black); var l=new GameObject("Rip
         }
         foreach(var g in rings) if(g.t.gameObject.activeSelf)
         {
-            g.age+=dt; float life=.35f+g.size*.055f,k=g.age/life; if(k>1.35f) { g.t.gameObject.SetActive(false); continue; } float s=g.size*(1-Mathf.Pow(1-Mathf.Clamp01(k),2)); g.t.transform.localScale=new(s,s,1); g.t.widthMultiplier=g.heard?.11f:.06f; g.m.SetColor("_Color",(g.heard?new Color(1,.46f,.16f):new Color(.22f,.70f,.66f))*(g.heard?.50f:.22f)*Mathf.Clamp01(1.35f-k));
+            g.age+=dt; float life=.50f+g.size*.060f,k=g.age/life; if(k>1.35f) { g.t.gameObject.SetActive(false); continue; } float s=g.size*(1-Mathf.Pow(1-Mathf.Clamp01(k),2)); g.t.transform.localScale=new(s,s,1); g.t.widthMultiplier=g.heard?.11f:.06f; g.m.SetColor("_Color",(g.heard?new Color(1,.46f,.16f):new Color(.22f,.70f,.66f))*(g.heard?.62f:.30f)*Mathf.Clamp01(1.35f-k));
         }
     }
 }

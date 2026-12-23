@@ -580,14 +580,14 @@
 
 ## 06《靜音金燈》（資料夾 LibraryHall）
 
-同樣全部來自 Kenney 的 CC0 音效包，共 100 段錄音。
+同樣全部來自 Kenney 的 CC0 音效包，共 103 段錄音。
 
 | 音效包 | 原始錄音 | 用在 |
 |---|---|---|
 | Casino Audio 1.1 | card-fan-1.ogg | crumple、step_paper |
-| Casino Audio 1.1 | card-place-1.ogg | rain、startle |
-| Casino Audio 1.1 | card-place-2.ogg | card、startle |
-| Casino Audio 1.1 | card-place-4.ogg | startle |
+| Casino Audio 1.1 | card-place-1.ogg | startle |
+| Casino Audio 1.1 | card-place-2.ogg | card、rain、startle |
+| Casino Audio 1.1 | card-place-4.ogg | rain、startle |
 | Casino Audio 1.1 | card-shove-1.ogg | owl_hush、step_paper |
 | Casino Audio 1.1 | card-slide-1.ogg | peek、pull、worm_huh |
 | Casino Audio 1.1 | card-slide-2.ogg | peek、pull |
@@ -600,7 +600,11 @@
 | Casino Audio 1.1 | cards-pack-open-2.ogg | crumple、paper_land |
 | Casino Audio 1.1 | cards-pack-take-out-1.ogg | paper_soft、toss |
 | Casino Audio 1.1 | cards-pack-take-out-2.ogg | crumple、paper_land |
+| Casino Audio 1.1 | chip-lay-1.ogg | rain |
+| Casino Audio 1.1 | chip-lay-2.ogg | rain |
 | Casino Audio 1.1 | chip-lay-3.ogg | giggle |
+| Casino Audio 1.1 | die-throw-1.ogg | rain |
+| Casino Audio 1.1 | die-throw-3.ogg | rain |
 | Impact Sounds 1.0 | footstep_carpet_000.ogg | creak_soft、crumple、rug_step、stone_soft、tile_soft、tiptoe |
 | Impact Sounds 1.0 | footstep_carpet_001.ogg | creak_soft、crumple、rug_step、stone_soft、tile_soft、tiptoe |
 | Impact Sounds 1.0 | footstep_carpet_003.ogg | creak_soft、crumple、rug_step、stone_soft、tile_soft、tiptoe |
@@ -609,8 +613,7 @@
 | Impact Sounds 1.0 | footstep_concrete_002.ogg | stone_soft、stone_step、tile_soft、tile_step |
 | Impact Sounds 1.0 | footstep_concrete_003.ogg | stone_soft、stone_step、tile_soft、tile_step |
 | Impact Sounds 1.0 | footstep_concrete_004.ogg | stone_soft、stone_step、tile_soft、tile_step |
-| Impact Sounds 1.0 | impactGeneric_light_000.ogg | rain |
-| Impact Sounds 1.0 | impactGlass_light_000.ogg | rain |
+| Impact Sounds 1.0 | impactBell_heavy_002.ogg | maze_chime |
 | Impact Sounds 1.0 | impactGlass_light_001.ogg | bloom_1 |
 | Impact Sounds 1.0 | impactGlass_light_002.ogg | bloom_2 |
 | Impact Sounds 1.0 | impactGlass_light_003.ogg | bloom_3 |
@@ -642,7 +645,7 @@
 | Impact Sounds 1.0 | impactTin_medium_004.ogg | chase、gate、glass_done、moth_home、plate、take |
 | Impact Sounds 1.0 | impactWood_heavy_000.ogg | maze_roll、maze_slide、vault_roar |
 | Impact Sounds 1.0 | impactWood_light_000.ogg | lamp_off、paper_land、startle |
-| Impact Sounds 1.0 | impactWood_light_001.ogg | lamp_on、rain |
+| Impact Sounds 1.0 | impactWood_light_001.ogg | lamp_on |
 | Impact Sounds 1.0 | impactWood_light_002.ogg | card、paper_land、startle |
 | Impact Sounds 1.0 | impactWood_light_003.ogg | lamp_on、paper_land |
 | Impact Sounds 1.0 | impactWood_light_004.ogg | lamp_off、startle |
@@ -659,10 +662,10 @@
 | RPG Audio | bookPlace1.ogg | book_home、dizzy、peek、step_paper |
 | RPG Audio | bookPlace2.ogg | book_home、flutter、peek、step_paper |
 | RPG Audio | bookPlace3.ogg | finale、peek、step_paper |
-| RPG Audio | cloth1.ogg | curtain、guard_bell、guard_snore、owl_hush、owl_sleep、owl_wake、rug_step、tile_soft、tiptoe、toss |
-| RPG Audio | cloth2.ogg | curtain、escaped、owl_hush、owl_sleep、owl_stir、owl_wake、rain、rug_step、tile_soft、tiptoe、worm_bump |
-| RPG Audio | cloth3.ogg | owl_hoot、owl_stir、owl_talk、owl_wake、pull、rug_step、tile_soft、tiptoe、toss、worm_bump、worm_huh、worm_squeal |
-| RPG Audio | cloth4.ogg | curtain、owl_sleep、owl_stir、owl_wake、rug_step、sneeze、tile_soft、tiptoe |
+| RPG Audio | cloth1.ogg | curtain、guard_bell、guard_snore、owl_hush、owl_sleep、owl_wake、rug_step、stone_soft、tile_soft、tiptoe、toss |
+| RPG Audio | cloth2.ogg | curtain、escaped、owl_hush、owl_sleep、owl_stir、owl_wake、rug_step、stone_soft、tile_soft、tiptoe、worm_bump |
+| RPG Audio | cloth3.ogg | owl_hoot、owl_stir、owl_talk、owl_wake、pull、rug_step、stone_soft、tile_soft、tiptoe、toss、worm_bump、worm_huh、worm_squeal |
+| RPG Audio | cloth4.ogg | curtain、owl_sleep、owl_stir、owl_wake、rug_step、sneeze、stone_soft、tile_soft、tiptoe |
 | RPG Audio | creak1.ogg | crank、creak_soft、creak_step、door_open、maze_roll、maze_slide、portrait、thunder、thunder_big、vault_roar |
 | RPG Audio | creak2.ogg | crank、creak_soft、creak_step、gate |
 | RPG Audio | creak3.ogg | crank、creak_soft、creak_step、guard_snore、land、maze_roll、vault_roar |
@@ -670,17 +673,17 @@
 | RPG Audio | doorOpen_1.ogg | door_open、maze_roll、portrait、vault_roar |
 | RPG Audio | drawKnife1.ogg | card |
 | RPG Audio | dropLeather.ogg | guard_snore、owl_stir |
-| RPG Audio | footstep00.ogg | creak_step、land、step |
-| RPG Audio | footstep01.ogg | creak_step、land、step |
-| RPG Audio | footstep02.ogg | creak_step、step |
-| RPG Audio | footstep03.ogg | creak_step、land、step |
+| RPG Audio | footstep00.ogg | creak_step、land、step、stone_step |
+| RPG Audio | footstep01.ogg | creak_step、land、step、stone_step |
+| RPG Audio | footstep02.ogg | creak_step、step、stone_step |
+| RPG Audio | footstep03.ogg | creak_step、land、step、stone_step |
 | RPG Audio | footstep04.ogg | step |
-| RPG Audio | footstep07.ogg | creak_step、step |
+| RPG Audio | footstep07.ogg | creak_step、step、stone_step |
 | RPG Audio | footstep08.ogg | creak_step、step |
 | RPG Audio | handleSmallLeather.ogg | owl_stir、take、worm_squeal |
 | RPG Audio | knifeSlice2.ogg | owl_hush、sneeze |
 | RPG Audio | metalClick.ogg | lamp_off |
-| RPG Audio | metalLatch.ogg | crank、curtain、door_open、gate、lamp_on、maze_slide、portrait |
+| RPG Audio | metalLatch.ogg | crank、curtain、door_open、gate、lamp_on、maze_chime、maze_slide、portrait |
 | RPG Audio | metalPot1.ogg | guard_bell |
 | RPG Audio | metalPot2.ogg | guard_bell |
 | UI Audio | switch12.ogg | crank |

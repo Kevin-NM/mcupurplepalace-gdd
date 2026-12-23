@@ -3,8 +3,50 @@
  "layers": [
   {
    "wave": "sample",
-   "file": "../kenney/impactTin_medium_001.ogg",
+   "file": "../kenney/impactBell_heavy_002.ogg",
    "gain_db": 0,
+   "length": 1.7,
+   "freq": 0.973,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 7000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactBell_heavy_002.ogg",
+   "gain_db": -2,
+   "length": 2.2,
+   "freq": 0.729,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ],
+   "at": [
+    0.62
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": -14,
+   "start": 0.0401,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_001.ogg",
+   "gain_db": -12,
    "freq": 0.84138,
    "filters": [
     {
@@ -13,7 +55,7 @@
     },
     {
      "type": "lowpass",
-     "cutoff": 4200
+     "cutoff": 3600
     }
    ],
    "at": [
@@ -26,7 +68,7 @@
    "at": [
     0
    ],
-   "gain_db": -9,
+   "gain_db": -26,
    "partials": [
     [
      1,
@@ -47,16 +89,15 @@
    "env": {
     "attack": 0.003,
     "hold": 0.012,
-    "release": 1.6,
+    "release": 1.2,
     "curve": 2.6
    },
    "filters": [
     {
      "type": "lowpass",
-     "cutoff": 2600
+     "cutoff": 2200
     }
-   ],
-   "lead": true
+   ]
   },
   {
    "wave": "triangle",
@@ -64,24 +105,24 @@
    "at": [
     0
    ],
-   "gain_db": -22,
+   "gain_db": -39,
    "env": {
     "attack": 0.006,
     "hold": 0.02,
-    "release": 1.1199999999999999,
+    "release": 0.84,
     "curve": 2.2
    },
    "filters": [
     {
      "type": "lowpass",
-     "cutoff": 1560.0
+     "cutoff": 1320.0
     }
    ]
   },
   {
    "wave": "sample",
    "file": "../kenney/impactTin_medium_002.ogg",
-   "gain_db": -2,
+   "gain_db": -13,
    "freq": 0.57734,
    "filters": [
     {
@@ -90,20 +131,20 @@
     },
     {
      "type": "lowpass",
-     "cutoff": 3800
+     "cutoff": 3400
     }
    ],
    "at": [
-    0.52
+    0.62
    ]
   },
   {
    "wave": "sine",
    "freq": "E4",
    "at": [
-    0.52
+    0.62
    ],
-   "gain_db": -12,
+   "gain_db": -27,
    "partials": [
     [
      1,
@@ -124,34 +165,33 @@
    "env": {
     "attack": 0.003,
     "hold": 0.012,
-    "release": 1.9,
+    "release": 1.4,
     "curve": 2.6
    },
    "filters": [
     {
      "type": "lowpass",
-     "cutoff": 2200
+     "cutoff": 2000
     }
-   ],
-   "lead": true
+   ]
   },
   {
    "wave": "triangle",
    "freq": "E4",
    "at": [
-    0.52
+    0.62
    ],
-   "gain_db": -25,
+   "gain_db": -40,
    "env": {
     "attack": 0.006,
     "hold": 0.02,
-    "release": 1.3299999999999998,
+    "release": 0.9799999999999999,
     "curve": 2.2
    },
    "filters": [
     {
      "type": "lowpass",
-     "cutoff": 1320.0
+     "cutoff": 1200.0
     }
    ]
   }
