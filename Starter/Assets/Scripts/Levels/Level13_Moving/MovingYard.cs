@@ -192,7 +192,7 @@ internal sealed class MovingYard : PaintedStage
         switch(place)
         {
             case Place.Van: Air(M(new(.52f,.42f,.54f),new(.46f,.38f,.58f)),M(new(.38f,.28f,.24f),new(.32f,.25f,.28f)),M(new(1.0f,.76f,.56f),new(.80f,.60f,.76f)),.006f+.004f*f,M(new(1.46f,.98f,.60f),new(1.24f,.86f,.64f)),.80f); break;
-            case Place.Home: { var sky=Color.Lerp(M(new(.44f,.38f,.44f),new(.38f,.31f,.48f)),new(.52f,.54f,.62f),dawn); Air(sky,Color.Lerp(new(.38f,.28f,.21f),new(.40f,.33f,.27f),dawn),Color.Lerp(new(.62f,.46f,.56f),new(.98f,.90f,.78f),dawn),.005f+.007f*f,Color.Lerp(new(1.06f,.80f,.54f),new(1.34f,1.16f,.88f),dawn),.62f); homeGlass.SetColor("_Tint",Color.Lerp(new Color(.40f,.30f,.62f),new Color(1.1f,1.02f,.86f),dawn)); break; }
+            case Place.Home: { var sky=Color.Lerp(M(new(.44f,.38f,.44f),new(.38f,.31f,.48f)),new(.44f,.46f,.54f),dawn); Air(sky,Color.Lerp(new(.38f,.28f,.21f),new(.40f,.33f,.27f),dawn),Color.Lerp(new(.62f,.46f,.56f),new(.98f,.90f,.78f),dawn),.005f+.007f*f,Color.Lerp(new(1.06f,.80f,.54f),new(1.14f,1.0f,.80f),dawn),.62f); homeGlass.SetColor("_Tint",Color.Lerp(new Color(.40f,.30f,.62f),new Color(1.1f,1.02f,.86f),dawn)); break; }
             default: Air(M(new(.42f,.50f,.68f),new(.40f,.42f,.64f)),M(new(.34f,.28f,.23f),new(.30f,.25f,.27f)),M(new(.76f,.88f,.98f),new(.70f,.68f,.92f)),.0035f+.003f*f,M(new(1.42f,1.22f,.92f),new(1.22f,1.04f,.86f)),.84f); break;   // 方向與陰影來自校園的太陽
         }
     }

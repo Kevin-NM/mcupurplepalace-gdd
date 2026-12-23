@@ -151,7 +151,7 @@ def road():
     # wheels at y -.3 and 2.0
     for y in (-.3, 2.0):
         for s in S:
-            wheel(v, s * .84, y, .32, .22)
+            wheel(v, s * (1.02 if y < 0 else .90), y, .32, .22)
     # yellow cab back at y .95..2.6, height up to 1.75
     puff(v, (0, 1.76, .76), (.88, .82, .44), 'Shiny', YEL, .36, 26)
     puff(v, (0, 1.66, 1.38), (.82, .70, .38), 'Shiny', cl(YEL, 1.03), .38, 26)

@@ -32,7 +32,7 @@ internal sealed class PackHud : MonoBehaviour
         hud.shoutHeight=150;
         var R=transform; var mid=Vector2.one*.5f;
         // 操作說明墊一條深色底，壓在淺色的地上也看得清楚
-        strip=hud.Picture("LibCard",R,new(.5f,0),new(0,19),new(760,30),new Color(.20f,.12f,.10f,.78f)); strip.transform.SetSiblingIndex(1);
+        strip=hud.Picture("LibCard",R,new(.5f,0),new(0,19),new(760,34),new Color(.20f,.12f,.10f,.78f)); strip.transform.SetSiblingIndex(1);
         keysText=hud.Text("",strip.transform,mid,new(0,1),new(1100,26),17,Color.white); Controls(controls);
         // 左上：第幾箱、誰的、還剩幾件
         boxCard=hud.Picture("LibCard",R,new(0,1),new(158,-70),new(292,116),Paper);
@@ -87,7 +87,7 @@ internal sealed class PackHud : MonoBehaviour
     }
 
     /// 這一段用哪些鍵。
-    internal void Controls(string text) { if(keysText.text==text) return; keysText.text=text; strip.rectTransform.sizeDelta=new(keysText.GetPreferredValues(text,1200,26).x+44,30); }
+    internal void Controls(string text) { if(keysText.text==text) return; keysText.text=text; strip.rectTransform.sizeDelta=new(keysText.GetPreferredValues(text,1200,26).x+44,34); }
 
     /// 平衡尺：at 是指針，-1 到 1；zone 是綠色範圍的一半寬；next 是放下去之後會到哪裡（沒有就給 9）。
     internal void Gauge(bool on,string head="",float at=0,float zone=.2f,string left="",string right="",float next=9)

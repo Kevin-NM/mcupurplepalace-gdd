@@ -51,7 +51,7 @@ internal sealed class RideSim
     internal void Tick()
     {
         cues.Clear(); if(arrived || spilled) return;
-        clock+=Step; float soft=MathF.Pow(.80f,Math.Min(mercy,5))*(1.18f-.30f*firm);
+        clock+=Step; float soft=MathF.Pow(.87f,Math.Min(mercy,6))*(1.18f-.30f*firm);
         along+=Speed*Step*MathF.Min(1,MathF.Min(.25f+clock,.25f+Left*.35f));
         for(int i=0;i<Now.Length;i++)
         {

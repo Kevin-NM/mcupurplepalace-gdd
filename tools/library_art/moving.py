@@ -338,14 +338,14 @@ def cartons():
     T = .035
     for frame, W, H, D in (('Kraft', 3, 2, 3), ('Kraft', 3, 3, 3), ('Van', 4, 2, 3), ('Nook', 3, 3, 3)):
         mat, skin, lid, inner, prints = dict(Kraft=('Kraft', KR, KR, (1, 1, 1), ('logo', 'care')), Van=('Paint', (.98, .95, .86), ORANGE, (.92, .96, 1), ('logo', 'goose')),
-                                              Nook=('Wood', (.78, .86, .78), (.94, .80, .58), (1, .95, .86), (None, None)))[frame]
+                                              Nook=('Paint', (.62, .74, .64), (.96, .90, .78), (1, .97, .90), ('goose', None)))[frame]
         rim = 'Corr' if frame == 'Kraft' else mat; rimc = (.86, .70, .50) if frame == 'Kraft' else cl(lid, .94)
         n = f'{frame}{W}{H}{D}_'; hx, hy, h = W * C / 2 + .008, D * C / 2 + .008, H * C + .012; dark = lambda v: tuple(c * (.80 + .20 * min(1, max(0, v[2] / h))) for c in inner)
         def flat(m): o = m.build(False); o['flat'] = 1
         f = Mesh(n + 'Floor'); f.box((0, 0, -T / 2), (2 * hx + 2 * T, 2 * hy + 2 * T, T), mat, skin, .006); f.grid((-hx, -hy, .003), (2 * hx, 0, 0), (0, 2 * hy, 0), W, D, 'BoxGrid', tuple(c * .85 for c in inner), (W, D))
         if frame == 'Nook':  # the stairs go up through the cupboard: two treads of solid step
             for x0, x1, z in ((-hx, -hx + C + .008, 2 * C), (-hx + C + .008, -hx + 2 * C + .008, C)):
-                f.box(((x0 + x1) / 2, 0, z / 2), (x1 - x0, 2 * hy, z - .004), 'Wood', cl(skin, .92), .01); f.box(((x0 + x1) / 2 + .006, 0, z - .012), (x1 - x0 + .012, 2 * hy, .024), 'Wood', WOODL, .008)
+                f.box(((x0 + x1) / 2, 0, z / 2), (x1 - x0, 2 * hy, z - .004), 'Paint', cl(skin, .86), .01); f.box(((x0 + x1) / 2 + .006, 0, z - .012), (x1 - x0 + .012, 2 * hy, .024), 'Desk', (.98, .84, .62), .008)
                 for y in range(3): decal(f, 'right', (x1 + .003, (y - 1) * C, z - C * .5), .16, .16, 'star')
         flat(f)
         for s_, nm in ((1, 'N'), (-1, 'S')):
@@ -354,7 +354,7 @@ def cartons():
             m.grid((-hx - T, s_ * (hy + T / 2) - T / 2, hh + .001), (2 * hx + 2 * T, 0, 0), (0, T, 0), 1, 1, rim, rimc, (W * 1.5, .22))
             if hh == h:
                 for y in range(H): m2 = 'front' if s_ > 0 else 'back'; decal(m, m2, ((-s_) * (hx - .11), s_ * (hy - .006), (y + .5) * C + .06), .17, .17, f'lay{y + 1}')
-            if prints[0] and hh == h: decal(m, 'back' if s_ > 0 else 'front', (0, s_ * (hy + T + .004), h * .50), min(1.15, W * C * .82), min(1.15, W * C * .82) / 2, prints[0])
+            if prints[0] and hh == h: decal(m, 'back' if s_ > 0 else 'front', (0, s_ * (hy + T + .004), h * .50), *((.5, .5) if prints[0] == 'goose' else (min(1.15, W * C * .82), min(1.15, W * C * .82) / 2)), prints[0])
             flat(m)
         for s_, nm in ((1, 'E'), (-1, 'W')):
             m = Mesh(n + nm, (s_ * (hx + T / 2), 0, 0)); m.box((s_ * (hx + T / 2), 0, h / 2 - T / 2), (T, 2 * hy, h + T), mat, tuple(c * .96 for c in skin), .006)

@@ -135,6 +135,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
         foreach(var it in items) if(it) Destroy(it.gameObject); items.Clear();
         foreach(var c in pile) if(c) Destroy(c.gameObject); pile.Clear();
         if(carton) Destroy(carton.gameObject); carton=null; critters.Clear();
+        foreach(var c in GetComponentsInChildren<SleepyCat>(true)) Destroy(c.gameObject);      // 宿貓留守，不跟著走
     }
 
     IEnumerator Open(int n)
