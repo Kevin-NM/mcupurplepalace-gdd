@@ -6,29 +6,29 @@ using UnityEngine;
 
 namespace MingChuan.Level07_Language
 {
-/// 紙雕航廈：櫃檯、窗外停機坪、航班看板、X 光機與光影。
-internal sealed class CustomsStage : PaintedStage
+/// 紙雕航廈：櫃檯、今日規定看板、X 光機、證件照相館與光影。四個場面在 CustomsSets.cs。
+internal sealed partial class CustomsStage : PaintedStage
 {
     internal static readonly Vector3 Booth=new(0,-30,0), Counter=new(.12f,0,2.38f);
     internal readonly Vector3[] flight={new(.12f,1.9f,2.38f),new(.9f,2.6f,1.2f),new(-1.7f,3.2f,2.4f),new(-1.2f,3.9f,5.5f),new(1.4f,3.7f,9),new(.4f,4.0f,14),new(3,7.5f,30)};
     internal Camera view;
     internal ParticleSystem smoke, stars, dust, confetti, twinkle, ring;
-    internal float fog=1, party, alarm;
+    internal float fog=1, party, alarm, dark;
     internal Transform bubble, scanScreen;
     internal TMP_Text speech;
     internal Material bubbleGlow;
-    readonly List<(string,int,string)> flights=new();
     readonly List<(Transform t,Vector3 home,float size,float seed)> mist=new();
     readonly List<Transform> items=new();
     readonly List<Material> itemGlow=new();
-    Material sky, mistGlow, scanLine, caseGlow;
-    Transform scanBar, bannerRoot;
+    Material mistGlow, scanLine, caseGlow;
+    Transform scanBar;
     TMP_Text board, scanText;
-    Light key, alarmLight;
+    Light alarmLight;
     Camera booth;
-    RenderTexture portrait;
+    RenderTexture portrait, crowd;
+    readonly RenderTexture[] pets=new RenderTexture[4];
     float age, boardFlip=1, scanAge=9, nextPuff;
-    bool rain;
+    string departed="";
 
     internal Material Ink(float mode,Texture map,Color color)
     {
@@ -62,16 +62,15 @@ internal sealed class CustomsStage : PaintedStage
         return .5f*((2*b)+(c-a)*f+(2*a-5*b+4*c-d)*f*f+(3*b-a-3*c+d)*f*f*f);
     }
 
-    internal void Build(bool wet)
+    internal void Build()
     {
-        rain=wet;
-        Load("Customs");
+        Load("Customs"); Load("CustomsSets");
         var cast=Load("Travelers");
         foreach(Transform t in cast) t.gameObject.SetActive(false);
-        foreach(var n in new[]{"Outside","Roof","Shell","Departures"}) Shadows(Find(n),false);
         view=View("Customs camera",50,90,"CustomsGrade");
         Lights();
         Signs();
+        Sets();
         Scanner();
         smoke=Puffs("Fog burst",new Color(.42f,.16f,.66f),1.2f,1.1f,2.6f,-.06f);
         stars=Puffs("Stars",new Color(1.5f,1.1f,.35f),.7f,.26f,4.2f,.7f,"LibStar");
@@ -85,17 +84,6 @@ internal sealed class CustomsStage : PaintedStage
 
     void Lights()
     {
-        sky=Glow(8,Color.white,Resources.Load<Texture2D>("LibPaperSky"));
-        Card("Sky",Sheet(new(-62,-6,46),new(62,-6,46),new(62,40,46),new(-62,40,46)),sky);
-        // 主光從左前方打在旅客與櫃檯，紙層的影子全靠它。
-        key=Lamp("Key",LightType.Spot,new(-4.6f,6.9f,-4.4f),new(1,.92f,.80f),150,28);
-        key.transform.localRotation=Quaternion.LookRotation(new Vector3(.1f,1.35f,1.5f)-key.transform.localPosition);
-        key.spotAngle=62; key.innerSpotAngle=44;
-        Sharp(key);
-        Lamp("Window",LightType.Point,new(0,5.2f,10.2f),new Color(.62f,.85f,1),15,16);
-        Lamp("Hall left",LightType.Point,new(-6.6f,5.0f,6.2f),new Color(1,.88f,.70f),9,13);
-        Lamp("Hall right",LightType.Point,new(6.6f,5.0f,6.2f),new Color(1,.88f,.70f),9,13);
-        Lamp("Desk",LightType.Point,new(1.6f,3.6f,-1.3f),new Color(1,.84f,.62f),1.6f,6);
         alarmLight=Lamp("Alarm",LightType.Point,new(0,4.2f,4.2f),new Color(1,.16f,.42f),0,14);
         // 證件照相館，蓋在地板下面。
         var b=Group("Photo booth",Booth);
@@ -108,8 +96,16 @@ internal sealed class CustomsStage : PaintedStage
         booth.nearClipPlane=.1f; booth.farClipPlane=9;
         booth.clearFlags=CameraClearFlags.SolidColor; booth.backgroundColor=new(.70f,.86f,.95f);
         portrait=Keep(new RenderTexture(300,400,24,RenderTextureFormat.ARGB32));
+        crowd=Keep(new RenderTexture(1024,400,24,RenderTextureFormat.ARGB32));
         booth.targetTexture=portrait;
         booth.enabled=false;
+        for(int i=0;i<4;i++)
+        {
+            pets[i]=Keep(new RenderTexture(220,220,24,RenderTextureFormat.ARGB32));
+            var p=Copy("Pet"+i,transform); p.localScale=Vector3.one*2.6f;
+            Snap(p.gameObject,pets[i],1.2f);
+        }
+        Hide("Pet0","Pet1","Pet2","Pet3");
         mistGlow=Glow(7,Color.black,soft);
         var quad=Square(1);
         for(int i=0;i<26;i++)
@@ -119,26 +115,32 @@ internal sealed class CustomsStage : PaintedStage
         }
     }
 
-    /// 替紙偶拍證件照，護照上的照片就是實際的模型。
-    internal Texture Shoot(GameObject sitter,float lift)
+    /// 替紙偶拍證件照，護照上的照片就是實際的模型。停電時照相館還是亮的。
+    internal Texture Shoot(GameObject sitter,float lift) { Snap(sitter,portrait,lift); return portrait; }
+    internal Texture Crowd(GameObject group) { Snap(group,crowd,0); return crowd; }
+    internal Texture Pet(int i) => pets[i];
+    void Snap(GameObject sitter,RenderTexture film,float lift)
     {
         sitter.transform.SetParent(transform,false);
         sitter.transform.localPosition=Booth+Vector3.up*lift;
+        Air(new Color(.38f,.45f,.54f),new Color(.30f,.25f,.22f),Color.white,0,new Color(.34f,.31f,.27f),0);
+        booth.targetTexture=film; booth.aspect=film.width/(float)film.height;
         booth.Render();
         sitter.SetActive(false);
         Destroy(sitter);
-        return portrait;
     }
 
     void Signs()
     {
-        board=Text3(transform,new(4.40f,3.22f,7.88f),new(4.9f,1.50f),2.5f,new Color(1,.86f,.46f),Quaternion.identity,TextAlignmentOptions.Left);
+        board=Text3(boardRoot=Group("Board",Vector3.zero),new(4.40f,3.22f,7.88f),new(4.9f,1.50f),2.5f,new Color(1,.86f,.46f),Quaternion.identity,TextAlignmentOptions.Left);
         board.lineSpacing=13;
-        Text3(transform,new(4.40f,4.14f,7.86f),new(5,.3f),2.5f,new Color(.16f,.14f,.24f),Quaternion.identity).text="出境航班　DEPARTURES";
+        Text3(boardRoot,new(4.40f,4.14f,7.86f),new(5,.3f),2.5f,new Color(.16f,.14f,.24f),Quaternion.identity).text="今日規定　TODAY";
+        Find("Departures").SetParent(boardRoot,true);
+        flags=Group("Flags",Vector3.zero);
         for(int i=0;i<8;i++)
         {
             float x=-9.4f+i*2.68f;
-            var b=Copy("Banner",transform);
+            var b=Copy("Banner",flags);
             b.localPosition=new(x,5.25f+.12f*Mathf.Sin(i*2),8.6f);
             b.localScale=Vector3.one*1.25f;
             Shadows(b,false);
@@ -157,8 +159,8 @@ internal sealed class CustomsStage : PaintedStage
         Hide("Banner","Bubble");
         speech=Text3(bubble,new(-.02f,.01f,-.03f),new(2.56f,.98f),2.15f,new Color(.15f,.20f,.34f),Quaternion.identity);
         speech.enableWordWrapping=true;
-        Board();
     }
+    Transform boardRoot, flags;
 
     void Scanner()
     {
@@ -167,10 +169,10 @@ internal sealed class CustomsStage : PaintedStage
         caseGlow=Glow(0,Color.black,Resources.Load<Texture2D>("LibCard"));
         var shell=Card("Case",Square(1),caseGlow,scanScreen).transform; shell.localScale=new(.94f,.62f,1); shell.localPosition=new(0,-.03f,-.004f);
         var atlas=Resources.Load<Texture2D>("LibXray");
-        for(int i=0;i<8;i++)
+        for(int i=0;i<16;i++)
         {
-            float u=(i%4)/4f, v=i<4?.5f:0;
-            var m=Keep(new Mesh{name="Item",vertices=new Vector3[]{new(-.5f,-.5f,0),new(.5f,-.5f,0),new(.5f,.5f,0),new(-.5f,.5f,0)},uv=new Vector2[]{new(u,v),new(u+.25f,v),new(u+.25f,v+.5f),new(u,v+.5f)},colors=new[]{Color.white,Color.white,Color.white,Color.white},triangles=new[]{0,1,2,0,2,3}});
+            float u=(i%4)/4f, v=.75f-i/4*.25f;
+            var m=Keep(new Mesh{name="Item",vertices=new Vector3[]{new(-.5f,-.5f,0),new(.5f,-.5f,0),new(.5f,.5f,0),new(-.5f,.5f,0)},uv=new Vector2[]{new(u,v),new(u+.25f,v),new(u+.25f,v+.25f),new(u,v+.25f)},colors=new[]{Color.white,Color.white,Color.white,Color.white},triangles=new[]{0,1,2,0,2,3}});
             m.RecalculateBounds();
             var g=Glow(0,Color.black,atlas);
             var t=Card("Item",m,g,scanScreen).transform;
@@ -183,7 +185,7 @@ internal sealed class CustomsStage : PaintedStage
         scanText=Text3(scanScreen,new(0,0,-.008f),new(1,.6f),1.5f,new Color(.35f,1,.62f),Quaternion.identity);
     }
 
-    internal void Scan(List<int> list)
+    internal void Scan(IReadOnlyList<int> list)
     {
         scanAge=list==null?9:0;
         foreach(var t in items) t.gameObject.SetActive(false);
@@ -197,31 +199,20 @@ internal sealed class CustomsStage : PaintedStage
         }
     }
 
-    internal bool scanning;
-    internal void Depart(string flightName,int nation,string status) { flights.Insert(0,(flightName,nation,status)); if(flights.Count>4) flights.RemoveAt(4); Board(); }
-    internal void ClearBoard() { flights.Clear(); Board(); }
-
+    internal bool scanning; string standby="X 光機\n<size=60%>待機中</size>";
+    string notice="", reason="", checks="";
+    /// 規定整班都掛在看板上，下面一行是剛離開的旅客。
+    internal void Post(string rule,string why,string look) { notice=rule; reason=why; checks=look; departed=""; Board(); }
+    internal void Depart(string text) { departed=text; Board(); }
     void Board()
     {
         boardFlip=0;
-        if(party>0)
-        {
-            board.text="";
-            for(int i=0;i<8;i+=2) board.text+=$"{TravelCase.nations[i].name}<pos=34%>{TravelCase.nations[i].code}<pos=62%><color=#5CFFB0>起飛</color>\n";
-            return;
-        }
-        if(flights.Count==0) { board.text=rain?"桃園有雨，航班微延誤\n<color=#9FD8FF>旅客會多等你 5 秒</color>\n \n ":"櫃檯即將開放\n<color=#9FD8FF>請準備護照與登機證</color>\n \n "; return; }
-        board.text="";
-        for(int i=0;i<4;i++)
-        {
-            if(i>=flights.Count) { board.text+=" \n"; continue; }
-            var (f,n,s)=flights[i];
-            board.text+=$"{f}<pos=34%>{(n<0?"紫霧島":TravelCase.nations[n].name)}<pos=62%>{s}\n";
-        }
+        board.text=party>0?"<size=130%><color=#5CFFB0>全部準時起飛</color></size>\n<color=#9FD8FF>謝謝你，蓋章的小熊！</color>\n \n "
+            :$"<size=130%><color=#FFD866>{notice}</color></size>\n<color=#9FD8FF>{reason}</color>\n<size=84%>{checks}</size>\n<size=84%>{departed} </size>";
     }
 
     internal void Celebrate() { party=.01f; Board(); }
-    internal void Calm() { party=0; alarm=0; ClearBoard(); }
+    internal void Calm() { party=0; alarm=0; }
 
     internal void Tick(float dt)
     {
@@ -234,8 +225,7 @@ internal sealed class CustomsStage : PaintedStage
         float f=party>0?Mathf.Max(0,fog*(1-party)):fog;
         boardFlip=Mathf.Min(1,boardFlip+dt*3.2f);
         board.transform.localScale=new(1,.15f+.85f*Mathf.Abs(Mathf.Cos(boardFlip*Mathf.PI*2)),1);
-        sky.SetColor("_Color",Color.Lerp(new Color(1,1,1),new Color(.72f,.46f,.86f),f));
-        mistGlow.SetColor("_Color",Color.Lerp(Color.black,new Color(.150f,.050f,.235f),f));
+        mistGlow.SetColor("_Color",Color.Lerp(Color.black,new Color(.150f,.050f,.235f),f*(1-dark)));
         foreach(var m in mist)
         {
             m.t.localPosition=m.home+new Vector3(1.4f*Mathf.Sin(age*.21f+m.seed),.22f*Mathf.Sin(age*.5f+m.seed*2),0);
@@ -247,16 +237,14 @@ internal sealed class CustomsStage : PaintedStage
         caseGlow.SetColor("_Color",new Color(.02f,.16f,.10f)*(scanning?flicker:0));
         scanBar.localPosition=new(scanning?Mathf.Lerp(-.48f,.48f,p<1?p:Mathf.PingPong(age*.5f,1)):0,0,-.012f);
         scanLine.SetColor("_Color",new Color(.4f,1.8f,1)*(scanning?p<1?1:.22f:0));
-        for(int i=0;i<8;i++)
+        for(int i=0;i<16;i++)
         {
             bool seen=scanning && (p>=1 || items[i].localPosition.x<scanBar.localPosition.x);
-            itemGlow[i].SetColor("_Color",i==7?new Color(.95f,.30f,1.5f)*(seen?1+.25f*Mathf.Sin(age*8):0):new Color(.16f,.85f,.48f)*(seen?flicker:0));
-            if(i==7) items[i].localScale=Vector3.one*(.42f+.03f*Mathf.Sin(age*8));
+            itemGlow[i].SetColor("_Color",i is Atlas.Fog or Atlas.Taro?new Color(.95f,.30f,1.5f)*(seen?1:0):new Color(.16f,.85f,.48f)*(seen?flicker:0));
         }
-        scanText.text=scanning?"":"X 光機\n<size=60%>待機中</size>";
+        scanText.text=scanning?"":standby;
         alarmLight.intensity=alarm*(26+22*Mathf.Sin(age*9));
-        Air(Color.Lerp(new Color(.38f,.45f,.54f),new Color(.27f,.23f,.43f),f),Color.Lerp(new Color(.30f,.25f,.22f),new Color(.20f,.13f,.28f),f),
-            Color.Lerp(new Color(.60f,.80f,.94f),new Color(.28f,.15f,.44f),f),.006f+.007f*f,Color.Lerp(new Color(.34f,.31f,.27f),new Color(.17f,.13f,.21f),f),0);
+        Mood(dt,f);
         if((nextPuff-=dt)>0 || f<.05f) return;
         nextPuff=.5f;
         Burst(smoke,transform.TransformPoint(new Vector3(UnityEngine.Random.Range(-8f,8f),.2f,UnityEngine.Random.Range(5f,11))),1);

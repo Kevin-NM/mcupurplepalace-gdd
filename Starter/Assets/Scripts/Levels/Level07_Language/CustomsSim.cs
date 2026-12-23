@@ -53,7 +53,7 @@ internal sealed class CustomsSim
         shift=which; at=-1; lives=Hearts; streak=0; served=0; lost=dark=false;
         slots=CustomsPlan.Shift(which);
         world=CustomsPlan.World(which,month);
-        guest=null; last=null; route.Clear(); tainted=false; round=hits=escapes=clue=0; fresh=-1;
+        guest=null; last=null; made.Clear(); route.Clear(); tainted=false; round=hits=escapes=clue=0; fresh=-1;
         patience=patienceMax=0;
     }
 
@@ -83,15 +83,27 @@ internal sealed class CustomsSim
 
     void Call(Slot s)
     {
-        guest=CustomsPlan.Make(dice,s,shift,world,hurt[(int)s.cast],last);
-        guest.shadow&=dark;
-        last=guest.look;
+        guest=Make(s); made.Remove(s);
         patience=patienceMax=s.patience;
     }
 
+    readonly Dictionary<Slot,Guest> made=new();
+    Guest Make(Slot s)
+    {
+        if(made.TryGetValue(s,out var g)) return g;
+        made[s]=g=CustomsPlan.Make(dice,s,shift,world,hurt[(int)s.cast],last); last=g.look; return g;
+    }
+    /// 接下來排隊的旅客，畫面先把他們擺出來。
+    internal List<Guest> Ahead(int count)
+    {
+        var a=new List<Guest>();
+        for(int i=at+1;i<slots.Count && a.Count<count;i++) if(slots[i].kind==Kind.Serve) a.Add(Make(slots[i]));
+        return a;
+    }
+
     /// 放走冒牌旅客或讓人久等都不算數，同樣的考題換一位再來。
-    void Again() { var s=slots[at]; slots.Insert(at+1,s.cast==Cast.None?s:Stand(s)); }
-    static Slot Stand(Slot s) => new Slot{flaw=s.flaw,docs=s.docs,to=s.to,stop=s.stop,patience=s.patience,subtle=s.subtle,expired=s.expired,bare=s.bare};
+    void Again() { slots.Insert(at+1,Stand(slots[at])); }
+    static Slot Stand(Slot s) => new Slot{flaw=s.flaw,pick=s.pick,tip=s.tip,joke=s.joke==1?1:0,docs=s.docs,to=s.to,stop=s.stop,patience=s.patience,subtle=s.subtle,expired=s.expired,bare=s.bare};
 
     void Award(int i) { if((album>>i&1)!=0) return; album|=1<<i; fresh=i; }
     internal int Collected { get { int n=0; for(int i=0;i<Stamps;i++) n+=album>>i&1; return n; } }
@@ -160,7 +172,7 @@ internal sealed class CustomsSim
             if(g.look.extra==0) g.look.extra=dice.Next(1,8);
             g.Fill(dice,world,Docs.None);
             g.photo.extra=0; g.name=new[]{"花生","米果","可樂"}[i];
-            trio[i]=g;
+            g.bookOnly=true; trio[i]=g;
         }
         for(int i=2;i>0;i--) { int j=dice.Next(i+1); (trio[i],trio[j])=(trio[j],trio[i]); }
         books=new[]{0,1,2};

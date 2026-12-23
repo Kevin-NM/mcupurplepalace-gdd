@@ -361,6 +361,169 @@
    "gain": 1.0,
    "gap": 0.2,
    "voices": 1
+  },
+  {
+   "name": "page_turn",
+   "clips": [
+    "page_turn_01",
+    "page_turn_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "gust",
+   "clips": [
+    "gust_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.6,
+   "voices": 1
+  },
+  {
+   "name": "belt_jam",
+   "clips": [
+    "belt_jam_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.6,
+   "voices": 1
+  },
+  {
+   "name": "bag_out",
+   "clips": [
+    "bag_out_01",
+    "bag_out_02",
+    "bag_out_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 2
+  },
+  {
+   "name": "bag_hop",
+   "clips": [
+    "bag_hop_01",
+    "bag_hop_02",
+    "bag_hop_03",
+    "bag_hop_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.5,
+   "gap": 0.08,
+   "voices": 3
+  },
+  {
+   "name": "bag_drop",
+   "clips": [
+    "bag_drop_01",
+    "bag_drop_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 2
+  },
+  {
+   "name": "stamp_get",
+   "clips": [
+    "stamp_get_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 1
+  },
+  {
+   "name": "route",
+   "clips": [
+    "route_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 2
+  },
+  {
+   "name": "pet",
+   "clips": [
+    "pet_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "power_off",
+   "clips": [
+    "power_off_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "power_on",
+   "clips": [
+    "power_on_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "torch",
+   "clips": [
+    "torch_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 1
+  },
+  {
+   "name": "jet",
+   "clips": [
+    "jet_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 1,
+   "voices": 1
   }
  ]
 }

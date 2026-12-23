@@ -79,6 +79,7 @@ internal sealed class Guest
     internal Cast cast;
     internal int misses;                    // 這位旅客身上看錯了幾次
     internal string thanks, sorry;
+    internal bool bookOnly;                 // 只拿出護照（大風吹）
 
     static int Other(Random r,int count,int avoid) { int i=r.Next(avoid<0?count:count-1); return avoid>=0 && i>=avoid?i+1:i; }
 
