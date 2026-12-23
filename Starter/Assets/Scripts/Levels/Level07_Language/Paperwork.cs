@@ -11,7 +11,7 @@ internal sealed class Paperwork : MonoBehaviour
     internal static readonly Quaternion Slope=Quaternion.Euler(-12,0,0);
     static readonly Quaternion flat=Quaternion.Euler(90,0,0);
     static readonly Vector3 passHome=new(-.62f,.02f,.06f), ticketHome=new(.80f,.02f,.405f);
-    static readonly Color ink=new(.13f,.17f,.30f);
+    static readonly Color ink=new(.13f,.17f,.30f), dark=new(.04f,.05f,.12f);
 
     /// 小張證件，最多同時兩張，排在機票下面。
     sealed class Slip
@@ -45,8 +45,8 @@ internal sealed class Paperwork : MonoBehaviour
         foreach(var t in new[]{left,right}) { t.localPosition=Vector3.zero; t.localRotation=Quaternion.identity; }
         photo=stage.Ink(2,null,Color.white);
         stage.Card("Photo",stage.Sheet(new(-.742f,.062f,-.135f),new(-.376f,.062f,-.135f),new(-.376f,.062f,.353f),new(-.742f,.062f,.353f)),photo,left);
-        person=stage.Text3(left,new(-.185f,.066f,.215f),new(.32f,.13f),.94f,ink,flat);
-        home=stage.Text3(left,new(-.185f,.066f,.005f),new(.34f,.13f),.74f,ink,flat);
+        person=Bold(stage.Text3(left,new(-.183f,.066f,.215f),new(.30f,.13f),1.08f,dark,flat));
+        home=Bold(stage.Text3(left,new(-.183f,.066f,.005f),new(.30f,.13f),.92f,dark,flat));
         date=stage.Text3(left,new(-.395f,.066f,-.405f),new(.70f,.17f),1.0f,ink,flat);
         date.fontStyle=FontStyles.Bold;
         Spot(left,new(-.56f,.05f,.11f),new(.40f,.06f,.54f),Proof.Photo);
@@ -117,7 +117,7 @@ internal sealed class Paperwork : MonoBehaviour
                 var a=At(124,300); var b=At(304,180);
                 Flag(s.root,a.x,b.x,a.z,b.z,out s.flag);
                 s.code=stage.Text3(s.root,At(404,240),new(.24f,.2f),1.12f,ink,flat); s.code.fontStyle=FontStyles.Bold;
-                s.words=stage.Text3(s.root,At(306,136),new(.44f,.08f),.52f,new Color(.35f,.40f,.50f),flat);
+                s.words=stage.Text3(s.root,At(306,136),new(.44f,.09f),.70f,dark,flat); Bold(s.words);
                 break;
             case Proof.Form:
                 for(int i=0;i<3;i++)
@@ -126,7 +126,7 @@ internal sealed class Paperwork : MonoBehaviour
                     var g=stage.Card("Item",cell[0],s.icons[i],s.root); g.transform.localPosition=At(95+162*i,246); g.transform.localScale=new(.160f,1,.160f);
                     s.cells[i]=g.GetComponent<MeshFilter>();
                 }
-                s.words=stage.Text3(s.root,At(256,400),new(.58f,.08f),.50f,new Color(.30f,.24f,.42f),flat);
+                s.words=stage.Text3(s.root,At(256,400),new(.58f,.09f),.74f,dark,flat); Bold(s.words);
                 break;
             case Proof.Cert:
                 s.picture=stage.Ink(2,null,Color.white); a=At(34,426); b=At(294,124);
@@ -149,6 +149,8 @@ internal sealed class Paperwork : MonoBehaviour
     }
 
     internal Proof Of(Collider c) => proofs.TryGetValue(c,out var p)?p:Proof.None;
+    /// 證件上的小字：粗、深，太長就自己縮小。
+    static TMP_Text Bold(TMP_Text t) { t.fontStyle=FontStyles.Bold; t.enableAutoSizing=true; t.fontSizeMax=t.fontSize; t.fontSizeMin=.5f; return t; }
     static bool Small(Proof p) => p is Proof.Tag or Proof.Form or Proof.Hour or Proof.Cert;
     Slip Of(Proof p) => slips.Find(s=>s.what==p);
 

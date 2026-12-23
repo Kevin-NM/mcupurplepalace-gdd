@@ -226,7 +226,7 @@ public sealed partial class GlobeCustomsGame
             boss.transform.SetParent(transform,false);
             boss.Build(stage,true);
             boss.Seat(new V(9,.95f,5)); boss.speed=2.4f; boss.size=.94f;
-            boss.goal=new V(.12f,.95f,2.75f);
+            boss.goal=new V(-.10f,.95f,2.75f);          // 靠左一點，帽簷和紫霧不碰到今日規定
             yield return Wait(2.0f);
         }
         var g=sim.guest;

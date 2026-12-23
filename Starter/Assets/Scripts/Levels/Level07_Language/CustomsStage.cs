@@ -137,7 +137,7 @@ internal sealed partial class CustomsStage : PaintedStage
         board=Text3(boardRoot=Group("Board",Vector3.zero),new(4.40f,3.22f,7.88f),new(4.9f,1.50f),2.5f,new Color(1,.86f,.46f),Quaternion.identity,TextAlignmentOptions.Left);
         board.lineSpacing=13;
         Text3(boardRoot,new(4.40f,4.14f,7.86f),new(5,.3f),2.5f,new Color(.16f,.14f,.24f),Quaternion.identity).text="今日規定　TODAY";
-        Find("Departures").SetParent(boardRoot,true);
+        Find("Departures").SetParent(boardRoot,true); rods=Find("BoardRods"); rods.SetParent(boardRoot,true); balloons=Find("BoardBalloons"); balloons.SetParent(boardRoot,true);
         flags=Group("Flags",Vector3.zero);
         for(int i=0;i<8;i++)
         {
@@ -162,7 +162,8 @@ internal sealed partial class CustomsStage : PaintedStage
         speech=Text3(bubble,new(-.02f,.01f,-.03f),new(2.56f,.98f),2.15f,new Color(.15f,.20f,.34f),Quaternion.identity);
         speech.enableWordWrapping=true;
     }
-    Transform boardRoot, flags;
+    Transform boardRoot, flags, rods, balloons;
+    internal TMP_Text Notice => board;
 
     void Scanner()
     {
@@ -210,7 +211,7 @@ internal sealed partial class CustomsStage : PaintedStage
     {
         boardFlip=0;
         board.text=party>0?"<size=130%><color=#5CFFB0>全部準時起飛</color></size>\n<color=#9FD8FF>謝謝你，蓋章的小熊！</color>\n \n "
-            :$"<size=130%><color=#FFD866>{notice}</color></size>\n<color=#9FD8FF>{reason}</color>\n<size=84%>{checks}</size>\n<size=84%>{departed} </size>";
+            :$"<size=130%><color=#FFD866>{notice}</color></size>\n<color=#9FD8FF>{reason}</color>\n<size=96%>{checks}</size>\n<size=88%>{departed} </size>";
     }
 
     internal void Celebrate() { party=.01f; Board(); }

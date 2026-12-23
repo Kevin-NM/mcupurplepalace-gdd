@@ -11,7 +11,7 @@ namespace MingChuan.Level07_Language
 public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
 {
     enum Mode { Intro, Walk, Inspect, Judge, Swap, Luggage, Lineup, Hunt, Chase, Crush, Rest, Lost, Won }
-    static readonly V deskEye=new(0,3.15f,-2.75f), deskLook=new(0,2.33f,0), wideEye=new(0,4.3f,-7.0f), wideLook=new(0,2.35f,3), boardEye=new(3.7f,3.3f,1.0f), boardLook=new(4.35f,3.36f,8);
+    static readonly V deskEye=new(0,3.15f,-2.75f), deskLook=new(0,2.33f,0), wideEye=new(0,4.3f,-7.0f), wideLook=new(0,2.35f,3), boardEye=new(2.62f,3.32f,.55f), boardLook=new(2.78f,3.24f,3.6f);
 
     public event Action OnLevelCleared, OnLevelExited;
     Mode mode;

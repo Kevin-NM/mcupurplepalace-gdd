@@ -145,7 +145,7 @@ def apron():
         for k in range(n):
             p, q = Vector(P((k + .12) / n)), Vector(P((k + .88) / n)); d = Vector((0, 0, -.56)); c = [CORAL, SUN, AQUA, ROSE, LEAF, LILAC][k % 6]; m.add([p, q, (p + q) / 2 + d], [[0, 1, 2], [2, 1, 0]], [[(0, 0), (.3, 0), (.15, .4)]] * 2, 'Paper', c)
     m.build()
-    m = Mesh('BoardLegs'); [m.tube([(4.40 + q * 2.3, 8.16, 0), (4.40 + q * 2.3, 8.16, 2.5)], .09, 'Brass', GOLD, 10) for q in S]; [m.box((4.40 + q * 2.3, 8.16, .06), (.9, .9, .12), 'Kraft', (.7, .46, .3), .03) for q in S]
+    m = Mesh('BoardBalloons')  # in the open air the notice board hangs from balloons. drawn around the board as customs.py puts it
     for x, z, c in ((1.95, 5.1, CORAL), (2.45, 5.5, SUN), (6.5, 5.5, AQUA), (6.95, 5.05, ROSE)): m.ball((x, 8.1, z), (.36, .36, .44), 'Shiny', c, 18); m.tube([(x, 8.1, z - .44), (x * .8 + .88, 8.1, 4.4)], .010, 'Plain', CUT, 4)
     m.build()
 

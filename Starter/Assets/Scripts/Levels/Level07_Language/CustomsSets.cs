@@ -75,7 +75,7 @@ internal sealed partial class CustomsStage
         Page(0,"Outside",Vector3.zero,0,false); Page(0,"Shell",Vector3.zero,.10f,false); Page(0,"Furniture",Vector3.zero,.45f);
         var far=Page(1,"BagWall",new(0,0,12.6f),0,false); Page(1,"BagSide",new(0,0,12.6f),.10f,false); var belt=Page(1,"BagBelt",new(-1.2f,0,8.7f),.30f); var sign=Page(1,"BagSign",new(-1.4f,0,8.2f),.40f,false); Page(1,"BagFront",Vector3.zero,.50f);
         Page(2,"NightMoon",new(-2.0f,4.9f,18),0,false); Page(2,"NightTown",new(0,1.0f,16.6f),0,false); Page(2,"NightWall",new(0,0,12.6f),.05f,false); Page(2,"NightSide",new(0,0,12.6f),.12f,false); Page(2,"NightMid",new(0,0,9.8f),.30f); Page(2,"NightLamps",new(0,0,8.4f),.42f,false); Page(2,"NightFront",Vector3.zero,.50f);
-        Page(3,"ApronBack",new(0,0,24),0,false); jet=Page(3,"Jet",new(-2.6f,0,16),.16f,false); stairs=Page(3,"Stairs",new(.5f,0,15.6f),.26f,false); sock=Page(3,"Sock",new(-9.4f,0,12),.34f); Page(3,"ApronPoles",Vector3.zero,.40f); Page(3,"BoardLegs",Vector3.zero,.30f,false); conePage=Page(3,"ApronCones",Vector3.zero,.50f);
+        Page(3,"ApronBack",new(0,0,24),0,false); jet=Page(3,"Jet",new(-2.6f,0,16),.16f,false); stairs=Page(3,"Stairs",new(.5f,0,15.6f),.26f,false); sock=Page(3,"Sock",new(-9.4f,0,12),.34f); Page(3,"ApronPoles",Vector3.zero,.40f); conePage=Page(3,"ApronCones",Vector3.zero,.50f);
         Page(3,"ApronFront",Vector3.zero,.55f);
         // 轉盤上的行李一直繞圈。
         for(int i=0;i<belts.Length;i++) { belts[i]=Copy("Case",belt); Skin(belts[i],"LibCoat").SetColor("_Tint",Color.HSVToRGB(i/7f,.55f,.95f)); belts[i].localScale=Vector3.one*.78f; }
@@ -139,6 +139,10 @@ internal sealed partial class CustomsStage
         }
         blend=turned>=9?1:Mathf.Clamp01(turned/1.6f); if(turned>1.7f || turned>=9) shownAir=scene;
         roofUp=Mathf.MoveTowards(roofUp,scene==3?0:1,dt*1.4f); roofRoot.localPosition=Vector3.up*7*(1-roofUp); roofRoot.gameObject.SetActive(roofUp>.01f);
+        // 看板掛在隊伍前面，排隊的人耳朵再長也擋不到。以櫃檯視角為中心等比例拉近，再縮小一點靠右上，不碰到帽子和地標；團員排開時先收上去。
+        boardUp=Mathf.MoveTowards(boardUp,fakesOut?0:1,dt*1.8f); float bu=boardUp*boardUp*(3-2*boardUp);
+        boardRoot.localScale=Vector3.one*(BoardNear*BoardSize); boardRoot.localPosition=new Vector3(0,3.15f,-2.75f)*(1-BoardNear)+new Vector3(4.40f,3.38f,8)*(BoardNear*(1-BoardSize))+new Vector3(.23f,.13f+2.6f*(1-bu)+(scene==3?.03f*Mathf.Sin(age*1.1f):0),0);
+        rods.gameObject.SetActive(scene!=3); balloons.gameObject.SetActive(scene==3);
         flagUp=Mathf.MoveTowards(flagUp,scene==0?1:0,dt*1.6f); flags.localPosition=Vector3.up*4*(1-flagUp); flags.gameObject.SetActive(flagUp>.01f);
         cones=Mathf.MoveTowards(cones,fakesOut?0:1,dt*2); if(scene==3) conePage.localPosition=Vector3.down*1.6f*(1-cones);
         screenUp=Mathf.MoveTowards(screenUp,dark>.02f?1:0,dt*1.5f); screen.localPosition=new(.75f,-4.6f*(1-Mathf.SmoothStep(0,1,screenUp)),3.75f); screen.gameObject.SetActive(screenUp>.01f);
@@ -173,6 +177,7 @@ internal sealed partial class CustomsStage
             Color.Lerp(a4.haze,new Color(.28f,.15f,.44f),f)*low,.006f+.007f*f,Color.Lerp(a4.fill,new Color(.17f,.13f,.21f),f)*low,0);
     }
     readonly Light[] rowLamps=new Light[3]; float rowLight;
+    const float BoardNear=.597f, BoardSize=.92f; float boardUp=1;
     float blend=1, flagUp=1; int shownAir;
 }
 }
