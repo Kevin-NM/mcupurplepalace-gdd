@@ -122,7 +122,7 @@ int dx=Around[i*2], dz=Around[i*2+1];
         {
             yield return Season(3,1.2f); yield return Travel(At(36.4f,1.2f),.3f); if(Me.on!=sim.fling.pad) yield break; yield return Ponder(3); if(sim.season!=3) yield return Season(3); if(Me.on!=sim.fling.pad) { yield return Walk(At(36.4f,1.2f),.3f); yield return Wait(.3f); } yield return Season(0,0); yield return Wait(.3f); yield return Till(()=>!Me.Flying,3); if(Pos.x<40) yield break;
         }
-        if(sim.plot.stage==Plot.Empty) { yield return Travel(At(53.6f,-7.6f),.5f); yield return Tap(); yield return Ponder(1); }
+        if(sim.placed) yield return Lamp(); if(sim.plot.stage==Plot.Empty) { yield return Travel(At(53.6f,-7.6f),.5f); yield return Tap(); yield return Ponder(1); }
         if(!sim.owned) { yield return Travel(At(50.2f,-7.6f),.5f); yield return Wait(pause); yield return Tap(); yield return Wait(.6f); }
         yield return Travel(At(53.6f,-7.6f),.6f); for(int i=0;i<3 && sim.plot.stage<Plot.Ripe;i++) { int s=Mathf.Max(0,sim.plot.stage-1); yield return Wait(pause*.6f); yield return Season(s,.2f); int was=sim.plot.stage; yield return Till(()=>sim.plot.stage>was,3); }
         yield return Till(()=>sim.items[5].state==Treasure.State.Waiting,4); if(sim.items[5].state==Treasure.State.Waiting) yield return Walk(At(54.6f,-7.0f),.4f); if(sim.bolted) { yield return Wait(pause); yield return Unbolt(); }
@@ -163,6 +163,7 @@ int dx=Around[i*2], dz=Around[i*2+1];
         }
         else if(now==2)
         {
+            if(sim.placed) yield return Lamp();
             if(sim.bed.stage==Plot.Empty) { yield return Travel(At(-.6f,-6.2f),.5f); yield return Wait(pause*.5f); yield return Tap(); }
             int stage=sim.bed.stage; if(stage>Plot.Empty && stage<Plot.Ripe) { yield return Wait(Mathf.Min(pause*.5f,1.5f)); yield return Season(stage-1,.2f); yield return Till(()=>sim.bed.stage!=stage || f.stage!=2,2.5f); } else yield return Till(()=>f.stage!=2,2);
         }

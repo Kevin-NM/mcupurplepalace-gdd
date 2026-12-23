@@ -39,13 +39,16 @@ internal sealed class GardenHud : MonoBehaviour
     internal void Violet(float k) { if(k>0) blue.color=new Color(.42f,.20f,.62f,k*.70f); }
     internal void Tick(float dt)
     {
-        hud.Tick(dt); hud.TipCard.rectTransform.anchoredPosition=new(Mathf.Min(-54,240-hud.TipCard.rectTransform.sizeDelta.x*.5f),64); titleAge+=dt;      // 長句往左靠，不伸到轉盤上 float a=Mathf.Clamp01(titleAge*3)*Mathf.Clamp01((titleLife-titleAge)*2); big.alpha=small.alpha=a; big.rectTransform.localScale=Vector3.one*(1+.10f*Mathf.Exp(-titleAge*7)); board.color=new Color(Dark.r,Dark.g,Dark.b,Dark.a*a);
+        // 長句的提示往左靠，不伸到轉盤上
+        hud.Tick(dt); hud.TipCard.rectTransform.anchoredPosition=new(Mathf.Min(-54,240-hud.TipCard.rectTransform.sizeDelta.x*.5f),64); titleAge+=dt; float a=Mathf.Clamp01(titleAge*3)*Mathf.Clamp01((titleLife-titleAge)*2); big.alpha=small.alpha=a; big.rectTransform.localScale=Vector3.one*(1+.10f*Mathf.Exp(-titleAge*7)); board.color=new Color(Dark.r,Dark.g,Dark.b,Dark.a*a);
         for(int i=0;i<7;i++) { pop[i]=Mathf.Max(0,pop[i]-dt*1.6f); icon[i].rectTransform.localScale=Vector3.one*(1+.8f*pop[i]*Mathf.Abs(Mathf.Sin(pop[i]*9))); } pressPop=Mathf.Max(0,pressPop-dt*1.6f); count.rectTransform.localScale=Vector3.one*(1+.6f*pressPop);
     }
     internal bool Titling => titleAge<titleLife;
 
     // ---------------------------------------------------------------- 測試用
     static Rect Area(RectTransform r) { var c=new Vector3[4]; r.GetWorldCorners(c); return Rect.MinMaxRect(c[0].x,c[0].y,c[2].x,c[2].y); }
+    /// 標題時間到了，底板還留在畫面上嗎？
+    internal bool TitleStuck => titleAge>titleLife+.1f && board.color.a>.02f;
     /// 文字有沒有超出自己的框、超出畫面、或和別的底板疊在一起。
     internal List<string> Overflow()
     {

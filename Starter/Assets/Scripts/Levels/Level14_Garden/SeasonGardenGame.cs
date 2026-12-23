@@ -178,7 +178,8 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel
     {
         string key; string[] s;
         (string,string[]) Say(string k,params string[] t) => (k,t);
-        if(sim.zone==Zone.Finale) (key,s)=sim.fog.stage switch{1=>sim.fog.frozen>0?Say("f1b","按 1，用春天的大水把牠沖走！"):Say("f1","牠飄在水面上的時候，換到冬天","先轉到別的季節，等牠繞到水面上，再按 4 凍住，接著按 1"),2=>Say("f2","樹旁的田裡種南瓜，照著春、夏、秋長大","在田邊按 E 種下，再依序按 1、2、3。牠靠近就換季推開"),3=>Say("f3","燈籠放在樹旁邊，再轉到別的季節","靠近櫻花樹按 F，然後按任何一個別的季節"),_=>Say("f4","看！櫻花樹！")};
+        bool kept_=sim.placed && (clock.Lit(sim.plot.at+V.up*.2f) && sim.zone==Zone.Grove && sim.plot.stage<Plot.Ripe || clock.Lit(sim.bed.at+V.up*.2f) && sim.zone==Zone.Finale && sim.fog.stage==2);
+        if(kept_) (key,s)=Say("stay","燈籠把這塊田留在"+SeasonClock.Names[clock.lamp.season]+"天了。先按 F 收回來，南瓜才會長"); else if(sim.zone==Zone.Finale) (key,s)=sim.fog.stage switch{1=>sim.fog.frozen>0?Say("f1b","按 1，用春天的大水把牠沖走！"):Say("f1","牠飄在水面上的時候，換到冬天","先轉到別的季節，等牠繞到水面上，再按 4 凍住，接著按 1"),2=>Say("f2","樹旁的田裡種南瓜，照著春、夏、秋長大","在田邊按 E 種下，再依序按 1、2、3。牠靠近就換季推開"),3=>Say("f3","燈籠放在樹旁邊，再轉到別的季節","靠近櫻花樹按 F，然後按任何一個別的季節"),_=>Say("f4","看！櫻花樹！")};
         else if(sim.zone==Zone.Chase) (key,s)=who.pos.z>52 && who.pos.x>-9?Say("c1","前面的落葉牆，秋風吹得走。按 3"):who.pos.z>45?Say("c2","溪水要結冰才過得去。按 4"):who.pos.z>35 && who.pos.y>4?Say("c3","夏天的大葉子會搭成橋。按 2"):who.pos.z>31?Say("c4","牆上有枯藤，按 1 等它長出來"):Say("c5","一路往下跑就到園子了！");
         else if(sim.Held>0 && sim.zone!=Zone.Home) (key,s)=Say("home",sim.zone==Zone.Grove && sim.bolted?"從圍籬的門出去，把門閂拉開":"把找到的東西帶回櫻花樹吧","櫻花樹在園子正中間。迷路就按 R 回到這一區的入口");
         else if(sim.zone==Zone.Valley) (key,s)=!sim.milled?Say("v1","水的力氣要先存起來。冬天最會存東西","先按 4，等瀑布的冰堆滿，再按 1 讓它一次融掉"):Say("v2","樹下的落葉堆太鬆。要是蓋上一層雪……","走上磨坊後面的平台，按 3 等落葉堆高，再按 4");

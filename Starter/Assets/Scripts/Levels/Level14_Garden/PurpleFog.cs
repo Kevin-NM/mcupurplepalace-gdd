@@ -42,7 +42,7 @@ internal sealed class PurpleFog
     internal void Retry() { if(stage>4) return; int s=Mathf.Max(1,stage); Begin(s); }
     void Begin(int s)
     {
-        stage=s; frozen=tear=creep=hug=swoop=0; calm=1.2f; orbit=0; over=false; if(s==2) { sim.bed.stage=Plot.Empty; sim.bed.t=0; } sim.Cue("stage"+s,GardenSim.Tree);
+        stage=s; frozen=tear=creep=hug=swoop=0; calm=1.2f; orbit=0; over=false; if(s<3) sim.Recall(); if(s==2) { sim.bed.stage=Plot.Empty; sim.bed.t=0; } sim.Cue("stage"+s,GardenSim.Tree);
     }
 
     internal void Tick(float dt)
