@@ -232,7 +232,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         var s = Fresh(Page.Title, at);
         var side = paper.Group(s, "Side"); side.anchorMin = side.anchorMax = new(1, .5f); side.anchoredPosition = new(-292, 0);
         logo = paper.Box(side, new(0, 186), new(560, 321), Color.white, "LibMenuLogo").rectTransform;
-        if (latest != null && Album.Filled(latest.album, latest.mask)) paper.Box(side, new(236, 286), new(112, 112), Color.white, "LibSealAll", 9);     // 紀念冊集滿的人，封面多一張貼紙
+        if (latest != null && global::Album.Filled(latest.album, latest.mask)) paper.Box(side, new(236, 286), new(112, 112), Color.white, "LibSealAll", 9);     // 紀念冊集滿的人，封面多一張貼紙
         float y = latest != null ? 2 : -18;
         if (latest != null)
         {
@@ -362,7 +362,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
             if (!clean) { paper.Box(book, at2, Vector2.one * 62, new Color(.36f, .26f, .50f, .16f)); paper.Text(book, "?", at2, new(50, 50), 26, new Color(.36f, .26f, .50f, .45f)); }
             else paper.Box(book, at2, Vector2.one * 68, Color.white, "LibCampIcon" + (i + 1), (i * 37 % 17) - 8);
         }
-        paper.Text(book, $"{count} / 17　" + (count == 17 ? "全校晴朗" : registry && registry.Remaining > 0 ? $"正門還差 {registry.Remaining} 區" : "正門已開放") + $"　　紀念章 {Album.Stamps} / {Album.Most}", new(-262, -232), new(430, 30), 17, MenuPaper.Plum);
+        paper.Text(book, $"{count} / 17　" + (count == 17 ? "全校晴朗" : registry && registry.Remaining > 0 ? $"正門還差 {registry.Remaining} 區" : "正門已開放") + $"　　紀念章 {Stamped}", new(-262, -232), new(430, 30), 17, MenuPaper.Plum);
         paper.Text(book, "休息一下", new(262, 222), new(380, 40), 26, MenuPaper.Ink);
         float y = 142; var size = new Vector2(372, 56);
         Add(book, new(262, y), size, "繼續遊戲", "Play", Close);
@@ -374,6 +374,8 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         pauseNote = paper.Text(book, "Esc 繼續　　F10 設定　　B 校園紀念冊", new(262, -232), new(400, 28), 15, new Color32(120, 98, 136, 255));
     }
     TextMeshProUGUI homeLabel, pauseNote;
+    /// 存讀檔頁也叫 Album，這裡要指名紀念冊。
+    static string Stamped => global::Album.Stamps + " / " + global::Album.Most;
 
     void ToTitle()
     {
