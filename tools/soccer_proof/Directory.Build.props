@@ -1,0 +1,1 @@
+<Project><PropertyGroup><BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../local_test/SoccerProofRun/obj/</BaseIntermediateOutputPath><BaseOutputPath>$(MSBuildThisFileDirectory)../../local_test/SoccerProofRun/bin/</BaseOutputPath></PropertyGroup></Project>

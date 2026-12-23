@@ -1,0 +1,74 @@
+{
+ "name": "post_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactBell_heavy_000.ogg",
+   "gain_db": -3,
+   "length": 0.7,
+   "freq": 1.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 260
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.08,
+    "release": 0.6,
+    "curve": 2.3
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_000.ogg",
+   "gain_db": -4,
+   "length": 0.22,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_heavy_000.ogg",
+   "gain_db": -5,
+   "start": 0.0224,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 70
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.11,
+    "curve": 2
+   }
+  }
+ ],
+ "master": {
+  "lufs": -21,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.7
+  }
+ },
+ "description": "\u6253\u4e2d\u9580\u67f1"
+}

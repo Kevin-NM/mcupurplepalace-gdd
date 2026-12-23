@@ -342,6 +342,111 @@
 | RPG Audio | metalPot1.ogg | lost |
 | RPG Audio | metalPot3.ogg | lost |
 
+## 04《曲球破防》（資料夾 Soccer）
+
+同樣全部來自 Kenney 的 CC0 音效包，共 98 段錄音。
+
+| 音效包 | 原始錄音 | 用在 |
+|---|---|---|
+| Casino Audio 1.1 | card-fan-1.ogg | net |
+| Casino Audio 1.1 | card-fan-2.ogg | net、ring |
+| Casino Audio 1.1 | card-place-1.ogg | cheer、crowd |
+| Casino Audio 1.1 | card-place-2.ogg | cheer、crowd |
+| Casino Audio 1.1 | card-place-3.ogg | cheer、crowd |
+| Casino Audio 1.1 | card-place-4.ogg | cheer、crowd |
+| Casino Audio 1.1 | card-shuffle.ogg | net、purify、rain |
+| Impact Sounds 1.0 | footstep_grass_000.ogg | bounce、hop、kick、kick_fire、kick_soft、place、rain、slam、step、tackled |
+| Impact Sounds 1.0 | footstep_grass_001.ogg | bounce、fake、hop、kick、kick_fire、kick_soft、place、rain、slam、step、tackled |
+| Impact Sounds 1.0 | footstep_grass_002.ogg | bounce、hop、kick、place、rain、slam、step、tackled |
+| Impact Sounds 1.0 | footstep_grass_003.ogg | bounce、hop、kick、kick_fire、kick_soft、place、rain、slam、step、tackled |
+| Impact Sounds 1.0 | footstep_grass_004.ogg | bounce、kick、kick_soft、rain、slam、step |
+| Impact Sounds 1.0 | footstep_snow_000.ogg | slide |
+| Impact Sounds 1.0 | footstep_snow_001.ogg | slide |
+| Impact Sounds 1.0 | footstep_snow_002.ogg | slide |
+| Impact Sounds 1.0 | impactBell_heavy_000.ogg | bonk、post |
+| Impact Sounds 1.0 | impactBell_heavy_001.ogg | post |
+| Impact Sounds 1.0 | impactBell_heavy_002.ogg | bonk |
+| Impact Sounds 1.0 | impactBell_heavy_003.ogg | post |
+| Impact Sounds 1.0 | impactGeneric_light_000.ogg | cone |
+| Impact Sounds 1.0 | impactGeneric_light_001.ogg | cheer、cone、crowd |
+| Impact Sounds 1.0 | impactGeneric_light_003.ogg | cheer、cone、crowd |
+| Impact Sounds 1.0 | impactGlass_medium_000.ogg | counter、dizzy、fanfare、goal、goal_big、gold、ready、shield、twinkle |
+| Impact Sounds 1.0 | impactGlass_medium_001.ogg | shield |
+| Impact Sounds 1.0 | impactGlass_medium_002.ogg | fanfare、goal_big、gold、twinkle |
+| Impact Sounds 1.0 | impactGlass_medium_003.ogg | shield |
+| Impact Sounds 1.0 | impactGlass_medium_004.ogg | goal、purify、ring |
+| Impact Sounds 1.0 | impactMetal_heavy_000.ogg | clang |
+| Impact Sounds 1.0 | impactMetal_heavy_001.ogg | clang |
+| Impact Sounds 1.0 | impactMetal_heavy_002.ogg | clang、final_hit |
+| Impact Sounds 1.0 | impactMetal_medium_000.ogg | post |
+| Impact Sounds 1.0 | impactMetal_medium_001.ogg | post |
+| Impact Sounds 1.0 | impactMetal_medium_003.ogg | post |
+| Impact Sounds 1.0 | impactPlank_medium_000.ogg | cone、slam |
+| Impact Sounds 1.0 | impactPlank_medium_001.ogg | cone、slam |
+| Impact Sounds 1.0 | impactPlank_medium_002.ogg | final_hit |
+| Impact Sounds 1.0 | impactPlank_medium_003.ogg | cone、slam |
+| Impact Sounds 1.0 | impactPlate_medium_000.ogg | shield |
+| Impact Sounds 1.0 | impactPlate_medium_001.ogg | shield |
+| Impact Sounds 1.0 | impactPlate_medium_003.ogg | shield |
+| Impact Sounds 1.0 | impactPunch_heavy_000.ogg | clang、counter、glove、hit、kick、kick_fire、kick_soft、pass、post、slam、tackled、topple |
+| Impact Sounds 1.0 | impactPunch_heavy_001.ogg | clang、final_hit、glove、hit、kick、kick_final、kick_fire、post、slam、tackled、topple |
+| Impact Sounds 1.0 | impactPunch_heavy_002.ogg | clang、counter、glove、kick、kick_soft、pass |
+| Impact Sounds 1.0 | impactPunch_heavy_003.ogg | counter、glove、hit、kick、kick_fire、kick_soft、post、slam、tackled、topple |
+| Impact Sounds 1.0 | impactPunch_heavy_004.ogg | kick、kick_soft、pass |
+| Impact Sounds 1.0 | impactPunch_medium_000.ogg | block、bounce、cheer、counter、crowd、kick、kick_fire、kick_soft、pass、saved |
+| Impact Sounds 1.0 | impactPunch_medium_001.ogg | block、bounce、kick、kick_fire、receive |
+| Impact Sounds 1.0 | impactPunch_medium_002.ogg | block、bounce、cheer、counter、crowd、kick、kick_final、kick_soft、pass、saved |
+| Impact Sounds 1.0 | impactPunch_medium_003.ogg | block、bounce、counter、kick、kick_fire、kick_soft、receive |
+| Impact Sounds 1.0 | impactPunch_medium_004.ogg | bounce、kick、kick_soft、pass、saved |
+| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | block、bonk、counter、glove、hit、kick_fire、over、saved、slam、tackled、topple |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | block、glove、hit、kick_fire、rage、rumble、slam、tackled、thunder、topple、wake |
+| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | block、bonk、counter、crowd、glove、saved |
+| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | block、counter、final_hit、glove、hit、kick_final、kick_fire、slam、tackled、thunder、topple |
+| Impact Sounds 1.0 | impactSoft_heavy_004.ogg | saved |
+| Impact Sounds 1.0 | impactSoft_medium_000.ogg | king_laugh |
+| Impact Sounds 1.0 | impactSoft_medium_001.ogg | king_laugh |
+| Impact Sounds 1.0 | impactSoft_medium_002.ogg | king_laugh |
+| Impact Sounds 1.0 | impactSoft_medium_003.ogg | king_laugh |
+| Impact Sounds 1.0 | impactSoft_medium_004.ogg | king_laugh |
+| Impact Sounds 1.0 | impactTin_medium_000.ogg | clear、dizzy、fanfare、goal、goal_big、shield |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | clear、dizzy、fanfare、goal、goal_big、hit、miss、oh、purify、receive、shield |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | clear、counter、dizzy、fake、fanfare、goal、gold、hit、miss、oh、over、purify、receive、ring、shield |
+| Impact Sounds 1.0 | impactTin_medium_003.ogg | clear、dizzy、fanfare、goal、goal_big、shield |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | fake、goal、over、purify、ring |
+| Impact Sounds 1.0 | impactWood_heavy_000.ogg | bonk |
+| Impact Sounds 1.0 | impactWood_heavy_002.ogg | bonk |
+| Impact Sounds 1.0 | impactWood_light_000.ogg | cone、fanfare、goal_big |
+| Impact Sounds 1.0 | impactWood_light_001.ogg | cone、fanfare、goal |
+| Impact Sounds 1.0 | impactWood_light_002.ogg | cone、fanfare |
+| Impact Sounds 1.0 | impactWood_light_003.ogg | cone |
+| Impact Sounds 1.0 | impactWood_medium_000.ogg | final_hit、topple |
+| Impact Sounds 1.0 | impactWood_medium_001.ogg | final_hit、topple |
+| Impact Sounds 1.0 | impactWood_medium_002.ogg | final_hit、topple |
+| Impact Sounds 1.0 | impactWood_medium_003.ogg | final_hit、topple |
+| Impact Sounds 1.0 | impactWood_medium_004.ogg | topple |
+| RPG Audio | beltHandle1.ogg | king_laugh、throw |
+| RPG Audio | beltHandle2.ogg | king_laugh、slam_up、throw |
+| RPG Audio | cloth1.ogg | block、glove、gold、hop、hush、kick_fire、launch、net、purify、rage、slide、tackled、throw、wake、wind |
+| RPG Audio | cloth2.ogg | block、glove、hop、miss、net、receive、slide、throw、whiff、wind |
+| RPG Audio | cloth3.ogg | block、clear、fake、glove、hop、kick_final、launch、net、slam_up、slide、throw、whistle、wind |
+| RPG Audio | cloth4.ogg | block、glove、hop、net、pass、whiff、wind |
+| RPG Audio | creak1.ogg | rage、rumble、thunder、wake |
+| RPG Audio | creak2.ogg | dizzy、rage |
+| RPG Audio | creak3.ogg | rumble、slam_up |
+| RPG Audio | dropLeather.ogg | glove、hit |
+| RPG Audio | footstep00.ogg | place |
+| RPG Audio | footstep01.ogg | step |
+| RPG Audio | footstep02.ogg | place |
+| RPG Audio | footstep03.ogg | step |
+| RPG Audio | footstep04.ogg | step |
+| RPG Audio | footstep05.ogg | place |
+| RPG Audio | footstep06.ogg | step |
+| RPG Audio | footstep07.ogg | place |
+| RPG Audio | footstep08.ogg | step |
+| RPG Audio | handleSmallLeather.ogg | saved、throw |
+| RPG Audio | knifeSlice.ogg | throw |
+| RPG Audio | knifeSlice2.ogg | kick_final、launch |
+
 ## 05《地板是紫霧》（資料夾 Gym）
 
 同樣全部來自 Kenney 的 CC0 音效包，共 124 段錄音。

@@ -1,0 +1,63 @@
+{
+ "name": "whiff_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": 0,
+   "start": 0.0747,
+   "length": 0.2,
+   "freq": 1.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.08000000000000002,
+    "release": 0.11000000000000001,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -5,
+   "start": 0.028,
+   "length": 0.18,
+   "freq": 1.7,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.072,
+    "release": 0.099,
+    "curve": 1.6
+   },
+   "at": [
+    0.06
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -1.5,
+  "highpass": 250,
+  "limit_db": 6
+ },
+ "description": "\u63ee\u7a7a"
+}

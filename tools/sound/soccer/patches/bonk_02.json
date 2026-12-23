@@ -1,0 +1,60 @@
+{
+ "name": "bonk_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_heavy_002.ogg",
+   "gain_db": 0,
+   "start": 0.0026,
+   "length": 0.3,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_002.ogg",
+   "gain_db": -2,
+   "start": 0.004,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactBell_heavy_002.ogg",
+   "gain_db": -10,
+   "length": 0.5,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -21,
+  "peak_db": -1.5,
+  "highpass": 60,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.5
+  }
+ },
+ "description": "\u6b63\u4e2d\u8166\u9580"
+}

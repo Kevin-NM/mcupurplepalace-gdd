@@ -1,0 +1,130 @@
+{
+ "name": "kick_final_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_heavy_001.ogg",
+   "gain_db": 2,
+   "start": 0.018,
+   "length": 0.16,
+   "freq": 0.72,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 70
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.11,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_002.ogg",
+   "gain_db": -1,
+   "start": 0.0383,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 260
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 8500
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.02,
+    "release": 0.065,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_003.ogg",
+   "gain_db": 1,
+   "start": 0.005,
+   "length": 0.4,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 360
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -4,
+   "start": 0.0499,
+   "length": 0.8,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 140
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.32000000000000006,
+    "release": 0.44000000000000006,
+    "curve": 1.6
+   },
+   "at": [
+    0.03
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/knifeSlice2.ogg",
+   "gain_db": -12,
+   "start": 0.0168,
+   "length": 0.5,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5000
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.2,
+    "release": 0.275,
+    "curve": 1.6
+   },
+   "at": [
+    0.05
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -17,
+  "peak_db": -1.5,
+  "highpass": 42,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.8
+  }
+ },
+ "description": "\u6700\u5f8c\u4e00\u7403\u51fa\u8173"
+}

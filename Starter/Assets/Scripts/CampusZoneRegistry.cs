@@ -220,7 +220,7 @@ namespace MingChuan.CampusCore
                 case ZoneId.Info: session.AddComponent<GrammarGame>().Begin(Finish); break;
                 case ZoneId.Design: session.AddComponent<RollGame>().Begin(Finish); break;
                 case ZoneId.Dining: session.AddComponent<DineGame>().Begin(Finish); break;
-                case ZoneId.Soccer: session.AddComponent<CurveBallGame>().Begin(Finish); break;
+                case ZoneId.Soccer: session.AddComponent<CupGame>().Begin(Finish); break;
                 case ZoneId.Library: session.AddComponent<SilentLibrary>().Begin(Finish); break;
                 case ZoneId.Gym: session.AddComponent<GymGame>().Begin(Finish); break;
                 case ZoneId.Tourism: session.AddComponent<GlobeCustomsGame>().Begin(Finish); break;

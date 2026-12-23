@@ -1,0 +1,57 @@
+{
+ "name": "step_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep01.ogg",
+   "gain_db": 0,
+   "start": 0.0336,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7000
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.04,
+    "release": 0.085,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_grass_000.ogg",
+   "gain_db": -3,
+   "length": 0.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 11000
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.05,
+    "release": 0.09,
+    "curve": 1.7
+   }
+  }
+ ],
+ "master": {
+  "lufs": -34,
+  "peak_db": -1.5,
+  "highpass": 110,
+  "limit_db": 6
+ },
+ "description": "\u8dd1\u5728\u8349\u76ae\u4e0a"
+}

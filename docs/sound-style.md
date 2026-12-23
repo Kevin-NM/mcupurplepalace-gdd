@@ -1,6 +1,6 @@
 # 音效風格
 
-2026-12-22 起的共用做法，已用在 01《語法改寫室》、02《靈感滾雪球》、03《滑盤特快車》、05《地板是紫霧》、06《靜音金燈》、07《紙雕海關》、08《電磁拔河》與 10《紙片大法庭》。之後各關換音效時照這份做。其餘各關與校園目前還是舊音效，換一關、改一關。
+2026-12-22 起的共用做法，已用在 01《語法改寫室》、02《靈感滾雪球》、03《滑盤特快車》、04《曲球破防》、05《地板是紫霧》、06《靜音金燈》、07《紙雕海關》、08《電磁拔河》與 10《紙片大法庭》。之後各關換音效時照這份做。其餘各關與校園目前還是舊音效，換一關、改一關。
 
 ## 三條原則
 
@@ -15,6 +15,7 @@
 | 01 語法改寫室 | 木製鉛字塊、稿紙、紙箱、橡皮大印章、舊電腦開關 | card-shove／card-slide（摩擦）、impactWood_light／medium（木頭）、bookFlip／bookPlace（紙）、cloth（霧） |
 | 02 靈感滾雪球 | 一顆什麼都黏的球。黏上的聲音分八種：紙、木、金屬、布、塑膠、玻璃陶石膏、橡膠、植物，底下共用一層很輕的「貼上去」 | card-place（紙）、impactPlank／chop（木）、metalPot／metalClick（金屬）、cloth（布）、chip-lay／die-throw（塑膠）、impactGlass_light（玻璃）、impactPunch（橡膠）、footstep_grass（植物）、footstep_concrete／carpet（滾動） |
 | 03 滑盤特快車 | 學校餐廳：瓷盤、麵碗、塑膠杯在上蠟的木吧台上滑，布門簾、鍋子、叫人的桌鈴 | card-slide／card-shove（滑行摩擦）、impactPlate_light／medium（瓷盤與碗）、chip-lay／impactGeneric_light（塑膠杯）、impactWood_light（木檯面）、impactPlate_heavy／impactGlass_heavy（摔破）、footstep_snow（咬飯）、cloth（門簾、接住）、impactBell_heavy（桌鈴） |
+| 04 曲球破防 | 校園足球場：皮球、球鞋、草皮、球網、鐵門柱。踢球是主角，輕、中、火焰三級。觀眾不用人聲，是小拍手加兩面學生大鼓（136 拍，和配樂同速）。章魚王是濕皮革、皮帶與老船殼 | impactPunch（球的悶響）、footstep_grass（草皮、雨）、card-fan＋cloth（球網）、impactBell_heavy（門柱）、impactWood（企鵝倒地）、beltHandle／creak 放慢（章魚王）、card-place（拍手）、impactSoft_heavy（大鼓、拍地） |
 | 05 地板是紫霧 | 體育館：木地板、軟墊、磁磚、鐵櫃四種落腳，彈簧墊與繩帶、單槓、羽毛、籃網。觀眾不用人聲，全是幾百個小拍手 | footstep0x（木地板、鐵櫃）、footstep_carpet＋impactSoft（軟墊）、footstep_concrete（磁磚）、cloth（起跳、翻滾）、beltHandle（彈簧的餘震）、card-fan（籃網、羽毛）、impactPunch（撞擊、踩球）、card-place（拍手）、creak 放慢（大浪） |
 | 06 靜音金燈 | 夜裡的書庫：木地板、地毯、舊書、銅提燈。小聲和太大聲是兩種材質，不是同一個檔案調音量：踮腳是布鞋碰地毯，走路是鞋底踩木地板 | footstep_carpet＋cloth（踮腳）、footstep0x＋impactWood_medium（走路）、cards-pack-open（踩紙團）、bookFlip／bookPlace／card-slide（書）、metalLatch（燈）、creak＋doorOpen（畫像） |
 | 07 紙雕海關 | 紙和木頭做的櫃檯、木柄橡皮章、銅軸地球儀、老映像管 X 光機 | impactWood_heavy＋impactPlank＋bookPlace＋chop 對齊在同一瞬間（啪）、bookFlip／card-slide／card-place（證件）、chip-lay／die-throw（地球儀格子）、dice-shake 放慢（輸送帶）、switch（繼電器） |
@@ -42,6 +43,7 @@
 | 01 | G 大調，84 拍 | G A B D E（G 大調五聲） |
 | 02 | F 大調，112 拍 | F G A C D（F 大調五聲） |
 | 03 | C 大調，126 拍，尖峰時加一層 | C D E G A（C 大調五聲） |
+| 04 | D 大調，136 拍（`SoccerCup.ogg`） | D E F♯ A B（D 大調五聲） |
 | 05 | C 大調，138 拍，大逃跑時加一層（備用曲 `GymTune.ogg`；正式曲 `GymRelay.ogg` 到位後要再對一次調） | C D E G A（C 大調五聲） |
 | 06 | C 大調／A 小調 | A C D E G（A 小調五聲） |
 | 07 | D 大調，129 拍 | D E F♯ A B（D 大調五聲） |

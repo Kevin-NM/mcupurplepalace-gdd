@@ -1,0 +1,95 @@
+{
+ "name": "glove_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_003.ogg",
+   "gain_db": 0,
+   "start": 0.005,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1100
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_heavy_003.ogg",
+   "gain_db": 0,
+   "start": 0.0159,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -6,
+   "start": 0.028,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.08000000000000002,
+    "release": 0.11000000000000001,
+    "curve": 1.6
+   },
+   "at": [
+    0.03
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dropLeather.ogg",
+   "gain_db": -6,
+   "start": 0.0493,
+   "length": 0.16,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 70
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.064,
+    "release": 0.08,
+    "curve": 1.5
+   },
+   "at": [
+    0.03
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -20,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.4
+  }
+ },
+ "description": "\u6253\u98db\u4e00\u96bb\u624b\u5957"
+}

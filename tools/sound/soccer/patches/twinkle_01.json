@@ -1,0 +1,171 @@
+{
+ "name": "twinkle_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_medium_000.ogg",
+   "gain_db": -4,
+   "freq": 1.30285,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ],
+   "at": [
+    0
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "D6",
+   "at": [
+    0
+   ],
+   "gain_db": -14,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.3,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4000
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "D6",
+   "at": [
+    0
+   ],
+   "gain_db": -27,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.21,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400.0
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_medium_002.ogg",
+   "gain_db": -5,
+   "freq": 1.78077,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7000
+    }
+   ],
+   "at": [
+    0.09
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "A6",
+   "at": [
+    0.09
+   ],
+   "gain_db": -15,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.8,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4000
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "A6",
+   "at": [
+    0.09
+   ],
+   "gain_db": -28,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.5599999999999999,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400.0
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -1.5,
+  "highpass": 400,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.25,
+   "decay": 1.4
+  }
+ },
+ "key": "D major pentatonic",
+ "description": "\u5929\u908a\u4e00\u9583"
+}

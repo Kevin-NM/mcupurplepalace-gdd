@@ -1,0 +1,94 @@
+{
+ "name": "net_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-fan-2.ogg",
+   "gain_db": 0,
+   "start": 0.7316,
+   "length": 0.34,
+   "freq": 1.19,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 700
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.136,
+    "release": 0.18700000000000003,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -3,
+   "start": 0.028,
+   "length": 0.32,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 260
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.128,
+    "release": 0.17600000000000002,
+    "curve": 1.6
+   },
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shuffle.ogg",
+   "gain_db": -11,
+   "start": 0.1831,
+   "length": 0.28,
+   "freq": 1.3,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 900
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7000
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.11200000000000002,
+    "release": 0.15400000000000003,
+    "curve": 1.6
+   },
+   "at": [
+    0.08
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -1.5,
+  "highpass": 180,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.3
+  }
+ },
+ "description": "\u9032\u7db2"
+}

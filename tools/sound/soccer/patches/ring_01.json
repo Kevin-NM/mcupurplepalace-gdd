@@ -1,0 +1,270 @@
+{
+ "name": "ring_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-fan-2.ogg",
+   "gain_db": -8,
+   "start": 0.6816,
+   "length": 0.2,
+   "freq": 1.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 900
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7000
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.08000000000000002,
+    "release": 0.11000000000000001,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_002.ogg",
+   "gain_db": -4,
+   "freq": 1.02871,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "at": [
+    0
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "D5",
+   "at": [
+    0
+   ],
+   "gain_db": -12,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.22,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": "D5",
+   "at": [
+    0
+   ],
+   "gain_db": -25,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.154,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1800.0
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_004.ogg",
+   "gain_db": -4,
+   "freq": 1.09936,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "at": [
+    0.06
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "F#5",
+   "at": [
+    0.06
+   ],
+   "gain_db": -12,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.22,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": "F#5",
+   "at": [
+    0.06
+   ],
+   "gain_db": -25,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.154,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1800.0
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_medium_004.ogg",
+   "gain_db": -3,
+   "freq": 0.98055,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ],
+   "at": [
+    0.12
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "A5",
+   "at": [
+    0.12
+   ],
+   "gain_db": -11,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.5,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "A5",
+   "at": [
+    0.12
+   ],
+   "gain_db": -24,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.35,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1920.0
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -24,
+  "peak_db": -1.5,
+  "highpass": 200,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.6
+  }
+ },
+ "key": "D major pentatonic",
+ "description": "\u7a7f\u904e\u661f\u661f\u5708"
+}

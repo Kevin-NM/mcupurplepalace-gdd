@@ -175,7 +175,7 @@ namespace MingChuan.CampusCore
                 var b=g.gameObject.AddComponent<Rigidbody>(); b.mass=mass; b.linearDamping=.25f; b.angularDamping=.6f; b.interpolation=RigidbodyInterpolation.Interpolate; b.collisionDetectionMode=CollisionDetectionMode.ContinuousDynamic;
                 toys.Add(new Toy{body=b,home=h,foot=foot});
             }
-            Ball("Stadium","Football",.46f,-21,30,.4f,.62f,true); Ball("Stadium","Football",.46f,-18.4f,38,.4f,.62f,true); Ball("Stadium","Football",.46f,-23.5f,21,.4f,.62f,true);
+            Ball("SoccerCast","Football",.46f,-21,30,.4f,.62f,true); Ball("SoccerCast","Football",.46f,-18.4f,38,.4f,.62f,true); Ball("SoccerCast","Football",.46f,-23.5f,21,.4f,.62f,true);
             Ball("Moving","HoopBall",.48f,-44,70.5f,.5f,.78f,false); Ball("Moving","HoopBall",.48f,-47,72.5f,.5f,.78f,false); Ball("GymCast","RollBall",1.5f,24.5f,11.5f,.8f,.7f,false);
         }
         internal string Where() => string.Join(" ",toys.Select(t=>t.body.name+t.body.position.ToString("F1")+t.home.ToString("F1")));

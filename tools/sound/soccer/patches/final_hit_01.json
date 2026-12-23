@@ -1,0 +1,171 @@
+{
+ "name": "final_hit_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_heavy_001.ogg",
+   "gain_db": 1,
+   "start": 0.018,
+   "length": 0.16,
+   "freq": 0.65,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 70
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.11,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_003.ogg",
+   "gain_db": 2,
+   "start": 0.005,
+   "length": 0.6,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 320
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_heavy_002.ogg",
+   "gain_db": -7,
+   "start": 0.0001,
+   "length": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.1,
+    "release": 0.68,
+    "curve": 2.2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_002.ogg",
+   "gain_db": -5,
+   "start": 0.0034,
+   "length": 0.3,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_000.ogg",
+   "gain_db": -9.0,
+   "length": 0.13,
+   "freq": 1.05,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3400
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_001.ogg",
+   "gain_db": -9.7,
+   "length": 0.13,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3400
+    }
+   ],
+   "at": [
+    0.11
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_002.ogg",
+   "gain_db": -10.4,
+   "length": 0.13,
+   "freq": 1.1500000000000001,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3400
+    }
+   ],
+   "at": [
+    0.19
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_003.ogg",
+   "gain_db": -11.1,
+   "length": 0.13,
+   "freq": 1.05,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3400
+    }
+   ],
+   "at": [
+    0.3
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -15,
+  "peak_db": -1.5,
+  "highpass": 38,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.2,
+   "decay": 1.2
+  }
+ },
+ "description": "\u6700\u5f8c\u4e00\u7403\u547d\u4e2d"
+}
