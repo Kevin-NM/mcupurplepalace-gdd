@@ -76,7 +76,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
     void Reset(int seg)
     {
         StopAllCoroutines();
-        segment=seg; hearts=3; battery=1; dead=false; started=0; segClock=0; pounceFreeze=0; lastSpot=-1; doorsThisSegment=0; catDone=false;
+        segment=seg; hearts=3; battery=1; dead=false; started=0; segClock=0; pounceFreeze=0; hurtIn=0; lastSpot=-1; doorsThisSegment=0; catDone=false;
         foreach(var h in haunts) { h.Enter(Stage.Idle,0); h.o=h.hint=h.shiver=h.litFor=0; h.tutorial=false; }
         cat.Enter(Stage.Idle,0);
         room.Calm(); hud.Fail(null,null,null); hud.Hearts(3); hud.hud.dark=false;
@@ -213,7 +213,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         if(pick==Spot.Bunk && !firstBunk) { firstBunk=true; hud.Say("背後的上舖有聲音……轉身往上看！"); sayClock=3; }
         if(pick==Spot.Closet && !firstCloset) { firstCloset=true; hud.Say("右邊的衣櫃在叮噹響……"); sayClock=3; }
     }
-    float sayClock;
+    float sayClock, hurtIn;
 
     void Launch(Haunt h,Pace p,bool tutorial)
     {
@@ -345,7 +345,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         caught++; hearts=Mathf.Max(0,hearts-1); hud.Hearts(hearts);
         h.pounceFrom=h.ghost.transform.position; h.Enter(Stage.Pounce,.9f);
         pounceFreeze=1.5f;
-        sound.At(h.Index,"boo",1.1f); sound.Play("hurt",.8f);
+        sound.At(h.Index,"boo",.92f); hurtIn=.16f;   // 扣膽量的提示慢一點點，不和撲上來的那一聲疊在同一瞬間
         hud.hud.Flash(new Color(.55f,.15f,.75f,.55f));
         hud.hud.Shout("哇！",new Color(1,.75f,1),.8f);
         if(hearts>0) { hud.Say($"被{DormRoom.SpotName[h.Index]}的紙鬼嚇到了！還剩 {hearts} 顆膽量"); sayClock=2.4f; }
@@ -460,6 +460,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         Torch(k,m,dt);
         var at=eye.transform.position; var fwd=eye.transform.forward;
         pounceFreeze-=dt;
+        if(hurtIn>0 && (hurtIn-=dt)<=0) sound.Play("hurt",.7f);
         if(mode==Mode.Tutorial) Tutorial(dt);
         if(mode==Mode.Watch) Schedule(dt);
         bool hot=false; float fear=0;
