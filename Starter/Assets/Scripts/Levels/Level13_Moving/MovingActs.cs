@@ -207,7 +207,7 @@ public sealed partial class MovingDayGame
         yard.Cheer(false); hud.hud.dark=true; yield return Hold(.7f);
         if(cloud) Destroy(cloud.gameObject); Clear(); foreach(var t in toys) Destroy(t.gameObject); toys.Clear();
         yard.Go(Place.Yard); yard.ClearFog(); yard.FogGone(); Wide(1); yard.Cut();
-        stray=new GameObject("Stray cat").AddComponent<SleepyCat>(); stray.transform.SetParent(transform,false); stray.Build(yard); stray.awake=true; stray.transform.localPosition=new V(1.75f,.10f,1.55f); stray.transform.localRotation=Quaternion.Euler(0,24,0); stray.transform.localScale=V.one*1.35f;
+        stray=new GameObject("Stray cat").AddComponent<SleepyCat>(); stray.transform.SetParent(transform,false); stray.Build(yard); stray.awake=true; stray.transform.localScale=V.one*1.5f; stray.transform.localPosition=new V(1.7f,.10f,.9f); stray.Hop(new V(1.7f,.10f,1.0f),24,.3f);
         Transform given_=null; if(gift.Length>0) { given_=yard.Copy(gift,transform); given_.localPosition=new V(-3.0f,.24f,2.3f); given_.localRotation=Quaternion.Euler(0,16,0); }
         hud.hud.dark=false; if(music) music.Duck(1); yard.Cheer(true);
         sound.Play("fanfare",1); hud.Title("淨化完成！","T/O 學生宿舍恢復晴朗，宿貓留守 312 室",PackHud.Leaf,3.6f);
