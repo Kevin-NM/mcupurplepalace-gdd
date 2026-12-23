@@ -188,7 +188,7 @@ internal sealed class ExamHall : PaintedStage
         // 吊扇底下打轉的考卷
         var paper=Sheet(new(-.15f,-.21f,0),new(.15f,-.21f,0),new(.15f,.21f,0),new(-.15f,.21f,0));
         paper.uv=new[]{new Vector2(0,.5f),new(.5f,.5f),new(.5f,1),new(0,1)};
-        for(int i=0;i<26;i++) { var f=Card("Flying paper",paper,Paint("LibExam")).transform; f.localScale=V.one*1.5f; swirl.Add(f); }
+        for(int i=0;i<26;i++) { var f=Card("Flying paper",paper,Paint("LibExam")).transform; f.localScale=V.one*1.9f; swirl.Add(f); }
     }
 
     internal static (V seat,V tip) Seat(int row,float x)
@@ -281,7 +281,8 @@ internal sealed class ExamHall : PaintedStage
     internal void Disguise(int kid,int tell)
     {
         liar=kid; liarTell=tell; var k=kids[kid]; var t=tells[tell]; k.asleep=k.stretching=false; if(sleeper==kid) zzz.gameObject.SetActive(false);
-        if(tell is 0 or 4) Pin(t,k.head); else if(tell==1) Pin(t,k.sheet);
+        if(tell is 0 or 4) Pin(t,k.head); else if(tell==1) { Pin(t,k.sheet); t.localScale=new V(k.transform.localPosition.x<0?-1:1,1,1); } // 尾巴露在靠走道那一側
+
         else { t.gameObject.SetActive(true); t.localPosition=tell==2?tips[kid]:tips[kid]+new V(-.07f,.004f,.0f); if(tell==2) pencils[kid].gameObject.SetActive(false); else { pencils[kid].gameObject.SetActive(true); } }
         if(tell==2) t.localPosition+=V.up*.01f;
     }
@@ -304,7 +305,7 @@ internal sealed class ExamHall : PaintedStage
         for(int i=0;i<3;i++) { bool real=text[i]==ExamRun.TrueLabel; var b=real?box:boxes3[next]; var l=real?boxLabel:labels3[next++]; b.gameObject.SetActive(true); b.localPosition=BoxSpot(i); b.localRotation=Quaternion.identity; l.text=text[i]; boxAt[i]=b; }
     }
 
-    internal V KidFocus(int i) => liar!=i || liarTell<0 || liarTell==4?kids[i].transform.localPosition+V.up*.72f:liarTell==0?kids[i].transform.localPosition+V.up*.98f:liarTell==1?kids[i].transform.localPosition+new V(-.42f,.34f,0):tips[i]+V.up*.06f;
+    internal V KidFocus(int i) => liar!=i || liarTell<0 || liarTell==4?kids[i].transform.localPosition+V.up*.72f:liarTell==0?kids[i].transform.localPosition+V.up*.98f:liarTell==1?kids[i].transform.localPosition+new V(-.42f*Mathf.Sign(kids[i].transform.localPosition.x),.34f,0):tips[i]+V.up*.06f;
     /// 從走道上看得到那位同學的位置；眼睛要從教室前面看。
     internal V KidFrom(int i) { if(liarTell==4) return new V(0,0,11.0f); var k=kids[i].transform.localPosition; var p=new V(Mathf.Sign(k.x)*.35f,0,liarTell is 2 or 3?k.z-.1f:k.z-1.1f); p.y=Ground(p); return p; }
     internal V ProfFocus(int i,int fault) => profSpots[i]+(fault switch{0=>new V(0,2.15f,0),1=>new V(0,1.45f,0),2=>new V(.45f,.62f,0),3=>new V(0,1.98f,0),4=>new V(.15f,2.3f,0),_=>new V(0,1.75f,0)});
@@ -372,7 +373,7 @@ internal sealed class ExamHall : PaintedStage
     internal void Board(Step s)
     {
         Period(Mathf.Max(1,ExamRun.PeriodOf(s)));
-        (string main,string hint)=s switch { Step.Roll => ("點名　有人冒充","他身上會露出一點紫色"), Step.Dark => ("停電","等閃電亮了再看"), Step.Profs => ("誰是教授？","指出真的那一位"), Step.Eyes => ("他躲起來了","回頭找發亮的眼睛"), Step.Boxes => ("交卷","三個箱子只有一個是真的"), _ => (null,null) };
+        (string main,string hint)=s switch { Step.Roll => ("點名　有人冒充","他身上會露出一點紫色"), Step.Dark => ("停電","等閃電亮了再看"), Step.Profs => ("誰是教授？","指出真的那一位"), Step.Eyes => ("他躲起來了","回頭找發亮的眼睛"), Step.Boxes => ("",""), Step.Won => ("下課！","考卷都收齊了，路上小心"), _ => (null,null) }; // 找箱子時黑板擦乾淨，字才不會和規則牌疊在一起
         if(main!=null) boardMain.text=main; boardHint.text=hint??HintText;
     }
     const string HintText="寫完的人請把考卷交到講台";
@@ -653,6 +654,8 @@ internal sealed class ExamHall : PaintedStage
     void Pretend(float dt)
     {
         if(liarTell==4) { float c=age%3.4f; float open=c<.22f?Mathf.Abs(c/.11f-1):1; if(dark && !lit && boltEvery>4) open=Mathf.Min(open,1-bolt); tells[4].localScale=new V(1,Mathf.Max(.02f,open),1); tells[4].localPosition=V.up*.26f*(1-tells[4].localScale.y); eyeGlow.SetFloat("_Emit",dark?2.4f:1.2f); eyeHalo.gameObject.SetActive(dark); eyeHalo.localScale=V.one*(.62f+.06f*Mathf.Sin(age*3)); }
+        if(liarTell==0) tells[0].localRotation=Quaternion.Euler(0,38*Mathf.Sin(age*1.6f),0);
+        if(liarTell==1) tells[1].localRotation=Quaternion.Euler(0,26*Mathf.Sin(age*2.1f),0); // 尾巴左右擺，從走道側面也看得到
         if(liarTell==2) tells[2].localRotation=pencils[liar].localRotation;
         if(biting>0 && bite>=0) { biting-=dt; float w=Mathf.Clamp01(biting)*Mathf.Sin(biting*26); boxAt[bite].localRotation=Quaternion.Euler(-14*Mathf.Abs(w),0,9*w); boxAt[bite].localScale=new V(1+.12f*Mathf.Abs(w),1+.3f*Mathf.Abs(w),1); if(biting<=0) { boxAt[bite].localRotation=Quaternion.identity; boxAt[bite].localScale=V.one; } }
     }

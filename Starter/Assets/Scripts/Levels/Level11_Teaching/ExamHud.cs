@@ -20,6 +20,8 @@ internal sealed class ExamHud : MonoBehaviour
         hud=gameObject.AddComponent<StageHud>();
         hud.Build(Board,ChalkC,controls);
         hud.shoutHeight=150;
+        // 磨石子地很花，底部操作說明墊一條深色底才讀得清楚
+        foreach(var t in GetComponentsInChildren<TMP_Text>()) if(t.text==controls) hud.Picture("LibCard",null,new(.5f,0),new(0,20),new(t.GetPreferredValues(controls,1200,26).x+36,27),new Color(.05f,.12f,.10f,.80f)).transform.SetAsFirstSibling();
         var R=transform;
         card=hud.Picture("LibCard",R,new(0,1),new(136,-62),new(240,98),Board);
         room=hud.Text("EE-008　考場第 8 號",card.transform,new(.5f,1),new(0,-17),new(228,20),12.5f,new Color(.80f,.88f,.80f));

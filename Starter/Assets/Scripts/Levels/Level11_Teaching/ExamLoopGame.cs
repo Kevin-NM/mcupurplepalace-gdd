@@ -202,7 +202,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
     {
         sound.Play("poof"); hall.lit=true;
         void Puff(V at) { PaintedStage.Burst(hall.smoke,hall.transform.TransformPoint(at),26); }
-        if(s==Step.Profs) { for(int i=0;i<3;i++) if(i!=q.right) { hall.HideProf(i); Puff(H.profSpots[i]+V.up*1.2f); } int k=q.right==0?1:0; hall.Unmask(H.profSpots[k],0,1.5f); }
+        if(s==Step.Profs) { for(int i=0;i<3;i++) if(i!=q.right) { hall.HideProf(i); Puff(H.profSpots[i]+V.up*1.2f); } int k=q.right==1?0:1; hall.Unmask(H.profSpots[k],0,1.5f); }
         else { hall.HideKid(q.kid); var seat=hall.kids[q.kid].transform.localPosition; Puff(seat+V.up*.6f); hall.Unmask(seat,180,1); }
         sound.Play("snicker"); yield return Wait(1.25f);
     }
@@ -267,7 +267,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
     /// 三次都拆穿了：他從箱子裡出來，把自己的考卷也交了，點名表的第 8 格有了名字。
     IEnumerator Farewell()
     {
-        mode=Mode.Won; hall.Hour(8); hall.Mood(6,true); hall.sleeper=hall.stretcher=-1; hall.catOnSill=false; hall.Normal(); hall.Board(Step.Won); hall.Period(7); hud.Period(7,7,hall.day.name,"EE-008 考場第 8 號");
+        mode=Mode.Won; hall.Hour(8); hall.Mood(6,true); hall.sleeper=hall.stretcher=-1; hall.catOnSill=false; hall.Normal(); hall.Period(7); hud.Period(7,7,hall.day.name,"EE-008 考場第 8 號");
         var here=new V(.95f,0,11.1f); hall.Unmask(here,0,1.3f); hall.guest.Face(0); hall.prof.Face(1);
         pos=new V(-.1f,0,8.9f); pos.y=H.Ground(pos); yaw=7; pitch=8; velocity=V.zero; Look();
         yield return Wait(.3f); sound.Play("poof",.7f); yield return Part(.35f);
@@ -285,7 +285,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
     {
         // 下課鐘響，大家轉身歡呼，考卷摺成紙飛機從窗戶飛出去，紫霧散去。
         mode=Mode.Won;
-        hall.Unmask(V.zero,180,1); hall.Seat8(); hall.guest.waving=true; hall.Register(true); hud.Period(7,7,"下課","EE-008 考場第 8 號");
+        hall.Unmask(V.zero,180,1); hall.Seat8(); hall.guest.waving=true; hall.Board(Step.Won); hall.Period(7); hall.Register(true); hud.Period(7,7,"下課","EE-008 考場第 8 號");
         pos=H.Spawn; velocity=V.zero; yaw=0; pitch=4; Look();
         yield return Wait(.2f);
         yield return Part(.4f); hud.Say("");

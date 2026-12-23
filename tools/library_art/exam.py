@@ -561,7 +561,7 @@ def fakes():
         m = Mesh(name, pivot); ink(m, ell(0, z, .185 * k, .085 * k, 26), -.040, P2, t=.004, rim=.008, grad=0)
         for q in S: m.add([(q * .080 * k + .040 * k * math.cos(a), -.052, z + .046 * k * math.sin(a)) for a in np.linspace(0, 2 * PI, 18, endpoint=False)], [list(range(18))], [[(0, 0)] * 18], 'Glow', EYE)
         done(m, False)
-    curl('Fake_Curl', (0, 0, .62), 1.00, 1); tail('Fake_Tail', .22, .20, 1); eyes('Fake_Eyes', (0, 0, .62), HZ + .02, 1)
+    curl('Fake_Curl', (0, 0, .62), 1.00, 1.3); tail('Fake_Tail', .22, .20, 1); eyes('Fake_Eyes', (0, 0, .62), HZ + .02, 1)
     curl('Fake_PCurl', (0, 0, 1.40), 1.78, 1.1); tail('Fake_PTail', .14, .40, 1.15); eyes('Fake_PEyes', (0, 0, 1.40), 1.63, .95)
     t = Mesh('Fake_PTie'); ink(t, soft([(-.036, 1.35), (.036, 1.35), (.056, 1.02), (0, .955), (-.056, 1.02)], 1), -.018, P1); done(t)
 
