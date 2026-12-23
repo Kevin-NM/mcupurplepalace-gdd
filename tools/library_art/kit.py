@@ -11,7 +11,7 @@ MATS = {n: bpy.data.materials.new('Lib' + n) for n in
          'FiberGlass', 'Cable', 'Brick', 'Crate', 'Server', 'HexPanel', 'DataFloor',
          'Marble', 'Carpet', 'Damask', 'Sky', 'Banner', 'Print', 'Cup', 'Sticker', 'Access', 'Notice',
          'Terrazzo', 'Paint', 'Ceiling', 'Chalkboard', 'Desk', 'DaySky', 'EyeSky', 'ClockFace', 'Exam', 'ExamPrint', 'Poster', 'Cork', 'ExitSign',
-         'Vinyl', 'Sheet', 'Quilt', 'Curtain', 'NightSky', 'DawnSky', 'DormPoster', 'DormPrint',
+         'Vinyl', 'Sheet', 'Quilt', 'Curtain', 'NightSky', 'DawnSky', 'DormPoster', 'DormPrint', 'DormMirror',
          'MovePrint', 'BoxGrid', 'Paver', 'Tarp', 'Facade', 'MoveSky',
          'Meadow', 'Strata', 'RoofTile', 'Plaster', 'Slab', 'Bark', 'PondBed', 'Water', 'Lotus', 'Vine', 'SeasonSky', 'Hill', 'DialFace', 'Screen', 'Plaque', 'Snow', 'Louver',
          'StopPrint', 'StopLit', 'StopRoad', 'StopSky', 'StopDorm',

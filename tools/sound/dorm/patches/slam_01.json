@@ -1,0 +1,71 @@
+{
+ "name": "slam_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/doorClose_2.ogg",
+   "gain_db": 0,
+   "start": 0.0578,
+   "length": 0.5,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_heavy_001.ogg",
+   "gain_db": -2,
+   "start": 0.0018,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_002.ogg",
+   "gain_db": 0,
+   "start": 0.004,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 170
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": -9,
+   "start": 0.0401,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3400
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -18,
+  "peak_db": -1.5,
+  "highpass": 40,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.22,
+   "decay": 1.2
+  }
+ },
+ "description": "\u623f\u9580\u7830\u5730\u95dc\u4e0a"
+}

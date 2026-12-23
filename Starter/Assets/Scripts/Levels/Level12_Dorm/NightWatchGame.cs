@@ -76,7 +76,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
     void Reset(int seg)
     {
         StopAllCoroutines();
-        segment=seg; hearts=3; battery=1; dead=false; started=0; segClock=0; pounceFreeze=0; lastSpot=-1; doorsThisSegment=0; catDone=false;
+        segment=seg; hearts=3; battery=1; dead=false; started=0; segClock=0; pounceFreeze=0; hurtIn=0; lastSpot=-1; doorsThisSegment=0; catDone=false;
         foreach(var h in haunts) { h.Enter(Stage.Idle,0); h.o=h.hint=h.shiver=h.litFor=0; h.tutorial=false; }
         cat.Enter(Stage.Idle,0);
         room.Calm(); hud.Fail(null,null,null); hud.Hearts(3); hud.hud.dark=false;
@@ -94,7 +94,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         Reset(n); mode=Mode.Watch;
         var p=Paces[n];
         hud.Card(p.title,p.intro,DormHud.Moon,3.2f);
-        sound.Play("chord",.5f,0,.8f);
+        sound.Play("chord",.5f);
     }
 
     void Restart()
@@ -213,7 +213,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         if(pick==Spot.Bunk && !firstBunk) { firstBunk=true; hud.Say("背後的上舖有聲音……轉身往上看！"); sayClock=3; }
         if(pick==Spot.Closet && !firstCloset) { firstCloset=true; hud.Say("右邊的衣櫃在叮噹響……"); sayClock=3; }
     }
-    float sayClock;
+    float sayClock, hurtIn;
 
     void Launch(Haunt h,Pace p,bool tutorial)
     {
@@ -238,7 +238,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         switch(h.spot)
         {
             case Spot.Door:
-                for(float s=0;s<d-.55f;s+=.42f) if(Cross(before,t,s+.001f)) sound.At(i,"step",.25f+.65f*h.U,Random.Range(.92f,1.06f));
+                for(float s=0;s<d-.55f;s+=.42f) if(Cross(before,t,s+.001f)) sound.At(i,"step",.62f+.34f*h.U,Random.Range(.92f,1.06f));
                 if(Cross(before,t,d-.5f)) sound.At(i,"knob",.9f);
                 break;
             case Spot.Window:
@@ -252,7 +252,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
                 if(Cross(before,t,d-.4f)) sound.At(i,"wardrobe",.8f);
                 break;
             default:
-                if(Cross(before,t,.001f)) sound.At(i,"groan",1);
+                if(Cross(before,t,.001f)) sound.At(i,"groan",.88f);
                 if(Cross(before,t,d*.42f)) sound.At(i,"rustle",.9f);
                 if(Cross(before,t,d*.72f)) sound.At(i,"groan",.9f,.88f);
                 break;
@@ -284,7 +284,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
                 // the fake: the door cracks open and bangs shut almost at once, whether you lit it or not
                 if(h.stage==Stage.Peek && h.fake && !h.faked && h.t+h.push>=.35f)
                 {
-                    h.faked=true; fakes++; h.from=h.o; h.shiver=0; h.Enter(Stage.Slam,Random.Range(1.1f,1.5f)); sound.At(h.Index,"slam",1);
+                    h.faked=true; fakes++; h.from=h.o; h.shiver=0; h.Enter(Stage.Slam,Random.Range(1.1f,1.5f)); sound.At(h.Index,"slam",.82f);
                     if(!firstFake) { firstFake=true; hud.Say("門砰一聲關上了……別放鬆，它還會再開！"); sayClock=2.6f; }
                     break;
                 }
@@ -313,7 +313,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
                 // the door banged shut: quiet for a moment, then it flies open again
                 h.o=Mathf.MoveTowards(h.o,0,dt*9); h.hint=.5f; h.shiver=0;
                 if(!frozen) h.t+=dt;
-                if(h.t>=h.dur) { h.Enter(Stage.Creep,p.creep*1.15f); h.need=CreepNeed; sound.At(h.Index,"creak",1.1f,1.15f); sound.At(h.Index,"hoot",.8f); }
+                if(h.t>=h.dur) { h.Enter(Stage.Creep,p.creep*1.15f); h.need=CreepNeed; sound.At(h.Index,"creak",.95f,1.15f); sound.At(h.Index,"hoot",.8f); }
                 break;
             case Stage.Retreat:
                 h.t+=dt; h.o=h.from*(1-Mathf.SmoothStep(0,1,h.U)); h.hint=1-h.U; h.shiver=Mathf.MoveTowards(h.shiver,0,dt*3);
@@ -345,7 +345,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         caught++; hearts=Mathf.Max(0,hearts-1); hud.Hearts(hearts);
         h.pounceFrom=h.ghost.transform.position; h.Enter(Stage.Pounce,.9f);
         pounceFreeze=1.5f;
-        sound.At(h.Index,"boo",1.1f); sound.Play("hurt",.8f);
+        sound.At(h.Index,"boo",.88f); hurtIn=.30f;   // 扣膽量的提示慢一點點，不和撲上來的那一聲疊在同一瞬間
         hud.hud.Flash(new Color(.55f,.15f,.75f,.55f));
         hud.hud.Shout("哇！",new Color(1,.75f,1),.8f);
         if(hearts>0) { hud.Say($"被{DormRoom.SpotName[h.Index]}的紙鬼嚇到了！還剩 {hearts} 顆膽量"); sayClock=2.4f; }
@@ -376,7 +376,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
             case Stage.Approach:
                 if(Cross(before,cat.t,.001f)) sound.At(0,"bell",.9f);
                 if(Cross(before,cat.t,cat.dur*.45f)) sound.At(0,"meow",.8f);
-                if(Cross(before,cat.t,cat.dur*.8f)) sound.At(0,"bell",.7f,1.05f);
+                if(Cross(before,cat.t,cat.dur*.8f)) sound.At(0,"bell",.7f);
                 if(cat.t>=cat.dur) { cat.Enter(Stage.Peek,3.2f); sound.At(0,"meow",.7f,1.1f); }
                 break;
             case Stage.Peek: if(cat.t>=cat.dur) { cat.Enter(Stage.Retreat,1.6f); sound.At(0,"bell",.6f); } break;
@@ -460,6 +460,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         Torch(k,m,dt);
         var at=eye.transform.position; var fwd=eye.transform.forward;
         pounceFreeze-=dt;
+        if(hurtIn>0 && (hurtIn-=dt)<=0) sound.Play("hurt",.6f);
         if(mode==Mode.Tutorial) Tutorial(dt);
         if(mode==Mode.Watch) Schedule(dt);
         bool hot=false; float fear=0;
@@ -474,14 +475,15 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         scare=Mathf.MoveTowards(scare,fear>.9f?1:0,dt*4);
         if(mode==Mode.Watch && Cleared()) StartCoroutine(Between());
         if(mode==Mode.Fail) failAge+=dt;
-        // sound directions and the hints at the screen edge
-        for(int i=0;i<4;i++) sound.Aim(i,Rel(DormRoom.SpotAt[i]));
-        sound.fear=fear; sound.Tick(Rel(DormRoom.CricketAt),Rel(DormRoom.FridgeAt),room.dawn,dt);
+        // sound directions and the hints at the screen edge; the heartbeat steps aside while a ghost pounces
+        for(int i=0;i<4;i++) sound.Aim(i,haunts[i].stage==Stage.Pounce?0:Rel(DormRoom.SpotAt[i]));   // 撲到臉上時聲音就在正前方
+        sound.fear=pounceFreeze>.6f?.3f:fear; sound.Tick(Rel(DormRoom.CricketAt),Rel(DormRoom.FridgeAt),room.dawn,dt);
         for(int i=0;i<4;i++) Ripple(i);
         // what the beam is landing on: the nearest ghost in the beam, otherwise the haunted spot it points at
         float near=3.2f;
         foreach(var h in haunts) if(h.Visible && torch.Hits(h.ghost.Focus,h.ghost.radius,25)) near=Mathf.Min(near,V.Distance(at,h.ghost.Focus));
-        if(Vector3.Dot(fwd,Vector3.up)>.35f || Vector3.Dot(fwd,-room.transform.forward)>.8f) near=Mathf.Min(near,1.6f);   // looking up or back at the bunk is always close
+        if(Vector3.Dot(fwd,Vector3.up)>.35f || Vector3.Dot(fwd,-room.transform.forward)>.8f) near=Mathf.Min(near,1.3f);   // looking up or back at the bunk is always close
+        if(Vector3.Dot(fwd,room.transform.right)>.75f) near=Mathf.Min(near,1.7f);   // 衣櫃就在旁邊，光圈太亮會只剩一片白
         torch.near=Mathf.Lerp(torch.near,near,1-Mathf.Exp(-10*dt));
         torch.Tick(on,battery,dead,m?.delta.ReadValue()??Vector2.zero,dt);
         room.Tick(dt,at);

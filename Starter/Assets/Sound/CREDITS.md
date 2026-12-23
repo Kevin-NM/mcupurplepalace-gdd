@@ -1070,6 +1070,91 @@
 
 - 素材裡沒有昆蟲和雨聲：蟬（`cicada`）是金屬小喀聲每秒兩百多下，蟲（`cricket`）是敲玻璃的短聲加同音高的正弦，雨（`rain`）是幾千個輕敲疊布料。冷氣（`air`）墊了兩個很小的低頻正弦。冒泡（`bubble`）是短促上滑的合成音。
 
+## 12《手電筒守夜》（資料夾 Dorm）
+
+同樣全部來自 Kenney 的 CC0 音效包，共 78 段錄音。
+
+| 音效包 | 原始錄音 | 用在 |
+|---|---|---|
+| Casino Audio 1.1 | card-fan-1.ogg | eek、whimper |
+| Casino Audio 1.1 | card-fan-2.ogg | poof |
+| Casino Audio 1.1 | card-shove-2.ogg | slide |
+| Casino Audio 1.1 | card-shove-3.ogg | windup |
+| Casino Audio 1.1 | card-shove-4.ogg | flash |
+| Casino Audio 1.1 | card-slide-7.ogg | rustle |
+| Casino Audio 1.1 | cards-pack-open-1.ogg | eek、rustle、whimper |
+| Casino Audio 1.1 | cards-pack-open-2.ogg | boo、eek、whimper |
+| Casino Audio 1.1 | cards-pack-take-out-2.ogg | rustle |
+| Casino Audio 1.1 | dice-shake-2.ogg | slide |
+| Impact Sounds 1.0 | footstep_concrete_000.ogg | step |
+| Impact Sounds 1.0 | footstep_concrete_001.ogg | step |
+| Impact Sounds 1.0 | footstep_concrete_002.ogg | step |
+| Impact Sounds 1.0 | footstep_concrete_003.ogg | step |
+| Impact Sounds 1.0 | footstep_concrete_004.ogg | step |
+| Impact Sounds 1.0 | footstep_wood_003.ogg | boo |
+| Impact Sounds 1.0 | impactBell_heavy_000.ogg | alarm |
+| Impact Sounds 1.0 | impactGlass_light_000.ogg | crickets |
+| Impact Sounds 1.0 | impactGlass_light_001.ogg | flash |
+| Impact Sounds 1.0 | impactGlass_light_002.ogg | crickets、squeak |
+| Impact Sounds 1.0 | impactGlass_medium_000.ogg | bell、knock |
+| Impact Sounds 1.0 | impactGlass_medium_001.ogg | crickets、knock |
+| Impact Sounds 1.0 | impactGlass_medium_002.ogg | knock |
+| Impact Sounds 1.0 | impactGlass_medium_004.ogg | knock |
+| Impact Sounds 1.0 | impactMetal_light_001.ogg | jingle |
+| Impact Sounds 1.0 | impactMetal_light_003.ogg | jingle |
+| Impact Sounds 1.0 | impactPlank_medium_002.ogg | boo |
+| Impact Sounds 1.0 | impactPlate_light_000.ogg | fridge |
+| Impact Sounds 1.0 | impactPlate_light_001.ogg | slide |
+| Impact Sounds 1.0 | impactPunch_medium_000.ogg | boo |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | flash、windup |
+| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | boo、slam |
+| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | heart、hurt |
+| Impact Sounds 1.0 | impactSoft_medium_000.ogg | step |
+| Impact Sounds 1.0 | impactSoft_medium_001.ogg | poof、slide、step |
+| Impact Sounds 1.0 | impactSoft_medium_002.ogg | poof、step |
+| Impact Sounds 1.0 | impactSoft_medium_003.ogg | step |
+| Impact Sounds 1.0 | impactSoft_medium_004.ogg | poof、step |
+| Impact Sounds 1.0 | impactTin_medium_000.ogg | chord |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | chord、hurt、morning |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | chord、hurt、jingle、morning |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | morning |
+| Impact Sounds 1.0 | impactWood_heavy_000.ogg | groan |
+| Impact Sounds 1.0 | impactWood_heavy_001.ogg | slam |
+| Impact Sounds 1.0 | impactWood_heavy_002.ogg | groan |
+| Impact Sounds 1.0 | impactWood_heavy_003.ogg | groan |
+| Impact Sounds 1.0 | impactWood_light_000.ogg | click、jingle、knob、knock |
+| Impact Sounds 1.0 | impactWood_light_001.ogg | jingle、knock、wardrobe |
+| Impact Sounds 1.0 | impactWood_light_002.ogg | click、jingle、knob、knock |
+| Impact Sounds 1.0 | impactWood_light_003.ogg | jingle、knock |
+| Impact Sounds 1.0 | impactWood_light_004.ogg | jingle、wardrobe |
+| Impact Sounds 1.0 | impactWood_medium_000.ogg | groan、step |
+| Impact Sounds 1.0 | impactWood_medium_001.ogg | step |
+| Impact Sounds 1.0 | impactWood_medium_002.ogg | groan、step |
+| Impact Sounds 1.0 | impactWood_medium_003.ogg | groan、step |
+| Impact Sounds 1.0 | impactWood_medium_004.ogg | step |
+| RPG Audio | beltHandle1.ogg | wardrobe |
+| RPG Audio | beltHandle2.ogg | fridge |
+| RPG Audio | bookFlip2.ogg | whimper |
+| RPG Audio | bookFlip3.ogg | rustle |
+| RPG Audio | cloth1.ogg | fridge、hoot、poof、wind、windup |
+| RPG Audio | cloth2.ogg | hoot、meow、poof、wind、windup |
+| RPG Audio | cloth3.ogg | birds、hoot、wind、windup |
+| RPG Audio | cloth4.ogg | meow、poof、squeak |
+| RPG Audio | creak1.ogg | creak、groan、squeak |
+| RPG Audio | creak2.ogg | creak、groan、wardrobe、whimper |
+| RPG Audio | creak3.ogg | boo、eek、groan、squeak、wardrobe、whimper |
+| RPG Audio | doorClose_2.ogg | boo、slam |
+| RPG Audio | doorOpen_1.ogg | boo、creak |
+| RPG Audio | doorOpen_2.ogg | boo、creak |
+| RPG Audio | drawKnife2.ogg | slide |
+| RPG Audio | drawKnife3.ogg | boo |
+| RPG Audio | metalClick.ogg | alarm、fizzle、knob |
+| RPG Audio | metalLatch.ogg | creak、knob、slam、slide |
+| RPG Audio | metalPot1.ogg | jingle |
+| RPG Audio | metalPot3.ogg | jingle |
+| UI Audio | switch12.ogg | click、fizzle |
+| UI Audio | switch7.ogg | beep、fizzle、flash |
+
 ## 13《爆倉大搬家》（資料夾 Moving）
 
 同樣全部來自 Kenney 的 CC0 音效包，共 90 段錄音。
@@ -1569,6 +1654,7 @@
 - 06 的 `owl_stir`、`owl_wake`、`owl_hoot`：素材裡沒有貓頭鷹，叫聲是自製的柔和哨音，底下墊真實布料當氣聲。`owl_sleep`、`owl_hush` 是布料與紙的摩擦切成小段疊成。`dizzy`、`portrait`、`book_home`、`finale`：鐵罐與玻璃敲擊調到 A 小調五聲。
 - 07 的 `yes_1` 到 `yes_3`、`no`、`rule`、`bell`、`win`、`pick`、`sparkle`：同樣做法，D 大調五聲。`talk`、`laugh`、`laugh_big`：自製音加紙片與悶擊。
 - 08 的 `beam`：一段真實鐘聲切碎重疊並調到 C。`bot_mad`、`bot_tired`、`bot_dizzy` 是自製的機器人聲。`pop`、`spit`、`gulp` 的滑音是自製，其餘是錄音。`fixed`、`fanfare`、`notch` 的音高是 C 大調五聲。
+- 12 的 `meow`、`birds`、`crickets`：素材沒有貓、鳥與蟲，是自製音（蟲聲的顆粒取自真實玻璃敲擊）。`hoot`、`eek`、`whimper` 是布料與揉紙切成小段疊成，`hoot` 底下有很輕的自製低音。`bell`、`hurt`、`chord`、`morning`：玻璃與鐵罐敲擊調到 D 小調，天亮時 F 大調。`fridge` 的低鳴有自製音。
 - 13 的 `meow`、`honk`：素材沒有貓叫與喇叭，是自製音；`purr`、`engine` 是真實敲擊與地毯腳步快速連打。音階與短句是鐵罐、玻璃敲擊調音。
 - 14 的水泡、`croak` 的低音是自製（素材沒有水與鳥），`splash` 底下是真實的雪、布與草。音階調到 G 小調五聲。
 - 16、17 與校園的音階、短句：同樣做法，G 大調、F 大調、G 大調五聲。17 與 08 的吼聲是真實的開門聲與敲擊快速連打（`weave.py` 的 `snarl`）。17 的 `coming`、`giggle`、`hurt` 有自製音。

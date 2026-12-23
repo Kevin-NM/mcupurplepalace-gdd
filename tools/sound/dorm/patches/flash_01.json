@@ -1,0 +1,82 @@
+{
+ "name": "flash_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/switch7.ogg",
+   "gain_db": 0,
+   "start": 0.0302,
+   "length": 0.06,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": 0,
+   "start": 0.0039,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 420
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_001.ogg",
+   "gain_db": -9,
+   "length": 0.5,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 400
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shove-4.ogg",
+   "gain_db": -6,
+   "start": 0.1996,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 400
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.08,
+    "release": 0.2,
+    "curve": 1.8
+   }
+  }
+ ],
+ "master": {
+  "lufs": -20,
+  "peak_db": -1.5,
+  "highpass": 60,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.8
+  }
+ },
+ "description": "\u5f37\u5149\u9583"
+}

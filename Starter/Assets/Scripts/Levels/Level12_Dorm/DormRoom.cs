@@ -26,13 +26,15 @@ internal sealed class DormRoom : PaintedStage
     GameObject nightSky, dawnSky;
     V slideHome, curtainLHome, curtainRHome, upperHome;
     Light moon, sun, gapLamp, windowGlow, closetGlow, bunkGlow;
-    Material gapMat, spillMat, starMat, seamMat, mistMat;
+    Material gapMat, spillMat, starMat, seamMat, mistMat, screenMat;
+    Light screenLight;
+    readonly Transform[] wash=new Transform[6];
     readonly Material[] spotMist=new Material[4];
     readonly Transform[] feet=new Transform[2];
     readonly List<(Transform t,V home,float seed,int spot)> mist=new();
     internal ParticleSystem poof, sparkle, scraps;
     internal TMP_Text clock;
-    internal float dawn, age, blow, sway, moonDim, sag;
+    internal float dawn, age, blow, sway, moonDim, sag, peep, drawn;
     internal readonly float[] hint=new float[4];
     internal float doorAngle, wardAngle, slideOpen;
 
@@ -41,13 +43,14 @@ internal sealed class DormRoom : PaintedStage
         Load("Dorm");
         var gh=Load("Ghosts");
         foreach(Transform t in gh) t.gameObject.SetActive(false);
-        foreach(var n in new[]{"Night_Sky","Dawn_Sky","Stars","Door_Gap"}) Shadows(Find(n),false);
+        foreach(var n in new[]{"Night_Sky","Dawn_Sky","Stars","Door_Gap","Laptop_Screen"}) Shadows(Find(n),false);
         view=View("Dorm eye",64,40,"DormGrade");
         view.nearClipPlane=.03f;
         Lights();
         Parts();
         Cast();
         foreach(var n in new[]{"LibPaper","LibPrint","LibKraft"}) { var m=Paint(n); m.SetFloat("_Emit",.10f); m.SetFloat("_Spec",.02f); m.SetColor("_Tint",new Color(.88f,.88f,.92f)); }
+        Paint("LibDormPrint").SetFloat("_Emit",.07f);
         Mist();
         poof=Puffs("Poof",new Color(.55f,.20f,.80f),1.1f,.20f,1.1f,-.05f);
         sparkle=Puffs("Sparkle",new Color(1.4f,1.2f,.7f),1.2f,.09f,.7f,-.04f,"LibStar");
@@ -74,6 +77,9 @@ internal sealed class DormRoom : PaintedStage
         bunkGlow=Lamp("Bunk purple",LightType.Point,new(0,1.45f,-1.55f),Purple,0,2.0f);
         gapMat=Skin(Find("Door_Gap"),"LibGlow");
         starMat=Skin(Find("Stars"),"LibGlow");
+        // 沒寫完的報告還亮在桌上
+        screenMat=Skin(Find("Laptop_Screen"),"LibDormPrint"); screenMat.SetFloat("_Emit",.42f);
+        screenLight=Lamp("Laptop",LightType.Point,new(-1.30f,1.0f,1.78f),new Color(.62f,.76f,1),.30f,1.3f);
         Paint("LibNightSky"); Paint("LibDawnSky");
         spillMat=Glow(0,Color.black,soft);
         var spill=Card("Door spill",Flat(1),spillMat).transform; spill.localPosition=new V(-1.55f,.012f,-.47f); spill.localScale=new V(.75f,1,1.2f);
@@ -96,6 +102,7 @@ internal sealed class DormRoom : PaintedStage
         door=Take("Door_Leaf"); slide=Take("Slide"); slideHome=slide.localPosition;
         curtainL=Take("Curtain_L"); curtainR=Take("Curtain_R"); curtainLHome=curtainL.localPosition; curtainRHome=curtainR.localPosition;
         wardL=Take("Ward_L"); wardR=Take("Ward_R");
+        for(int i=0;i<6;i++) wash[i]=Take("Wash"+i);
         upper=Take("Upper_Mattress"); upperHome=upper.localPosition;
         nightSky=Find("Night_Sky").gameObject; dawnSky=Find("Dawn_Sky").gameObject; dawnSky.SetActive(false);
     }
@@ -113,7 +120,7 @@ internal sealed class DormRoom : PaintedStage
 
     void Cast()
     {
-        ghosts[(int)Spot.Window]=Ghost("Tall",4,2,new V(0,1.66f,0),.30f);
+        ghosts[(int)Spot.Window]=Ghost("Tall",4,2,new V(0,1.62f,0),.32f,TallScale);
         ghosts[(int)Spot.Door]=Ghost("Warden",4,1,new V(0,1.13f,0),.32f);
         ghosts[(int)Spot.Closet]=Ghost("Hanger",4,1,new V(0,.88f,0),.30f);
         ghosts[(int)Spot.Bunk]=Ghost("Roomie",4,2,new V(0,.55f,0),.30f,.8f);
@@ -134,6 +141,8 @@ internal sealed class DormRoom : PaintedStage
         foreach(var p in corners) { var c=Card("Mist",quad,mistMat); mist.Add((c.transform,p,p.x+p.z,-1)); }
     }
 
+    const float TallScale=1.2f;   // 站在窗外最遠，放大一點才看得清楚
+    static float Size(Spot s) => s==Spot.Bunk?.8f:s==Spot.Window?TallScale:1;
     static float Ease(float x) => Mathf.SmoothStep(0,1,Mathf.Clamp01(x));
     static V Path(float o,V a,V b,V c,V d) => o<1?V.Lerp(a,b,Ease(o)):o<2?V.Lerp(b,c,Ease(o-1)):V.Lerp(c,d,Ease(o-2));
 
@@ -163,11 +172,12 @@ internal sealed class DormRoom : PaintedStage
                 for(int k=0;k<2;k++) { feet[k].gameObject.SetActive(feetOn); feet[k].localPosition=new V(-1.86f,.015f,Mathf.Lerp(-.95f,-.47f,Ease(h.hint))+(k*2-1)*.11f); }
                 break;
             case Spot.Window:
-                at=Path(o,new V(-.32f,-.05f,3.32f),new V(.18f,-.05f,3.27f),new V(.30f,-.02f,2.55f),new V(.22f,.02f,2.15f));
+                at=Path(o,new V(-.62f,-.34f,3.34f),new V(.40f,-.32f,3.20f),new V(.28f,-.22f,2.62f),new V(.16f,-.14f,2.10f));
                 slideOpen=Mathf.Clamp01(o-1)*.85f;
                 blow=Mathf.Clamp01(o-1)*(1+.4f*Mathf.Clamp01(o-2));
                 moonDim=h.stage==Stage.Approach?Mathf.Sin(Mathf.PI*h.U)*.55f:0;
-                for(int k=0;k<2;k++) Hand(g,k,o>.55f && o<1.15f && h.stage!=Stage.Pounce && h.stage!=Stage.Retreat,new V(at.x+(k*2-1)*.32f,1.32f,3.07f),eye,false,Mathf.Clamp01((o-.55f)*4));
+                peep=h.Busy && h.stage!=Stage.Approach?Mathf.Clamp01(o*1.6f):0;
+                for(int k=0;k<2;k++) Hand(g,k,o>.55f && o<1.15f && h.stage!=Stage.Pounce && h.stage!=Stage.Retreat,new V(at.x+(k*2-1)*.36f,1.30f+.03f*Mathf.Sin(age*4+k*2),3.07f),eye,false,Mathf.Clamp01((o-.55f)*4)); // 兩隻手貼在玻璃上
                 break;
             case Spot.Closet:
                 wardAngle=(o<=1?22*o:o<=2?22+52*(o-1):74)+(h.stage==Stage.Approach?2.2f*h.hint*Mathf.Sin(age*31):0);
@@ -189,17 +199,18 @@ internal sealed class DormRoom : PaintedStage
             // flies straight into your face from where it was, then shakes there
             var target=eye+forward*.62f-V.up*.10f;
             g.transform.position=V.Lerp(h.pounceFrom,target,Ease(h.t/.22f));
-            g.transform.localScale=V.one*(h.spot==Spot.Bunk?.8f:1);
-            g.Face(3); g.shiver=Mathf.Clamp01(h.t*3);
+            g.transform.localScale=V.one*Size(h.spot); g.reach=1; g.flail=0;
+            g.Face(3); g.shiver=0;
         }
         else
         {
             g.transform.localPosition=at;
             float big=1+.12f*Mathf.Clamp01(o-2);
-            g.transform.localScale=V.one*big*(h.spot==Spot.Bunk?.8f:1);
+            g.transform.localScale=V.one*big*Size(h.spot); g.reach=Mathf.Clamp01(o-1.6f)*(1-h.shiver); g.flail=h.stage==Stage.Retreat?1-h.U*.5f:0;
             g.Face(h.stage==Stage.Retreat?2:h.lit || h.litFor>0?1:h.stage==Stage.WindUp?3:0);
         }
         g.Show(show);
+        h.shown=show && (g.aim==null || g.hands[0].gameObject.activeSelf);
         g.Tick(Time.deltaTime,eye);
     }
 
@@ -236,10 +247,12 @@ internal sealed class DormRoom : PaintedStage
         slide.localPosition=slideHome+V.left*slideOpen;
         // curtains: breathing a little, swaying when the wind comes, blown in when the window opens, drawn back at dawn
         sway=Mathf.MoveTowards(sway,hint[0],dt*2);
-        float a=1.5f*Mathf.Sin(age*.8f)+sway*7*Mathf.Sin(age*3.1f)+blow*22;
+        float a=1.5f+1.5f*Mathf.Sin(age*.8f)+sway*(5+5*Mathf.Sin(age*3.1f))+blow*(20+4*Mathf.Sin(age*5.3f));   // 風往房間裡吹，窗簾只會往內飄，不會穿牆
         float open=Ease(dawn*1.4f);
-        curtainL.localRotation=Quaternion.Euler(-a,0,-a*.15f); curtainR.localRotation=Quaternion.Euler(-a*.9f,0,a*.15f);
+        curtainL.localRotation=Quaternion.Euler(a,0,-a*.15f); curtainR.localRotation=Quaternion.Euler(a*.9f,0,a*.15f);
+        drawn=Mathf.MoveTowards(drawn,peep,dt*4); open=Mathf.Max(open,drawn*.85f);   // 她探頭時窗簾被撥開一點，整個人才看得到
         curtainL.localPosition=curtainLHome+V.left*.38f*open; curtainR.localPosition=curtainRHome+V.right*.38f*open;
+        for(int i=0;i<6;i++) wash[i].localRotation=Quaternion.Euler((2+9*sway+7*blow)*Mathf.Sin(age*(1.1f+.13f*i)+i*1.7f)-6*sway,0,2.2f*Mathf.Sin(age*.9f+i*2.1f));
         curtainL.localScale=curtainR.localScale=new V(1-.4f*open,1,1);
         upper.localPosition=upperHome+V.down*(.035f*sag*(.6f+.4f*Mathf.Sin(age*5)));
         upper.localRotation=Quaternion.Euler(1.2f*sag*Mathf.Sin(age*2.3f),0,.8f*sag*Mathf.Sin(age*3.1f));
@@ -254,6 +267,7 @@ internal sealed class DormRoom : PaintedStage
         spillMat.SetColor("_Color",gapCol*(.16f+.22f*hint[1])*gapFlicker*night);
         seamMat.SetColor("_Color",Purple*(.55f*hint[2]+.15f*Mathf.Clamp01(wardAngle/14))*night);
         windowGlow.intensity=(1.6f*hint[0])*night; closetGlow.intensity=1.1f*hint[2]*night; bunkGlow.intensity=.7f*hint[3]*night;
+        screenMat.SetFloat("_Emit",.42f+.03f*Mathf.Sin(age*7)*night); screenLight.intensity=(.30f+.03f*Mathf.Sin(age*7))*night;
         starMat.SetFloat("_Emit",(.75f+.25f*Mathf.Sin(age*.9f))*night);
         nightSky.SetActive(dawn<.5f); dawnSky.SetActive(dawn>=.5f);
         mistMat.SetColor("_Color",new Color(.035f,.012f,.065f)*night);
@@ -272,7 +286,7 @@ internal sealed class DormRoom : PaintedStage
     /// 所有怪談都退場後把門窗收回原狀（重來或換段時用）。
     internal void Calm()
     {
-        doorAngle=wardAngle=slideOpen=blow=moonDim=sag=0;
+        doorAngle=wardAngle=slideOpen=blow=moonDim=sag=peep=0;
         for(int i=0;i<4;i++) hint[i]=0;
         foreach(var g in ghosts) { g.Show(false); foreach(var h in g.hands) h.gameObject.SetActive(false); }
         cat.Show(false);

@@ -1,0 +1,79 @@
+{
+ "name": "knob_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": 0,
+   "start": 0.0401,
+   "length": 0.11,
+   "freq": 0.82,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -5,
+   "start": 0.0872,
+   "length": 0.1,
+   "freq": 0.75,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3400
+    }
+   ],
+   "at": [
+    0.085
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": -3,
+   "start": 0.0401,
+   "length": 0.12,
+   "freq": 0.72,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3400
+    }
+   ],
+   "at": [
+    0.18
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_002.ogg",
+   "gain_db": -7,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "at": [
+    0.185
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -22,
+  "peak_db": -1.5,
+  "highpass": 110,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.7
+  }
+ },
+ "description": "\u8f49\u9580\u628a"
+}
