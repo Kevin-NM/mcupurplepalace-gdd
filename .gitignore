@@ -31,3 +31,4 @@ UserSettings/
 !/tools/soccer_proof/*.csproj
 !/tools/court_proof/*.csproj
 !/tools/fiber_proof/*.csproj
+!/tools/exam_proof/*.csproj
