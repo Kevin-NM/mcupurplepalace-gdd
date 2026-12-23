@@ -70,7 +70,7 @@ public sealed partial class LibrarySim
         if(finished) { focus=false; beam=Toward(beam,0,Dt*5); return; }
         bool was=focus; focus=input.Focus; if(focus!=was) Say(focus?"lamp_on":"lamp_off"); beam=Toward(beam,focus?1:0,Dt*(focus?7:5));
         Walk(input); quiet=walking && !sneaking?0:quiet+Dt;
-        spot=Cast();
+        Gather(Room); spot=Cast();
         TickMaze(); TickStorm(); TickGlass(); TickVault(); TickMain();
         Touch(input); Fly(input); foreach(var w in wads) w.rest-=Dt; foreach(var e in ears) Tick(e);
         TickChase();
@@ -280,10 +280,15 @@ public sealed partial class LibrarySim
         float dx=a.X/flat, dz=a.Z/flat; var e=Eye; foreach(var (x0,z0,x1,z1,h) in Blocks(Room)) if(h>1.3f) { float t=Slab(e.X,e.Z,dx,dz,x0,z0,x1,z1); if(t<best) best=t; }
         if(a.Y<-.02f) best=Math.Min(best,(e.Y-Floor(pos))/-a.Y*flat); return new V(e.X+dx*best,0,e.Z+dz*best);
     }
-    IEnumerable<(float,float,float,float,float)> Blocks(Hall room)
+    // 擋光的東西每一步只整理一次，光線、照到與畫面都用同一份，不必每次重找，也不會一直產生垃圾。
+    readonly List<(float x0,float z0,float x1,float z1,float h)> blocks=new();
+    List<(float,float,float,float,float)> Blocks(Hall room) { if(blocks.Count==0 || blocked!=room) Gather(room); return blocks; }
+    Hall blocked;
+    void Gather(Hall room)
     {
-        foreach(var s in map.solids) if((s.room<0 || s.room==(int)room) && s.clear==0 && (s.gate==0 || !Open(s.gate))) yield return (s.x0,s.z0,s.x1,s.z1,s.h);
-        if(room==Hall.Maze) for(int r=0;r<map.rows.Length;r++) { float x=map.rows[r].x,g=Gap(r); yield return (x-.45f,-1,x+.45f,g-.95f,2.5f); yield return (x-.45f,g+.95f,x+.45f,12,2.5f); }
+        blocks.Clear(); blocked=room;
+        foreach(var s in map.solids) if((s.room<0 || s.room==(int)room) && s.clear==0 && s.h>1.3f && (s.gate==0 || !Open(s.gate))) blocks.Add((s.x0,s.z0,s.x1,s.z1,s.h));
+        if(room==Hall.Maze) for(int r=0;r<map.rows.Length;r++) { float x=map.rows[r].x,g=Gap(r); blocks.Add((x-.45f,-1,x+.45f,g-.95f,2.5f)); blocks.Add((x-.45f,g+.95f,x+.45f,12,2.5f)); }
     }
     static float Slab(float ox,float oz,float dx,float dz,float x0,float z0,float x1,float z1)
     {

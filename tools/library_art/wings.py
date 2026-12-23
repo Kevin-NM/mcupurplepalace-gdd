@@ -279,7 +279,7 @@ def glass():
         m = Mesh('Pane%d' % i, (p['x'], p['z'], 0)); m.xf.append(place((p['x'], p['z'], 0), math.radians(p['yaw']))); w = p['w'] / 2
         for q in S: m.lathe((q * (w + .05), 0, 0), [(0, 0), (.16, 0), (.17, .05), (.06, .12), (.05, .3), (.045, 2.2), (.08, 2.28), (.05, 2.36), (0, 2.46)], 'Brass', GOLD, 14)
         m.box((0, 0, .50), (2 * w, .08, .10), 'Brass', (.7, .45, .2), .02); m.box((0, 0, 2.30), (2 * w, .08, .10), 'Brass', (.7, .45, .2), .02); m.box((0, 0, .27), (2 * w - .06, .05, .36), col=(.26, .12, .20), bev=.02); m.build()
-        m = Mesh('PaneGlass%d' % i, (p['x'], p['z'], 0)); m.xf.append(place((p['x'], p['z'], 0), math.radians(p['yaw']))); lead_glass(m, (-w, 0, .55), (2 * w, 0, 0), (0, 0, 1.70), TINT[i], 30 + i, clear=True); m.build(False)
+        m = Mesh('PaneGlass%d' % i, (p['x'], p['z'], 0)); m.xf.append(place((p['x'], p['z'], 0), math.radians(p['yaw']))); lead_glass(m, (-w, 0, .55), (2 * w, 0, 0), (0, 0, 1.70), TINT[i], 30 + i, clear=True); m.build(False)['flat'] = True  # every corner sits inside the lead, baking would blacken it
     m = Mesh('MirrorBase'); m.lathe((0, 0, 0), [(0, 0), (.30, 0), (.32, .05), (.20, .12), (.07, .2), (.055, .5), (.09, .58), (.05, .64), (0, .66)], 'Brass', GOLD, 24); m.lathe((0, 0, .40), [(.20, -.02), (.21, 0), (.20, .02)], 'Brass', (.6, .4, .2), 24)
     for a in range(12): t = a * PI / 6; m.box((.255 * math.sin(t), .255 * math.cos(t), .075), (.02, .05, .02), 'Plain', INK, .002, rot=(0, 0, -t))
     m.build(False); m = Mesh('MirrorDisc', (0, 0, 0))
@@ -302,14 +302,14 @@ def glass():
             for j in range(4):
                 r0, r1 = .55 + j * .325, .55 + (j + 1) * .325
                 for i in range(3): b0, b1 = a0 + (a1 - a0) * i / 3, a0 + (a1 - a0) * (i + 1) / 3; c = rnd.uniform(.45, 1.05); w = rnd.uniform(0, .03); m.add([pt(r0, b0), pt(r1, b0), pt(r1, b1), pt(r0, b1)], [[0, 1, 2, 3][::-1]], [[(.3, .3)] * 4], 'WingGlass', tuple(min(1, q * c + w) for q in TINT[g]))
-        m.build(False)
+        m.build(False)['flat'] = True
     m = Mesh('RoseLead'); pt = lambda r, a: (rc[0] + r * math.cos(a), y1 - .01, rc[1] + r * math.sin(a))
     for k in range(36): a = 2 * PI * (k - 1.5) / 36 + HP; m.tube([pt(.55, a), pt(1.85, a)], .030 if k % 3 == 0 else .012, 'Plain', LEAD, 6)
     for j, r in enumerate((.18, .55, .875, 1.2, 1.525, 1.85)): m.tube([pt(r, t) for t in np.linspace(0, 2 * PI, 49)], .032 if j in (1, 5) else .013, 'Plain', LEAD, 6, False)
     for k in range(8): a = k * PI / 4; m.tube([pt(.18, a), pt(.55, a)], .014, 'Plain', LEAD, 6)
     m.build(False); m = Mesh('RoseHeart', (rc[0], y1 + .02, rc[1]))
     for k in range(8): a0, a1 = k * PI / 4, (k + 1) * PI / 4; m.add([(rc[0], y1 + .02, rc[1]), (rc[0] + .55 * math.cos(a1), y1 + .02, rc[1] + .55 * math.sin(a1)), (rc[0] + .55 * math.cos(a0), y1 + .02, rc[1] + .55 * math.sin(a0))], [[0, 1, 2]], [[(.3, .3)] * 3], 'WingGlass', ((1, .95, .8), (.85, .7, 1))[k % 2])
-    m.build(False)
+    m.build(False)['flat'] = True
     m = Mesh('NightLamp'); x, y = M.nightlamp['x'], M.nightlamp['z']; m.lathe((x, y, 0), [(0, 0), (.20, 0), (.21, .05), (.06, .10), (.035, .3), (.03, 1.1), (.08, 1.16), (.05, 1.22), (0, 1.24)], 'Brass', GOLD, 16); m.ball((x, y, 1.42), (.17, .17, .22), 'Glow', (.45, 1, .75), 18)
     for k in range(6): a = k * PI / 3; m.tube([(x, y, 1.20), (x + .18 * math.cos(a), y + .18 * math.sin(a), 1.42), (x, y, 1.66)], .012, 'Brass', GOLD, 6)
     m.build(False); finish('LibraryGlass')
