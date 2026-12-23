@@ -156,13 +156,13 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
         {
             wrongs++; lastReveal=odd?what:"這節教室很正常";
             sound.Play("wrong");
-            if(odd) yield return Show(id,what);
+            if(odd) yield return Show(id,what); else yield return Wait(.4f); // 判斷錯誤的聲音先響完，再倒回去
             sound.Play("rewind",.8f);
             streak=0; period=1; NewPlan();
         }
         bool rest=right && period==4;
         if(rest) { mode=Mode.Walk; Corridor(); Look(); } else Setup();
-        yield return Wait(right?.12f:.45f);
+        yield return Wait(right?.12f:odd?.45f:.1f);
         yield return Part(.32f);
         if(!right) hud.Reveal("回到第 1 節",odd?$"漏看了：{what}":NormalNote(),ExamHud.Red,odd?3.2f:4.6f);
         else if(odd) { hud.Reveal("翹課成功！",$"剛才{what}",ExamHud.Green,3.0f); sound.Play("right"); }
@@ -185,8 +185,8 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
     {
         mode=Mode.Show; skipShow=false; hall.hold=true;
         bool compare=hall.Tier(id)==2; aimAt=V.zero;
-        hud.Reveal("漏看了！",what,ExamHud.Red,compare?5.2f:3.6f); hud.Circle("剛才",true); hud.Say("按 E 或左鍵跳過"); sound.Play("circle");
-        Aim(id); yield return Part(.22f);
+        hud.Reveal("漏看了！",what,ExamHud.Red,compare?5.2f:3.6f); hud.Circle("剛才",true); hud.Say("按 E 或左鍵跳過");
+        Aim(id); yield return Part(.22f); sound.Play("circle");
         float total=compare?4.6f:3.0f, flip=0; bool shown=true;
         for(float t=0;t<total && !skipShow;t+=Time.deltaTime)
         {
