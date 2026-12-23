@@ -1,0 +1,68 @@
+{
+ "name": "stone_step_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_001.ogg",
+   "gain_db": 0,
+   "length": 0.19,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 70
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 9000
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.06,
+    "release": 0.13,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep01.ogg",
+   "gain_db": -7,
+   "start": 0.0336,
+   "length": 0.17,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 90
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_001.ogg",
+   "gain_db": -8,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 300
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 50,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.18,
+   "decay": 1.1
+  }
+ },
+ "description": "\u77f3\u677f\uff1a\u8d70\u8def"
+}

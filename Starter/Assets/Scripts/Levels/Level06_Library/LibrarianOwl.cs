@@ -1,10 +1,12 @@
 using UnityEngine;
 
-/// 打瞌睡的館長。分貝越高越清醒，滿格時張翅噓人，通關後點頭道賀。
+/// 打瞌睡的館長。越吵越清醒，滿格時張翅噓人。書一本本回來，牠也一點點醒過來：先是半睜一隻眼，後來會看著你走路，最後坐直了等你。
 internal sealed class LibrarianOwl : MonoBehaviour
 {
-    internal enum Mood { Asleep, Peeking, Awake, Scolding, Pleased }
+    internal enum Mood { Asleep, Peeking, Awake, Scolding, Pleased, Talking }
     internal Mood mood;
+    /// 0 是熟睡，1 是完全清醒。跟著還回來的書往上走。
+    internal float rested;
     readonly Transform[] lids=new Transform[2], pupils=new Transform[2], wings=new Transform[2];
     Transform body, head;
     Material eyes;
@@ -43,19 +45,20 @@ internal sealed class LibrarianOwl : MonoBehaviour
     internal void Watch(Vector3 target,float dt)
     {
         age+=dt;
-        float wantLeft=mood switch { Mood.Asleep=>0, Mood.Peeking=>0, Mood.Pleased=>.35f, _=>1 };
-        float wantRight=mood switch { Mood.Asleep=>0, Mood.Peeking=>.62f, Mood.Awake=>1, Mood.Scolding=>1.1f, _=>.35f };
+        float wantLeft=mood switch { Mood.Asleep=>0, Mood.Peeking=>0, Mood.Pleased=>.35f, Mood.Talking=>.62f, _=>1 };
+        float wantRight=mood switch { Mood.Asleep=>0, Mood.Peeking=>.62f, Mood.Awake=>1, Mood.Scolding=>1.1f, Mood.Talking=>1, _=>.35f };
+        if(mood==Mood.Asleep) { wantRight=Mathf.Max(wantRight,rested>.3f?rested*.8f:rested*.4f); wantLeft=Mathf.Max(0,rested*1.3f-.55f); }
         left=Mathf.MoveTowards(left,wantLeft,dt*(mood==Mood.Asleep?1.2f:5));
         right=Mathf.MoveTowards(right,wantRight,dt*(mood==Mood.Asleep?1.2f:5));
         // 眼皮沿水平軸往後收，露出眼珠。
         lids[0].localRotation=Quaternion.Euler(Mathf.Lerp(-78,24,left),0,0);
         lids[1].localRotation=Quaternion.Euler(Mathf.Lerp(-78,24,right),0,0);
-        bool asleep=mood==Mood.Asleep;
+        bool asleep=mood==Mood.Asleep && rested<.45f;
         Vector3 d=transform.InverseTransformDirection(target-Face);
         float yaw=Mathf.Clamp(Mathf.Atan2(-d.x,-d.z)*Mathf.Rad2Deg,-72,72);
-        turn=Mathf.Lerp(turn,asleep?0:mood==Mood.Peeking?yaw*.35f:yaw,1-Mathf.Exp(-(mood==Mood.Scolding?10:3.2f)*dt));
+        turn=Mathf.Lerp(turn,asleep?0:mood==Mood.Peeking?yaw*.35f:mood==Mood.Asleep?yaw*rested:yaw,1-Mathf.Exp(-(mood==Mood.Scolding?10:3.2f)*dt));
         float breath=Mathf.Sin(age*(asleep?1.5f:2.6f));
-        nod=Mathf.Lerp(nod,asleep?13+4*breath:mood==Mood.Pleased?9*Mathf.Max(0,Mathf.Sin(age*5)):mood==Mood.Scolding?-9+2*Mathf.Sin(age*38):0,1-Mathf.Exp(-6*dt));
+        nod=Mathf.Lerp(nod,asleep?13+4*breath-14*rested:mood==Mood.Talking?3*Mathf.Sin(age*7):mood==Mood.Pleased?9*Mathf.Max(0,Mathf.Sin(age*5)):mood==Mood.Scolding?-9+2*Mathf.Sin(age*38):0,1-Mathf.Exp(-6*dt));
         head.localRotation=Quaternion.Euler(0,turn,asleep?5*Mathf.Sin(age*.75f):0)*Quaternion.Euler(-nod,0,0);
         body.localPosition=seat;
         body.localScale=new Vector3(1+.012f*breath,1-.014f*breath+(mood==Mood.Scolding?.06f:0),1+.016f*breath);

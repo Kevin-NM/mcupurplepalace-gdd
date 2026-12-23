@@ -97,6 +97,9 @@ internal sealed class LibraryLantern : MonoBehaviour
         hand.localRotation=Quaternion.Euler(-2-sway.y*220,-9+sway.x*260,-10-sway.x*300);
     }
 
+    /// 收場時把提燈放下去，不擋鏡頭。
+    internal void Lower(float t) => hand.localPosition+=Vector3.down*.5f*Mathf.SmoothStep(0,1,t);
+
     /// 目標是否落在聚焦光束中心。
     internal bool Hits(Vector3 world,float angle,float range)
     {

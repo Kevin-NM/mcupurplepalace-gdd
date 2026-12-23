@@ -9,7 +9,7 @@ WALL = (.62, .80, .98); WIN = (3.2, 7.5, 11.8); ww = .95; sill = 1.25; spring = 
 m = Mesh('Shell'); m.grid((-X, 0, 0), (2 * X, 0, 0), (0, Z, 0), 40, 50, 'Floor', (.62, .50, .60), (2 * X * .42, Z * .42))
 
 
-def panelwall(o, u, length, n, holes=()):
+def panelwall(o, u, length, n, holes=(), doors=()):
     u, n, o = Vector(u), Vector(n), Vector(o); up = Vector((0, 0, 1)); a = 0
     for h0, h1 in list(holes) + [(length, length)]:
         if h0 > a:
@@ -17,16 +17,33 @@ def panelwall(o, u, length, n, holes=()):
             m.grid(st + up * 1.05, ed, up * (H - 1.05), max(1, int((h0 - a) / .35)), 15, 'Wall', WALL, ((h0 - a) * .62, (H - 1.05) * .62), (a * .62, 0))
         a = h1
     m.xf.append(lambda p: o + u * p[0] + n * p[1] + up * p[2]); c = max(1, round(length)); w = length / c
-    for i in range(c):
-        x = (i + .5) * w
+    spans = []; a = 0  # the dado stops at doors and runs on under windows
+    for h0, h1 in list(doors) + [(length, length)]:
+        if h0 > a: k = max(1, round(h0 - a)); spans += [(a + (h0 - a) * (j + .5) / k, (h0 - a) / k) for j in range(k)]
+        a = h1
+    for x, w in spans if doors else [((i + .5) * w, w) for i in range(c)]:
         m.box((x, .02, .55), (w, .06, 1.06), col=(.22, .095, .12), bev=.004); m.box((x, .055, .58), (w - .2, .05, .62), col=(.34, .15, .15), bev=.02); m.box((x, .085, .58), (w - .42, .04, .40), col=(.25, .10, .13), bev=.016)
         m.box((x, .06, .07), (w + .002, .14, .14), col=(.14, .07, .10), bev=.04); m.box((x, .06, 1.09), (w + .002, .14, .07), col=(.46, .21, .16), bev=.03)
-        m.box((x, .05, H - .95), (w + .002, .08, .05), 'Brass', GOLD, bev=.02)
+    for i in range(c):
+        x = (i + .5) * length / c; w = length / c; m.box((x, .05, H - .95), (w + .002, .08, .05), 'Brass', GOLD, bev=.02)
         for q, (d, t) in enumerate(((.14, (.22, .10, .13)), (.26, (.36, .16, .15)), (.40, (.25, .11, .14)))): m.box((x, d / 2, H - .36 + q * .14), (w + .002, d, .15), col=t, bev=.04)
     m.xf.pop()
 
 
-panelwall((-X, 0, 0), (0, 1, 0), Z, (1, 0, 0)); panelwall((-X, 0, 0), (1, 0, 0), 2 * X, (0, 1, 0)); panelwall((-X, Z, 0), (1, 0, 0), 2 * X, (0, -1, 0))
+DOOR = 2.45  # the doors to the other rooms: height of the opening. their frames, leaves and signs are in wings.py
+
+
+def lintel(o, u, n, h0, h1):
+    u, n, o = Vector(u), Vector(n), Vector(o); up = Vector((0, 0, 1)); st, ed = (o + u * h0, u * (h1 - h0)) if u.cross(up).dot(n) > 0 else (o + u * h1, u * (h0 - h1))
+    m.grid(st + up * DOOR, ed, up * (H - DOOR), 6, 12, 'Wall', WALL, ((h1 - h0) * .62, (H - DOOR) * .62), (h0 * .62, DOOR * .62)); m.xf.append(lambda p: o + u * p[0] + n * p[1] + up * p[2]); x, w = (h0 + h1) / 2, h1 - h0
+    m.box((x, .05, H - .95), (w, .08, .05), 'Brass', GOLD, bev=.02)
+    for q, (d, t) in enumerate(((.14, (.22, .10, .13)), (.26, (.36, .16, .15)), (.40, (.25, .11, .14)))): m.box((x, d / 2, H - .36 + q * .14), (w, d, .15), col=t, bev=.04)
+    m.xf.pop()
+
+
+for o, u, l, n, holes in (((-X, 0, 0), (0, 1, 0), Z, (1, 0, 0), [(3.6, 5.3)]), ((-X, 0, 0), (1, 0, 0), 2 * X, (0, 1, 0), [(4.9, 7.1)]), ((-X, Z, 0), (1, 0, 0), 2 * X, (0, -1, 0), [(1.25, 2.95), (8.7, 10.4)])):
+    panelwall(o, u, l, n, holes, holes)
+    for h in holes: lintel(o, u, n, *h)
 panelwall((X, 0, 0), (0, 1, 0), Z, (-1, 0, 0), [(c - ww, c + ww) for c in WIN])
 JAMB = (.40, .30, .42); FR = (.42, .19, .16)
 for c in WIN:
@@ -55,12 +72,12 @@ m.build()
 
 # ---------- cases ----------
 m = Mesh('CasesLeft'); LX = -X + D / 2 + .10
-for i, (z, w, h, r, t) in enumerate(((1.75, 2.5, 4.5, 7, MAHO), (4.45, 2.35, 4.9, 7, PLUM), (9.35, 2.3, 4.6, 7, TEAL), (11.75, 2.2, 2.4, 3, MAHO))):
+for i, (z, w, h, r, t) in ((0, (1.75, 2.5, 4.5, 7, MAHO)), (2, (9.35, 2.3, 4.6, 7, TEAL)), (3, (11.75, 2.2, 2.4, 3, MAHO))):
     bookcase(m, (LX, z, 0), PI / 2, w, h, D, r, 10 + i, t, slots=3 if i < 3 else 1, crown=i < 3); solid(-X, z - w / 2 - .05, LX + D / 2 + .05, z + w / 2 + .05)
 m.build()
 m = Mesh('CasesRight')
 for i, z in enumerate((5.35, 9.65)): bookcase(m, (X - D / 2 - .10, z, 0), -PI / 2, 1.75, 4.35, D, 6, 20 + i, (MAHO, PLUM)[i]); solid(X - D - .15, z - .95, X, z + .95)
-bookcase(m, (3.55, Z - D / 2 - .10, 0), 0, 2.1, 4.7, D, 7, 24, TEAL); solid(2.4, Z - D - .2, 4.7, Z); m.build()
+m.build()
 m = Mesh('CasesBack')
 for i, x in enumerate((-3.4, 3.4)): bookcase(m, (x, D / 2 + .1, 0), PI, 2.3, 4.6, D, 7, 30 + i, (PLUM, MAHO)[i], slots=1); solid(x - 1.2, 0, x + 1.2, D + .15)
 bookcase(m, (3.15, 8.35, 0), -.10, 2.1, 2.75, .5, 4, 40, (.30, .12, .14)); solid(2.05, 7.95, 4.25, 8.8); m.build()
@@ -123,9 +140,9 @@ for q in S:
 pile(m, -1.02, oy - .22, 1.46, 3, 77, .75); solid(-1.32, oy - .65, 1.32, Z)
 # rolling ladder
 PINE = (.60, .33, .16)
-for q in S: m.tube([(-4.55, 4.45 + q * .24, .06), (-5.28, 4.45 + q * .20, 4.1)], .034, 'Wood', PINE); m.lathe((-4.55, 4.45 + q * .24, .07), [(0, -.03), (.07, -.03), (.07, .03), (0, .03)], 'Brass', GOLD, 14, axis=(0, 1, 0))
-for k in range(11): t = (k + .7) / 11.4; m.tube([(-4.55 - .73 * t, 4.45 - .24 + .04 * t, .06 + 4.04 * t), (-4.55 - .73 * t, 4.45 + .24 - .04 * t, .06 + 4.04 * t)], .022, 'Wood', PINE, 8)
-m.tube([(-5.2, .5, 4.1), (-5.2, 5.65, 4.1)], .022); solid(-4.75, 4.15, -4.4, 4.75)
+for q in S: m.tube([(-4.55, 9.35 + q * .24, .06), (-5.28, 9.35 + q * .20, 4.1)], .034, 'Wood', PINE); m.lathe((-4.55, 9.35 + q * .24, .07), [(0, -.03), (.07, -.03), (.07, .03), (0, .03)], 'Brass', GOLD, 14, axis=(0, 1, 0))
+for k in range(11): t = (k + .7) / 11.4; m.tube([(-4.55 - .73 * t, 9.35 - .24 + .04 * t, .06 + 4.04 * t), (-4.55 - .73 * t, 9.35 + .24 - .04 * t, .06 + 4.04 * t)], .022, 'Wood', PINE, 8)
+m.tube([(-5.2, 8.2, 4.1), (-5.2, 10.5, 4.1)], .022); solid(-5.4, 9.05, -4.4, 10.54)  # up to the pile beside it, no pocket to slip into
 for x in (-1.75, 1.75):
     z = 14.9; m.lathe((x, z, 2.6), [(0, 0), (.12, 0), (.10, .04), (.03, .06), (0, .06)], 'Brass', GOLD, 14, axis=(0, -1, 0)); m.tube([(x, z - .05, 2.6), (x, z - .2, 2.52), (x, z - .28, 2.6), (x, z - .28, 2.7)], .018)
     m.lathe((x, z - .28, 2.7), [(0, 0), (.06, .01), (.07, .04), (0, .04)], 'Brass', GOLD, 12); candle(m, x, z - .28, 2.74, .2, .032)
