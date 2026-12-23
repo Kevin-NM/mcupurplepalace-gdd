@@ -1,0 +1,78 @@
+{
+ "name": "power_off_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/switch24.ogg",
+   "gain_db": 0,
+   "start": 0.0814,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": -2,
+   "start": 0.0401,
+   "length": 0.2,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_heavy_002.ogg",
+   "gain_db": -5,
+   "length": 0.5,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 700
+    }
+   ],
+   "at": [
+    0.03
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_heavy_002.ogg",
+   "gain_db": -9,
+   "length": 0.6,
+   "freq": 0.45,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 500
+    }
+   ],
+   "at": [
+    0.14
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -1.5,
+  "highpass": 50,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.2,
+   "decay": 1.0
+  }
+ },
+ "description": "\u505c\u96fb"
+}

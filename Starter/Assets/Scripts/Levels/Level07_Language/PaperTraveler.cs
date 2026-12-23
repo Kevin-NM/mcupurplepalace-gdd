@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.Rendering;
 
 namespace MingChuan.Level07_Language
 {
@@ -16,12 +18,11 @@ internal sealed class PaperTraveler : MonoBehaviour
         {new(.58f,.72f,.90f),new(.98f,.72f,.82f),new(.74f,.74f,.78f)}, {new(.68f,.73f,.82f),new(.77f,.60f,.47f),new(.80f,.72f,.94f)}};
     static readonly Color[] coats={new(.90f,.32f,.28f),new(.20f,.48f,.80f),new(.98f,.74f,.26f),new(.28f,.66f,.52f),new(.56f,.42f,.78f),new(.95f,.52f,.62f),new(.24f,.32f,.52f),new(.98f,.58f,.28f)};
 
-    internal TravelCase data;
     internal Act act;
     internal bool talking, ready;
-    internal float tail;
     internal Vector3 goal;
-    internal Transform flip, head, eyes, happy, sweat, plane, fog, fogGrin, fogEyes, fogDizzy, wisp, body;
+    internal Transform flip, head, eyes, happy, sweat, plane, fog, fogGrin, fogEyes, fogDizzy, body, pet;
+    readonly List<Transform> spook=new();
     readonly Transform[] arms=new Transform[2];
     CustomsStage stage;
     Color coat;
@@ -29,10 +30,11 @@ internal sealed class PaperTraveler : MonoBehaviour
     Vector3 from;
     internal Color Coat => coat;
 
-    internal void Build(CustomsStage owner,Look look,TravelCase info)
+    /// solid：可以被印章蓋到。
+    internal void Build(CustomsStage owner,Look look,bool solid)
     {
-        stage=owner; data=info; seed=Random.value*9;
-        if(info!=null) { var c=gameObject.AddComponent<BoxCollider>(); c.center=new(0,2.0f,0); c.size=new(1.35f,2.2f,.3f); }
+        stage=owner; seed=Random.value*9;
+        if(solid) { var c=gameObject.AddComponent<BoxCollider>(); c.center=new(0,2.0f,0); c.size=new(1.35f,2.2f,.3f); }
         coat=coats[look.coat];
         flip=stage.Group("Doll",Vector3.zero,transform);
         Transform Part(string name,Vector3 p,Transform parent) { var t=stage.Copy(name,parent); t.localPosition=p; return t; }
@@ -83,27 +85,49 @@ internal sealed class PaperTraveler : MonoBehaviour
         stage.Copy("FogBody",fog);
         fogEyes=stage.Copy("FogEyes",fog); fogGrin=stage.Copy("FogGrin",fog); fogDizzy=stage.Copy("FogDizzy",fog);
         fogEyes.gameObject.SetActive(laugh); fogGrin.gameObject.SetActive(laugh); fogDizzy.gameObject.SetActive(!laugh);
-        if(wisp) wisp.gameObject.SetActive(false);
+        foreach(var t in spook) if(t) t.gameObject.SetActive(false);
         PaintedStage.Burst(stage.smoke,transform.position+Vector3.up*1.6f,26);
     }
 
-    /// 尾巴露出來的時間比藏起來長，觀察一下就看得到。
-    void Tail()
+    /// 牆上的影子換成紫霧的形狀，本人看不出來。
+    internal void Haunt()
     {
-        if(!wisp)
+        PaintedStage.Shadows(flip,false);
+        Transform Ghost(string part,Vector3 p,float size,float turn)
         {
-            wisp=stage.Copy("FogTail",flip);
-            wisp.localPosition=new(.64f,.98f,.12f);
+            var t=stage.Copy(part,flip); t.localPosition=p; t.localScale=Vector3.one*size; t.localRotation=Quaternion.Euler(0,0,turn);
+            foreach(var r in t.GetComponentsInChildren<Renderer>()) r.shadowCastingMode=ShadowCastingMode.ShadowsOnly;
+            spook.Add(t); return t;
         }
-        float t=Mathf.Repeat(age,3.6f);
-        tail=Mathf.SmoothStep(0,1,Mathf.Clamp01(t*3))*Mathf.SmoothStep(0,1,Mathf.Clamp01((2.3f-t)*3));
-        wisp.localScale=Vector3.one*(.05f+1.3f*tail);
-        wisp.localRotation=Quaternion.Euler(0,0,12*Mathf.Sin(age*7));
+        // 圓滾滾的一團，頭上兩隻彎彎的角。
+        Ghost("FogBody",new(0,.42f,0),1.02f,0); Ghost("FogTail",new(.16f,2.12f,0),.92f,8);
+        var horn=Ghost("FogTail",new(-.16f,2.12f,0),.92f,-8); horn.localScale=new(-.92f,.92f,.92f);
     }
+
+    /// 寵物站在櫃檯邊上，偶爾跳一下。
+    internal void Bring(int kind)
+    {
+        pet=stage.Copy("Pet"+kind,stage.transform); pet.gameObject.name="Pet";
+        pet.localScale=Vector3.one*.001f;
+        var c=pet.gameObject.AddComponent<BoxCollider>(); c.center=new(0,.32f,0); c.size=new(.85f,.7f,.2f);
+    }
+    internal void Drop() { if(pet) Destroy(pet.gameObject); pet=null; }
+    float petAge;
+    void Pet(float dt)
+    {
+        if(!pet) return;
+        petAge+=dt;
+        float grow=Mathf.Clamp01(petAge*3), jump=Mathf.Abs(Mathf.Sin(petAge*2.6f))*(Mathf.Repeat(petAge,4)<1.2f?.14f:.03f);
+        pet.localScale=Vector3.one*(.95f*grow*(1+.25f*Mathf.Sin(grow*Mathf.PI)));
+        pet.localPosition=new(1.02f,1.45f+jump,1.72f);
+        pet.localRotation=Quaternion.Euler(0,0,5*Mathf.Sin(petAge*2.6f));
+    }
+    void OnDestroy() => Drop();
 
     internal void Tick(float dt)
     {
         if(act==Act.Gone) return;
+        Pet(dt);
         age+=dt; clock+=dt;
         hop=Mathf.MoveTowards(hop,0,dt*1.6f);
         shock=Mathf.MoveTowards(shock,0,dt*1.1f);
@@ -126,7 +150,6 @@ internal sealed class PaperTraveler : MonoBehaviour
             case Act.Stand:
                 flip.localRotation=Quaternion.Slerp(flip.localRotation,Quaternion.Euler(0,shock>0?26*Mathf.Sin(age*34)*shock:0,1.5f*Mathf.Sin(age*1.9f+seed)),1-Mathf.Exp(-12*dt));
                 flip.localPosition=new(0,.34f*Mathf.Abs(Mathf.Sin(hop*Mathf.PI*2)),0);
-                if(data?.flaw==Flaw.Tail && goal.z<2.5f) Tail();
                 break;
             case Act.Fold:
             {

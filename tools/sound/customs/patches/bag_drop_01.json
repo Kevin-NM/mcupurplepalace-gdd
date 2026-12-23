@@ -1,0 +1,60 @@
+{
+ "name": "bag_drop_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/dropLeather.ogg",
+   "gain_db": 0,
+   "start": 0.0493,
+   "length": 0.3,
+   "freq": 0.75,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_heavy_001.ogg",
+   "gain_db": -3,
+   "start": 0.0162,
+   "length": 0.24,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_001.ogg",
+   "gain_db": -8,
+   "length": 0.3,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1800
+    }
+   ],
+   "at": [
+    0.02
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -1.5,
+  "highpass": 60,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u884c\u674e\u6389\u4e0b\u53bb"
+}

@@ -1,0 +1,1 @@
+<Project><PropertyGroup><BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../local_test/CustomsProofRun/obj/</BaseIntermediateOutputPath><BaseOutputPath>$(MSBuildThisFileDirectory)../../local_test/CustomsProofRun/bin/</BaseOutputPath></PropertyGroup></Project>

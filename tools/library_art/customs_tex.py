@@ -212,7 +212,7 @@ while x < 866 * S: w = r2.choice((3, 5, 8, 11)) * S; d.rectangle((x, 108 * S, x 
 save('LibTicket', arr(im, W, H) * (.35 + .68 * np.tile(paper, (2, 2))[:H, :W])[..., None])
 
 # ---------- x-ray items ----------
-S = 4; im = Image.new('L', (1024 * S // 2, 256 * S)); d = ImageDraw.Draw(im)
+S = 4; im = Image.new('L', (1024 * S // 2, 512 * S)); d = ImageDraw.Draw(im)
 def cell(i): return (i % 4) * 128, (i // 4) * 128
 def X(i, k, *a, **kw):
     ox, oy = cell(i); a = [[(p[0] + ox) * S, (p[1] + oy) * S] for p in zip(a[0][::2], a[0][1::2])]; pts = [tuple(p) for p in a]
@@ -228,7 +228,74 @@ X(5, 'pieslice', (14, 22, 114, 118), start=180, end=360, fill=180); X(5, 'line',
 X(6, 'rounded_rectangle', (44, 42, 84, 112), radius=10 * S, fill=180); X(6, 'rectangle', (54, 20, 74, 44), fill=255); X(6, 'rectangle', (48, 66, 80, 92), fill=255)
 for q in ((20, 46, 70, 104), (50, 36, 108, 106), (34, 18, 88, 74), (14, 70, 60, 112), (70, 62, 118, 112)): X(7, 'ellipse', q, fill=255)
 X(7, 'poly', (36, 50, 60, 64, 38, 70), fill=0); X(7, 'poly', (92, 50, 68, 64, 90, 70), fill=0); X(7, 'line', (42, 84, 52, 92, 64, 84, 76, 92, 86, 84), fill=0, width=6 * S)
-a = arr(im, 512, 256); save('LibXray', np.dstack([a] * 3), a)
+for q in ((40, 26, 88, 60), (28, 40, 100, 112)): X(8, 'ellipse', q, fill=175)     # taro: rings and a tuft, no eyes
+[X(8, 'arc', (30, 42 + k * 17, 98, 74 + k * 17), start=20, end=160, fill=255, width=4 * S) for k in range(3)]; [X(8, 'line', (64, 30, x, 10), fill=255, width=5 * S) for x in (50, 64, 78)]
+X(9, 'ellipse', (14, 14, 114, 114), fill=175); [X(9, 'pieslice', (14, 14, 114, 114), start=a0, end=a0 + 30, fill=255) for a0 in range(0, 360, 60)]; X(9, 'ellipse', (42, 42, 86, 86), fill=0)
+X(10, 'poly', (40, 18, 88, 18, 116, 44, 108, 80, 94, 76, 98, 116, 30, 116, 34, 76, 20, 80, 12, 44), fill=175); X(10, 'poly', (48, 18, 80, 18, 64, 46), fill=255); X(10, 'line', (64, 46, 64, 116), fill=255, width=5 * S); [X(10, 'ellipse', (72, 58 + k * 18, 80, 66 + k * 18), fill=255) for k in range(3)]
+X(11, 'rounded_rectangle', (34, 20, 88, 92), radius=24 * S, fill=175); X(11, 'ellipse', (76, 46, 112, 78), fill=175); X(11, 'rounded_rectangle', (32, 86, 90, 110), radius=6 * S, fill=255)
+X(12, 'ellipse', (8, 62, 120, 100), fill=175); X(12, 'ellipse', (34, 24, 94, 88), fill=190); X(12, 'line', (35, 66, 93, 66), fill=255, width=9 * S)
+X(13, 'rounded_rectangle', (40, 38, 88, 114), radius=12 * S, fill=175); X(13, 'rectangle', (52, 24, 76, 40), fill=255); X(13, 'rounded_rectangle', (46, 14, 82, 26), radius=5 * S, fill=200); X(13, 'line', (48, 62, 80, 62), fill=255, width=5 * S)
+X(14, 'arc', (26, 14, 102, 74), start=10, end=170, fill=180, width=20 * S); X(14, 'poly', (70, 58, 92, 52, 100, 108, 78, 112), fill=180); [X(14, 'line', (74 + k * 2, 74 + k * 14, 96 + k * 2, 70 + k * 14), fill=255, width=5 * S) for k in range(3)]
+X(15, 'ellipse', (26, 34, 102, 110), fill=175); X(15, 'ellipse', (38, 46, 90, 98), fill=255); X(15, 'line', (64, 72, 64, 54), fill=60, width=5 * S); X(15, 'line', (64, 72, 78, 78), fill=60, width=5 * S); [X(15, 'ellipse', q, fill=200) for q in ((22, 18, 50, 44), (78, 18, 106, 44))]
+a = arr(im, 512, 512); save('LibXray', np.dstack([a] * 3), a)
+
+# ---------- the smaller papers: luggage tag, declaration, night card, pet card ----------
+def sheet(name, w, h, base, draw, rough=(2, 2)):
+    S = 2; im = Image.new('RGB', (w * S, h * S), base); draw(ImageDraw.Draw(im), S, w, h); save(name, arr(im, w, h) * (.35 + .68 * np.tile(paper, rough)[:h, :w])[..., None])
+def tag(d, S, w, h):
+    d.rectangle((0, 0, 96 * S, h * S), fill=(66, 150, 196)); d.ellipse((26 * S, h * S // 2 - 22 * S, 70 * S, h * S // 2 + 22 * S), fill=(245, 236, 214), outline=(34, 96, 140), width=5 * S)
+    d.text((122 * S, 44 * S), '行李條', font=F(52 * S), fill=(34, 96, 140), anchor='lm'); d.line((116 * S, 82 * S, (w - 20) * S, 82 * S), fill=(150, 190, 210), width=4 * S)
+    x = 122 * S; r = random.Random(3)
+    while x < (w - 26) * S: q = r.choice((3, 5, 8, 11)) * S; d.rectangle((x, (h - 74) * S, x + q, (h - 20) * S), fill=(50, 60, 80)); x += q + r.choice((4, 6, 9)) * S
+sheet('LibTag', 512, 460, (252, 246, 232), tag)
+def form(d, S, w, h):
+    d.rectangle((0, 0, w * S, 92 * S), fill=(112, 88, 160)); d.text((26 * S, 46 * S), '申報單', font=F(54 * S), fill=(255, 246, 226), anchor='lm'); d.text((w * S - 24 * S, 48 * S), '帶了什麼', font=F(32 * S), fill=(214, 200, 240), anchor='rm')
+    for k in range(3): x = (20 + k * 162) * S; d.rounded_rectangle((x, 120 * S, x + 150 * S, 372 * S), 18 * S, fill=(255, 252, 242), outline=(180, 164, 206), width=4 * S)
+    d.line((26 * S, 418 * S, (w - 26) * S, 418 * S), fill=(200, 190, 214), width=4 * S)
+sheet('LibForm', 512, 460, (246, 240, 232), form)
+def night(sun):
+    def draw(d, S, w, h):
+        top = (250, 178, 64) if sun else (44, 52, 112); d.rectangle((0, 0, w * S, 92 * S), fill=(34, 40, 92)); d.text((26 * S, 46 * S), '夜航卡', font=F(54 * S), fill=(255, 226, 150), anchor='lm'); d.text((w * S - 24 * S, 48 * S), '那邊現在', font=F(32 * S), fill=(170, 184, 236), anchor='rm')
+        d.rounded_rectangle((22 * S, 112 * S, (w - 22) * S, (h - 20) * S), 26 * S, fill=(150, 212, 240) if sun else (36, 42, 96)); cx, cy = 158 * S, 280 * S
+        if sun:
+            for k in range(12): a = k * PI / 6; d.polygon([(cx + 122 * S * math.cos(a), cy + 122 * S * math.sin(a)), (cx + 84 * S * math.cos(a + .2), cy + 84 * S * math.sin(a + .2)), (cx + 84 * S * math.cos(a - .2), cy + 84 * S * math.sin(a - .2))], fill=(255, 214, 90))
+            d.ellipse((cx - 80 * S, cy - 80 * S, cx + 80 * S, cy + 80 * S), fill=(255, 190, 60), outline=(255, 246, 220), width=7 * S)
+        else:
+            d.ellipse((cx - 92 * S, cy - 92 * S, cx + 92 * S, cy + 92 * S), fill=(255, 232, 160)); d.ellipse((cx - 44 * S, cy - 104 * S, cx + 124 * S, cy + 64 * S), fill=(36, 42, 96))
+            for x, y, q in ((250, 176, 16), (228, 372, 11), (470, 160, 12), (462, 392, 14)): star5(d, x * S, y * S, q * S, (255, 240, 190))
+        d.text((372 * S, 282 * S), '白天' if sun else '晚上', font=F(86 * S), fill=(190, 92, 20) if sun else (255, 236, 176), anchor='mm')
+    return draw
+sheet('LibHour1', 512, 460, (252, 246, 232), night(True)); sheet('LibHour2', 512, 460, (252, 246, 232), night(False))
+def cert(d, S, w, h):
+    d.rectangle((0, 0, w * S, 92 * S), fill=(66, 146, 104)); d.text((26 * S, 46 * S), '寵物證', font=F(54 * S), fill=(255, 246, 226), anchor='lm')
+    for x, y, q in ((426, 52, 20), (400, 30, 9), (418, 20, 9), (438, 20, 9), (456, 32, 9)): d.ellipse(((x - q) * S, (y - q * .85) * S, (x + q) * S, (y + q * .85) * S), fill=(200, 240, 214))
+    d.rounded_rectangle((24 * S, 114 * S, 304 * S, (h - 24) * S), 20 * S, fill=(214, 236, 246), outline=(120, 170, 140), width=5 * S)
+    d.text((326 * S, 134 * S), '同行寵物', font=F(36 * S), fill=(120, 140, 126)); d.line((326 * S, 270 * S, (w - 24) * S, 270 * S), fill=(180, 196, 184), width=4 * S)
+sheet('LibCert', 512, 460, (250, 246, 230), cert)
+def ident(d, S, w, h):
+    d.rectangle((0, 0, w * S, 74 * S), fill=(214, 92, 62)); d.text((24 * S, 37 * S), '嘉年華專機　團體照', font=F(44 * S), fill=(255, 246, 226), anchor='lm'); d.rounded_rectangle((14 * S, 86 * S, (w - 14) * S, (h - 14) * S), 14 * S, fill=(255, 255, 255), outline=(200, 180, 150), width=3 * S)
+sheet('LibGroupCard', 1024, 460, (252, 246, 232), ident)
+
+# ---------- night half of the globe, same layout as LibGlobe. multiplied over the daylight ----------
+W, H = 1024, 512; lon = (np.arange(W) / W * 360)[None, :] * np.ones((H, 1)); c = np.cos(np.radians(lon + 38)); k = np.clip(c * 5 + .5, 0, 1); k = k * k * (3 - 2 * k); night_ = mix((.17, .19, .50), (1, 1, 1), k); edge = np.exp(-((c - .02) / .07) ** 2)[..., None]; night_ = night_ * (1 - edge * np.array((.0, .16, .34))); r = np.random.RandomState(4)
+save('LibGlobeNight', np.clip(night_, 0, 1))
+
+# ---------- twelve postage stamps for the album ----------
+POST = ['', '', '', '', '', '', '', '', '大風吹', '行李高手', '專機領隊', '捉霧達人']; PC = [(38, 140, 120), (214, 74, 84), (236, 146, 60), (206, 160, 60), (70, 104, 206), (90, 100, 170), (56, 156, 84), (236, 120, 74), (110, 170, 210), (236, 176, 60), (214, 92, 140), (120, 70, 180)]
+for i in range(12):
+    S = 4; w, h = 192, 224; im = Image.new('RGBA', (w * S, h * S)); d = ImageDraw.Draw(im); d.rectangle((8 * S, 8 * S, (w - 8) * S, (h - 8) * S), fill=(255, 251, 240, 255))
+    for k in range(12): [d.ellipse(((16 + k * 14.6 - 5) * S, (y - 5) * S, (16 + k * 14.6 + 5) * S, (y + 5) * S), fill=(0, 0, 0, 0)) for y in (8, h - 8)]
+    for k in range(14): [d.ellipse(((x - 5) * S, (17 + k * 14.6 - 5) * S, (x + 5) * S, (17 + k * 14.6 + 5) * S), fill=(0, 0, 0, 0)) for x in (8, w - 8)]
+    d.rectangle((22 * S, 22 * S, (w - 22) * S, (h - 22) * S), fill=PC[i] + (255,)); d.rectangle((22 * S, 150 * S, (w - 22) * S, (h - 22) * S), fill=tuple(int(c * .72) for c in PC[i]) + (255,))
+    art = Image.new('L', (256 * S, 256 * S)); a = ImageDraw.Draw(art)
+    if i < 8: landmark(a, i, 255, S)
+    elif i == 8: [a.arc(((40 + k * 8) * S, (78 + k * 34) * S, (200 - k * 10) * S, (130 + k * 34) * S), 180, 380, fill=255, width=11 * S) for k in range(3)]
+    elif i == 9: a.rounded_rectangle((70 * S, 100 * S, 186 * S, 186 * S), 14 * S, fill=255); a.arc((102 * S, 72 * S, 154 * S, 126 * S), 180, 360, fill=255, width=10 * S); [a.rectangle((x * S, 100 * S, (x + 9) * S, 186 * S), fill=90) for x in (92, 154)]
+    elif i == 10: a.polygon([(44 * S, 140 * S), (212 * S, 84 * S), (150 * S, 186 * S), (124 * S, 150 * S)], fill=255); a.polygon([(212 * S, 84 * S), (124 * S, 150 * S), (112 * S, 184 * S)], fill=140)
+    else:
+        [a.ellipse([q * S for q in e_], fill=255) for e_ in ((66, 92, 130, 190), (112, 66, 190, 180), (84, 60, 150, 130), (60, 130, 200, 192))]; [a.polygon([(q * S, w_ * S) for q, w_ in z], fill=0) for z in (((92, 104), (120, 122), (94, 128)), ((166, 104), (138, 122), (164, 128)))]; a.line([(q * S, w_ * S) for q, w_ in ((100, 154), (114, 164), (130, 154), (146, 164), (160, 154))], fill=0, width=8 * S)
+    art = art.crop((40 * S, 50 * S, 216 * S, 206 * S)).resize((132 * S, 117 * S), Image.LANCZOS); im.paste((255, 250, 232, 255), (30 * S, 28 * S), art)
+    d.text((w * S // 2, 176 * S), POST[i] or NATIONS[i], font=F((30 if len(POST[i]) < 4 else 26) * S), fill=(255, 250, 232), anchor='mm'); out = np.asarray(im.resize((w, h), Image.LANCZOS)) / 255.; save(f'LibPost{i}', out[..., :3], out[..., 3])
 
 
 # ---------- paper sky ----------
@@ -250,4 +317,23 @@ sky = lay(sky, scallop(430, 46, 70, 130, 3), (.66, .86, .98), (.60, .84, .98))
 for k, (cx, cy, r) in enumerate(((250, 180, 74), (760, 110, 52), (1180, 230, 88), (1700, 130, 66), (1960, 300, 50), (520, 320, 46))): sky = lay(sky, puff(cx, cy, r, k), (1, 1, 1), (.90, .96, 1))
 sky = lay(sky, scallop(540, 34, 60, 120, 5), (.88, .96, 1), (.80, .93, 1)); sky = lay(sky, scallop(650, 24, 50, 90, 8), (1, 1, 1), (.94, .98, 1))
 save('LibPaperSky', sky * np.tile(paper, (2, 4))[:H, :W][..., None])
+def other(name, top, low, far, mid, near, pale, puffs):     # rain, night and dawn from the same scissors
+    sky = mix(top, low, y ** .8); sky = lay(sky, scallop(430, 46, 70, 130, 3), *far)
+    for k, (cx, cy, r) in enumerate(puffs): sky = lay(sky, puff(cx, cy, r, k), *pale)
+    sky = lay(sky, scallop(540, 34, 60, 120, 5), *mid); sky = lay(sky, scallop(650, 24, 50, 90, 8), *near); return sky
+P_ = ((250, 180, 94), (760, 110, 82), (1180, 230, 98), (1700, 130, 86), (1960, 300, 70), (520, 320, 66)); t_ = np.tile(paper, (2, 4))[:H, :W][..., None]
+save('LibPaperRain', other('', (.36, .44, .56), (.62, .70, .78), ((.52, .60, .70), (.50, .58, .68)), ((.62, .70, .78), (.58, .66, .74)), ((.72, .78, .84), (.68, .75, .82)), ((.78, .82, .88), (.60, .66, .76)), P_ + ((1460, 330, 74), (90, 330, 60))) * t_)
+nite = other('', (.05, .06, .20), (.16, .17, .42), ((.15, .16, .40), (.17, .18, .44)), ((.20, .21, .48), (.22, .23, .50)), ((.25, .26, .54), (.28, .28, .56)), ((.26, .28, .56), (.20, .22, .48)), ((520, 330, 56), (1500, 300, 66)))
+S = 2; im = Image.new('L', (W * S, H * S)); d = ImageDraw.Draw(im); r = random.Random(3); [star5(d, r.uniform(0, W) * S, r.uniform(8, 400) * S, r.choice((3, 4, 5, 9, 12)) * S, r.randint(150, 255)) for _ in range(150)]; st = arr(im, W, H)[..., None]
+save('LibPaperNight', (nite * (1 - st) + np.array((1, .92, .66)) * st) * t_)
+dawn = other('', (.30, .34, .66), (.92, .56, .48), ((.74, .46, .56), (.88, .54, .48)), ((.90, .56, .46), (.94, .64, .46)), ((.94, .66, .48), (.96, .72, .50)), ((.94, .70, .70), (.80, .50, .56)), P_[:4])
+rad = np.hypot((np.arange(W)[None, :] - 1330), (np.arange(H)[:, None] - 470.)); ray = np.clip(1 - rad / 900, 0, 1)[..., None] ** 2; disc = np.clip((128 - rad) / 3, 0, 1)[..., None]; dawn = dawn + ray * np.array((.14, .14, .06)); dawn = dawn * (1 - disc) + np.array((1.0, .93, .66)) * disc; save('LibPaperDawn', np.clip(dawn, 0, 1) * t_)
+# floors: starry carpet for the lounge, painted asphalt for the apron
+W = H = 1024; y, x = np.mgrid[0:H, 0:W]; S = 2; im = Image.new('RGB', (W * S, H * S), (58, 56, 118)); d = ImageDraw.Draw(im); r = random.Random(6)
+for i in range(4):
+    for j in range(4): cx, cy = (i * 256 + 128) * S, (j * 256 + 128) * S; d.regular_polygon((cx, cy, 168 * S), 4, rotation=45 if (i + j) % 2 else 0, fill=(66, 66, 132) if (i + j) % 2 else (52, 50, 108)); star5(d, cx, cy, 30 * S, (232, 190, 110)); [star5(d, cx + a_ * 92 * S, cy + b_ * 92 * S, 9 * S, (150, 150, 214)) for a_ in (-1, 1) for b_ in (-1, 1)]
+save('LibLounge', arr(im, W, H) * np.tile(paper, (2, 2))[..., None])
+im = Image.new('RGB', (W * S, H * S), (176, 170, 186)); d = ImageDraw.Draw(im); [d.rectangle((0, k * 256 * S, W * S, k * 256 * S + 3 * S), fill=(156, 150, 170)) for k in range(4)]; [d.rectangle((k * 256 * S, 0, k * 256 * S + 3 * S, H * S), fill=(156, 150, 170)) for k in range(4)]
+for a0, a1, c_ in (((90, 0), (90, 1024), (250, 214, 110)), ((760, 0), (760, 1024), (246, 244, 238))): d.line([q * S for q in (*a0, *a1)], fill=c_, width=14 * S)
+[d.rectangle((400 * S, (k * 128 + 20) * S, 430 * S, (k * 128 + 84) * S), fill=(246, 244, 238)) for k in range(8)]; save('LibApron', arr(im, W, H) * (.90 + .16 * noise(H, W, 7, 7, 4))[..., None] * np.tile(paper, (2, 2))[..., None])
 print('CUSTOMS TEXTURES DONE')

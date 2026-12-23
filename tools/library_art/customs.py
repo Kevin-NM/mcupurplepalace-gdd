@@ -376,9 +376,10 @@ def terminal():
     for x, y in ((-7.4, 8.6), (-6.2, 8.6), (-5.0, 8.6)): m.box((x, y, .52), (1.1, .9, .12), 'Cloth', AQUA, .05); m.box((x, y + .42, 1.0), (1.1, .12, .9), 'Cloth', AQUA, .05, rot=(-.12, 0, 0)); m.box((x, y, .24), (.12, .6, .48), 'Plain', (.4, .42, .5), .02)
     m.build()
     b = Mesh('Departures'); X, Yb, Z = 4.40, 8.0, 3.38
-    b.box((X, Yb + .16, Z), (5.5, .26, 2.06), 'Kraft', (.84, .58, .36), .05); b.box((X, Yb, Z), (5.3, .10, 1.88), 'Plain', (.085, .10, .16), .03); b.box((X, Yb - .05, Z + .76), (5.2, .06, .32), 'Paper', SUN, .02); [b.tube([(X + q * 2.2, Yb + .1, Z + 1.0), (X + q * 2.2, Yb + .1, 6.8)], .05, 'Brass', GOLD, 8) for q in S]
+    b.box((X, Yb + .16, Z), (5.5, .26, 2.06), 'Kraft', (.84, .58, .36), .05); b.box((X, Yb, Z), (5.3, .10, 1.88), 'Plain', (.085, .10, .16), .03); b.box((X, Yb - .05, Z + .76), (5.2, .06, .32), 'Paper', SUN, .02)
     for k in range(4): b.box((X, Yb - .055, Z + .36 - k * .37), (5.1, .03, .32), 'Plain', (.13, .15, .24), .012)
     corr(b, (X - 2.75, Yb + .03), (X + 2.75, Yb + .03), Z - 1.03, .12); b.build()
+    b = Mesh('BoardRods'); [b.tube([(X + q * 2.2, Yb + .1, Z + 1.0), (X + q * 2.2, Yb + .1, 9.6)], .05, 'Brass', GOLD, 8) for q in S]; b.build()
     g = Mesh('Banner'); card(g, rect(0, -.36, 1.02, .70, 0), 0, WHITE, rim=.02, grad=.04); [g.tube([(q * .4, 0, 0), (q * .4, 0, 1.6)], .008, 'Plain', CUT, 5) for q in S]; done(g)
     g = Mesh('Bubble'); o = ell(0, 0, 1.48, .60, 60, .62); B = [q for k, q in enumerate(o) if not 52 < k < 58]; B.insert(53, (2.0, -.46)); card(g, B, 0, (1, .985, .94), t=.05, rim=.05, grad=.03, cut=(.20, .42, .58)); done(g)
     # the world outside the windows
@@ -399,6 +400,7 @@ def terminal():
     c = Mesh('OfficerCap'); c.lathe((0, 0, 0), [(.40, 0), (.42, .02), (.42, .14), (.56, .26), (.56, .31), (.30, .36), (0, .37)], 'Cloth', NAVY, 30); c.lathe((0, 0, .02), [(.425, 0), (.43, .02), (.43, .08), (.425, .10)], 'Brass', GOLD, 30); c.ball((0, .30, .02), (.36, .30, .04), 'Shiny', DARK, 20); c.ball((0, .47, .20), (.10, .05, .10), 'Brass', GOLD, 14); c.build(False)
 
 
-if sys.argv[-1] == 'travelers': heads(); bodies(); extras(); fog(); props(); finish('Travelers')
-else: desk(); globe(); terminal(); finish('Customs')
-print('CUSTOMS DONE', sys.argv[-1])
+if __name__ == '__main__':
+    if sys.argv[-1] == 'travelers': heads(); bodies(); extras(); fog(); props(); finish('Travelers')
+    else: desk(); globe(); terminal(); finish('Customs')
+    print('CUSTOMS DONE', sys.argv[-1])

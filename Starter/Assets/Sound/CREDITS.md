@@ -690,22 +690,23 @@
 
 ## 07《紙雕海關》（資料夾 Customs）
 
-同樣全部來自 Kenney 的 CC0 音效包，共 97 段錄音。
+同樣全部來自 Kenney 的 CC0 音效包，共 107 段錄音。
 
 | 音效包 | 原始錄音 | 用在 |
 |---|---|---|
-| Casino Audio 1.1 | card-place-1.ogg | fold、rule、stamp、stamp_up、talk |
-| Casino Audio 1.1 | card-place-2.ogg | fold、pick、plane、stamp、stamp_up、talk |
-| Casino Audio 1.1 | card-place-4.ogg | fold、stamp、stamp_up、talk |
-| Casino Audio 1.1 | card-shove-1.ogg | fold、papers、talk |
+| Casino Audio 1.1 | card-place-1.ogg | fold、pet、rule、stamp、stamp_up、talk |
+| Casino Audio 1.1 | card-place-2.ogg | fold、pick、plane、stamp、stamp_get、stamp_up、talk |
+| Casino Audio 1.1 | card-place-4.ogg | fold、pet、route、stamp、stamp_up、talk |
+| Casino Audio 1.1 | card-shove-1.ogg | fold、page_turn、papers、talk |
 | Casino Audio 1.1 | card-shove-2.ogg | plane |
 | Casino Audio 1.1 | card-shove-4.ogg | fold |
-| Casino Audio 1.1 | card-slide-1.ogg | globe_spin |
+| Casino Audio 1.1 | card-shuffle.ogg | gust |
+| Casino Audio 1.1 | card-slide-1.ogg | globe_spin、jet |
 | Casino Audio 1.1 | card-slide-2.ogg | globe_spin |
-| Casino Audio 1.1 | card-slide-3.ogg | papers、plane |
-| Casino Audio 1.1 | card-slide-4.ogg | talk |
+| Casino Audio 1.1 | card-slide-3.ogg | page_turn、papers、plane |
+| Casino Audio 1.1 | card-slide-4.ogg | stamp_get、talk |
 | Casino Audio 1.1 | card-slide-5.ogg | globe_spin |
-| Casino Audio 1.1 | card-slide-7.ogg | papers、plane |
+| Casino Audio 1.1 | card-slide-7.ogg | gust、papers、plane |
 | Casino Audio 1.1 | cards-pack-open-1.ogg | stamp_giant、torn_off |
 | Casino Audio 1.1 | cards-pack-open-2.ogg | torn_off |
 | Casino Audio 1.1 | cards-pack-take-out-1.ogg | stamp_soft |
@@ -713,28 +714,31 @@
 | Casino Audio 1.1 | chip-lay-1.ogg | globe_tick |
 | Casino Audio 1.1 | chip-lay-2.ogg | globe_tick |
 | Casino Audio 1.1 | chip-lay-3.ogg | globe_tick |
-| Casino Audio 1.1 | chips-handle-5.ogg | case_in |
-| Casino Audio 1.1 | dice-shake-1.ogg | case_in |
+| Casino Audio 1.1 | chips-handle-5.ogg | belt_jam、case_in |
+| Casino Audio 1.1 | dice-shake-1.ogg | belt_jam、case_in |
 | Casino Audio 1.1 | dice-shake-3.ogg | case_in |
 | Casino Audio 1.1 | dice-throw-3.ogg | stamp_giant |
 | Casino Audio 1.1 | die-throw-1.ogg | globe_tick |
 | Casino Audio 1.1 | die-throw-2.ogg | globe_tick |
 | Casino Audio 1.1 | die-throw-4.ogg | globe_tick |
-| Impact Sounds 1.0 | impactGlass_medium_000.ogg | bell、sparkle、win、yes_2、yes_3 |
+| Impact Sounds 1.0 | impactGlass_medium_000.ogg | bell、sparkle、stamp_get、win、yes_2、yes_3 |
 | Impact Sounds 1.0 | impactGlass_medium_002.ogg | sparkle、yes_3 |
 | Impact Sounds 1.0 | impactGlass_medium_004.ogg | win、yes_3 |
+| Impact Sounds 1.0 | impactMetal_heavy_002.ogg | power_off |
 | Impact Sounds 1.0 | impactMetal_medium_004.ogg | scan |
 | Impact Sounds 1.0 | impactPlank_medium_000.ogg | stamp、stamp_screen |
-| Impact Sounds 1.0 | impactPlank_medium_001.ogg | stamp、stamp_giant |
-| Impact Sounds 1.0 | impactPlank_medium_002.ogg | stamp、stamp_screen |
+| Impact Sounds 1.0 | impactPlank_medium_001.ogg | bag_drop、stamp、stamp_giant |
+| Impact Sounds 1.0 | impactPlank_medium_002.ogg | page_turn、stamp、stamp_screen |
 | Impact Sounds 1.0 | impactPlank_medium_003.ogg | stamp |
 | Impact Sounds 1.0 | impactPlank_medium_004.ogg | stamp |
+| Impact Sounds 1.0 | impactPlate_heavy_001.ogg | belt_jam |
+| Impact Sounds 1.0 | impactPlate_heavy_002.ogg | power_off |
 | Impact Sounds 1.0 | impactPlate_light_001.ogg | stamp_screen |
 | Impact Sounds 1.0 | impactPlate_light_003.ogg | stamp_screen |
 | Impact Sounds 1.0 | impactPunch_heavy_000.ogg | stamp_soft |
-| Impact Sounds 1.0 | impactPunch_heavy_001.ogg | stamp_soft |
+| Impact Sounds 1.0 | impactPunch_heavy_001.ogg | bag_drop、stamp_soft |
 | Impact Sounds 1.0 | impactPunch_heavy_002.ogg | stamp_giant |
-| Impact Sounds 1.0 | impactPunch_heavy_003.ogg | stamp_soft |
+| Impact Sounds 1.0 | impactPunch_heavy_003.ogg | bag_drop、stamp_soft |
 | Impact Sounds 1.0 | impactPunch_heavy_004.ogg | stamp_soft |
 | Impact Sounds 1.0 | impactPunch_medium_000.ogg | laugh、laugh_big、pop_up、stamp |
 | Impact Sounds 1.0 | impactPunch_medium_001.ogg | laugh、laugh_big、pop_up、stamp、torn_off |
@@ -743,18 +747,19 @@
 | Impact Sounds 1.0 | impactPunch_medium_004.ogg | laugh、laugh_big、stamp |
 | Impact Sounds 1.0 | impactSoft_heavy_000.ogg | stamp、stamp_screen、stamp_soft |
 | Impact Sounds 1.0 | impactSoft_heavy_001.ogg | stamp、stamp_screen、stamp_soft |
-| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | stamp、stamp_giant |
+| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | jet、stamp、stamp_giant |
 | Impact Sounds 1.0 | impactSoft_heavy_003.ogg | stamp、stamp_soft |
 | Impact Sounds 1.0 | impactSoft_heavy_004.ogg | stamp、stamp_soft |
-| Impact Sounds 1.0 | impactSoft_medium_000.ogg | no、stamp_down |
-| Impact Sounds 1.0 | impactSoft_medium_001.ogg | case_in、no |
-| Impact Sounds 1.0 | impactSoft_medium_002.ogg | stamp_down |
-| Impact Sounds 1.0 | impactSoft_medium_003.ogg | stamp_down |
-| Impact Sounds 1.0 | impactTin_medium_000.ogg | bell、pick、yes_1、yes_2、yes_3 |
-| Impact Sounds 1.0 | impactTin_medium_001.ogg | no、pick、scan、yes_2、yes_3 |
-| Impact Sounds 1.0 | impactTin_medium_002.ogg | no、pick、rule、win、yes_1、yes_3 |
+| Impact Sounds 1.0 | impactSoft_medium_000.ogg | bag_hop、no、stamp_down |
+| Impact Sounds 1.0 | impactSoft_medium_001.ogg | bag_hop、case_in、no、pet |
+| Impact Sounds 1.0 | impactSoft_medium_002.ogg | page_turn、stamp_down |
+| Impact Sounds 1.0 | impactSoft_medium_003.ogg | bag_hop、pet、stamp_down |
+| Impact Sounds 1.0 | impactSoft_medium_004.ogg | bag_hop |
+| Impact Sounds 1.0 | impactTin_medium_000.ogg | bell、pick、route、yes_1、yes_2、yes_3 |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | no、pick、route、scan、yes_2、yes_3 |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | no、pick、power_on、rule、stamp_get、win、yes_1、yes_3 |
 | Impact Sounds 1.0 | impactTin_medium_003.ogg | bell、yes_1、yes_2、yes_3 |
-| Impact Sounds 1.0 | impactTin_medium_004.ogg | win、yes_3 |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | power_on、win、yes_3 |
 | Impact Sounds 1.0 | impactWood_heavy_000.ogg | stamp、stamp_screen |
 | Impact Sounds 1.0 | impactWood_heavy_001.ogg | stamp、stamp_giant、stamp_screen |
 | Impact Sounds 1.0 | impactWood_heavy_002.ogg | stamp |
@@ -762,35 +767,40 @@
 | Impact Sounds 1.0 | impactWood_heavy_004.ogg | stamp |
 | Impact Sounds 1.0 | impactWood_light_000.ogg | globe_tick、pick、stamp_up、win |
 | Impact Sounds 1.0 | impactWood_light_001.ogg | globe_tick、rule、win |
-| Impact Sounds 1.0 | impactWood_light_002.ogg | globe_tick、pick、stamp_up、win |
+| Impact Sounds 1.0 | impactWood_light_002.ogg | globe_tick、pick、route、stamp_up、win |
 | Impact Sounds 1.0 | impactWood_light_003.ogg | globe_tick、pick |
 | Impact Sounds 1.0 | impactWood_light_004.ogg | globe_tick、stamp_up |
 | Impact Sounds 1.0 | impactWood_medium_000.ogg | stamp_down |
 | Impact Sounds 1.0 | impactWood_medium_002.ogg | stamp_down |
 | Impact Sounds 1.0 | impactWood_medium_003.ogg | stamp_down |
-| RPG Audio | bookFlip2.ogg | fold、papers |
-| RPG Audio | bookFlip3.ogg | fold、papers、plane、talk、torn_off |
+| RPG Audio | bookFlip1.ogg | gust |
+| RPG Audio | bookFlip2.ogg | fold、page_turn、papers |
+| RPG Audio | bookFlip3.ogg | fold、page_turn、papers、plane、talk、torn_off |
 | RPG Audio | bookOpen.ogg | papers |
-| RPG Audio | bookPlace1.ogg | papers、stamp、stamp_down、stamp_giant、stamp_soft |
+| RPG Audio | bookPlace1.ogg | page_turn、papers、stamp、stamp_down、stamp_giant、stamp_soft |
 | RPG Audio | bookPlace2.ogg | papers、stamp、stamp_soft |
-| RPG Audio | bookPlace3.ogg | papers、stamp、stamp_down、stamp_soft |
+| RPG Audio | bookPlace3.ogg | page_turn、papers、stamp、stamp_down、stamp_soft |
 | RPG Audio | chop.ogg | stamp、stamp_giant、stamp_screen |
-| RPG Audio | cloth1.ogg | pop_up |
-| RPG Audio | cloth2.ogg | pop_up |
-| RPG Audio | cloth3.ogg | globe_spin |
-| RPG Audio | cloth4.ogg | laugh、laugh_big、plane、pop_up |
-| RPG Audio | creak2.ogg | laugh_big |
+| RPG Audio | cloth1.ogg | bag_out、pet、pop_up |
+| RPG Audio | cloth2.ogg | bag_out、gust、jet、pop_up |
+| RPG Audio | cloth3.ogg | bag_out、globe_spin |
+| RPG Audio | cloth4.ogg | gust、jet、laugh、laugh_big、page_turn、plane、pop_up |
+| RPG Audio | creak1.ogg | belt_jam |
+| RPG Audio | creak2.ogg | jet、laugh_big |
 | RPG Audio | doorClose_4.ogg | case_in、stamp_giant |
-| RPG Audio | dropLeather.ogg | case_in |
-| RPG Audio | handleSmallLeather.ogg | stamp_up |
+| RPG Audio | doorOpen_1.ogg | bag_out、belt_jam |
+| RPG Audio | doorOpen_2.ogg | bag_out |
+| RPG Audio | dropLeather.ogg | bag_drop、bag_hop、bag_out、case_in |
+| RPG Audio | handleSmallLeather.ogg | stamp_up、torch |
 | RPG Audio | knifeSlice.ogg | torn_off |
-| RPG Audio | metalLatch.ogg | scan |
+| RPG Audio | metalClick.ogg | bag_hop、torch |
+| RPG Audio | metalLatch.ogg | belt_jam、power_off、power_on、scan |
 | RPG Audio | metalPot1.ogg | stamp_screen |
 | RPG Audio | metalPot2.ogg | stamp_screen |
-| UI Audio | switch12.ogg | scan |
-| UI Audio | switch13.ogg | scan |
+| UI Audio | switch12.ogg | power_on、scan、torch |
+| UI Audio | switch13.ogg | power_on、scan |
 | UI Audio | switch14.ogg | scan |
-| UI Audio | switch24.ogg | scan |
+| UI Audio | switch24.ogg | power_off、power_on、scan |
 
 ## 08《電磁拔河》（資料夾 Tech）
 
@@ -1680,7 +1690,7 @@
 - 配樂 `Slide.ogg` 與尖峰疊加層 `SlideRush.ogg`：`tools/slide_music/compose.py` 自製，隨遊戲放在 `StreamingAssets/Music/`。
 
 - 06 的 `owl_stir`、`owl_wake`、`owl_hoot`：素材裡沒有貓頭鷹，叫聲是自製的柔和哨音，底下墊真實布料當氣聲。`owl_sleep`、`owl_hush` 是布料與紙的摩擦切成小段疊成。`dizzy`、`portrait`、`book_home`、`finale`：鐵罐與玻璃敲擊調到 A 小調五聲。
-- 07 的 `yes_1` 到 `yes_3`、`no`、`rule`、`bell`、`win`、`pick`、`sparkle`：同樣做法，D 大調五聲。`talk`、`laugh`、`laugh_big`：自製音加紙片與悶擊。
+- 07 的 `yes_1` 到 `yes_3`、`no`、`rule`、`bell`、`win`、`pick`、`sparkle`、`route`、`stamp_get`、`power_on`：同樣做法，D 大調五聲。`talk`、`laugh`、`laugh_big`：自製音加紙片與悶擊。
 - 08 的 `beam`（N 極）：一段真實鐘聲切碎重疊並調到 C；`beam_s`（S 極）用同一種鋼鐘調到 G、不加八度。`pole_n`、`pole_s`、`slot`、`final` 的音階用 `kit.py` 的木琴音疊在真實金屬聲上，`repel`、`fall` 的滑音是自製。`bot_mad`、`bot_tired`、`bot_dizzy` 是自製的機器人聲。`pop`、`spit`、`gulp` 的滑音是自製，其餘是錄音。`fixed`、`fanfare`、`notch` 的音高是 C 大調五聲。
 - 12 的 `meow`、`birds`、`crickets`：素材沒有貓、鳥與蟲，是自製音（蟲聲的顆粒取自真實玻璃敲擊）。`hoot`、`eek`、`whimper` 是布料與揉紙切成小段疊成，`hoot` 底下有很輕的自製低音。`bell`、`hurt`、`chord`、`morning`：玻璃與鐵罐敲擊調到 D 小調，天亮時 F 大調。`fridge` 的低鳴有自製音。
 - 13 的 `meow`、`honk`：素材沒有貓叫與喇叭，是自製音；`purr`、`engine` 是真實敲擊與地毯腳步快速連打。音階與短句是鐵罐、玻璃敲擊調音。
