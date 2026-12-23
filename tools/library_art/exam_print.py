@@ -64,7 +64,7 @@ def mid(d, x, y, t, f, fill, **k): d.text((x, y), t, font=f, fill=fill, anchor='
 NAVY = (34, 44, 84); RED = (196, 48, 44); GREY = (96, 98, 110)
 # rules of the exam, the fair contract with the player
 im, d, put = cell(0, 0); d.rectangle((0, 0, Q, 92), fill=NAVY); mid(d, Q / 2, 46, '考 場 須 知', F(54), (255, 255, 255))
-for k, (t, s) in enumerate((('一、教室正常：到講台交卷', 0), ('二、有怪東西：從後門離開', 1), ('三、這些每節都會變，不算怪', 0))): d.text((30, 116 + k * 58), t, font=F(32), fill=RED if s else NAVY)
+for k, (t, s) in enumerate((('一、教室正常：到講台交卷', 0), ('二、有怪東西：從後門離開', 1), ('三、規則不同時，黑板會寫', 1), ('四、這些每節都會變，不算怪', 0))): d.text((30, 106 + k * 48), t, font=F(32), fill=RED if s else NAVY)
 for k, t in enumerate(('天色、天氣、雨傘', '教授站的位置', '打瞌睡、伸懶腰、窗台的貓', '講台上的考卷越疊越高')): d.ellipse((46, 312 + k * 46, 60, 326 + k * 46), fill=(90, 150, 120)); d.text((76, 300 + k * 46), t, font=F(27, False), fill=(50, 54, 66))
 d.rectangle((6, 6, Q - 7, Q - 7), outline=NAVY, width=6); put()
 # good luck poster gone wrong: same layout as in exam_tex.py
@@ -109,7 +109,7 @@ def notice(cx, cy, head, col, lines, foot, paper=(252, 250, 242)):
 d, put = notice(3, 1, '失物招領', (212, 120, 40), ('拾獲眼珠一顆', '紫色，直徑兩公尺', '會自己看人', '請失主帶身分證', '到 EE-008 領回'), '總務處　請盡快'); put()
 d, put = notice(0, 2, '電梯維修中', (190, 52, 46), ('預計完工：下學期', '（這張是上上學期貼的）', '樓梯往前直走', '遲到一律算遲到'), '造成不便　敬請習慣'); put()
 d, put = notice(1, 2, '貓社招生', (226, 130, 56), ('社長：阿橘（校貓）', '社課：每天曬太陽', '社費：小魚乾三條', '不收狗，兔子可議'), '活動中心屋頂　隨時'); put()
-d, put = notice(3, 2, '期末考公告', NAVY, ('考場：EE-008', '第 8 號', '不是 EE-080', '不是 EE-003', '也不是 EE-00B'), '走錯考場　成績以零分計'); put()
+d, put = notice(3, 2, '期末考公告', NAVY, ('考場：EE-008', '今天每一扇門', '都說自己是 EE-008', '請先看入口的布告', '再決定開哪一扇'), '開錯門　會看到奇怪的東西'); put()
 # fire hydrant box, brick wall with a message, stairs sign, papers
 im, d, put = cell(0, 3, fill=(204, 40, 38)); d.rectangle((14, 14, Q - 14, Q - 14), outline=(250, 240, 236), width=8); mid(d, C, 150, '消 防 栓', F(92), (255, 250, 246)); d.rectangle((120, 230, 392, 440), fill=(236, 240, 244), outline=(250, 240, 236), width=8); d.arc((180, 250, 332, 402), 0, 360, fill=(204, 40, 38), width=22); d.arc((216, 286, 296, 366), 0, 360, fill=(204, 40, 38), width=18); put()
 im, d, put = cell(1, 3, fill=(150, 142, 134))

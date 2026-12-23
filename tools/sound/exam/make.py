@@ -84,7 +84,15 @@ def toll(n, t, g=0): return [cut('impactBell_heavy_002', g, 1.7, rate=round(2 **
 TUNE = (('B4', 0), ('G4', .62), ('A4', 1.24), ('D4', 1.86), ('D4', 3.1), ('A4', 3.72), ('B4', 4.34), ('G4', 4.96))                                    # the school bell everybody knows, in the key of the level
 add('bell', [[x for i, (n, t) in enumerate(TUNE) for x in toll(n, t, 0 if i % 4 == 3 else -1.5)]], -20, room=(.20, 1), hp=90, pitch=0, gap=2, voices=1)
 
-SAYS = dict(tick='牆上的時鐘', scratch='同學寫字', page='翻考卷', seat='椅子吱嘎', step='走在磨石子地', air='冷氣（循環）', cicada='窗外的蟬（循環）', cricket='入夜的蟲（循環）', rain='窗外下雨（循環）', thunder='遠遠的悶雷', submit='考卷放進交卷箱', door='後門、走廊的門', blink='眨眼', right='判斷正確',
+# ---------------------------------------------------------------- the power cut, the disguises, the mirror, the slips and the stamps
+add('power', [[cut('switch12', 0, .08, rate=.7, hi=3600), cut('impactPlate_heavy_001', -5, .5, rate=.7, lo=60, hi=1500, at=.02), cut(f'{S}heavy_001', -3, .5, rate=.6, hi=220, at=.03), cut('creak2', -12, .7, rate=.5, lo=90, hi=700, at=.12, env=(.02, .2, .45, 1.6))]], -25, room=(.24, 1.1), hp=45, pitch=.02, gap=1, voices=1)
+woven('strike', [shot(RUMB + [('impactMining_002', -3)], 2.6, [(0, 60), (.18, 44), (.7, 26), (2.6, 8)], 45, 1500, -27, [(0, .1), (.05, 1), (.3, .55), (.7, .75), (1.5, .35), (2.6, 0)], seed=q, size=(.06, .26), pitch=(.40, .80), room=(.24, 1.1)) for q in (5, 6, 8)], bus='Ambience', gap=1.5, loop=False)
+woven('poof', shot([('cloth1', 0), ('cloth3', 0), ('cloth4', 0), ('card-fan-1', -5)], .75, [(0, 60), (.12, 40), (.75, 8)], 180, 5200, -26, [(0, .2), (.04, 1), (.18, .6), (.75, 0)], seed=17, size=(.03, .10), pitch=(.7, 1.2), room=(.14, .8), also=[(f'{S}medium_002', 0, -5, .8, 700)]), gap=.4, loop=False)
+add('slip', [[cut('card-slide-2', 0, .32, lo=280, hi=6800, env=(.02, .14, .16, 1.5)), cut('bookFlip2', -6, .28, lo=300, hi=5200, at=.10), cut('card-place-2', -7, .10, hi=3600, at=.36)]], -28, room=(.12, .7), hp=160, pitch=.03, gap=.5, voices=1)
+add('stamp', [[cut('bookPlace2', 0, .16, hi=2600), cut(f'{S}heavy_000', -3, .18, hi=300), cut('impactPlank_medium_001', -5, .12, hi=2400), cut('card-place-3', -10, .10, lo=600, hi=5200, at=.09)]], -26, room=(.08, .5), hp=70, pitch=.02, gap=.3, voices=1)
+add('glass', [[x for n, t, g in ((a, 0, 0), (b, .10, -1)) for x in chime(n, t, g, -10, .6, 3000, t < .05, 4200)] + [cut('impactGlass_light_001', -14, .18, lo=1200, hi=6400)] for a, b in (('G5', 'B5'), ('A5', 'D6'))], -28, room=(.20, 1), hp=200, pitch=0, gap=.4, voices=1)
+
+SAYS = dict(power='停電', strike='閃電落在遠處', poof='偽裝散成紫煙', slip='撿到紫色字條', stamp='圖鑑蓋章、點名表寫上名字', glass='指出鏡子裡不一樣的東西', tick='牆上的時鐘', scratch='同學寫字', page='翻考卷', seat='椅子吱嘎', step='走在磨石子地', air='冷氣（循環）', cicada='窗外的蟬（循環）', cricket='入夜的蟲（循環）', rain='窗外下雨（循環）', thunder='遠遠的悶雷', submit='考卷放進交卷箱', door='後門、走廊的門', blink='眨眼', right='判斷正確',
             wrong='判斷錯誤', rewind='倒回第 1 節：考卷往回翻', circle='粉筆圈出漏看的東西', zap='日光燈閃洋紅色', flicker='燈一閃，教授走近', prof='教授趁你沒看時走近', flutter='考卷在空中飛', creak='課桌飄著', chalk='粉筆自己寫字', lick='冷氣舔舌頭', paw='巨貓的腳步', snicker='紫色同學偷笑', snore='安全門小人打呼', bubble='窗外冒泡',
             under='窗外的海（循環）', broom='掃具倒下來', brick='撞到牆', pages='整屋子的考卷', plane='紙飛機', cheer='全班鼓掌', bell='下課鐘')
 if __name__ == '__main__': finish(__file__, 'Exam', SAYS)

@@ -9,6 +9,7 @@ internal sealed class ExamSounds : MonoBehaviour
     SoundBoard board;
     float scratch=.6f, page=4, seat=8, clue, thunder=6; // 錯開，進場第一格才不會同時響
     internal SoundBoard Board => board;
+    internal bool quietSky; // 停電那節的雷跟著閃電走
 
     internal void Build() => board=SoundBoard.Open(transform,"Exam");
     internal void Play(string name,float volume=1,float pan=0,float pitch=1) => board.Play(name,volume,pan,pitch);
@@ -21,7 +22,7 @@ internal sealed class ExamSounds : MonoBehaviour
         board.Bed("cricket",dry && h>=17 && sea<=0?(h>=19?1:.6f):0);
         board.Bed("rain",day.rain*(sea>0?0:1));
         board.Bed("under",sea);
-        if(!dry && (thunder-=dt)<=0) { thunder=Random.Range(11f,19f); board.Play("thunder",Random.Range(.6f,1f),left); }
+        if(!dry && !quietSky && (thunder-=dt)<=0) { thunder=Random.Range(11f,19f); board.Play("thunder",Random.Range(.6f,1f),left); }
     }
 
     /// 同學寫考卷、翻頁、挪椅子；有異常時加一點對應的小聲音。

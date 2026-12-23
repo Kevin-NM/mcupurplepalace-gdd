@@ -4,18 +4,18 @@ using V = UnityEngine.Vector3;
 
 namespace MingChuan.Level11_Teaching
 {
-/// 第三節之後的下課十分鐘：一小段走廊，四扇門只有一扇是 EE-008。這裡不用判斷異常，開錯門只會看到笑話。
+/// 第三節之後的下課十分鐘：四扇門的門牌都寫 EE-008，入口的布告畫著真的那一扇。地墊、窗簾、掛牌三樣都對才是真的，其他三扇各錯一樣；開錯門只會看到笑話。
 /// 座標：x -1.7 是窗、+1.7 是門，往 z 正方向走。
 internal sealed class ExamCorridor : PaintedStage
 {
     internal static readonly V Origin=new(40,0,0), Spawn=new(0,0,1.0f);
     internal static readonly float[] DoorZ={3.6f,7.2f,10.8f,14.4f};
     internal enum Room { Right, Broom, Wall, Papers }
-    static readonly (string plate,string line)[] rooms={
-        ("EE-008　第 8 號",""),
-        ("EE-003　第 3 號","EE-003 是掃具間，掃把們都在午睡"),
-        ("EE-00B　第 B 號","EE-00B 後面是一面牆，牆還跟你打招呼"),
-        ("EE-080　第 80 號","EE-080 是改考卷的房間，還剩 9999 份")};
+    static readonly string[] jokes={"","裡面是掃具間，掃把們都在午睡","後面是一面牆，牆還跟你打招呼","裡面在改考卷，還剩 9999 份"};
+    static readonly string[] feature={"地墊的顏色","窗簾的顏色","掛的牌子"};
+    static readonly string[][] looks={new[]{"藍色地墊","紅色地墊","綠色地墊"},new[]{"黃色窗簾","藍色窗簾","紅色窗簾"},new[]{"「考試中」","「午休中」","「自習中」"}};
+    readonly GameObject[,,] dress=new GameObject[5,3,3]; // 四扇門加布告上的小門
+    Question q;
     internal readonly Room[] order=new Room[4];
     internal readonly bool[] open=new bool[4];
     readonly float[] swing=new float[4];
@@ -36,13 +36,28 @@ internal sealed class ExamCorridor : PaintedStage
         var sky=Skin(Find("Walk_Sky"),"LibDaySky"); sky.SetTexture("_BaseMap",Resources.Load<Texture2D>("LibExamSky3")); sky.SetFloat("_Emit",.75f);
         lampGlow=Skin(Find("Walk_Lamps"),"LibGlow"); lampGlow.SetColor("_Tint",new Color(1,.93f,.82f));
         foreach(float z in new[]{1.8f,5.4f,9.0f,12.6f,16.2f}) tubes.Add(Lamp("Walk tube",LightType.Point,new V(0,2.95f,z),new Color(1,.93f,.82f),1.0f,5));
-        sun=Lamp("Walk sun",LightType.Spot,new V(-17,8.6f,9),new Color(1,.46f,.18f),1150,46); sun.transform.localRotation=Quaternion.LookRotation(new V(1.2f,.2f,9)-sun.transform.localPosition); sun.spotAngle=56; sun.innerSpotAngle=44; Sharp(sun);
+        sun=Lamp("Walk sun",LightType.Spot,new V(-17,8.6f,9),new Color(1,.62f,.38f),700,46); sun.transform.localRotation=Quaternion.LookRotation(new V(1.2f,.2f,9)-sun.transform.localPosition); sun.spotAngle=56; sun.innerSpotAngle=44; Sharp(sun);
         for(int i=0;i<4;i++)
         {
             leaves[i]=Take("Walk_Door"+i);
-            plates[i]=hall.Text3(transform,new V(1.655f,2.42f,DoorZ[i]),new Vector2(.86f,.24f),1.3f,new Color(.18f,.20f,.26f),Quaternion.Euler(0,90,0));
+            plates[i]=hall.Text3(transform,new V(1.655f,2.42f,DoorZ[i]),new Vector2(.86f,.24f),1.5f,new Color(.18f,.20f,.26f),Quaternion.Euler(0,90,0)); plates[i].text="EE-008　第 8 號";
             plates[i].enableAutoSizing=true; plates[i].fontSizeMax=1.5f; plates[i].fontSizeMin=.6f;
         }
+        // 每扇門的地墊、窗簾、掛牌，和布告上縮小一半的同一扇門
+        Take("Hall_Easel").localPosition=Easel;
+        var mini=Group("Mini door",Easel+new V(0,.50f,-.022f)); mini.localRotation=Quaternion.Euler(0,-90,0); mini.localScale=V.one*.5f;
+        var leaf=Copy("Walk_Door0",mini); leaf.localPosition=new V(0,0,.53f);
+        var bright=new Dictionary<Material,Material>(); // 夕陽照不照得到，顏色都要一樣
+        for(int d=0;d<5;d++) for(int k=0;k<3;k++)
+        {
+            var mat=Copy("Hall_Mat"+k,d<4?transform:mini); var cur=Copy("Hall_Curtain"+k,d<4?transform:mini); var sign=Copy("Hall_Sign"+k,d<4?transform:mini);
+            var at=d<4?new V(1.7f,0,DoorZ[d]):V.zero; mat.localPosition=at+new V(-.44f,0,0); cur.localPosition=at+new V(-.012f,1.55f,-.14f); sign.localPosition=at+new V(-.022f,1.12f,-.02f);
+            if(d<4) { cur.SetParent(leaves[d],true); sign.SetParent(leaves[d],true); }
+            else { mat.SetParent(transform,false); mat.localScale=V.one*.5f; mat.localPosition=Easel+new V(0,.33f,-.02f); mat.localRotation=Quaternion.LookRotation(V.right,V.back); }
+            foreach(var t in new[]{mat,cur,sign}) ExamHall.Lift(this,t,.42f,bright);
+            dress[d,0,k]=mat.gameObject; dress[d,1,k]=cur.gameObject; dress[d,2,k]=sign.gameObject;
+        }
+        for(int k=0;k<3;k++) Hide("Hall_Mat"+k,"Hall_Curtain"+k,"Hall_Sign"+k);
         sets[(int)Room.Broom]=Take("Room_Broom"); sets[(int)Room.Wall]=Take("Room_Wall"); sets[(int)Room.Papers]=Take("Room_Papers");
         beyondGlow=Glow(0,new Color(1.0f,.90f,.66f),soft); beyond=Card("Exam light",Square(3.0f),beyondGlow).transform; beyond.localRotation=Quaternion.Euler(0,90,0);
         glow=Lamp("Exam lamp",LightType.Point,V.zero,new Color(1,.92f,.74f),1.2f,3.5f);
@@ -50,15 +65,16 @@ internal sealed class ExamCorridor : PaintedStage
         gameObject.SetActive(false);
     }
 
-    /// 重新排四扇門。正確的那扇在第三或第四扇，路上一定會經過錯的。
-    internal void Open(bool guestSeen)
+    static readonly V Easel=new(-.78f,0,3.35f);
+
+    /// 照題目擺四扇門。
+    internal void Open(Question question,bool guestSeen)
     {
-        gameObject.SetActive(true);
-        var wrong=new List<Room>{Room.Broom,Room.Wall,Room.Papers}; int right=Random.Range(2,4);
+        gameObject.SetActive(true); q=question;
+        for(int d=0;d<5;d++) for(int f=0;f<3;f++) for(int k=0;k<3;k++) dress[d,f,k].SetActive((d<4?q.door[d,f]:q.look[f])==k);
         for(int i=0;i<4;i++)
         {
-            if(i==right) order[i]=Room.Right; else { int k=Random.Range(0,wrong.Count); order[i]=wrong[k]; wrong.RemoveAt(k); }
-            open[i]=false; swing[i]=0; plates[i].text=rooms[(int)order[i]].plate;
+            order[i]=(Room)(q.wrong[i]+1); open[i]=false; swing[i]=0;
             var at=new V(1.7f,0,DoorZ[i]);
             if(order[i]==Room.Right) { beyond.localPosition=at+new V(.9f,1.3f,0); glow.transform.localPosition=at+new V(.7f,1.7f,0); }
             else sets[(int)order[i]].localPosition=at;
@@ -67,7 +83,9 @@ internal sealed class ExamCorridor : PaintedStage
         Tick(0,V.zero);
     }
     internal void Close() => gameObject.SetActive(false);
-    internal string Line(int i) => rooms[(int)order[i]].line;
+    internal string Line(int i) => $"{feature[q.wrong[i]]}和布告不一樣！{jokes[(int)order[i]]}";
+    /// 卡太久時直接說出真的那扇長什麼樣子。
+    internal string Clue => $"真的 EE-008 是{looks[0][q.look[0]]}、{looks[1][q.look[1]]}、掛著{looks[2][q.look[2]]}";
 
     /// 站在哪扇門前面、而且正看著它；沒有就回傳 -1。
     internal int Facing(V pos,V forward)
@@ -76,7 +94,7 @@ internal sealed class ExamCorridor : PaintedStage
         return -1;
     }
 
-    static readonly Rect[] solids={new(-1.8f,4.65f,.75f,1.9f),new(-1.8f,8.65f,.75f,1.2f),new(-1.8f,16.9f,1.6f,1.2f)};
+    static readonly Rect[] solids={new(-1.55f,2.95f,1.5f,1.05f),new(-1.8f,4.65f,.75f,1.9f),new(-1.8f,8.65f,.75f,1.2f),new(-1.8f,16.9f,1.6f,1.2f)};
     static bool Free(V p)
     {
         if(p.x<-1.4f || p.x>1.38f || p.z<.4f || p.z>17.4f) return false;

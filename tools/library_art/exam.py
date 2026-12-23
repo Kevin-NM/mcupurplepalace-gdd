@@ -1,5 +1,5 @@
 # The lecture hall for level 11 from afternoon to night, its props, the anomaly parts, the paper class and the corridor outside.
-# blender -b -P exam.py -- hall|class|walk      writes Exam.fbx, Class.fbx or ExamWalk.fbx into the current folder
+# blender -b -P exam.py -- hall|class|walk|stair      writes Exam.fbx, Class.fbx, ExamWalk.fbx or ExamStair.fbx into the current folder
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
@@ -19,7 +19,7 @@ def tier(r): return 2.4 + 2 * r, 2.1 - .45 * (r + 1)
 # Occlusion is stored per corner. A wall with four corners turns into one black smear as soon as a corner sits inside another box, so the big surfaces are cut into
 # small squares (fine() below) and the darkest value is lifted: corners of the room stay soft instead of dirty.
 _bake = kit.bake
-LIFT = dict(Walls=.66, Floor=.62, Walk=.62, Windows=.45, Board=.40)
+LIFT = dict(Stair=.62, Stair_Front=.62, Walls=.66, Floor=.62, Walk=.62, Windows=.45, Board=.40)
 def bake(o):
     _bake(o); a = o.data.color_attributes['Tint'].data; c = np.empty(len(a) * 4, 'f'); a.foreach_get('color', c); k = LIFT.get(o.name, .30); c[3::4] = k + (1 - k) * c[3::4]; a.foreach_set('color', c)
 kit.bake = bake
@@ -27,6 +27,11 @@ def fine(m, o, u, v, mat, col, uvs, cell=.32, **k): m.grid(o, u, v, max(1, round
 def printed(m, o, u, v, cx, cy, w=1, h=1, y0=0., y1=1.):
     """one picture of the 4 x 4 print sheet. y0, y1: part of the cell, from the bottom"""
     m.grid(o, u, v, 1, 1, 'ExamPrint', (1, 1, 1), (w / 4, h / 4 * (y1 - y0)), uvo=(cx / 4, 1 - (cy + h) / 4 + h / 4 * y0))
+
+
+def note(m, o, u, v, cx, cy, x0=0., x1=1., y0=0., y1=1.):
+    """part of one of the eight cells in the lower half of the exam sheet. x0..x1, y0..y1: which part, from the lower left"""
+    m.grid(o, u, v, 1, 1, 'Exam', (1, 1, 1), ((x1 - x0) / 4, (y1 - y0) / 4), uvo=((cx + x0) / 4, (1 - cy) / 4 + y0 / 4))
 
 
 # ---------- cut card helpers (as in court.py) ----------
@@ -321,6 +326,8 @@ def lectern():
 
 
 def props():
+    # the register on the front wall: number 8 has no name until the very end
+    for name, k in (('Roster', 0), ('Roster_Full', 1)): t = Mesh(name); t.box((5.05, FRONT - .012, 2.35), (1.08, .016, 1.08), 'Wood', WOODT, .004); note(t, (4.55, FRONT - .023, 1.85), (1.0, 0, 0), (0, 0, 1.0), k, 0); done(t)
     # clock, every hand pivots on the centre
     C = (0, 0, 0)
     c = Mesh('Clock_Body'); c.lathe(C, [(0, -.02), (.47, -.02), (.48, .0), (.47, .05), (.44, .06), (.43, .02), (0, .02)], 'Plain', (.12, .12, .14), 40, axis=(0, -1, 0))
@@ -545,6 +552,20 @@ def guest():
     a = Mesh('Guest_Arm', (.22, 0, .46)); arm = stroke([(.22, .46), (.36, .62), (.38, .84)], [.055, .05, .045]); standee(a, arm, .010); ink(a, arm, -.012, FOG); ink(a, ell(.385, .88, .055, .055), -.016, DARK); back(a, arm, FOG, .030); done(a)
 
 
+def fakes():
+    """what gives the fog away when it dresses up: smoke, a tail and yellow eyes for a classmate; smoke, a tail, a tie and eyes for a professor. Same pivots as the heads and bodies they are pinned on"""
+    P1 = (.66, .30, .90); P2 = (.40, .16, .62); EYE = (1.0, .84, .30)
+    def curl(name, pivot, z, k): m = Mesh(name, pivot); c = stroke([(a * k, z + b * k) for a, b in ((0, 0), (.02, .14), (.12, .24), (.25, .22), (.28, .11), (.20, .06))], [r * k for r in (.050, .050, .046, .040, .030, .014)]); standee(m, c, .010); ink(m, c, -.012, P1); back(m, c, P1, .032); done(m)
+    def tail(name, x, z, k): m = Mesh(name); c = stroke([(x + a * k, z + b * k) for a, b in ((0, 0), (.16, -.06), (.32, .04), (.36, .22), (.48, .32))], [r * k for r in (.060, .064, .058, .048, .018)]); standee(m, c, .010); ink(m, c, -.004, P1); back(m, c, P1, .046); done(m)
+    def eyes(name, pivot, z, k):
+        m = Mesh(name, pivot); ink(m, ell(0, z, .185 * k, .085 * k, 26), -.040, P2, t=.004, rim=.008, grad=0)
+        for q in S: m.add([(q * .080 * k + .040 * k * math.cos(a), -.052, z + .046 * k * math.sin(a)) for a in np.linspace(0, 2 * PI, 18, endpoint=False)], [list(range(18))], [[(0, 0)] * 18], 'Glow', EYE)
+        done(m, False)
+    curl('Fake_Curl', (0, 0, .62), 1.00, 1.3); tail('Fake_Tail', .22, .20, 1); eyes('Fake_Eyes', (0, 0, .62), HZ + .02, 1)
+    curl('Fake_PCurl', (0, 0, 1.40), 1.78, 1.1); tail('Fake_PTail', .14, .40, 1.15); eyes('Fake_PEyes', (0, 0, 1.40), 1.63, .95)
+    t = Mesh('Fake_PTie'); ink(t, soft([(-.036, 1.35), (.036, 1.35), (.056, 1.02), (0, .955), (-.056, 1.02)], 1), -.018, P1); done(t)
+
+
 # ---------------------------------------------------------------- the corridor between the third and the fourth lesson: x -1.7 windows .. 1.7 doors, y 0 .. 18
 DOORS = (3.6, 7.2, 10.8, 14.4)
 
@@ -604,11 +625,96 @@ def walkway():
     done(b)
 
 
+# what tells one EE-008 from another: three door mats, three curtains, three hanging signs, and the easel at the entrance that shows the real door
+MATC = ((.24, .42, .78), (.84, .30, .30), (.30, .62, .40)); CURT = ((1.0, .84, .30), (.30, .62, .92), (.86, .24, .26))
+def doorlooks():
+    for k, c in enumerate(MATC):                                                    # x = out of the wall, y = along it
+        m = Mesh(f'Hall_Mat{k}'); m.box((0, 0, .012), (.62, .98, .022), 'Cloth', tuple(v * .72 for v in c), .008); m.box((0, 0, .020), (.50, .86, .014), 'Cloth', c, .006)
+        for q in S: m.box((0, q * .34, .028), (.44, .05, .003), 'Cloth', WHITE, .001)
+        for a, b, r in ((-.05, 0, .085), (.075, -.10, .038), (.10, -.035, .042), (.10, .035, .042), (.075, .10, .038)): m.add([(a + r * math.cos(t), b + r * math.sin(t), .0300) for t in np.linspace(0, 2 * PI, 16, endpoint=False)], [list(range(16))], [[(0, 0)] * 16], 'Cloth', WHITE)
+        m.build(False)
+        m = Mesh(f'Hall_Curtain{k}'); wave = lambda p, s, t: Vector((p.x - .012 * math.sin(s * 38), p.y, p.z)); m.grid((-.020, .19, -.27), (0, -.38, 0), (0, 0, .54), 34, 3, 'Cloth', CURT[k], (1, 1.4), fn=wave)
+        for z in (-.13, .0, .13): m.box((-.036, 0, z), (.004, .37, .028), 'Cloth', tuple(min(1, v * 1.1 + .12) for v in CURT[k]), .001)
+        m.tube([(-.030, .22, .28), (-.030, -.22, .28)], .010, 'Steel', ALU, 8); m.build(False)
+        m = Mesh(f'Hall_Sign{k}'); m.box((-.014, 0, 0), (.014, .58, .21), 'Wood', WOODT, .004); y1 = 1 - k * 170 / 512; note(m, (-.0225, .275, -.092), (0, -.55, 0), (0, 0, .184), 0, 1, y0=y1 - 170 / 512, y1=y1)
+        for q in S: m.tube([(-.014, q * .20, .10), (-.010, 0, .22)], .004, 'Rubber', INK, 5)
+        m.build(False)
+    e = Mesh('Hall_Easel')                                                          # stands on the floor, faces the player coming from y = 0
+    e.box((0, .02, 1.12), (1.06, .04, 1.94), 'Wood', WOODT, .012); e.box((0, -.004, 1.12), (.98, .012, 1.86), 'Cork', (1, .97, .90), .004); note(e, (-.42, -.014, 1.60), (.84, 0, 0), (0, 0, .42), 1, 1, y0=.5); e.box((0, -.010, .88), (.76, .008, 1.40), 'Paper', (.93, .96, .92), .003)
+    for q in S: e.tube([(q * .46, .03, 2.05), (q * .50, .06, 0)], .020, 'Wood', WOODT, 8); e.tube([(q * .40, .05, 1.7), (q * .44, .50, 0)], .018, 'Wood', WOODT, 8)
+    done(e)
+
+
+# ---------------------------------------------------------------- the landing with the big mirror: x -2.2 .. 2.2, y 0 (door you came through) .. 4.6 (the mirror). Everything but the front wall is stood up twice in Unity, the second one mirrored
+def landing():
+    A, D, HC = 2.2, 4.6, 3.0; m = Mesh('Stair'); uv = lambda a, b: (a / 2.5, b / 2.5)
+    fine(m, (-A, 0, 0), (2 * A, 0, 0), (0, D, 0), 'Terrazzo', TERRA, (2 * A * .5, D * .5)); fine(m, (-A, 0, HC), (2 * A, 0, 0), (0, D, 0), 'Ceiling', (1, 1, 1), (2 * A / 1.2, D / 1.2), .6)
+    def wall(q, o, u, z0, z1, col): fine(q, (o[0], o[1], z0), u, (0, 0, z1 - z0), 'Paint', col, uv(Vector(u).length, z1 - z0))
+    def dado(q, o, u): wall(q, o, u, 0, 1.0, MINT); wall(q, o, u, 1.0, HC, CREAM)
+    # left wall: a window over the sill; right wall: the way out; back wall: the door you came through and the gate to the stairs
+    wall(m, (-A, 0), (0, D, 0), 0, 1.0, MINT); wall(m, (-A, 0), (0, 1.2, 0), 1.0, HC, CREAM); wall(m, (-A, 3.2), (0, D - 3.2, 0), 1.0, HC, CREAM); wall(m, (-A, 1.2), (0, 2.0, 0), 2.5, HC, CREAM); m.box((-A + .04, 2.2, 1.0), (.26, 2.1, .06), 'Plain', WHITE, .015)
+    for z in (1.05, 2.48, 1.95): m.box((-A, 2.2, z), (.09, 2.0, .05), 'Steel', ALU, .01)
+    for y in (1.22, 2.2, 3.18): m.box((-A, y, 1.76), (.09, .05, 1.46), 'Steel', ALU, .01)
+    dado(m, (A, D), (0, -(D - 3.45), 0)); dado(m, (A, 2.35), (0, -2.35, 0)); wall(m, (A, 3.45), (0, -1.1, 0), 2.15, HC, CREAM)
+    for q in S: m.box((A, 2.9 + q * .58, 1.09), (.14, .08, 2.18), 'Steel', ALU, .01)
+    m.box((A, 2.9, 2.19), (.14, 1.24, .07), 'Steel', ALU, .01); m.box((A - .02, 2.9, 2.42), (.03, .92, .28), 'Plain', (.98, .97, .94), .008)
+    dado(m, (-A, 0), (2 * A, 0, 0)); m.box((0, .03, 1.08), (1.06, .05, 2.14), 'Wood', (.66, .46, .30), .012); m.box((0, .062, 1.55), (.40, .012, .56), 'Shiny', (.20, .30, .38), .004); m.box((.40, .075, 1.02), (.04, .05, .20), 'Steel', STEEL, .008)
+    for q in S: m.box((q * .58, .04, 1.09), (.08, .10, 2.18), 'Steel', ALU, .01)
+    m.box((0, .04, 2.19), (1.24, .10, .07), 'Steel', ALU, .01)
+    m.box((-1.45, .035, 1.20), (1.24, .04, 2.3), 'Plain', (.16, .18, .24), .01); [m.box((-2.0 + k * .11, .10, 1.18), (.018, .03, 2.2), 'Steel', STEEL, .004) for k in range(11)]; [m.box((-1.45, .10, z), (1.24, .04, .05), 'Steel', STEEL, .006) for z in (.12, 1.2, 2.26)]
+    m.box((-1.45, .125, 1.62), (.60, .012, .60), 'Plain', WHITE, .003); printed(m, (-1.17, .134, 1.34), (-.56, 0, 0), (0, 0, .56), 2, 3)
+    m.box((0, D / 2 - .3, HC - .03), (1.3, .34, .05), 'Steel', ALU, .01); m.box((0, D - .012, 1), (2 * A, .01, .01), 'Paint', MINT2, 0)
+    m.build()
+    l = Mesh('Stair_Lamp'); [l.tube([(-.58, D / 2 - .3 + q * .07, HC - .07), (.58, D / 2 - .3 + q * .07, HC - .07)], .022, 'Glow', (1, 1, 1), 10) for q in S]; done(l, False)
+    s_ = Mesh('Stair_Sky'); s_.grid((-6.0, -6, -3), (0, 18, 0), (0, 0, 9), 6, 4, 'DaySky', (1, 1, 1), (.6, .7), uvo=(.2, .15)); done(s_)
+    # only on the real side: the wall round the glass, the frame, the notice
+    f = Mesh('Stair_Front'); B, Z0, Z1 = 1.55, .25, 2.55
+    for x0, x1 in ((-A, -B), (B, A)): wall(f, (x1, D), (x0 - x1, 0, 0), 0, 1.0, MINT); wall(f, (x1, D), (x0 - x1, 0, 0), 1.0, HC, CREAM)
+    wall(f, (B, D), (-2 * B, 0, 0), 0, Z0, MINT); wall(f, (B, D), (-2 * B, 0, 0), Z1, HC, CREAM)
+    for q in S: f.box((q * (B + .02), D - .03, (Z0 + Z1) / 2), (.12, .08, Z1 - Z0 + .2), 'Wood', (.74, .50, .28), .02)
+    for z in (Z0 - .02, Z1 + .02): f.box((0, D - .03, z), (2 * B + .16, .08, .12), 'Wood', (.74, .50, .28), .02)
+    f.box((1.88, D - .02, 1.62), (.50, .02, .50), 'Wood', WOODT, .004); note(f, (1.65, D - .032, 1.39), (.46, 0, 0), (0, 0, .46), 2, 1); f.build()
+    d = Mesh('Stair_Door', (A + .02, 3.43, 0)); d.box((A + .02, 2.9, 1.08), (.05, 1.06, 2.14), 'Wood', (.66, .46, .30), .012); d.box((A - .010, 2.76, 1.55), (.02, .46, .62), 'Steel', ALU, .006); d.box((A - .022, 2.76, 1.55), (.008, .36, .52), 'Shiny', (.20, .30, .38), .004); d.box((A - .010, 2.9, .16), (.02, .98, .22), 'Steel', STEEL, .006); d.box((A - .03, 2.48, 1.02), (.05, .04, .20), 'Steel', STEEL, .008); d.build(False)
+    # seven things, each in the usual shape (a) and the way the fog remembers it (b). pivots on the floor or the wall under them
+    LEAF = (.30, .60, .32); POT = (.80, .46, .32)
+    def pot(q, x, y): q.lathe((x, y, 0), [(0, 0), (.16, 0), (.22, .34), (.25, .36), (.24, .42), (.20, .42), (.18, .36), (0, .36)], 'Tile', POT, 22)
+    x, y = -1.80, 3.72; a = Mesh('Thing0a', (x, y, 0)); pot(a, x, y); rnd = random.Random(5)
+    for k in range(11):
+        t = k * 2.4; r = .20 + .10 * (k % 3); z = .95 + .16 * (k % 4); a.tube([(x, y, .36), (x + r * .4 * math.cos(t), y + r * .4 * math.sin(t), .7), (x + r * math.cos(t), y + r * math.sin(t), z)], .010, 'Wood', (.34, .44, .20), 5)
+        a.ball((x + r * math.cos(t), y + r * math.sin(t), z), (.12, .10, .06), 'Cloth', tuple(v * rnd.uniform(.85, 1.2) for v in LEAF), 10, rot=(rnd.uniform(-.6, .6), rnd.uniform(-.6, .6), t))
+    a.build(False)
+    a = Mesh('Thing0b', (x, y, 0)); pot(a, x, y); a.lathe((x, y, .36), [(.13, 0), (.17, .12), (.17, .58), (.12, .74), (0, .80)], 'Cloth', (.36, .66, .40), 18); [a.tube([(x + q * .14, y, .72), (x + q * .30, y, .74), (x + q * .32, y, .98)], [.07, .065, .055], 'Cloth', (.36, .66, .40), 10) for q in S]
+    for k in range(9): t = k * 2 * PI / 9; a.tube([(x + .172 * math.cos(t), y + .172 * math.sin(t), .46), (x + .172 * math.cos(t), y + .172 * math.sin(t), .95)], .006, 'Plain', (.80, .92, .66), 4)
+    a.ball((x, y, 1.18), (.09, .09, .06), 'Cloth', (.96, .42, .62), 12); a.build(False)
+    for n, k in (('a', 2), ('b', 3)): a = Mesh('Thing1' + n, (A, 1.45, 1.55)); a.box((A - .012, 1.45, 1.60), (.02, .92, .92), 'Wood', WOODT, .005); note(a, (A - .028, 1.88, 1.17), (0, -.86, 0), (0, 0, .86), k, 0); done(a)
+    x, y = 1.92, 3.95; a = Mesh('Thing2a', (x, y, 0)); a.lathe((x, y, .02), [(0, 0), (.12, 0), (.12, .52), (.085, .60), (.035, .64), (0, .64)], 'Shiny', RED, 20); a.tube([(x, y, .66), (x, y, .74), (x - .10, y, .74)], .014, 'Steel', STEEL, 6); a.box((x - .115, y, .34), (.014, .14, .16), 'Plain', WHITE, .003); a.tube([(x - .03, y, .70), (x - .14, y, .56), (x - .15, y + .04, .24)], .016, 'Rubber', INK, 8); a.build(False)
+    x, y = -1.72, 2.55
+    for n, up in (('a', 1), ('b', -1)):
+        a = Mesh('Thing3' + n, (x, y, 0)); zz = lambda z: z if up > 0 else .92 - z
+        a.box((x, y, zz(.45)), (.46, .44, .05), 'Plain', CHAIR, .02); a.box((x - .20, y, zz(.72)), (.05, .44, .40), 'Plain', CHAIR, .02)
+        for p in S:
+            for q in S: a.tube([(x + p * .18, y + q * .17, zz(.43)), (x + p * .20, y + q * .19, zz(0.0))], .016, 'Steel', STEEL, 8)
+        a.build(False)
+    x, y = 1.72, .62
+    for n, c in (('a', (.28, .52, .84)), ('b', (.94, .40, .30))): a = Mesh('Thing4' + n, (x, y, 0)); a.lathe((x, y, 0), [(0, 0), (.17, 0), (.21, .36), (.225, .37), (.20, .38), (.16, .04), (0, .04)], 'Plain', c, 22); a.tube([(x - .05, y - .02, .06), (x + .16, y - .34, 1.45)], .016, 'Wood', WOODT, 8); a.tube([(x + .21 * math.cos(t), y + .02, .37 + .17 * math.sin(t)) for t in np.linspace(0, PI, 12)], .008, 'Steel', STEEL, 6); a.ball((x - .05, y - .02, .10), (.12, .12, .08), 'Cloth', (.92, .90, .84), 12); a.build(False)
+    for n, k in (('a', 0), ('b', 1)): a = Mesh('Thing5' + n, (1.15, 0, 1.75)); a.box((1.15, .012, 1.78), (.44, .02, .84), 'Plain', WHITE, .005); note(a, (1.35, .025, 1.38), (-.40, 0, 0), (0, 0, .80), 3, 1, x0=k * .5, x1=k * .5 + .5); done(a)
+    for n in 'ab':
+        a = Mesh('Thing6' + n, (0, 0, 2.58)); c = (0, .03, 2.58); a.lathe(c, [(0, -.02), (.28, -.02), (.29, .02), (.27, .04), (0, .03)], 'Plain', (.12, .12, .14), 32, axis=(0, 1, 0)); N = 32; f = [(-.26 * math.cos(2 * PI * i / N), .075, 2.58 + .26 * math.sin(2 * PI * i / N)) for i in range(N)]
+        if n == 'a': a.add(f, [list(range(N))], [[(.5 + .5 * math.cos(2 * PI * i / N), .5 + .5 * math.sin(2 * PI * i / N)) for i in range(N)]], 'ClockFace', (1, 1, 1)); a.box((-.045, .085, 2.60), (.13, .008, .028), 'Plain', INK, .002); a.box((0, .090, 2.665), (.020, .008, .19), 'Plain', INK, .002)
+        else:
+            a.add(f, [list(range(N))], [[(.5, .5)] * N], 'Plain', (.42, .20, .60))
+            for q in S: a.add([(q * .09 + .045 * math.cos(t), .082, 2.61 + .055 * math.sin(t)) for t in np.linspace(0, 2 * PI, 16, endpoint=False)], [list(range(16))], [[(0, 0)] * 16], 'Glow', (1, .84, .30))
+            a.tube([(.11 * math.cos(t), .084, 2.55 + .07 * math.sin(t)) for t in np.linspace(PI, 2 * PI, 12)], .012, 'Plain', (1, .84, .30), 6)
+        a.build(False)
+
+
 if sys.argv[-1] == 'class':
     for k in KIDS: kid(k)
-    professor(); guest(); finish('Class')
+    professor(); guest(); fakes(); finish('Class')
 elif sys.argv[-1] == 'walk':
-    walkway(); finish('ExamWalk')
+    walkway(); doorlooks(); finish('ExamWalk')
+elif sys.argv[-1] == 'stair':
+    landing(); finish('ExamStair')
 else:
     floors(); walls(); windows(); board(); lamps(); desks(); lectern(); props(); finish('Exam')
 print('EXAM DONE', sys.argv[-1])
