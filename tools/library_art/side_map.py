@@ -96,13 +96,13 @@ def deck(name, x0, x1, z0, z1, top, look='deck'): return b(name, look, x0, x1, r
 UP = 8.3
 HOUSE = [
     ground('Yard', -8, 17.4, (-9, 9)), deck('Balcony1', 5, 8, 5, 8, 1.6), deck('Balcony2', 9.4, 12.6, -8, -5, 3.2), deck('Balcony3', -6, -3, -3.6, -.4, 4.9), deck('Balcony4', -1.6, 1.4, 4.6, 7.6, 6.6),
-    deck('Landing', 14, 18, 1, 3.2, UP), deck('Attic', 14, 32, -6, 1, UP), b('Lock', 'lock', 31, 31.6, UP, 15, -6, 1, gear='lock', at=1), deck('Porch', 32, 44, -6, 1, UP), b('Stair', 'plank', 43.8, 50.6, UP - .3, UP, -4, -1, gear='stair', at=2), deck('Exit', 50.4, 62, -6, 1, UP),
+    deck('Landing', 14, 18, 1, 3.2, UP), deck('Attic', 14, 31.6, -6, 1, UP), b('Lock', 'lock', 31, 31.6, UP, 15, -6, 1, gear='lock', at=1), b('Sill', 'plank', 31.4, 37.6, UP - .3, UP, -4, -1, gear='lock', at=2), deck('Porch', 37.4, 49.4, -6, 1, UP), b('Stair', 'plank', 49.2, 56, UP - .3, UP, -4, -1, gear='stair', at=2), deck('Exit', 55.8, 67.4, -6, 1, UP),   # nothing but air behind the shut door, or a jump round its edge would skip the riddle
     deck('Nook', 9, 13.4, 9, 13.4, 8.2), card('NookCard', 9.4, 12.3, 11.4, 8.2, 10.8),
 ]
-house = dict(model='SideHouse', side=1, blocks=HOUSE, goal=54, flags=[dict(x=0, y=0, z=2.2, name='天井'), dict(x=-4.5, y=4.9, z=-2, near=1.7, name='三樓陽台'), dict(x=16.4, y=UP, z=1.6, near=2.2, name='閣樓'), dict(x=34, y=UP, z=-2.5, near=3.6, name='露台')],
-    gears=[gear('ring', 3, 1), gear('stem', 3, 2), gear('teeth', 3, 0), gear('lock'), gear('roofline', 3, 2), gear('sun', 3, 2), gear('stair')], pedals=[pedal(20.5, UP, -4, 'ring', 'stem'), pedal(23.5, UP, -4, 'stem', 'teeth'), pedal(26.5, UP, -4, 'teeth'), pedal(36.5, UP, -4.2, 'roofline', 'sun'), pedal(39.5, UP, -4.2, 'roofline', 'sun', 'sun')],
-    seals=[dict(gears=['ring', 'stem', 'teeth'], want=[0, 0, 0], opens='lock', x=24, y=11.6, z=7), dict(gears=['roofline', 'sun'], want=[0, 0], opens='stair', x=56, y=11.6, z=-2.5, side=1)],
-    stars=spots([(6.5, 2.7, 6.5), (8.7, 3.9, 0), (11, 4.3, -6.5), (-4.5, 6.8, -2), (0, 7.7, 6), (-2.2, 6.9, 0), (16, 9.4, 2.4), (22, 9.4, -1), (25, 9.4, -1), (28.6, 9.4, -1), (34.4, 9.4, -2.5), (41.6, 9.4, -2.5), (47.2, 9.6, -2.5)]), cranes=spots([(10.8, 9.2, 12.6)]))
+house = dict(model='SideHouse', side=1, blocks=HOUSE, goal=59.4, flags=[dict(x=0, y=0, z=2.2, name='天井'), dict(x=-4.5, y=4.9, z=-2, near=1.7, name='三樓陽台'), dict(x=16.4, y=UP, z=1.6, near=2.2, name='閣樓'), dict(x=39.8, y=UP, z=-2.5, near=2.3, name='露台')],
+    gears=[gear('ring', 3, 1), gear('stem', 3, 2), gear('teeth', 3, 0), gear('lock'), gear('roofline', 3, 2), gear('sun', 3, 2), gear('stair')], pedals=[pedal(20.5, UP, -4, 'ring', 'stem'), pedal(23.5, UP, -4, 'stem', 'teeth'), pedal(26.5, UP, -4, 'teeth'), pedal(41.9, UP, -4.2, 'roofline', 'sun'), pedal(44.9, UP, -4.2, 'roofline', 'sun', 'sun')],
+    seals=[dict(gears=['ring', 'stem', 'teeth'], want=[0, 0, 0], opens='lock', x=24, y=11.6, z=7), dict(gears=['roofline', 'sun'], want=[0, 0], opens='stair', x=61.4, y=11.6, z=-2.5, side=1)],
+    stars=spots([(6.5, 2.7, 6.5), (8.7, 3.9, 0), (11, 4.3, -6.5), (-4.5, 6.8, -2), (0, 7.7, 6), (-2.2, 6.9, 0), (16, 9.4, 2.4), (22, 9.4, -1), (25, 9.4, -1), (28.6, 9.4, -1), (34.5, 9.4, -2.5), (47, 9.4, -2.5), (52.6, 9.6, -2.5)]), cranes=spots([(10.8, 9.2, 12.6)]))
 
 # ---------------------------------------------------------------- page 4, the roofs and the elevated line: springs that pop when the book opens, and a roll of fog that winds the page up behind you
 def roof(name, x0, x1, top, z=(-4.6, 4.6)): return b(name, 'rooftop', x0, x1, DEEP, top, *z)

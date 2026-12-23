@@ -14,7 +14,7 @@ internal sealed class SideProps
     sealed class Card { internal int block, gear; internal Transform t; internal float down, speed; }
     sealed class Spring { internal int block; internal Transform top, fold; internal float pop, speed; }
     sealed class Pane { internal Transform t; internal int gear; internal V home; internal V[] off; internal V at; }
-    sealed class Lid { internal int block, gear; internal Transform t; internal float open; internal bool stair; }
+    sealed class Lid { internal int block, gear; internal Transform t; internal float open, span; internal bool stair; }
     readonly List<Shade> shades=new(); readonly List<Card> cards=new(); readonly List<Spring> springs=new(); readonly List<Pane> panes=new(); readonly List<Lid> lids=new(); readonly List<Transform> pedals=new(), pins=new(), threads=new(), ghosts=new(); readonly List<(Transform t,float down,float side)> foes=new(); readonly List<(Transform eye,Transform beam)> eyes=new();
     internal readonly List<SideCat> cats=new(); internal Transform roll; Transform lamp; readonly float[] press=new float[8], pulled=new float[8];
     readonly Material shadeMat, rimMat, beamMat; float lampAt=2, rollShow;
@@ -35,7 +35,7 @@ internal sealed class SideProps
                 case "spring": s.Item("SpringBase",foot); springs.Add(new Spring{block=i,top=s.Item("SpringTop",foot),fold=s.Item("SpringFold",foot)}); break;
                 case "push": int g=world.GearOf(i); cards.Add(new Card{block=i,gear=g,t=s.Item(b.name,new(b.x0,b.y0,0)),down=world.now.step[g]}); break;
                 case "lock": lids.Add(new Lid{block=i,gear=world.GearOf(i),t=s.Item("LockDoor",new(b.x0,b.y0,0)),open=world.now.step[world.GearOf(i)]}); break;
-                case "plank": if(b.name=="Stair") lids.Add(new Lid{block=i,gear=world.GearOf(i),t=s.Item("Plank",new(b.x0,b.y1,(b.z0+b.z1)/2)),stair=true,open=world.now.step[world.GearOf(i)]}); break;
+                case "plank": if(!b.name.EndsWith("Down")) lids.Add(new Lid{block=i,gear=world.GearOf(i),t=s.Item("Plank",new(b.x0,b.y1,(b.z0+b.z1)/2)),stair=true,span=(b.x1-b.x0)/6.8f,open=world.now.step[world.GearOf(i)]}); break;
             }
         }
         foreach(var l in named.Values)
@@ -86,7 +86,7 @@ internal sealed class SideProps
         foreach(var q in lids)
         {
             q.open=Mathf.MoveTowards(q.open,world.now.step[q.gear],dt*1.1f); float k=Mathf.SmoothStep(0,1,q.open);
-            if(q.stair) { q.t.gameObject.SetActive(k>.01f); q.t.localScale=new(Mathf.Max(.02f,k),1,1); } else { q.t.gameObject.SetActive(k<.99f); q.t.localScale=new(1,Mathf.Max(.02f,1-k),1); q.t.localPosition=new(q.t.localPosition.x,world.blocks[q.block].y0+6.7f*k,0); }
+            if(q.stair) { q.t.gameObject.SetActive(k>.01f); q.t.localScale=new(Mathf.Max(.02f,k)*q.span,1,1); } else { q.t.gameObject.SetActive(k<.99f); q.t.localScale=new(1,Mathf.Max(.02f,1-k),1); q.t.localPosition=new(q.t.localPosition.x,world.blocks[q.block].y0+6.7f*k,0); }
         }
         for(int i=0;i<pedals.Count;i++) { var p=plan.pedals[i]; bool on=!trip.body.flat && trip.body.grounded && Mathf.Abs(who.x-p.x)<.75f && Mathf.Abs(who.z-p.z)<.75f; press[i]=Ease(press[i],on?1:0,18,dt); pedals[i].localScale=new(1,1-.6f*press[i],1); pedals[i].localRotation=Quaternion.Euler(0,clock*24,0); }
         if(lamp) { int k=world.now.step[world.Gear("lamp")]; lampAt=Ease(lampAt,k,6,dt); lamp.localPosition=new(33,-.1f,Mathf.Lerp(5.2f,7.4f,lampAt/2)); }

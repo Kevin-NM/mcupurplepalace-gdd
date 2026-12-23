@@ -51,8 +51,8 @@ public sealed class FoldPilot
 
             case 20: To(6.5f,3.6f); acts.Add(new Leap{at=float.NaN,to=6.5f,hold=.35f,below=6.4f,what="hop z"}); Flat(); Jump(7.4f,10.6f,.45f); Deep(); Side(); Jump(5.4f,2.4f,.45f); Deep(); break;
             case 21: To(-4.5f,-2); Flat(); Jump(-3.7f,-.6f,.45f); Deep(); Side(); Jump(-5.2f,-2.6f,.45f); Deep(); To(16.2f,1.8f); break;
-            case 22: Panes(0); To(24,-1); Flat(); Wait(t=>t.world.now.step[t.world.Gear("lock")]==1,0,3); Deep(); To(33.5f,-2.5f); break;
-            case 23: Panes(1); To(38,-1.5f); Side(); Wait(t=>t.world.now.step[t.world.Gear("stair")]==1,0,3); Deep(); To(43,-2.5f); To(56,-2.5f); break;
+            case 22: Panes(0); To(24,-1); Flat(); Wait(t=>t.world.now.step[t.world.Gear("lock")]==1,0,3); Deep(); To(39,-2.5f); break;
+            case 23: Panes(1); To(43.4f,-1.5f); Side(); Wait(t=>t.world.now.step[t.world.Gear("stair")]==1,0,3); Deep(); To(48.4f,-2.5f); To(61.4f,-2.5f); break;
 
             case 30: To(2.4f); Jump(3,6.4f); To(12,2.4f); Flat(); To(13.4f,2.4f,.15f); Deep(); To(18.6f,2.4f); break;
             case 31: To(30,0); To(36,0); To(41,0); break;

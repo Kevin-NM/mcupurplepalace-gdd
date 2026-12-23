@@ -53,6 +53,7 @@ static class Proof
     static void Past(FoldTrip t,int m){ if(t.plan.title=="公寓剖面" && m>=3) t.world.now.step[t.world.Gear("lock")]=1; if(t.plan.title=="屋頂與高架" && m>=2) { t.world.now.step[t.world.Gear("idol")]=1; for(int i=0;i<4;i++) t.body.Step(0,0,false,false); } if(t.plan.title=="紙板街" && m>=3){ t.key=true; t.door=1; t.world.open=true; } }
     static void Search(HashSet<string> only)
     {
+        foreach(var c in book.chapters) for(int i=0;i<c.flags.Length;i++) { var f=c.flags[i]; if(f.near<=0) continue; foreach(var b in c.blocks) if(b.look=="lock") Check(b.x1<=f.x-f.near || b.x0>=f.x+f.near,$"flag {f.name} cannot be touched through {b.name}"); }
         var jobs=new List<(int c,int m)>(); for(int c=0;c<book.chapters.Length;c++) for(int m=0;m<book.chapters[c].flags.Length;m++) if(only.Count==0 || only.Contains($"{c}.{m}")) jobs.Add((c,m));
         Parallel.ForEach(jobs,new ParallelOptions{MaxDegreeOfParallelism=6},j=>{ foreach(string mode in j.c==4 && j.m==3 || j.c==2 && j.m>=2?new[]{"both","3D"}:new[]{"both","3D","2D"}) Section(j.c,j.m,mode); });
     }
@@ -100,8 +101,8 @@ static class Proof
                 if(!b.Free(b.x,b.y,b.z,b.flat)) inside++; if(float.IsNaN(b.x+b.y+b.z) || b.aside && !b.flat) mis++;
                 if(t.over){ if(t.notes.Any(n=>n.note==FoldNote.Goal)) break; fell++; t.over=false; t.Stand(t.mark); } else if(k%4800==0) Go(); }
             // hand the mess to the expert: whatever was pushed, turned or opened, the chapter can still be finished
-            bool done=t.over; if(!done){ t.Stand(t.mark); var p=new FoldPilot(t,c,0,1); float clock=0, freeze=0; while(clock<240 && !done){ clock+=FoldWorld.Tick; if(freeze>0){ freeze-=FoldWorld.Tick; continue; } var k=p.Think(FoldWorld.Tick); t.notes.Clear(); if((k.flip || k.side) && t.Flip(k.side) is FoldReply.Folded or FoldReply.Opened) freeze=.42f; t.Step(k.mx,k.mz,k.jump,k.hold); done=t.notes.Any(n=>n.note==FoldNote.Goal); if(t.over && !done){ t.over=false; t.Stand(t.mark); p.Again(); } } }
-            lock(gate){ sum[0]+=f; sum[1]+=no; sum[2]+=floor; sum[3]+=fell; sum[4]+=inside; sum[5]+=mis; if(!done) lost.Add($"chapter {c+1} seed {seed} flag {t.mark}"); } });
+            bool done=t.over; string last=""; if(!done){ t.Stand(t.mark); var p=new FoldPilot(t,c,0,1); float clock=0, freeze=0; while(clock<240 && !done){ clock+=FoldWorld.Tick; if(freeze>0){ freeze-=FoldWorld.Tick; continue; } var k=p.Think(FoldWorld.Tick); last=p.Now; t.notes.Clear(); if((k.flip || k.side) && t.Flip(k.side) is FoldReply.Folded or FoldReply.Opened) freeze=.42f; t.Step(k.mx,k.mz,k.jump,k.hold); done=t.notes.Any(n=>n.note==FoldNote.Goal); if(t.over && !done){ t.over=false; t.Stand(t.mark); p.Again(); } } }
+            lock(gate){ sum[0]+=f; sum[1]+=no; sum[2]+=floor; sum[3]+=fell; sum[4]+=inside; sum[5]+=mis; if(!done) lost.Add($"chapter {c+1} seed {seed} flag {t.mark} at ({t.body.X:F1},{t.body.y:F1},{t.body.Z:F1}) {(t.body.flat?t.body.aside?"side":"2D":"3D")} doing {last} gears {string.Join(",",t.world.now.step)}"); } });
         Check(sum[4]==0,$"random play, {seeds*book.chapters.Length} runs of up to 5 minutes: {sum[0]} folds, {sum[1]} refused, {sum[2]} refused over shadows, {sum[3]} falls, {sum[4]} moments inside a block"); Check(sum[5]==0,$"{sum[5]} folds took the floor away or lost the body"); Check(lost.Count==0,$"{lost.Count} runs could not be finished afterwards {string.Join(", ",lost.Take(8))}");
     }
 }
