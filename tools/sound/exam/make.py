@@ -9,7 +9,7 @@ from weave import *
 W = 'impactWood_'; S = 'impactSoft_'; C = 'footstep_concrete_00'; G = 'impactGlass_light_00'; ST = 1 / 1
 
 # ---------------------------------------------------------------- the room
-add('tick', [[cut(a, 0, .05, rate=r, lo=700, hi=5200, env=(.001, .010, .035, 2.2)), cut(f'{W}light_00{w}', -9, .06, rate=1.5, lo=300, hi=2600)] for a, r, w in (('metalClick', 1.05, 0), ('metalLatch', 1.18, 1), ('metalClick', .96, 2), ('metalLatch', 1.08, 3))], -31, hp=250, pitch=.004, gain=.4, gap=.05, voices=2)
+add('tick', [[cut(a, 0, .05, rate=r, lo=500, hi=8200, env=(.001, .012, .037, 1.8)), cut(f'{W}light_00{w}', -9, .06, rate=1.4, lo=260, hi=4200)] for a, r, w in (('metalLatch', 1.30, 0), ('metalLatch', 1.18, 1), ('metalLatch', 1.24, 2), ('metalLatch', 1.08, 3))], -31, hp=250, pitch=.004, gain=.4, gap=.05, voices=2)
 PEN = [('card-slide-1', 0), ('card-slide-4', 0), ('card-shove-2', -2), ('cloth4', -3)]
 def strokes(q, n, seconds):                                                        # a word written with a pencil: a few quick strokes on paper with a desk under it
     R = np.random.default_rng(q); pts = [(0, 0)]; t = .015
@@ -59,11 +59,11 @@ woven('circle', shot(CH, .62, 170, 900, 6800, -27, [(0, 0), (.04, .8), (.18, .55
 
 # ---------------------------------------------------------------- the clues, all of them faint
 add('zap', [[cut('switch12', 0, .06, hi=2600), cut('metalClick', -4, .06, hi=2200, at=.03), cut('switch7', -5, .05, hi=2400, at=.075), cut('impactPlate_light_002', -14, .16, lo=500, hi=3600)], [cut('switch7', 0, .06, hi=2600), cut('switch12', -4, .06, hi=2200, at=.05), cut('metalClick', -6, .05, hi=2400, at=.10), cut('impactPlate_light_004', -14, .16, lo=500, hi=3600)]], -31, hp=250, pitch=.05, gap=.3, voices=1)
-add('flicker', [[cut('switch12', 0, .06, hi=5200), cut('impactPlate_light_001', -9, .18, lo=300, hi=2600, at=.01), cut(f'{C}{k}', -3, .16, hi=2200, at=.12), cut(f'{C}{(k + 1) % 5}', -4, .16, hi=2200, at=.30)] for k in (0, 2)], -29, room=(.18, .9), hp=90, pitch=.03, gap=.4, voices=1)
-add('prof', [[cut(f'{C}{k}', 0, .16, hi=2400), cut(f'{W}light_00{k}', -7, .12, hi=1600), cut(f'{C}{(k + 2) % 5}', -2, .16, hi=2400, at=.21)] for k in (0, 1, 3)], -30, room=(.18, .9), hp=80, pitch=.04, gap=.4, voices=1)
+add('flicker', [[cut('switch12', 0, .06, hi=5200), cut('impactPlate_light_001', -9, .18, lo=300, hi=2600, at=.01), cut(f'{C}{k}', -3, .20, hi=5200, at=.12), cut(f'{C}{(k + 1) % 5}', -4, .20, hi=5200, at=.30), cut('cloth2', -12, .40, lo=300, hi=5200, at=.08)] for k in (0, 2)], -29, room=(.12, .7), hp=90, pitch=.03, gap=.4, voices=1)
+add('prof', [[cut(f'{C}{k}', 0, .20, hi=5600), cut(f'{W}light_00{k}', -9, .12, hi=3200), cut(f'{C}{(k + 2) % 5}', -2, .20, hi=5600, at=.21), cut(f'cloth{1 + k}', -10, .42, lo=300, hi=5600)] for k in (0, 1, 3)], -30, room=(.12, .7), hp=80, pitch=.04, gap=.4, voices=1)
 add('flutter', [[cut(f, 0, .26, lo=320, hi=5600, env=(.01, .10, .15, 1.5)), cut(g, -5, .20, lo=300, hi=4200, at=.09)] for f, g in (('card-fan-1', 'bookFlip2'), ('card-fan-2', 'bookFlip1'), ('bookFlip3', 'card-slide-4'), ('bookFlip1', 'card-fan-2'))], -30, room=(.10, .6), hp=200, pitch=.06, gap=.15)
 add('creak', [[cut(f'creak{k}', 0, .5, rate=r, lo=170, hi=2100, env=(.05, .2, .24, 1.5))] for k, r in ((1, .8), (2, .72), (3, .7))], -33, room=(.18, 1), hp=120, pitch=.05, gap=.8, voices=1)
-add('chalk', [[cut(f'{W}light_00{k}', -5, .07, rate=1.7, lo=900, hi=5600), cut(f'card-slide-{c}', 0, .15, rate=1.2, lo=700, hi=5200, env=(.004, .06, .08, 1.5), at=.02)] for k, c in ((0, 1), (1, 2), (2, 5), (3, 6), (4, 8))], -30, room=(.14, .7), hp=400, pitch=.05, gap=.2)
+add('chalk', [[cut(f'{W}light_00{k}', -5, .07, rate=1.4, lo=500, hi=8600), cut(f'card-slide-{c}', 0, .19, lo=450, hi=9000, env=(.004, .08, .10, 1.4), at=.02)] for k, c in ((0, 1), (1, 2), (2, 5), (3, 6), (4, 8))], -30, room=(.08, .5), hp=300, pitch=.05, gap=.2)
 add('lick', [[cut('cloth3', 0, .26, rate=.8, lo=150, hi=1700, env=(.04, .10, .12, 1.5)), cut('dropLeather', -9, .12, rate=1.3, hi=1500, at=.20)], [cut('cloth1', 0, .28, rate=.75, lo=150, hi=1700, env=(.04, .11, .12, 1.5)), cut('handleSmallLeather', -9, .14, rate=1.2, hi=1500, at=.20)]], -33, room=(.12, .6), hp=110, pitch=.05, gap=.8, voices=1)
 add('paw', [[cut(f'{S}heavy_00{k}', 0, .45, rate=.62, hi=190), cut(f'footstep_grass_00{k}', -9, .22, rate=.7, hi=1500)] for k in (0, 1, 3)], -29, room=(.18, .9), hp=38, pitch=.05, gap=.5, voices=2)
 add('snicker', [[cut(f'card-place-{1 + i % 4}', -i, .06, rate=r + .06 * i, lo=350, hi=3200, at=t) for i, t in enumerate((0, .085, .17, .29, .36, .43))] + [cut('cloth2', -11, .4, lo=200, hi=1600)] for r in (.85, 1.0)], -33, room=(.20, 1), hp=200, pitch=.03, gap=1.5, voices=1)

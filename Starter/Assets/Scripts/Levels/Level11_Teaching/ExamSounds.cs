@@ -7,7 +7,7 @@ namespace MingChuan.Level11_Teaching
 internal sealed class ExamSounds : MonoBehaviour
 {
     SoundBoard board;
-    float scratch, page, seat, clue, thunder=6;
+    float scratch=.6f, page=4, seat=8, clue, thunder=6; // 錯開，進場第一格才不會同時響
     internal SoundBoard Board => board;
 
     internal void Build() => board=SoundBoard.Open(transform,"Exam");

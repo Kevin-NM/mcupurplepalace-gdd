@@ -184,7 +184,7 @@ def walls():
     for x0, x1 in ((-W, -.62), (.62, W)):
         quad((x0, 0, PLAT), (x1 - x0, 0, 0), (0, 0, 1.1), 3, 1, MINT); quad((x0, 0, PLAT + 1.1), (x1 - x0, 0, 0), (0, 0, CEIL - PLAT - 1.1), 3, 2, CREAM)
     quad((-.62, 0, PLAT + 2.25), (1.24, 0, 0), (0, 0, CEIL - PLAT - 2.25), 1, 1, CREAM)
-    w.box((0, .01, PLAT + 1.12), (2 * W, .03, .05), 'Paint', MINT2, .01)
+    for x in S: w.box((x * (W + .62) / 2, .01, PLAT + 1.12), (W - .62, .03, .05), 'Paint', MINT2, .01)   # the rail stops at the door frame
     quad((W, FRONT, 0), (-2 * W, 0, 0), (0, 0, 1.0), 6, 1, MINT); quad((W, FRONT, 1.0), (-2 * W, 0, 0), (0, 0, CEIL - 1.0), 6, 3, CREAM)
     w.box((0, FRONT - .01, 1.02), (2 * W, .03, .05), 'Paint', MINT2, .01)
     # ceiling of acoustic tiles with a cornice

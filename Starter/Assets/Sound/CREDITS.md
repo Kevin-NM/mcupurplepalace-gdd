@@ -1050,10 +1050,10 @@
 | RPG Audio | bookFlip3.ogg | cheer、flutter、page、rewind |
 | RPG Audio | bookPlace1.ogg | right、submit |
 | RPG Audio | bookPlace2.ogg | pages、submit |
-| RPG Audio | cloth1.ogg | air、blink、bubble、lick、snore、under |
-| RPG Audio | cloth2.ogg | blink、bubble、plane、snicker、snore、under |
+| RPG Audio | cloth1.ogg | air、blink、bubble、lick、prof、snore、under |
+| RPG Audio | cloth2.ogg | blink、bubble、flicker、plane、prof、snicker、snore、under |
 | RPG Audio | cloth3.ogg | air、lick、snore |
-| RPG Audio | cloth4.ogg | blink、broom、bubble、scratch、snore |
+| RPG Audio | cloth4.ogg | blink、broom、bubble、prof、scratch、snore |
 | RPG Audio | creak1.ogg | creak、door、seat、snore |
 | RPG Audio | creak2.ogg | cheer、creak、door、seat、snore |
 | RPG Audio | creak3.ogg | creak、seat |
@@ -1062,7 +1062,7 @@
 | RPG Audio | doorOpen_2.ogg | door |
 | RPG Audio | dropLeather.ogg | lick |
 | RPG Audio | handleSmallLeather.ogg | lick |
-| RPG Audio | metalClick.ogg | cicada、tick、zap |
+| RPG Audio | metalClick.ogg | cicada、zap |
 | RPG Audio | metalLatch.ogg | cicada、door、tick |
 | RPG Audio | metalPot2.ogg | broom |
 | UI Audio | switch12.ogg | cicada、flicker、zap |

@@ -125,7 +125,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
     void Choose(bool submit)
     {
         if(mode!=Mode.Play) return;
-        mode=Mode.Blink; Remember();
+        mode=Mode.Blink; Remember(); hud.Say("");
         if(submit) submits++; else skips++;
         StartCoroutine(Blink(submit));
     }
@@ -185,7 +185,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
     {
         mode=Mode.Show; skipShow=false; hall.hold=true;
         bool compare=hall.Tier(id)==2; aimAt=V.zero;
-        hud.Reveal("漏看了！",what,ExamHud.Red,compare?5.2f:3.6f); hud.Circle("剛才",true); sound.Play("circle");
+        hud.Reveal("漏看了！",what,ExamHud.Red,compare?5.2f:3.6f); hud.Circle("剛才",true); hud.Say("按 E 或左鍵跳過"); sound.Play("circle");
         Aim(id); yield return Part(.22f);
         float total=compare?4.6f:3.0f, flip=0; bool shown=true;
         for(float t=0;t<total && !skipShow;t+=Time.deltaTime)
@@ -200,7 +200,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
             yield return null;
         }
         yield return Shut(.18f);
-        hud.Circle(null,false); hall.hold=false;
+        hud.Circle(null,false); hud.Say(""); hall.hold=false;
         mode=Mode.Blink;
     }
 
@@ -359,11 +359,11 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
     {
         int i=walk.Facing(pos,eye.transform.forward); doorClock-=Time.deltaTime;
         hud.Aim(i>=0);
-        string tip=doorClock>0?doorLine:i>=0 && !walk.open[i]?"按 E 或左鍵開門":tipClock<6 || idle>8?"下課十分鐘：走廊不用找異常，找到 EE-008 就好":"";
+        string tip=i>=0 && !walk.open[i]?"按 E 或左鍵開門":doorClock>0?doorLine:tipClock<6 || idle>8?"下課十分鐘：走廊不用找異常，找到 EE-008 就好":"";
         if(use && i>=0 && !walk.open[i])
         {
             walk.open[i]=true; sound.Play("door");
-            if(walk.order[i]==ExamCorridor.Room.Right) { StartCoroutine(Enter()); return; }
+            if(walk.order[i]==ExamCorridor.Room.Right) { doorClock=0; StartCoroutine(Enter()); return; }
             wrongDoors++; doorLine=walk.Line(i); doorClock=3.6f; tip=doorLine; sound.Play(walk.order[i] switch{ExamCorridor.Room.Broom=>"broom",ExamCorridor.Room.Wall=>"brick",_=>"pages"});
         }
         hud.Say(hud.Revealing && doorClock<=0 && i<0?"":tip);
