@@ -9,7 +9,7 @@ internal sealed class CupKing : MonoBehaviour
 {
     internal enum Mood { Away, Guard, WindUp, Stunned, Beaten }
     internal Mood mood; internal bool scripted; CupStage stage; CupSim sim; Transform root, body, crown, smirk, roar; readonly Transform[] eyes=new Transform[2], pupils=new Transform[2], brows=new Transform[2], dizzy=new Transform[2]; Material skin, glare; internal float shown, shake, squash, age, laugh; float lean, big=1; internal float bigGoal=1; internal V offset; internal float spin;
-    sealed class Limb { internal V root, guard, glove, speed, reach; internal float reachTime, phase, gone; internal Transform hand; internal Mesh mesh; internal V[] v,n; internal GameObject card; } const int Rings=17, Sides=10; readonly Limb[] arms=new Limb[6];
+    sealed class Limb { internal V root, guard, glove, speed, reach; internal V aim; internal bool held; internal float reachTime, phase, gone; internal Transform hand; internal Mesh mesh; internal V[] v,n; internal GameObject card; } const int Rings=17, Sides=10; readonly Limb[] arms=new Limb[6];
 
     internal void Build(CupStage s)
     {
@@ -27,9 +27,9 @@ internal sealed class CupKing : MonoBehaviour
     /// 手套朝某個方向甩出去（關卡座標）。
     internal void Throw(V toward,int hand) { var a=arms[hand]; a.reach=toward-root.localPosition; a.reachTime=.26f; a.speed+=(a.reach-a.glove)*14; }
     /// 最後一球：第 i 隻手擋在球前面，被打飛。
-    internal void Block(int i,V at) { arms[i].reach=at-root.localPosition; arms[i].reachTime=99; }
-    internal void Smash(int i) { arms[i].gone=.01f; arms[i].speed=new V((i%2==0?-1:1)*16,14,10); arms[i].reachTime=0; }
-    internal void Restore() { foreach(var a in arms) a.gone=0; offset=V.zero; spin=0; bigGoal=1; scripted=false; }
+    internal void Block(int i,V at) { arms[i].aim=at; arms[i].held=true; arms[i].reachTime=99; }
+    internal void Smash(int i) { arms[i].held=false; arms[i].gone=.01f; arms[i].speed=new V((i%2==0?-1:1)*16,14,10); arms[i].reachTime=0; }
+    internal void Restore() { foreach(var a in arms) { a.gone=0; a.held=false; a.reachTime=0; } offset=V.zero; spin=0; bigGoal=1; scripted=false; }
     internal V HandAt(int i) => root.localPosition+arms[i].glove*big;
 
     internal void Tick(float dt)
@@ -45,7 +45,8 @@ internal sealed class CupKing : MonoBehaviour
     {
         for(int i=0;i<6;i++)
         {
-            var a=arms[i]; float side=i%2==0?-1:1, f=rage?1.7f:1; if(a.gone>0) { a.gone+=dt; a.speed+=V.down*22*dt; a.glove+=a.speed*dt; a.card.SetActive(false); a.hand.localPosition=a.glove; a.hand.localRotation=Q.Euler(a.gone*500,a.gone*700,0); continue; } if(!a.card.activeSelf) a.card.SetActive(true);
+            var a=arms[i]; float side=i%2==0?-1:1, f=rage?1.7f:1; if(a.held) a.reach=(a.aim-root.localPosition)/big;      // 章魚王變大時，手還是要伸到球前面的那一點，手套也維持原來的大小
+            float hand=scripted?1.05f/big:1; a.hand.localScale=new V(side<0?hand:-hand,hand,hand); if(a.gone>0) { a.gone+=dt; a.speed+=V.down*22*dt; a.glove+=a.speed*dt; a.card.SetActive(false); a.hand.localPosition=a.glove; a.hand.localRotation=Q.Euler(a.gone*500,a.gone*700,0); continue; } if(!a.card.activeSelf) a.card.SetActive(true);
             V home=body.localPosition, goal=a.guard+new V(.16f*Mathf.Sin(age*2.1f*f+a.phase),.20f*Mathf.Sin(age*2.7f*f+a.phase*2),.12f*Mathf.Cos(age*2+a.phase)); if(limp) goal=new V(side*(1.2f+.62f*(i/2)),.28f+.04f*Mathf.Sin(age*3+i),-1.3f-.35f*(i/2)); else if(mood==Mood.WindUp && i<2) goal=new V(side*2.0f+.12f*Mathf.Sin(age*30),3.9f,.2f); else if(laugh>0) goal=new V(side*(1.0f+.3f*(i/2)),1.2f-.3f*(i/2)+.15f*Mathf.Sin(age*18),-1.0f); a.reachTime-=dt; if(a.reachTime>0 && (!limp || a.reachTime>9)) goal=a.reach; goal=V.Lerp(new V(side*.6f,-1.2f,0),goal,e);
             float k=a.reachTime>0?420:limp?60:90; a.speed+=((goal-a.glove)*k-a.speed*(a.reachTime>0?30:limp?9:13))*dt; a.glove+=a.speed*dt; V p0=a.root+home, p3=a.glove, out1=new V(side*(1.1f+.3f*(i/2)),limp?-.2f:.9f-.55f*(i/2),-.55f), p1=p0+out1, p2=p3-new V(side*.75f,limp?-.25f:.75f*Mathf.Sin(age*1.9f+a.phase),-.35f), up=V.up;
             for(int r=0;r<Rings;r++) { float t=r/(Rings-1f), u=1-t; V c=u*u*u*p0+3*u*u*t*p1+3*u*t*t*p2+t*t*t*p3+new V(0,.07f*Mathf.Sin(t*9-age*5+a.phase)*t*u*4,0); V d=(3*u*u*(p1-p0)+6*u*t*(p2-p1)+3*t*t*(p3-p2)).normalized; V x=V.Cross(up,d).normalized; if(x.sqrMagnitude<.1f) x=V.right; V y=V.Cross(d,x); up=y; float rad=Mathf.Lerp(.36f,.15f,Mathf.Sqrt(t))*(1+.06f*(r&1)); for(int q=0;q<=Sides;q++) { float w=q*Mathf.PI*2/Sides; int m=r*(Sides+1)+q; a.n[m]=x*Mathf.Cos(w)+y*Mathf.Sin(w); a.v[m]=c+a.n[m]*rad; } }

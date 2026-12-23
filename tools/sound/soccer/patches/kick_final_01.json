@@ -117,7 +117,7 @@
   }
  ],
  "master": {
-  "lufs": -17,
+  "lufs": -22,
   "peak_db": -1.5,
   "highpass": 42,
   "limit_db": 6,
