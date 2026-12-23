@@ -147,6 +147,38 @@ static class Proof
         Check(W(1)<W(0)*.9f,$"a tight load swings less: worst lean {W(1):F2} against {W(0):F2} when loose");
     }
 
+    /// how long a day takes: a model, not people. every belonging costs a look, a turn and a drop; some go in the wrong place and come out again (which place is wrong is decided by the solver, so tight packs cost more). after two of those, or 55 seconds in one box, the level shows the gold frame by itself and most go right
+    static void Time(PackBox[] all,int rounds)
+    {
+        const float scenes=80;   // measured by the bot: everything that is neither packing nor driving, nothing skipped
+        foreach(var (n,look,slip,late,zone,err) in new[]{("skilled",2.4f,.10f,.12f,.10f,0f),("average",4.2f,.35f,.24f,.16f,.10f),("novice",7.0f,.60f,.36f,.22f,.25f)})
+        {
+            var total=new double[rounds]; var pack=new double[rounds]; var redo=new int[rounds]; var each=new double[all.Length];
+            Parallel.For(0,rounds,r =>
+            {
+                var rnd=new System.Random(r*31+7); double t=0;
+                foreach(var b in all)
+                {
+                    double t1=t; int outs=0; int given=Gives(b).First(); var g=new PackGrid(b); var order=new List<int>(); if(b.Gives) t+=look*1.5;
+                    for(int k=0;k<90 && !g.Done(b,given);k++)
+                    {
+                        t+=look*(.6+.8*rnd.NextDouble()); var c=Clue.Think(b,g,-1,given,order,1.2);
+                        if(!c.step.HasValue) { redo[r]++; outs++; t+=look*.4; g.Lift(c.remove); order.Remove(c.remove); continue; }
+                        if(rnd.NextDouble()<(outs>=2 || t-t1>55?slip*.15:slip))
+                        {
+                            var free=Enumerable.Range(0,b.things.Length).Where(i => g.placed[i]==null && i!=given).ToList(); int id=free[rnd.Next(free.Count)]; var q=PackSolver.Turns(b.things[id],b.things[id].upright,Quaternion.identity); var turn=q[rnd.Next(q.Count)]; var z=PackGrid.Size(PackGrid.Turn(b.things[id].cells,turn));
+                            if(z.x<=b.w && z.z<=b.d) { var w=g.Try(id,turn,rnd.Next(b.w-z.x+1),rnd.Next(b.d-z.z+1)); if(w.Ok) { g.Place(id,w); order.Add(id); } } continue;
+                        }
+                        var s=c.step.Value; var d=g.Try(s.id,s.turn,s.origin.x,s.origin.z); g.Place(s.id,d); order.Add(s.id);
+                    }
+                    lock(gate) each[Array.IndexOf(all,b)]+=t-t1;
+                }
+                pack[r]=t; var road=Drive(r,late,zone,err,60,.5f,40); total[r]=t+road.time+scenes+(n=="novice"?8:5);
+            });
+            Array.Sort(total); Say($"model {n}: {total.Average()/60:F1} min on average, {total[rounds/10]/60:F1} to {total[rounds*9/10]/60:F1} for most; packing {pack.Average():F0} s, {redo.Average():F1} things taken out again; per box {string.Join(" ",each.Select(e => $"{e/rounds:F0}"))}");
+        }
+    }
+
     static void Small()
     {
         foreach(float fps in new[]{15f,60f,144f}) { var l=new LidPress(); float t=0; while(!l.Over && t<60) { t+=1/fps; l.Tick(1/fps); if(l.Ready) l.Press(); } Check(l.Over && l.slips==0,$"lid: pressing when it is down closes it at {fps} fps in {t:F1} s"); }
@@ -156,7 +188,7 @@ static class Proof
     static void Main(string[] a)
     {
         var all=PackBox.All(); int rounds=60; var watch=System.Diagnostics.Stopwatch.StartNew();
-        foreach(var what in a.Length==0?new[]{"boxes"}:a) switch(what) { case "boxes": Boxes(all); break; case "ride": Ride(rounds); break; case "small": Small(); break; case "rules": Rules(all); break; case "hints": Hints(all,rounds); break; default: rounds=int.Parse(what); break; }
+        foreach(var what in a.Length==0?new[]{"boxes"}:a) switch(what) { case "boxes": Boxes(all); break; case "ride": Ride(rounds); break; case "time": Time(all,rounds); break; case "small": Small(); break; case "rules": Rules(all); break; case "hints": Hints(all,rounds); break; default: rounds=int.Parse(what); break; }
         Console.WriteLine($"{(bad==0?"ALL PASS":bad+" FAILED")} {watch.ElapsedMilliseconds} ms"); Environment.Exit(bad==0?0:1);
     }
 }

@@ -69,15 +69,13 @@ internal sealed class PackBox
     static PackBox[] Make() => new[]
     {
         // ---------------------------------------------------------------- 上午，宿舍前庭
-        new PackBox{place=Place.Yard,owner="一鵝學長",title="一鵝學長的宵夜箱",slip=new[]{"寄件：一鵝學長","內容：宵夜與枕頭","備註：鵝不是本人"},rule="點墊子上的家當拿起來，放進紙箱裡",w=3,h=2,d=3,
+        new PackBox{place=Place.Yard,owner="一鵝學長",title="一鵝學長的宵夜箱",slip=new[]{"寄件：一鵝學長","內容：宵夜與枕頭","備註：鵝不是本人"},rule="點墊子上的家當拿起來，放進紙箱裡",w=3,h=2,d=2,
             talk=new[]{("一鵝學長","「四年的宵夜都在這裡了。先從我的開始吧，呱。」")},bye="一鵝學長：「呱，宵夜就拜託你們了。」",things=new[]
         {
-            T("泡麵箱","Noodle",Block(2,1,2),Feel.Card,.7f,"宵夜的主食。原本有 24 碗，現在很輕").At(2.20f,0.50f),
-            T("小電鍋","Cooker",Block(2,1,2),Feel.Metal,.9f,"蒸過全寢的饅頭，也燒過一次保險絲").At(-2.00f,0.40f),
-            T("瑜珈墊","Roll",Bar3,Feel.Soft,.4f,"買了一年，只鋪開過兩次").At(-1.60f,1.30f),
-            T("鵝玩偶","GooseToy",Cells(0,0,0,1,0,0,0,1,0),Feel.Soft,.3f,"別問，問就是本人").At(2.20f,1.30f),
-            T("課本疊","TextBooks",Block(1,1,2),Feel.Card,.8f,"微積分是跟學姊買的二手，筆記比課本多").At(2.90f,0.50f),
-            T("枕頭","Pillow",Block(2,1,1),Feel.Soft,.3f,"早八的好朋友，角落有口水印").At(-2.90f,0.40f),
+            T("泡麵箱","Noodle",Block(2,1,2),Feel.Card,.7f,"宵夜的主食。原本有 24 碗，現在很輕").At(-2.20f,0.40f),
+            T("瑜珈墊","Roll",Bar3,Feel.Soft,.4f,"買了一年，只鋪開過兩次").At(2.20f,1.60f),
+            T("鵝玩偶","GooseToy",Cells(0,0,0,1,0,0,0,1,0),Feel.Soft,.3f,"別問，問就是本人").At(2.20f,0.70f),
+            T("枕頭","Pillow",Block(2,1,1),Feel.Soft,.3f,"早八的好朋友，角落有口水印").At(2.20f,0.10f),
         }},
         new PackBox{place=Place.Yard,owner="狐小紅",title="狐小紅的蓬蓬被",slip=new[]{"寄件：狐小紅","內容：軟的比硬的多","備註：會自己彈起來"},rule="軟的會蓬起來：拿重的壓在上面，就會扁成一格",w=3,h=2,d=3,
             talk=new[]{("狐小紅","「蓬蓬被太佔位子了……拿音箱壓一下，它就乖了！」")},bye="狐小紅：「到家我彈一首給你聽！」",things=new[]
@@ -114,12 +112,11 @@ internal sealed class PackBox
             talk=new[]{("狐小紅","「櫃子裡有東西在動……是宿舍的紫霧！牠也想搬家？」"),("熊貓","「牠們怕擠。把大家送的禮物塞滿，牠們就會不見。」")},things=new[]
         {
             new Thing{name="蓬蓬被",model="Puffy",cells=Block(2,2,2),feel=Feel.Soft,weight=.3f,soft=true,story="狐小紅送的。重的東西一壓就扁"}.At(2.20f,0.50f),
-            T("新電鍋","Cooker",Block(2,1,2),Feel.Metal,.9f,"一鵝學長送的。蒸宵夜專用，很重").At(-2.10f,0.30f),
-            T("竹筍玩偶","Bamboo",Cells(0,0,0,1,0,0,0,1,0),Feel.Soft,.3f,"熊貓送的。他說抱著它就不會想家").At(2.20f,1.40f),
-            T("茶盤","TeaTray",Block(2,1,1),Feel.Wood,.6f,"兔子學姊送的。累了就坐下來喝一杯").At(-2.20f,1.10f),
-            T("大西瓜","Melon",Block(2,1,1),Feel.Ball,.7f,"青蛙送的。在水桶裡鎮了一個早上").At(-3.00f,0.50f),
-            T("工具箱","Toolbox",Block(2,1,1),Feel.Metal,.9f,"青蛙又送的。說新家一定有東西要修").At(3.10f,0.40f),
-            T("籃球","HoopBall",One,Feel.Ball,.4f,"體育館的大家都簽了名").At(1.50f,0.50f),
+            T("新電鍋","Cooker",Block(2,1,2),Feel.Metal,.9f,"一鵝學長送的。蒸宵夜專用，很重").At(-2.10f,0.40f),
+            T("竹筍玩偶","Bamboo",Cells(0,0,0,1,0,0,0,1,0),Feel.Soft,.3f,"熊貓送的。他說抱著它就不會想家").At(2.20f,1.30f),
+            T("瑜珈墊","Roll",Bar3,Feel.Soft,.4f,"兔子學姊送的。這次說好要鋪開三次以上").At(-1.80f,1.30f),
+            T("工具箱","Toolbox",Block(2,1,1),Feel.Metal,.9f,"青蛙又送的。說新家一定有東西要修").At(-3.00f,0.50f),
+            T("籃球","HoopBall",One,Feel.Ball,.4f,"體育館的大家都簽了名").At(2.90f,0.40f),
         }},
     };
 }
