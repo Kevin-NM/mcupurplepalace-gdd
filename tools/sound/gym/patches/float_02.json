@@ -1,0 +1,60 @@
+{
+ "name": "float_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": 0,
+   "start": 0.0499,
+   "length": 0.34,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.136,
+    "release": 0.18700000000000003,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-fan-2.ogg",
+   "gain_db": -9,
+   "start": 0.8816,
+   "length": 0.28,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 700
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.11200000000000002,
+    "release": 0.15400000000000003,
+    "curve": 1.6
+   }
+  }
+ ],
+ "master": {
+  "lufs": -32,
+  "peak_db": -1.5,
+  "highpass": 200,
+  "limit_db": 6
+ },
+ "description": "\u7fbd\u7403\u5f35\u958b\uff0c\u958b\u59cb\u98c4"
+}

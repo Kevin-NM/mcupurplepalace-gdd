@@ -1,0 +1,42 @@
+{
+ "name": "land_mat_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_002.ogg",
+   "gain_db": 0,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 775
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.06,
+    "release": 0.13,
+    "curve": 1.9
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_carpet_002.ogg",
+   "gain_db": -5,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3150
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 50,
+  "limit_db": 6
+ },
+ "description": "\u843d\u5728\u8edf\u588a"
+}

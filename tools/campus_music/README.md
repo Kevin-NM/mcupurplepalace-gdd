@@ -7,6 +7,8 @@
 3. `pick.py`：檢查破音、突然中斷、速度與和聲跑掉、雜訊、接點，剪成剛好整數小節的無縫循環，對到 −18 LUFS，再打分數。
 4. `install.py`：選出要用的版本放進遊戲，記在 `picks.json`。`0` 是直接用程式演奏的譜。要換某一首：`python tools/campus_music/install.py CampusWalk=b`。
 
+5. `layer.py`：05 大逃跑時疊上去的第二層 `GymRelayRush`，跟著選到的 `GymRelay` 對齊。換了 `GymRelay` 的版本要重跑。
+
 中間檔在 `local_test/BGM/`，不進 Git。分數只反映技術品質，好不好聽要用耳朵決定。
 
 ## 現在用的版本

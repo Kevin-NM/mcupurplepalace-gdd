@@ -47,12 +47,14 @@ internal sealed class RollHud : MonoBehaviour
         var (p,t,a)=picks[0]; t.text=text; t.color=major?Pink:Ink; a[0]=0; foreach(var (q,w,b) in picks) { q.gameObject.SetActive(b[0]<2.6f); q.rectTransform.sizeDelta=new(Mathf.Clamp(w.GetPreferredValues(w.text,600,24).x+30,96,300),28); q.rectTransform.anchoredPosition=new(16+q.rectTransform.sizeDelta.x*.5f,q.rectTransform.anchoredPosition.y); w.rectTransform.sizeDelta=new(q.rectTransform.sizeDelta.x-14,24); }
     }
     internal void Bump(string text,float seconds) { bumpText.text=text; bumpLeft=seconds; pulse=1; bump.gameObject.SetActive(!titlePlate.gameObject.activeSelf); var w=bumpText.GetPreferredValues(text,900,50).x; bump.rectTransform.sizeDelta=new(w+44,46); bumpText.rectTransform.sizeDelta=new(w+10,40); }
+    /// 大字要出來了，紅色提示先讓開。
+    internal void Unbump() { bumpLeft=0; bump.gameObject.SetActive(false); }
     internal string Bumped => bump.gameObject.activeSelf?bumpText.text:"";
 
     internal void Title(string head,string body,Color accent,float seconds)
     {
         titleText.text=head; titleText.color=accent; titleEdge.color=accent; titleBody.text=body; float w=Mathf.Clamp(Mathf.Max(titleText.GetPreferredValues(head,1200,42).x,titleBody.GetPreferredValues(body,1200,28).x)+80,360,760);
-        titlePlate.rectTransform.sizeDelta=new(w,100); titleEdge.rectTransform.sizeDelta=new(w+12,112); titleText.rectTransform.sizeDelta=new(w-40,42); titleBody.rectTransform.sizeDelta=new(w-40,28); titleAge=0; titleLife=seconds; ShowTitle(true); bump.gameObject.SetActive(false);
+        titlePlate.rectTransform.sizeDelta=new(w,100); titleEdge.rectTransform.sizeDelta=new(w+12,112); titleText.rectTransform.sizeDelta=new(w-40,42); titleBody.rectTransform.sizeDelta=new(w-40,28); titleAge=0; titleLife=seconds; titleText.alpha=titleBody.alpha=0; var clear=titlePlate.color; clear.a=0; titlePlate.color=clear; clear=accent; clear.a=0; titleEdge.color=clear; ShowTitle(true); bump.gameObject.SetActive(false);
     }
     internal void Untitle() => titleLife=Mathf.Min(titleLife,titleAge+.2f);
     internal void Fail(string body) { failing=body!=null; veil.gameObject.SetActive(failing); fail.gameObject.SetActive(failing); failEdge.gameObject.SetActive(failing); if(!failing) return; failBody.text=body; ShowTitle(false); bump.gameObject.SetActive(false); hud.Say(""); age=0; }

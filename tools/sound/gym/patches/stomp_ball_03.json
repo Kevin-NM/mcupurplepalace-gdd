@@ -1,0 +1,59 @@
+{
+ "name": "stomp_ball_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_heavy_002.ogg",
+   "gain_db": 0,
+   "start": 0.0157,
+   "length": 0.18,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 70
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_002.ogg",
+   "gain_db": -3,
+   "start": 0.0033,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGeneric_light_002.ogg",
+   "gain_db": -9,
+   "length": 0.08,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.07,
+   "decay": 0.35
+  }
+ },
+ "description": "\u8e29\u5728\u7403\u4e0a\u5f48\u8d77"
+}

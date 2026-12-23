@@ -1,0 +1,46 @@
+{
+ "name": "step_mat_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_carpet_000.ogg",
+   "gain_db": 0,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 60
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3150
+    }
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.045,
+    "release": 0.08,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_000.ogg",
+   "gain_db": -4,
+   "length": 0.11,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 400
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -32,
+  "peak_db": -1.5,
+  "highpass": 55,
+  "limit_db": 6
+ },
+ "description": "\u8dd1\u5728\u8edf\u588a"
+}

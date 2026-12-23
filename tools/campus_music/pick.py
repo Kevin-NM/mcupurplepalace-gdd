@@ -24,13 +24,13 @@ def study(song, code):
     r['clip'] = int((np.abs(x) > .9985).sum()); lo = bend(x); ref = bend(src); hole = (lo < np.median(lo) - 22) & (ref > np.median(ref) - 14)
     S = np.abs(librosa.stft(librosa.resample(x.mean(0), orig_sr=SR, target_sr=22050), n_fft=2048)) ** 2; f = librosa.fft_frequencies(sr=22050); r['hiss'] = float(10 * np.log10(S[f > 6000].sum() / S.sum())); r['flat'] = float(np.median(librosa.feature.spectral_flatness(S=S)))
     # 接點：從第 0 到第 pre+post 小節的每一拍都試，看接點前後各 1.5 秒和一整輪之後的 1.5 秒有多像
-    M = Mx / (np.linalg.norm(Mx, axis=0) + 1e-9); best = (-9, 0); beat = bar // 4; Lf = L // 480
+    M = Mx / (np.linalg.norm(Mx, axis=0) + 1e-9); best = (-9, 0, 0); beat = bar // 4; Lf = L // 480
     for k in range(2, (j['pre'] + j['post']) * 4 - 2):
         s = k * beat // 480 + late; t = s + Lf
         if s < 150 or t + 160 > M.shape[1]: continue
         c = (M[:, s - 150:s + 150:3] * M[:, t - 150:t + 150:3]).sum(0).mean() + (.02 if k % 4 == 0 else 0)
-        if c > best[0]: best = (c, s)
-    r['joint'] = float(best[0]); s = best[1] * 480; w = int(.4 * SR); m = x.mean(0); e = m[s + L - w - 1200:s + L + w + 1200]
+        if c > best[0]: best = (c, s, k)
+    r['joint'] = float(best[0]); r['beat'] = best[2] - j['pre'] * 4; s = best[1] * 480; w = int(.4 * SR); m = x.mean(0); e = m[s + L - w - 1200:s + L + w + 1200]
     if len(e) < 2 * w + 2400: r['fault'] = '接點太靠近結尾'; return r, None
     z = np.concatenate([[0], hole[s // 4800:(s + L) // 4800], [0]]).astype(int); e0 = np.flatnonzero(np.diff(z) == 1); e1 = np.flatnonzero(np.diff(z) == -1); r['holes'] = int(sum(e1 - e0 >= 5)); k = int(np.argmax(correlate(e, m[s - w:s + w], 'valid'))) - 1200; r['slip_ms'] = k * 1000 / SR; end = s + L + (k if abs(k) < 960 else 0); y = x[:, s:end].copy(); h = int((.045 if r['joint'] > .93 else .22) * SR); a = np.linspace(0, np.pi / 2, h); p = 2 if r['joint'] > .93 else 1      # 兩邊不太像時用長一點、等能量的交疊
     y[:, :h] = x[:, end:end + h] * np.cos(a) ** p + y[:, :h] * np.sin(a) ** p; return r, y

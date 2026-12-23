@@ -342,6 +342,137 @@
 | RPG Audio | metalPot1.ogg | lost |
 | RPG Audio | metalPot3.ogg | lost |
 
+## 05《地板是紫霧》（資料夾 Gym）
+
+同樣全部來自 Kenney 的 CC0 音效包，共 124 段錄音。
+
+| 音效包 | 原始錄音 | 用在 |
+|---|---|---|
+| Casino Audio 1.1 | card-fan-1.ogg | float、hoop、suit |
+| Casino Audio 1.1 | card-fan-2.ogg | dunk、float、hoop |
+| Casino Audio 1.1 | card-place-1.ogg | cheer、crowd、flip |
+| Casino Audio 1.1 | card-place-2.ogg | cheer、crowd、flip |
+| Casino Audio 1.1 | card-place-3.ogg | cheer、crowd、flip |
+| Casino Audio 1.1 | card-place-4.ogg | cheer、crowd、flip |
+| Casino Audio 1.1 | card-shuffle.ogg | purify、star |
+| Casino Audio 1.1 | card-slide-1.ogg | skid |
+| Casino Audio 1.1 | card-slide-3.ogg | skid |
+| Casino Audio 1.1 | card-slide-5.ogg | long |
+| Casino Audio 1.1 | card-slide-7.ogg | skid |
+| Casino Audio 1.1 | chip-lay-2.ogg | medal_0、medal_1、medal_2、medal_3、medal_4、medal_5、medal_6、medal_7 |
+| Casino Audio 1.1 | dice-throw-1.ogg | shot |
+| Casino Audio 1.1 | dice-throw-2.ogg | shot |
+| Casino Audio 1.1 | dice-throw-3.ogg | shot |
+| Impact Sounds 1.0 | footstep_carpet_000.ogg | jump、land_mat、roll、skid、step_mat |
+| Impact Sounds 1.0 | footstep_carpet_001.ogg | jump、land_mat、roll、skid、step_mat |
+| Impact Sounds 1.0 | footstep_carpet_002.ogg | jump、land_mat、step_mat |
+| Impact Sounds 1.0 | footstep_carpet_003.ogg | jump、land_mat、roll、skid、step_mat |
+| Impact Sounds 1.0 | footstep_carpet_004.ogg | jump、land_mat、step_mat |
+| Impact Sounds 1.0 | footstep_concrete_000.ogg | land_tile、step_tile |
+| Impact Sounds 1.0 | footstep_concrete_001.ogg | land_tile、step_tile |
+| Impact Sounds 1.0 | footstep_concrete_002.ogg | land_tile、step_tile |
+| Impact Sounds 1.0 | footstep_concrete_003.ogg | land_tile、step_tile |
+| Impact Sounds 1.0 | footstep_concrete_004.ogg | land_tile、step_tile |
+| Impact Sounds 1.0 | footstep_snow_000.ogg | fall |
+| Impact Sounds 1.0 | footstep_snow_001.ogg | fall |
+| Impact Sounds 1.0 | footstep_wood_000.ogg | land_wood |
+| Impact Sounds 1.0 | footstep_wood_001.ogg | land_wood |
+| Impact Sounds 1.0 | footstep_wood_002.ogg | land_wood |
+| Impact Sounds 1.0 | footstep_wood_003.ogg | land_wood |
+| Impact Sounds 1.0 | footstep_wood_004.ogg | land_wood |
+| Impact Sounds 1.0 | impactBell_heavy_000.ogg | knock |
+| Impact Sounds 1.0 | impactBell_heavy_001.ogg | knock |
+| Impact Sounds 1.0 | impactBell_heavy_003.ogg | knock |
+| Impact Sounds 1.0 | impactGeneric_light_000.ogg | step_tile、stomp_ball |
+| Impact Sounds 1.0 | impactGeneric_light_001.ogg | cheer、crowd、step_tile、stomp_ball |
+| Impact Sounds 1.0 | impactGeneric_light_002.ogg | step_tile、stomp_ball |
+| Impact Sounds 1.0 | impactGeneric_light_003.ogg | cheer、crowd、step_tile |
+| Impact Sounds 1.0 | impactGeneric_light_004.ogg | step_tile |
+| Impact Sounds 1.0 | impactGlass_medium_000.ogg | medal_5、medal_7 |
+| Impact Sounds 1.0 | impactGlass_medium_002.ogg | fanfare、medal_6 |
+| Impact Sounds 1.0 | impactGlass_medium_004.ogg | fanfare、hoop、medal_3、medal_4、super |
+| Impact Sounds 1.0 | impactMetal_heavy_002.ogg | dunk |
+| Impact Sounds 1.0 | impactMetal_light_000.ogg | dunk、grab、hoop、spring、step_metal |
+| Impact Sounds 1.0 | impactMetal_light_001.ogg | dunk、grab、hoop、spring、step_metal |
+| Impact Sounds 1.0 | impactMetal_light_002.ogg | dunk、spring、step_metal |
+| Impact Sounds 1.0 | impactMetal_light_003.ogg | dunk、grab、step_metal |
+| Impact Sounds 1.0 | impactMetal_light_004.ogg | step_metal |
+| Impact Sounds 1.0 | impactMetal_medium_000.ogg | charge、land_metal |
+| Impact Sounds 1.0 | impactMetal_medium_001.ogg | charge、land_metal |
+| Impact Sounds 1.0 | impactMetal_medium_002.ogg | charge、land_metal |
+| Impact Sounds 1.0 | impactMetal_medium_003.ogg | charge、land_metal |
+| Impact Sounds 1.0 | impactMetal_medium_004.ogg | charge、land_metal |
+| Impact Sounds 1.0 | impactPlank_medium_000.ogg | board、bridge、creak、slam |
+| Impact Sounds 1.0 | impactPlank_medium_001.ogg | bridge、creak、slam |
+| Impact Sounds 1.0 | impactPlank_medium_002.ogg | board、bridge、creak |
+| Impact Sounds 1.0 | impactPlank_medium_003.ogg | bridge、slam |
+| Impact Sounds 1.0 | impactPlank_medium_004.ogg | bridge、slam |
+| Impact Sounds 1.0 | impactPlate_light_000.ogg | land_tile |
+| Impact Sounds 1.0 | impactPlate_light_001.ogg | land_tile |
+| Impact Sounds 1.0 | impactPlate_light_002.ogg | land_tile |
+| Impact Sounds 1.0 | impactPlate_light_003.ogg | land_tile |
+| Impact Sounds 1.0 | impactPlate_light_004.ogg | land_tile |
+| Impact Sounds 1.0 | impactPunch_heavy_000.ogg | hurt、knock、pop、punch、slam、stomp_ball、super |
+| Impact Sounds 1.0 | impactPunch_heavy_001.ogg | dunk、knock、pop、slam、stomp_ball |
+| Impact Sounds 1.0 | impactPunch_heavy_002.ogg | hurt、punch、stomp_ball |
+| Impact Sounds 1.0 | impactPunch_heavy_003.ogg | knock、pop、slam |
+| Impact Sounds 1.0 | impactPunch_heavy_004.ogg | punch、slam |
+| Impact Sounds 1.0 | impactPunch_medium_000.ogg | cheer、crowd、grab、high、shot |
+| Impact Sounds 1.0 | impactPunch_medium_001.ogg | grab、shot |
+| Impact Sounds 1.0 | impactPunch_medium_002.ogg | cheer、crowd、high、shot |
+| Impact Sounds 1.0 | impactPunch_medium_003.ogg | grab |
+| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | fall、hurt、knock、over、slam、spring、stomp、wave |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | bridge、fall、fog、knock、slam、spring、stomp、wave |
+| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | hurt、spring、stomp、super |
+| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | dunk、knock、slam |
+| Impact Sounds 1.0 | impactSoft_heavy_004.ogg | slam |
+| Impact Sounds 1.0 | impactSoft_medium_000.ogg | flip、land_mat、land_metal、land_tile、land_wood、roll、step_mat、stomp_ball |
+| Impact Sounds 1.0 | impactSoft_medium_001.ogg | flip、land_mat、land_metal、land_tile、land_wood、roll、step_mat、stomp_ball |
+| Impact Sounds 1.0 | impactSoft_medium_002.ogg | flip、land_mat、land_metal、land_tile、land_wood、step_mat、stomp_ball |
+| Impact Sounds 1.0 | impactSoft_medium_003.ogg | flip、land_mat、land_metal、land_tile、land_wood、roll、step_mat |
+| Impact Sounds 1.0 | impactSoft_medium_004.ogg | land_mat、land_metal、land_tile、land_wood、step_mat |
+| Impact Sounds 1.0 | impactTin_medium_000.ogg | fanfare、flag、fly、hoop、medal_1、over、pop、purify、star、suit |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | back、board、bridge、fall、fanfare、flag、fly、hoop、hurt、medal_0、over、pop、purify、spring、star、stomp、suit、super |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | back、board、bridge、fall、fanfare、flag、fly、high、hoop、hurt、over、pop、purify、spring、star、stomp、suit、suitlost、super |
+| Impact Sounds 1.0 | impactTin_medium_003.ogg | flag、fly、hoop、pop、purify、star |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | fanfare、high、medal_2、suitlost、super |
+| Impact Sounds 1.0 | impactWood_heavy_001.ogg | bridge |
+| Impact Sounds 1.0 | impactWood_light_000.ogg | fanfare、flag、jump |
+| Impact Sounds 1.0 | impactWood_light_001.ogg | back、fanfare、jump |
+| Impact Sounds 1.0 | impactWood_light_002.ogg | fanfare、jump |
+| Impact Sounds 1.0 | impactWood_light_003.ogg | jump |
+| Impact Sounds 1.0 | impactWood_light_004.ogg | jump |
+| Impact Sounds 1.0 | impactWood_medium_000.ogg | board、land_wood |
+| Impact Sounds 1.0 | impactWood_medium_001.ogg | board、land_wood |
+| Impact Sounds 1.0 | impactWood_medium_002.ogg | board、land_wood |
+| Impact Sounds 1.0 | impactWood_medium_003.ogg | board、land_wood |
+| Impact Sounds 1.0 | impactWood_medium_004.ogg | board、land_wood |
+| RPG Audio | beltHandle1.ogg | punch、spring、stomp、super、swing |
+| RPG Audio | beltHandle2.ogg | spring、stomp、super、swing |
+| RPG Audio | bookFlip2.ogg | suitlost |
+| RPG Audio | bookFlip3.ogg | suitlost |
+| RPG Audio | cloth1.ogg | fall、flag、flip、float、fly、hall、jump、long、purify、roll、stomp、wind |
+| RPG Audio | cloth2.ogg | flip、fog、hall、high、hoop、jump、long、pound、punch、roll、stomp、suitlost、swing、wave、wind |
+| RPG Audio | cloth3.ogg | flip、float、fly、hall、hoop、jump、long、pop、pound、whistle、wind |
+| RPG Audio | cloth4.ogg | flag、flip、hall、high、jump、long、roll、shot、stomp、suit、swing、wind |
+| RPG Audio | creak1.ogg | creak、fog、wave |
+| RPG Audio | creak2.ogg | charge、creak、wave |
+| RPG Audio | creak3.ogg | creak、fog |
+| RPG Audio | doorClose_3.ogg | hall |
+| RPG Audio | footstep00.ogg | land_metal、step_wood |
+| RPG Audio | footstep01.ogg | land_metal、step_wood |
+| RPG Audio | footstep02.ogg | land_metal、step_metal、step_wood |
+| RPG Audio | footstep03.ogg | land_metal、step_wood |
+| RPG Audio | footstep04.ogg | land_metal、step_wood |
+| RPG Audio | footstep05.ogg | step_metal、step_wood |
+| RPG Audio | footstep06.ogg | step_metal |
+| RPG Audio | footstep07.ogg | step_wood |
+| RPG Audio | footstep08.ogg | step_metal、step_wood |
+| RPG Audio | footstep09.ogg | step_metal |
+| RPG Audio | handleSmallLeather.ogg | grab |
+| RPG Audio | knifeSlice.ogg | pound |
+| RPG Audio | knifeSlice2.ogg | pound |
+
 ## 06《靜音金燈》（資料夾 LibraryHall）
 
 同樣全部來自 Kenney 的 CC0 音效包，共 75 段錄音。

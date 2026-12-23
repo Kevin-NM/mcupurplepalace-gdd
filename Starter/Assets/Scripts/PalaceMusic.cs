@@ -20,7 +20,7 @@ public sealed class PalaceMusic : MonoBehaviour
     /// 隨遊戲附的每一首，全部自製。建置時會核對 StreamingAssets/Music，多出來的檔案不准打包，免得混進有版權的歌。
     public static readonly string[] Shipped =
     {
-        Cover, Campus, "Rewrite", "Roll", "Slide", "SlideRush", "SoccerCup", "GymRelay", "LibraryNight", "CustomsDesk", "MagnetLab", "FiberRush",
+        Cover, Campus, "Rewrite", "Roll", "Slide", "SlideRush", "SoccerCup", "GymRelay", "GymRelayRush", "LibraryNight", "CustomsDesk", "MagnetLab", "FiberRush",
         "CourtTrial", "CourtTestimony", "CourtCross", "CourtChase", "CourtTruth", "CourtVictory", "CourtRecess",
         "ExamLoop", "DormNight", "MovingDay", "SeasonGarden", "Stop", "FoldStreet", "FinalExam", "FinalExam2", "FinalExam3",
     };

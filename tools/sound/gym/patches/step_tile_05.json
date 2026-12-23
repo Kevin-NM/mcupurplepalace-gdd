@@ -1,0 +1,50 @@
+{
+ "name": "step_tile_05",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_004.ogg",
+   "gain_db": 0,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 8820
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.025,
+    "release": 0.06,
+    "curve": 1.9
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGeneric_light_004.ogg",
+   "gain_db": -13,
+   "length": 0.06,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 400
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7560
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -33,
+  "peak_db": -1.5,
+  "highpass": 140,
+  "limit_db": 6
+ },
+ "description": "\u8dd1\u5728\u78c1\u78da"
+}

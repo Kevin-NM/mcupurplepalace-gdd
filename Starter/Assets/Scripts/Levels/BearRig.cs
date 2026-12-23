@@ -16,7 +16,10 @@ internal sealed class BearRig : MonoBehaviour
     internal float hail;
     /// 17 正門：grip 是右手握著大紅筆，swing 由 0 到 1 是一次揮擊，預設 0。
     internal float grip, swing;
+    /// 05 體育館：tuck 縮成一球翻滾，reach 雙手往上伸直（抓單槓、灌籃），預設 0。
+    internal float tuck, reach;
     internal Transform Head => head;
+    internal Transform Body => body;
     internal Transform Arm(int i) => arms[i];
 
     internal void Build(PaintedStage stage)
@@ -95,6 +98,8 @@ internal sealed class BearRig : MonoBehaviour
         if(point>0) { armR=Vector3.Lerp(armR,new(-92,0,6),point); lean=Mathf.Lerp(lean,-5,point); twist=Mathf.Lerp(twist,-12,point); }
         if(hail>0) { armR=Vector3.Lerp(armR,new(-20,0,124+17*Mathf.Sin(Time.time*24)),hail); armL=Vector3.Lerp(armL,new(10,0,-34),hail); lean=Mathf.Lerp(lean,-7,hail); bob+=.07f*hail; }
         if(slam>0) { armL=Vector3.Lerp(armL,new(-64,0,-14),slam); armR=Vector3.Lerp(armR,new(-64,0,14),slam); lean=Mathf.Lerp(lean,24,slam); bob-=.05f*slam; }
+        if(tuck>0) { armL=Vector3.Lerp(armL,new(-96,0,18),tuck); armR=Vector3.Lerp(armR,new(-96,0,-18),tuck); legL=Vector3.Lerp(legL,new(-92,0,0),tuck); legR=Vector3.Lerp(legR,new(-92,0,0),tuck); lean=Mathf.Lerp(lean,26,tuck); }
+        if(reach>0) { float w=6*Mathf.Sin(Time.time*5); armL=Vector3.Lerp(armL,new(0,0,-168),reach); armR=Vector3.Lerp(armR,new(0,0,168),reach); legL=Vector3.Lerp(legL,new(-18+w,0,-4),reach); legR=Vector3.Lerp(legR,new(-10-w,0,4),reach); lean=Mathf.Lerp(lean,0,reach); }
         if(grip>0)
         {
             float g=Mathf.Clamp01(swing), k=g<.22f?-Mathf.SmoothStep(0,1,g/.22f):g<.5f?Mathf.Lerp(-1,1,(g-.22f)/.28f):Mathf.Lerp(1,0,Mathf.SmoothStep(0,1,(g-.5f)/.5f)), w=g>0 && g<1?Mathf.Min(1,Mathf.Min(g*9,(1-g)*4)):0;
