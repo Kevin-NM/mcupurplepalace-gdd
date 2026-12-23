@@ -30,6 +30,16 @@ def take(note):
     open(LOCK + '/owner', 'w', encoding='utf8').write(f'{ME} {note} {time.ctime()}\n')
 def give():
     if ME in owner(): os.remove(LOCK + '/owner'); os.rmdir(LOCK)
+def roomy():
+    """顯示記憶體夠不夠：別人的測試佔滿時，解碼會退到 CPU，一首要好幾分鐘"""
+    try: return int(subprocess.run(['nvidia-smi', '--query-gpu=memory.free', '--format=csv,noheader,nounits'], capture_output=True, text=True).stdout.split()[0]) > 4500
+    except Exception: return True
+def quiet(stop, limit=1500):
+    """等到有空位。等超過二十秒就先把自己的伺服器關掉，不要佔著記憶體排隊"""
+    t0 = time.time(); n = 0
+    while n < 2 and time.time() - t0 < limit:
+        n = n + 1 if roomy() else 0; time.sleep(4)
+        if not n and time.time() - t0 > 20: stop()
 def job(song, code, strength, seed, since):
     j = json.load(open(f'{D}draft/{song}.json')); sec = (j['bars'] + j['pre'] + j['post']) * j['bar'] / 48000; t0 = time.time()
     f = dict(task_type='cover', prompt=SAY[song] + ', ' + KIT, lyrics='[Instrumental]', bpm=round(j['bpm']), time_signature=4, key_scale=KEYS[song], audio_duration=f'{sec:.2f}', audio_format='wav', use_random_seed='false', seed=seed, batch_size=1, thinking='false', inference_steps=8, audio_cover_strength=strength)
@@ -46,19 +56,21 @@ def job(song, code, strength, seed, since):
 def main():
     os.makedirs(D + 'take', exist_ok=True); songs = sys.argv[1:] or list(SAY); todo = [(s, *t) for t in TAKES for s in songs if not os.path.exists(f'{D}take/{s}_{t[0]}.wav')]; say(len(todo), 'jobs'); mine = None
     if up(): sys.exit('有人在用 ACE-Step，先不動')
+    def stop():
+        nonlocal mine
+        if mine: subprocess.run(['taskkill', '/PID', str(mine.pid), '/T', '/F'], capture_output=True); mine = None; say('server stopped while others work')
     try:
         while todo:
-            take('starting'); t0 = time.time()
+            quiet(stop); take('starting'); t0 = time.time()
             try:
                 if not mine:
                     mine = subprocess.Popen([ACE + '/.venv/Scripts/python.exe', '-u', '-m', 'acestep.api_server', '--host', '127.0.0.1', '--port', '8001'], cwd=ACE, env={**os.environ, 'HF_HOME': 'D:/AI/huggingface-cache'}, stdout=open(D + 'server.log', 'w'), stderr=subprocess.STDOUT)
                     while not up() and time.time() - t0 < 120: time.sleep(1)
                 last = 45
-                while todo and time.time() - t0 + last * 1.2 < 265 and (last == 45 or ME in owner()):
+                while todo and time.time() - t0 + last * 1.2 < 265 and (last == 45 or ME in owner() and roomy()):
                     s = todo.pop(0); a = time.time(); open(LOCK + '/owner', 'w', encoding='utf8').write(f'{ME} {s[0]} {s[1]} {time.ctime()}\n'); job(*s, t0); last = min(150, time.time() - a)
             finally: give()
-            say('lock released', len(todo), 'left'); time.sleep(12)
+            say('lock released', len(todo), 'left'); time.sleep(8)
     finally:
-        if mine: subprocess.run(['taskkill', '/PID', str(mine.pid), '/T', '/F'], capture_output=True)
-        give(); say('done')
+        stop(); give(); say('done')
 if __name__ == '__main__': main()

@@ -31,7 +31,7 @@ def study(song, code):
         if c > best[0]: best = (c, s)
     r['joint'] = float(best[0]); s = best[1] * 480; w = int(.4 * SR); m = x.mean(0); e = m[s + L - w - 1200:s + L + w + 1200]
     if len(e) < 2 * w + 2400: r['fault'] = '接點太靠近結尾'; return r, None
-    r['holes'] = int(hole[s // 4800:(s + L) // 4800].sum()); k = int(np.argmax(correlate(e, m[s - w:s + w], 'valid'))) - 1200; r['slip_ms'] = k * 1000 / SR; end = s + L + (k if abs(k) < 960 else 0); y = x[:, s:end].copy(); h = int(.045 * SR); g = np.sin(np.linspace(0, np.pi / 2, h)) ** 2
+    z = np.concatenate([[0], hole[s // 4800:(s + L) // 4800], [0]]).astype(int); e0 = np.flatnonzero(np.diff(z) == 1); e1 = np.flatnonzero(np.diff(z) == -1); r['holes'] = int(sum(e1 - e0 >= 5)); k = int(np.argmax(correlate(e, m[s - w:s + w], 'valid'))) - 1200; r['slip_ms'] = k * 1000 / SR; end = s + L + (k if abs(k) < 960 else 0); y = x[:, s:end].copy(); h = int(.045 * SR); g = np.sin(np.linspace(0, np.pi / 2, h)) ** 2
     y[:, :h] = x[:, end:end + h] * (1 - g) + y[:, :h] * g; return r, y
 def finish(y, out):
     wrap = lambda f, v: f(np.concatenate([v, v], 1))[:, v.shape[1]:]; y = wrap(lambda v: filt(v, 'high', 30), y); w = out[:-4] + '.wav'; sf.write(w, y.T, SR, 'PCM_24'); i, _, _ = lufs(w); y = wrap(lambda v: limit(v * 10 ** ((-18 - i) / 20), .84), y); sf.write(w, y.T, SR, 'PCM_24')
@@ -45,7 +45,7 @@ def main(names):
         if y is not None:
             r.update(finish(y, f'{D}loop/{song}_{code}.ogg')); bad = []
             if r['clip'] > 200: bad.append('破音')
-            if r['holes'] > 3: bad.append('突然中斷')
+            if r['holes'] > 0: bad.append('突然中斷')
             if r['joint'] < .80: bad.append('接點不像')
             if r['seam'] > r['usual'] * 1.5: bad.append('接縫跳動')
             if r['drift_ms'] > 80: bad.append('速度跑掉')
