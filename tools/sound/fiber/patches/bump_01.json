@@ -1,0 +1,55 @@
+{
+ "name": "bump_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_000.ogg",
+   "gain_db": 0,
+   "start": 0.006,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chips-collide-1.ogg",
+   "gain_db": -3,
+   "start": 0.0794,
+   "length": 0.26,
+   "freq": 0.75,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_000.ogg",
+   "gain_db": -4,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 300
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -1.5,
+  "highpass": 60,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.06,
+   "decay": 0.3
+  }
+ },
+ "description": "\u649e\u5230\u5c01\u5305"
+}

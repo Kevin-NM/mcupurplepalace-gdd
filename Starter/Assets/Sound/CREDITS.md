@@ -766,6 +766,100 @@
 | UI Audio | switch12.ogg | beam_crackle、motor、rev、surge、surge_warn、zap |
 | UI Audio | switch24.ogg | beam_crackle、pop、zap |
 
+## 09《光纖衝浪》（資料夾 Fiber）
+
+同樣全部來自 Kenney 的 CC0 音效包，共 87 段錄音。
+
+| 音效包 | 原始錄音 | 用在 |
+|---|---|---|
+| Casino Audio 1.1 | card-slide-2.ogg | slide |
+| Casino Audio 1.1 | card-slide-3.ogg | surf |
+| Casino Audio 1.1 | card-slide-5.ogg | slide |
+| Casino Audio 1.1 | card-slide-6.ogg | surf |
+| Casino Audio 1.1 | card-slide-7.ogg | slide |
+| Casino Audio 1.1 | chip-lay-1.ogg | edge、jump、steer |
+| Casino Audio 1.1 | chip-lay-2.ogg | edge、jump、steer |
+| Casino Audio 1.1 | chip-lay-3.ogg | edge、jump、steer |
+| Casino Audio 1.1 | chips-collide-1.ogg | bump、smash |
+| Casino Audio 1.1 | chips-collide-2.ogg | bump、smash |
+| Casino Audio 1.1 | chips-collide-3.ogg | bump、smash |
+| Casino Audio 1.1 | chips-collide-4.ogg | smash |
+| Casino Audio 1.1 | chips-stack-1.ogg | smash |
+| Casino Audio 1.1 | chips-stack-2.ogg | smash |
+| Casino Audio 1.1 | chips-stack-3.ogg | smash |
+| Casino Audio 1.1 | chips-stack-4.ogg | smash |
+| Casino Audio 1.1 | dice-grab-1.ogg | slide |
+| Casino Audio 1.1 | dice-shake-2.ogg | dizzy |
+| Casino Audio 1.1 | dice-throw-1.ogg | break |
+| Impact Sounds 1.0 | impactBell_heavy_000.ogg | break、roar |
+| Impact Sounds 1.0 | impactBell_heavy_002.ogg | strike、title |
+| Impact Sounds 1.0 | impactGlass_heavy_000.ogg | bounce、shock、wrong |
+| Impact Sounds 1.0 | impactGlass_heavy_001.ogg | shock、strike |
+| Impact Sounds 1.0 | impactGlass_heavy_002.ogg | break、wrong |
+| Impact Sounds 1.0 | impactGlass_heavy_003.ogg | shock |
+| Impact Sounds 1.0 | impactGlass_heavy_004.ogg | break |
+| Impact Sounds 1.0 | impactGlass_light_000.ogg | hurt、land、phase_cyan |
+| Impact Sounds 1.0 | impactGlass_light_001.ogg | land、phase_cyan |
+| Impact Sounds 1.0 | impactGlass_light_002.ogg | hurt |
+| Impact Sounds 1.0 | impactGlass_light_003.ogg | land、phase_cyan |
+| Impact Sounds 1.0 | impactGlass_light_004.ogg | hurt、land |
+| Impact Sounds 1.0 | impactGlass_medium_000.ogg | bit1、bit2、bit3、bit4、bit5、bit6、bit7、bit8、clean、count、down、fanfare、flip、hoop、launch、pass_cyan、phase_cyan、strike、surf、title、zone |
+| Impact Sounds 1.0 | impactGlass_medium_002.ogg | touch |
+| Impact Sounds 1.0 | impactGlass_medium_004.ogg | bit1、bit2、bit3、bit4、bit5、bit6、bit7、bit8、clean、down、go、hoop、launch、pass_cyan、phase_cyan、strike、title、zone |
+| Impact Sounds 1.0 | impactMetal_heavy_000.ogg | door |
+| Impact Sounds 1.0 | impactMetal_heavy_002.ogg | door |
+| Impact Sounds 1.0 | impactMetal_medium_001.ogg | launch |
+| Impact Sounds 1.0 | impactMining_000.ogg | break、crash、plate、roar、slam、wrong |
+| Impact Sounds 1.0 | impactMining_001.ogg | crash、plate、slam、strike、throw |
+| Impact Sounds 1.0 | impactMining_002.ogg | break、crash、plate、roar、slam、wrong |
+| Impact Sounds 1.0 | impactMining_003.ogg | crash、slam、throw |
+| Impact Sounds 1.0 | impactMining_004.ogg | break、slam |
+| Impact Sounds 1.0 | impactPlank_medium_000.ogg | edge、land |
+| Impact Sounds 1.0 | impactPlank_medium_001.ogg | edge、land |
+| Impact Sounds 1.0 | impactPlank_medium_002.ogg | edge、touch |
+| Impact Sounds 1.0 | impactPlank_medium_003.ogg | land |
+| Impact Sounds 1.0 | impactPlank_medium_004.ogg | land |
+| Impact Sounds 1.0 | impactPlate_heavy_000.ogg | crash、slam |
+| Impact Sounds 1.0 | impactPlate_heavy_001.ogg | crash、slam、strike |
+| Impact Sounds 1.0 | impactPlate_heavy_002.ogg | crash、door、slam |
+| Impact Sounds 1.0 | impactPlate_heavy_003.ogg | slam |
+| Impact Sounds 1.0 | impactPlate_medium_000.ogg | plate |
+| Impact Sounds 1.0 | impactPlate_medium_001.ogg | plate |
+| Impact Sounds 1.0 | impactPlate_medium_002.ogg | plate |
+| Impact Sounds 1.0 | impactPunch_medium_000.ogg | bump |
+| Impact Sounds 1.0 | impactPunch_medium_001.ogg | bump、smash |
+| Impact Sounds 1.0 | impactPunch_medium_002.ogg | bump、smash |
+| Impact Sounds 1.0 | impactPunch_medium_003.ogg | smash |
+| Impact Sounds 1.0 | impactPunch_medium_004.ogg | smash |
+| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | break、bump、crash、down、fall、land、roar、shock、slam |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | bump、crash、land、shock、slam、touch |
+| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | bump、crash、fall、roar、slam、strike |
+| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | door、land、shock、slam |
+| Impact Sounds 1.0 | impactSoft_heavy_004.ogg | bounce、land |
+| Impact Sounds 1.0 | impactTin_medium_000.ogg | hoop |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | down、fanfare、flip、pass_orange、phase_orange、plate、strike、zone |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | dizzy、down、fanfare、go、pass_orange、phase_orange、plate |
+| Impact Sounds 1.0 | impactTin_medium_003.ogg | fanfare |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | hoop、plate |
+| RPG Audio | beltHandle1.ogg | bounce、fall |
+| RPG Audio | beltHandle2.ogg | fall |
+| RPG Audio | cloth1.ogg | clean、jump、launch、pass_cyan、pass_orange、shock、throw、title、wind、zone |
+| RPG Audio | cloth3.ogg | clean、go、jump、pass_cyan、smash、throw、wind |
+| RPG Audio | cloth4.ogg | jump、pass_orange、wind |
+| RPG Audio | clothBelt.ogg | wind |
+| RPG Audio | creak1.ogg | break、roar |
+| RPG Audio | creak2.ogg | throw |
+| RPG Audio | creak3.ogg | roar |
+| RPG Audio | doorOpen_2.ogg | door |
+| RPG Audio | drawKnife1.ogg | pass_cyan、pass_orange、steer、surf |
+| RPG Audio | drawKnife2.ogg | go、launch、steer、surf |
+| RPG Audio | drawKnife3.ogg | steer、touch |
+| RPG Audio | handleCoins.ogg | hoop |
+| RPG Audio | handleCoins2.ogg | hoop |
+| RPG Audio | metalPot2.ogg | dizzy |
+| UI Audio | switch12.ogg | count、flip、launch、phase_orange、slide |
+| UI Audio | switch24.ogg | down、flip、hurt、phase_orange |
+
 ## 自製
 
 - `rule_made`、`rule_broken`、`hint`、`nobody`、`solved`、`fanfare`：Kenney 的鐵罐與玻璃敲擊調到音階上，加自製的木槌音底。

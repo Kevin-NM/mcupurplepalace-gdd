@@ -123,66 +123,6 @@ for i in range(4):
 save('LibDataFloor', arr(im, 512, 512) * (.9 + .15 * noise(512, 512, 5, 5, 3))[..., None], np.zeros((512, 512)))
 
 
-# ---------- sky around the ride: equirectangular, forward (+z) in the middle, zenith at the top ----------
-def sky(name, clean):
-    W, H = 2048, 1024; yy = np.linspace(1, 0, H)[:, None]  # 1 zenith, .5 horizon
-    el = (yy - .5) * 2
-    if clean: top, mid_, hor, low = (.10, .30, .78), (.32, .60, .95), (.92, .97, 1.0), (.55, .70, .88)
-    else: top, mid_, hor, low = (.005, .008, .03), (.02, .04, .13), (.30, .08, .40), (.03, .02, .07)
-    c = np.zeros((H, W, 3))
-    up = np.clip(el, 0, 1)[..., None]; dn = np.clip(-el, 0, 1)[..., None]
-    c[:] = np.where(el[..., None] >= 0, np.array(mid_) * (1 - up ** .6) + np.array(top) * up ** .6, np.array(low))
-    band = np.exp(-(el / .07) ** 2)[..., None]; c = c * (1 - band) + np.array(hor) * band
-    c += np.array(hor) * np.exp(-(np.abs(el) / .22))[..., None] * .35
-    cl = noise(H, W, 3, 12, 5); cl = poster(np.clip(cl * 1.9 - .8, 0, 1), 4) * np.exp(-((el - .10) / .16) ** 2)
-    c = mix(c, (.95, .97, 1.0) if clean else (.40, .12, .50), cl * (.55 if clean else .75))
-    im = Image.fromarray((np.clip(c, 0, 1) * 255).astype('uint8')); d = ImageDraw.Draw(im)
-    rr = random.Random(2)
-    if not clean:  # the network as constellations
-        nodes = [(rr.randrange(W), rr.randrange(int(H * .05), int(H * .42))) for _ in range(160)]
-        for i, p in enumerate(nodes):
-            for q in nodes[i + 1:i + 4]:
-                if math.dist(p, q) < 220: d.line((p, q), fill=(40, 70, 130), width=2)
-        for p in nodes: s = rr.choice((2, 2, 3, 5)); d.ellipse((p[0] - s, p[1] - s, p[0] + s, p[1] + s), fill=rr.choice(((180, 230, 255), (255, 200, 140), (255, 255, 255))))
-    # the globe of the internet straight ahead
-    gx, gy, gr = 1024, 420, 80
-    col = (255, 252, 230) if clean else (90, 220, 255)
-    d.ellipse((gx - gr, gy - gr, gx + gr, gy + gr), fill=(170, 210, 255) if clean else (10, 30, 70))
-    for k in range(-3, 4): h = gr * math.cos(k * PI / 8); y = gy + gr * math.sin(k * PI / 8); d.line((gx - h, y, gx + h, y), fill=col, width=4)
-    for k in range(-3, 4): w = abs(gr * math.sin(k * PI / 8)); d.ellipse((gx - w, gy - gr, gx + w, gy + gr), outline=col, width=4)
-    d.ellipse((gx - gr, gy - gr, gx + gr, gy + gr), outline=col, width=7)
-    for a, b in ((-.8, .5), (-.2, .9), (.3, -.6)): d.arc((gx - gr * 1.5, gy - gr * (1.1 + a * .2), gx + gr * 1.5, gy + gr * (1.1 - a * .2)), 200 + 30 * b, 330 + 20 * b, fill=(255, 170, 70) if not clean else (255, 210, 120), width=5)
-    # server skyline on the horizon all round
-    hz = H // 2
-    for x in range(0, W, 7):
-        if rr.random() < .55: continue
-        w, h = rr.randint(6, 18), int(rr.random() ** 3 * 46) + 5
-        d.rectangle((x, hz - h, x + w, hz + 6), fill=(150, 190, 230) if clean else (8, 8, 22))
-        for j in range(h // 7):
-            if rr.random() < .45: d.rectangle((x + 2, hz - h + 3 + j * 7, x + w - 2, hz - h + 4 + j * 7), fill=(255, 255, 255) if clean else rr.choice(((60, 200, 255), (255, 150, 60), (120, 60, 200))))
-    a = np.asarray(im.filter(ImageFilter.GaussianBlur(1.0))) / 255.
-    save(name, a)
-sky('LibFiberSky', False); sky('LibFiberDawn', True)
-
-
-# ---------- the core's faces: white strokes on black, coloured by the glow material ----------
-def face(i, draw):
-    im = Image.new('L', (1024, 768)); draw(ImageDraw.Draw(im)); g = np.asarray(im.resize((256, 192), Image.LANCZOS)) / 255.
-    halo = np.asarray(im.resize((256, 192)).filter(ImageFilter.GaussianBlur(7))) / 255.; v = np.clip(g + halo * .35, 0, 1); save(f'LibCoreFace{i}', np.dstack([v] * 3))
-def E(d, x, y, rx, ry, f=255): d.ellipse((x - rx, y - ry, x + rx, y + ry), fill=f)
-def seg(d, pts, w=46): d.line(pts, fill=255, width=w, joint='curve'); [E(d, *p, w / 2, w / 2) for p in pts]
-def angry(d):
-    for q, x in ((1, 300), (-1, 724)): d.polygon([(x - q * 150, 170), (x + q * 140, 290), (x + q * 120, 410), (x - q * 70, 440), (x - q * 150, 360)], fill=255); E(d, x + q * 26, 345, 36, 42, 0)
-    d.rounded_rectangle((330, 520, 694, 660), 50, fill=255); [d.line((372 + k * 70, 528, 372 + k * 70, 652), fill=0, width=18) for k in range(5)]; d.line((340, 590, 684, 590), fill=0, width=14)
-def hurt(d):
-    for x in (300, 724): seg(d, [(x - 80, 250), (x + 80, 410)], 40); seg(d, [(x + 80, 250), (x - 80, 410)], 40)
-    seg(d, [(360 + k * 50, 590 + (30 if k % 2 else -30)) for k in range(7)], 34)
-def dizzy(d):
-    for x in (300, 724): seg(d, [(x + (14 + t * 5.6) * math.cos(t * .62), 330 + (14 + t * 5.6) * math.sin(t * .62)) for t in range(22)], 26)
-    E(d, 512, 600, 70, 60); E(d, 512, 600, 40, 30, 0)
-for i, f in enumerate((angry, hurt, dizzy)): face(i, f)
-
-
 # ---------- glowing signs, white on black ----------
 def sign(name, big, small, col):
     im = Image.new('RGB', (1024, 256), (0, 0, 0)); d = ImageDraw.Draw(im)
@@ -202,3 +142,29 @@ icon('LibHexOn', lambda d: (d.polygon(hexa(236), fill=WT), d.polygon(hexa(150), 
 icon('LibHexOff', lambda d: (d.polygon(hexa(236), fill=WT), d.polygon(hexa(190), fill=CL)))
 icon('LibPhase', lambda d: (d.ellipse((24, 24, 488, 488), fill=WT), d.ellipse((70, 70, 442, 442), fill=CL), d.pieslice((110, 110, 402, 402), 90, 270, fill=WT)))
 print('FIBER TEX DONE')
+
+
+# ---------- floating signs of the data city, 1024 x 512 each, bright on dark so they can be shown as light ----------
+def sign(i, big, small, a, b, deco):
+    W_, H_ = 2048, 1024; im = Image.new('RGB', (W_, H_), (6, 8, 26)); d = ImageDraw.Draw(im)
+    for y in range(0, H_, 8): d.line((0, y, W_, y), fill=(12, 16, 44), width=2)
+    deco(d, W_, H_, a, b)
+    lay = Image.new('RGB', (W_, H_)); q = ImageDraw.Draw(lay); s = 330
+    while q.textlength(big, font=F(s)) > W_ * .86: s -= 10
+    q.text((W_ / 2, H_ * .43), big, font=F(s), fill=a, anchor='mm'); q.text((W_ / 2, H_ * .78), small, font=F(118), fill=b, anchor='mm')
+    glow = lay.filter(ImageFilter.GaussianBlur(26)); out = np.asarray(im, float) + np.asarray(glow, float) * .75; m = np.asarray(lay.convert('L'), float)[..., None] / 255; m = np.minimum(1, m * 2.2); out = out * (1 - m) + np.asarray(lay, float) * m
+    Image.fromarray(np.clip(out, 0, 255).astype('uint8')).resize((1024, 512), Image.LANCZOS).save(f'tex/LibNetSign{i}.png')
+
+
+def rays(d, w, h, a, b):
+    for k in range(24): t = k * PI / 12; d.polygon([(w / 2, h * .45), (w / 2 + 2400 * math.cos(t), h * .45 + 2400 * math.sin(t)), (w / 2 + 2400 * math.cos(t + .13), h * .45 + 2400 * math.sin(t + .13))], fill=tuple(int(c * .16) for c in a))
+def bars_(d, w, h, a, b):
+    for k in range(32): v = .25 + .65 * abs(math.sin(k * .7) * math.cos(k * .31)); d.rectangle((k * 64 + 8, h - h * v * .55, k * 64 + 52, h), fill=tuple(int(c * .20) for c in (a if k % 2 else b)))
+def loadbar(d, w, h, a, b): d.rounded_rectangle((180, h * .88, w - 180, h * .95), 30, outline=a, width=8); d.rounded_rectangle((196, h * .895, w - 330, h * .935), 20, fill=a)
+def dots(d, w, h, a, b):
+    for x in range(40):
+        for y in range(20): r = 4 + 12 * abs(math.sin(x * .4 + y * .6)); d.ellipse((x * 52 + 20 - r, y * 52 + 20 - r, x * 52 + 20 + r, y * 52 + 20 + r), fill=tuple(int(c * .15) for c in (a if (x + y) % 3 else b)))
+def waves(d, w, h, a, b):
+    for k in range(7): d.arc((w / 2 - 160 * k - 60, h * .1 - 40 * k, w / 2 + 160 * k + 60, h * 1.2 + 120 * k), 200, 340, fill=tuple(int(c * .28) for c in (a if k % 2 else b)), width=26)
+PK = (255, 90, 170); YL = (255, 214, 90); MT = (90, 255, 170)
+for i, z in enumerate((('光纖 10G', '全校最快　不用排隊', CY, WH, rays), ('載入中 99%', '再等一下下就好', YL, WH, loadbar), ('PING 3 ms', '比你舉手還快', MT, WH, bars_), ('404 早餐', '找不到您要的蛋餅', PK, YL, dots), ('免費 Wi-Fi', '密碼請問隔壁同學', CY, PK, waves), ('備份了沒？', '期末前記得存檔', OR, WH, bars_))): sign(i, *z)

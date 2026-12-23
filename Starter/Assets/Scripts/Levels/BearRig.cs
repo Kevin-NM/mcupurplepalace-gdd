@@ -9,6 +9,8 @@ internal sealed class BearRig : MonoBehaviour
     internal float charge;
     /// 09 踩光纖衝浪板：surf 是站姿比重，bank 是左右壓板的角度。
     internal float surf, bank;
+    /// 09 衝刺：race 壓低身體、兩手往後收，預設 0。
+    internal float race;
     internal bool cheering;
     /// 10 法庭：slam 雙手拍桌、point 右手往前指人，預設 0 不影響其他關。
     internal float slam, point;
@@ -74,6 +76,7 @@ internal sealed class BearRig : MonoBehaviour
             legR=Vector3.Lerp(legR,new(8,0,11),surf);
             lean=Mathf.Lerp(lean,9-10*up*air,surf);
             twist=Mathf.Lerp(twist,-14,surf);
+            if(race>0) { armL=Vector3.Lerp(armL,new(44+5*w,0,-34+bank*.6f),race*(1-air)); armR=Vector3.Lerp(armR,new(40-5*w,0,38+bank*.6f),race*(1-air)); lean+=17*race*(1-air); twist-=10*race; bob-=.055f*race; }
             roll=bank*surf;
             bob+=(-.05f+.012f*s)*surf;
         }

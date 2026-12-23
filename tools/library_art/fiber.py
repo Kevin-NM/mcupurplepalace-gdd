@@ -1,4 +1,4 @@
-# Fiber network for level 09: rails, scenery, obstacles, the firewall core and the surfboard.
+# Fibre network for level 09: lanes, server hall, phase tunnel, obstacles and the surfboard. The city is in fiber_city.py, the firewall core in fiber_foe.py.
 # blender -b -P fiber.py      writes Fiber.fbx into the current folder
 # Every part is a template built around its own origin; the level copies and places them while the player rides.
 import sys, os
@@ -26,102 +26,58 @@ def cube(m, c, s, mat, col=(1, 1, 1)):
 def ring(r, z=0, n=36, y=0, rz=None): return [(r * math.cos(t), y, z + (rz or r) * math.sin(t)) for t in np.linspace(0, 2 * PI, n + 1)]
 
 
-# ---------------------------------------------------------------- the three fibre lanes, 8 m per piece, top of the glass at z = 0
+def run(m, prof, mat, col, L=8.0, n=4, den=.5, y0=0.0):
+    """a cross-section pulled along the lane in n steps, so the level can bend it round a curve. prof: closed loop of (x, z)"""
+    k = len(prof); v = []; f = []; uv = []; per = [0]
+    for i in range(k): per.append(per[-1] + math.dist(prof[i], prof[(i + 1) % k]))
+    for i in range(k):  # own corners for every side keep the edges crisp
+        a, b = prof[i], prof[(i + 1) % k]
+        for j in range(n + 1): y = y0 + L * j / n; v += [(a[0], y, a[1]), (b[0], y, b[1])]
+        o = i * 2 * (n + 1)
+        for j in range(n): q = [o + 2 * j, o + 2 * j + 1, o + 2 * j + 3, o + 2 * j + 2]; f.append(q[::-1]); uv.append([(per[i + (t % 2)] * den, v[t][1] * den) for t in q[::-1]])
+    m.add(v, f, uv, mat, col)
+
+
+def bar(x0, x1, z0, z1): return [(x0, z0), (x1, z0), (x1, z1), (x0, z1)]
+
+
+# ---------------------------------------------------------------- the three fibre lanes, 8 m per piece, top of the glass at z = 0. every long part has four steps so it can bend
 def rail():
     m = Mesh('Rail')
-    m.grid((-1.0, 0, 0), (2.0, 0, 0), (0, 8, 0), 4, 8, 'FiberGlass', (1, 1, 1), (1, 2))
-    m.box((0, 4, -.16), (2.0, 8.0, .30), 'Steel', DEEP, .05)
+    m.grid((-1.0, 0, 0), (2.0, 0, 0), (0, 8, 0), 2, 4, 'FiberGlass', (1, 1, 1), (1, 2))
+    run(m, [(-1.0, -.02), (-.72, -.40), (.72, -.40), (1.0, -.02)], 'Steel', DEEP)
     for q in S:
-        m.tube([(q * 1.04, y, -.05) for y in np.linspace(0, 8, 9)], .10, 'Rubber', NAVY, 10)
-        for k in range(4): m.ball((q * 1.135, 1 + 2 * k, -.05), (.03, .10, .05), 'Glow', CYAN if q < 0 else ORANGE, 8)
-    m.box((0, 4, -.55), (.7, 8, .5), 'Steel', STEEL, .06)
-    for k in range(4): m.box((0, 1 + 2 * k, -.36), (1.7, .16, .16), 'Steel', (.40, .45, .56), .03)
+        run(m, [(q * 1.04 + .10 * math.cos(a), -.03 + .10 * math.sin(a)) for a in np.linspace(0, 2 * PI, 9)[:-1]], 'Rubber', NAVY)
+        run(m, bar(q * 1.04 - .025, q * 1.04 + .025, .055, .085), 'Glow', (.55, .85, 1.0))
     m.build(False)
-    g = Mesh('RailGlow'); g.grid((-.36, 0, .015), (.72, 0, 0), (0, 8, 0), 1, 8, 'Glow', WHITE); g.build(False)
+    g = Mesh('RailGlow'); g.grid((-.36, 0, .015), (.72, 0, 0), (0, 8, 0), 1, 4, 'Glow', WHITE); g.build(False)
     c = Mesh('GapCap')  # sits on the cut end of a rail, half of it over the hole
     c.box((0, 0, -.13), (2.24, .40, .40), 'Hazard', (1, 1, 1), .06)
     for q in S: c.ball((q * .78, 0, .1), (.10, .10, .08), 'Glow', RED, 10)
     c.box((0, 0, -.42), (.9, .4, .3), 'Steel', STEEL, .04); c.build(False)
-
-
-def pylon():
-    m = Mesh('Pylon')
-    m.box((0, 0, -.95), (9.8, .9, .6), 'Tin', DEEP, .12); m.box((0, 0, -.62), (9.2, .7, .08), 'Steel', STEEL, .02)
-    for x in (-2.5, 0, 2.5): m.box((x, 0, -.6), (1.1, .6, .22), 'Steel', (.40, .45, .55), .04)
+    s = Mesh('Spine')  # the truss under all three lanes
+    run(s, bar(-.5, .5, -1.75, -1.25), 'Tin', NAVY); run(s, bar(-.54, .54, -1.55, -1.45), 'Glow', (.30, .60, 1.0))
+    for q in S: run(s, bar(q * 2.5 - .12, q * 2.5 + .12, -.72, -.44), 'Steel', (.36, .42, .56))
+    for y in (1, 5):
+        s.box((0, y, -.60), (6.3, .34, .30), 'Tin', DEEP, .06)
+        for q in S: s.tube([(q * 2.7, y, -.72), (q * .45, y, -1.4)], .10, 'Steel', STEEL, 8); s.ball((q * 3.22, y, -.60), (.10, .16, .12), 'Glow', ORANGE if q > 0 else CYAN, 8)
+    s.build(False)
+    p = Mesh('Post')  # low lamps beside the lanes: they whip past and make the speed visible
     for q in S:
-        m.lathe((q * 4.9, 0, -.95), [(0, -.34), (.36, -.32), (.38, 0), (.36, .32), (0, .34)], 'Tin', ORANGE, 14, axis=(q, 0, 0)); m.ball((q * 5.3, 0, -.95), .15, 'Glow', ORANGE, 10)
-        m.tube([(q * .6, 0, -4.0), (q * 2.6, 0, -2.0), (q * 4.2, 0, -1.25)], .16, 'Tin', WHITE, 10)
-    m.lathe((0, 0, -22), [(1.6, 0), (1.6, .5), (1.2, .8), (.75, 1.2), (.7, 19.6), (.95, 20.2), (1.1, 20.6), (.9, 21.1), (0, 21.1)], 'Tin', WHITE, 20)
-    for z in (-16, -11, -6): m.lathe((0, 0, z), [(.74, -.18), (.86, -.12), (.86, .12), (.74, .18)], 'Hazard', (1, 1, 1), 20)
-    m.build(False)
-
-
-def cables():
-    """32 m of the cable sea far below the lanes, repeats seamlessly"""
-    m = Mesh('Cables'); rnd = random.Random(9)
-    pal = [ORANGE, BLUE, YEL, WHITE, (.15, .60, .35), (.65, .25, .75), (.95, .30, .45), (.20, .75, .85), BLUE, ORANGE]
-    for i in range(44):
-        x0 = rnd.uniform(-38, 38); r = rnd.uniform(.4, 1.6); z0 = -15.5 + rnd.uniform(-1.0, 2.2) + r
-        if abs(x0) < 6: z0 -= 1.5
-        a1, a2 = rnd.uniform(.3, 1.6), rnd.uniform(.1, .7); p1, p2 = rnd.random() * 6, rnd.random() * 6; k = rnd.choice((1, 2))
-        P = lambda y: (x0 + a1 * math.sin(2 * PI * y / 32 * k + p1), y, z0 + a2 * math.sin(2 * PI * y / 32 * k + p2))
-        m.tube([P(y) for y in np.linspace(0, 32, 21)], r, 'Cable', rnd.choice(pal), 12, False)
-        if r > .9:
-            for y in (8, 24): m.lathe(P(y), [(r * 1.02, -.18), (r * 1.10, -.13), (r * 1.10, .13), (r * 1.02, .18)], 'Rubber', DARK, 14, axis=(0, 1, 0))
-    for i in range(10):  # glass fibres that glow down in the dark
-        x0 = rnd.uniform(-30, 30); z0 = -12.6 + rnd.uniform(-.6, .8); p1 = rnd.random() * 6
-        m.tube([(x0 + .8 * math.sin(2 * PI * y / 32 + p1), y, z0 + .3 * math.sin(2 * PI * y / 16 + p1)) for y in np.linspace(0, 32, 17)], .09, 'Glow', CYAN if i % 2 else ORANGE, 6, False)
-    m.build(False)
-
-
-# ---------------------------------------------------------------- buildings beside the lanes, standing in the cable sea
-def tower_a():
-    m = Mesh('TowerA'); z = -16; w = 7.0
-    for k in range(9):
-        h = 3.6; m.box((0, 0, z + h / 2), (w, w, h - .25), 'Server', (1, 1, 1), .1, den=.26); m.box((0, 0, z + h - .1), (w + .5, w + .5, .3), 'Tin', DEEP, .1)
-        for q in S:
-            for j in S: m.box((q * (w / 2 + .02), j * (w / 2 + .02), z + h / 2), (.14, .14, h - .5), 'Glow', CYAN if k % 3 else ORANGE, .03)
-        z += h
-        if k in (3, 6): w -= 1.4
-    m.box((0, 0, z + .8), (w - 1, w - 1, 1.6), 'Tin', WHITE, .3); m.tube([(0, 0, z + 1.6), (0, 0, z + 7)], .12, 'Steel', STEEL, 8); m.ball((0, 0, z + 7.2), .38, 'Glow', RED, 12)
-    m.lathe((1.2, -1.2, z + 2.0), [(0, 0), (.9, .22), (1.0, .34), (.95, .38)], 'Tin', WHITE, 18, axis=(.3, -1, .6)); m.tube([(1.2, -1.2, z + 1.6), (1.4, -1.5, z + 2.3)], .06, 'Steel', STEEL, 6)
-    m.build(False)
-
-
-def tower_b():
-    m = Mesh('TowerB')
-    m.grid((0, 0, 0), (1, 0, 0), (0, 0, 1), 28, 7, 'Server', (1, 1, 1), (7, 7), fn=lambda p, u, v: (4.4 * math.cos(2 * PI * u), 4.4 * math.sin(2 * PI * u), -16 + 28 * v))
-    m.lathe((0, 0, 12), [(4.4, 0), (4.0, 1), (3.0, 2.4), (1.2, 3), (0, 3.1)], 'Tin', WHITE, 28)
-    for k in range(7): m.lathe((0, 0, -14 + k * 4), [(4.35, -.25), (4.75, -.2), (4.75, .2), (4.35, .25)], 'Tin', DEEP, 28)
-    for z in (-6, 4, 10): m.tube([(4.52 * math.cos(t), 4.52 * math.sin(t), z) for t in np.linspace(0, 2 * PI, 41)], .1, 'Glow', ORANGE, 6, False)
-    m.lathe((0, 0, 15.0), [(0, 0), (1.5, .02), (1.5, .5), (0, .55)], 'Glow', CYAN, 20)
-    m.build(False)
-
-
-def plug():
-    """a network plug the size of a house"""
-    m = Mesh('Plug'); C = (.10, .42, .85)
-    m.tube([(0, 0, -16), (.3, 0, -8), (0, 0, 2.2)], 1.3, 'Cable', C, 16)
-    m.lathe((0, 0, 1.6), [(1.32, 0), (1.95, .6), (1.95, 2.0), (1.6, 2.6), (0, 2.6)], 'Rubber', C, 20)
-    for k in range(5): m.lathe((0, 0, 2.0 + k * .38), [(1.96, -.06), (2.04, -.04), (2.04, .04), (1.96, .06)], 'Rubber', tuple(q * .7 for q in C), 20)
-    m.box((0, 0, 6.8), (5.8, 3.9, 6.2), 'Tin', MILK, .55)
-    m.box((0, 0, 6.8), (5.0, 3.0, 5.9), 'Plain', (.30, .42, .55), .3)
-    for i in range(8): m.box((-1.75 + i * .5, -1.0, 9.92), (.26, 1.3, .22), 'Brass', GOLD, .04); m.tube([(-1.75 + i * .5, -1.0, 9.8), (-1.75 + i * .5, -.4, 4.2)], .05, 'Cable', [ORANGE, WHITE, (.15, .6, .35), WHITE, BLUE, WHITE, (.55, .32, .12), WHITE][i], 6)
-    m.box((0, 2.05, 7.4), (2.4, .55, 4.2), 'Tin', MILK, .25, rot=(-.22, 0, 0)); m.ball((0, -1.99, 6.4), (1.0, .05, 1.0), 'Glow', CYAN, 16)
-    m.build(False)
-
-
-def mast():
-    m = Mesh('Mast')
-    for q in S:
-        for j in S: m.tube([(q * 1.7, j * 1.7, -16), (q * .35, j * .35, 19)], .15, 'Steel', STEEL, 8)
-    for k, z in enumerate(np.arange(-14, 18, 3.2)):
-        w = 1.7 + (.35 - 1.7) * (z + 16) / 35
-        for a, b in (((-1, -1), (1, -1)), ((1, -1), (1, 1)), ((1, 1), (-1, 1)), ((-1, 1), (-1, -1))): m.tube([(a[0] * w, a[1] * w, z), (b[0] * w, b[1] * w, z + 1.6)], .07, 'Steel', STEEL, 6)
-        m.box((0, 0, z), (2 * w + .2, .14, .14), 'Tin', ORANGE if k % 2 else WHITE, .03)
-    for i, r in enumerate((1.3, 2.4, 3.5)): m.tube([(r * math.cos(t), -.6, 20 + r * math.sin(t)) for t in np.linspace(PI * .22, PI * .78, 14)], .22, 'Glow', CYAN, 10)
-    m.ball((0, -.6, 20.0), .36, 'Glow', CYAN, 12); m.ball((0, 0, 19.4), .5, 'Tin', WHITE, 14)
-    m.build(False)
+        p.box((q * 4.35, 0, -.55), (2.3, .22, .16), 'Steel', (.36, .42, .56), .04)
+        p.lathe((q * 5.35, 0, -.6), [(.20, 0), (.16, .25), (.10, .5), (.10, 1.15), (.17, 1.25), (0, 1.3)], 'Tin', WHITE, 10)
+        p.box((q * 5.35, 0, .36), (.24, .24, .52), 'Glow', WHITE, .05)
+    p.build(False)
+    b = Mesh('Rib')  # a slim arch over the lanes
+    pts = [(6.6 * math.cos(a), 0, -.6 + 7.6 * math.sin(a)) for a in np.linspace(0, PI, 15)]
+    for a, c_ in zip(pts, pts[1:]):
+        mid = [(a[k] + c_[k]) / 2 for k in range(3)]; ln = math.dist(a, c_); ang = math.atan2(c_[2] - a[2], c_[0] - a[0]); b.box(tuple(mid), (ln + .12, .5, .34), 'Tin', DEEP, .06, rot=(0, -ang, 0))
+        b.box((mid[0] * .965, 0, -.6 + (mid[2] + .6) * .965), (ln * .72, .2, .07), 'Glow', WHITE, .02, rot=(0, -ang, 0))
+    for q in S: b.box((q * 5.2, 0, -.62), (3.4, .4, .28), 'Tin', DEEP, .06)
+    b.build(False)
+    k = Mesh('Column')  # legs down to the floor, 1 m high, the level stretches it
+    k.lathe((0, 0, 0), [(.9, 0), (.9, 1)], 'NetRack', (.10, .13, .24), 12); k.build(False)
+    h = Mesh('ColumnHead'); h.lathe((0, 0, 0), [(.92, -3), (1.25, -2.4), (1.25, -1.9), (2.0, -.3), (2.1, 0), (0, 0)], 'Tin', DEEP, 16); h.lathe((0, 0, -2.15), [(1.27, -.1), (1.3, 0), (1.27, .1)], 'Glow', ORANGE, 16); h.build(False)
 
 
 # ---------------------------------------------------------------- the server hall where the ride starts, 16 m per module
@@ -194,7 +150,7 @@ def tunnel():
     for i in range(6):
         a, b = V[i], V[i + 1]
         s.grid((a[0], 0, a[1]), (b[0] - a[0], 0, b[1] - a[1]), (0, 12, 0), 2, 6, 'HexPanel', (1, 1, 1), (2, 3))
-        s.tube([(a[0], 0, a[1]), (a[0], 12, a[1])], .16, 'Steel', STEEL, 8)
+        s.tube([(a[0], y, a[1]) for y in np.linspace(0, 12, 7)], .16, 'Steel', STEEL, 6, False)
     s.build(False)
     w = Mesh('HexMouth'); I = hexpts(7.0); O = hexpts(7.9)
     for i in range(6):
@@ -218,37 +174,6 @@ def vortex():
         g.box(((R - .78) * c, 0, (R - .78) * s_), (.12, 1.0, 3.4), 'Glow', WHITE, .03, rot=(0, -a, 0))
         m.ball(((R + .9) * c, 0, (R + .9) * s_), .55, 'Steel', STEEL, 10)
     m.build(False); g.build(False)
-
-
-# ---------------------------------------------------------------- the purple firewall core waiting at the end
-def core():
-    s = Mesh('Core_Shell')
-    lump = lambda p: tuple(q * (1 + .06 * math.sin(p[0] * 7 + p[2] * 5) * math.sin(p[1] * 6)) for q in p)
-    s.ball((0, 0, 0), 3.2, 'Shiny', VIO, 36, fn=lump)
-    for k in range(14):
-        a = k * 2.4; e = math.asin(-.7 + 1.4 * ((k * .37) % 1)); d = Vector((math.cos(e) * math.cos(a), math.cos(e) * math.sin(a), math.sin(e)))
-        if d.y < -.55: continue  # keep the face clear
-        s.lathe(tuple(d * 2.9), [(0, 0), (.55, 0), (.42, .5), (0, 1.5)], 'Tin', (.22, .07, .36), 12, axis=tuple(d))
-    for q in S: s.lathe((q * 1.15, -2.85, .95), [(0, 0), (.6, 0), (.7, .25), (.4, .38)], 'Tin', (.22, .07, .36), 16, axis=(q * .3, -1, .6))
-    s.build(False)
-    p = Mesh('Core_Plate'); hx = [(1.45 * math.cos(t + PI / 6), 1.45 * math.sin(t + PI / 6)) for t in np.linspace(0, 2 * PI, 7)][:-1]
-    p.slab(hx, -.18, .18, 'Tin', DEEP, .55, .06); p.tube([(1.5 * math.cos(t + PI / 6), -.2, 1.5 * math.sin(t + PI / 6)) for t in np.linspace(0, 2 * PI, 7)], .07, 'Tin', ORANGE, 6, False)
-    p.lathe((0, -.22, 0), [(0, 0), (.42, 0), (.46, .06), (.3, .1)], 'Steel', STEEL, 6, axis=(0, -1, 0)); p.build(False)
-    r = Mesh('Core_Ring'); r.tube(ring(4.4, 0, 64), .22, 'Glow', WHITE, 10, False); r.build(False)
-    w = Mesh('Core_Wall'); n = 32; R = 8.2; X, Z0, Z1 = 42.0, -18.0, 34.0; rnd = random.Random(4)
-    edge = lambda t: (min(X, max(-X, 60 * math.cos(t))), min(Z1, max(Z0, 60 * math.sin(t))))
-    for i in range(n):
-        t0, t1 = 2 * PI * i / n, 2 * PI * (i + 1) / n; A, B = (R * math.cos(t0), R * math.sin(t0)), (R * math.cos(t1), R * math.sin(t1)); C, D = edge(t1), edge(t0)
-        pts = [(A[0], 0, A[1]), (B[0], 0, B[1]), (C[0], 0, C[1]), (D[0], 0, D[1])]
-        quad(w, *pts, 'Brick', (1, 1, 1), [(p[0] / 2.4, p[2] / 2.4) for p in pts])
-    w.lathe((0, 0, 0), [(R + .7, -.9), (R + .9, -.4), (R + .9, .4), (R + .3, .8), (R - .05, .8), (R - .05, -.8)], 'Tin', (.22, .07, .36), 48, axis=(0, 1, 0))
-    for x in np.arange(-X + 1.5, X, 3.0): w.box((x, 0, Z1 + .9), (1.8, 2.0, 1.8), 'Brick', (1, 1, 1), .08, den=.4)
-    for k in range(18):
-        a = rnd.uniform(0, 2 * PI); x, z = (R + .4) * math.cos(a), (R + .4) * math.sin(a); l = rnd.uniform(1.0, 3.5)
-        w.tube([(x, -.6, z), (x * 1.02, -.9, z - l * .5), (x * 1.02, -.85, z - l)], [.5, .32, .45], 'Goo', VIO, 10)
-    for x in (-30, -18, 18, 30):  # the fire on the firewall
-        for k, (dx, h, c) in enumerate(((0, 6.5, ORANGE), (-1.6, 4.2, YEL), (1.5, 4.8, YEL))): w.lathe((x + dx, -.4, Z1 + 1.6), [(0, 0), (1.5 - .4 * k, .8), (1.1 - .3 * k, h * .55), (0, h)], 'Glow', c, 14)
-    w.build(False)
 
 
 # ---------------------------------------------------------------- things in the lanes
@@ -279,6 +204,20 @@ def obstacles():
     for i in range(7): g.lathe((-3.6 + i * 1.2, 0, 4.5), [(0, 0), (.16, 0), (.16, -.1), (.1, -.18), (0, -.18)], 'Steel', STEEL, 10); h.ball((-3.6 + i * 1.2, 0, 4.30), .07, 'Glow', WHITE, 8)
     h.box((0, 0, 4.49), (8.2, .3, .07), 'Glow', WHITE, .02)
     g.build(False); h.build(False)
+    n = Mesh('Pane_Frame'); w = Mesh('Pane_Glow')  # one lane wide phase gate
+    for q in S: n.box((q * 1.08, 0, 1.7), (.20, .5, 3.4), 'Tin', WHITE, .06); w.box((q * .95, 0, 1.7), (.07, .34, 3.1), 'Glow', WHITE, .02)
+    n.box((0, 0, 3.5), (2.5, .6, .34), 'Tin', DEEP, .08); w.box((0, 0, 3.30), (1.9, .34, .07), 'Glow', WHITE, .02); w.ball((0, 0, 3.86), (.24, .24, .24), 'Glow', WHITE, 12); n.build(False); w.build(False)
+    v = Mesh('Sled')  # what carries a packet across the lanes
+    v.box((0, 0, .02), (2.3, .95, .14), 'Tin', (.92, .16, .50), .05); v.box((0, 0, -.06), (2.0, .7, .06), 'Glow', (1, .25, .75), .02)
+    for q in S: v.lathe((q * 1.12, 0, .10), [(0, 0), (.26, 0), (.20, .16), (0, .34)], 'Tin', WHITE, 14, axis=(q, 0, 0)); v.ball((q * 1.0, -.40, .16), .08, 'Glow', YEL, 8)
+    v.build(False)
+    d = Mesh('Pad_Base')  # launch plate over one lane
+    d.box((0, 1.6, .03), (2.1, 4.2, .10), 'Tin', NAVY, .03)
+    for q in S: d.box((q * 1.06, 1.6, .16), (.16, 4.3, .34), 'Tin', WHITE, .05); d.box((q * 1.06, 1.6, .35), (.09, 4.0, .05), 'Glow', WHITE, .01)
+    d.build(False)
+    x = Mesh('Shock')  # one lane of the shock wave: a row of purple teeth
+    for k in range(5): h = (.62, .74, .56, .70, .60)[k]; x.lathe((-1.0 + k * .5, 0, -.05), [(.30, 0), (.24, h * .45), (.10, h * .85), (0, h)], 'Glow', (.72, .16, 1.0), 8); x.lathe((-.75 + k * .4, .30, -.05), [(.24, 0), (.18, h * .4), (0, h * .75)], 'Tin', (.20, .06, .36), 8)
+    x.box((0, .1, .02), (2.4, .8, .14), 'Tin', (.20, .06, .36), .05); x.build(False)
     r = Mesh('Hoop'); r.tube(ring(1.0, 0, 40), .13, 'Brass', GOLD2, 10, False)
     for k in range(8): a = k * PI / 4; r.ball((1.0 * math.cos(a), -.1, 1.0 * math.sin(a)), .1, 'Glow', YEL, 8)
     r.build(False)
@@ -313,5 +252,5 @@ def board():
     k.build(False); n.build(False)
 
 
-rail(); pylon(); cables(); tower_a(); tower_b(); plug(); mast(); hall(); hall_end(); door(); tunnel(); vortex(); core(); obstacles(); board()
+rail(); hall(); hall_end(); door(); tunnel(); vortex(); obstacles(); board()
 finish('Fiber')

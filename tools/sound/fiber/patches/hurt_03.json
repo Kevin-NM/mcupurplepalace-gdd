@@ -1,0 +1,88 @@
+{
+ "name": "hurt_03",
+ "layers": [
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     440.0
+    ],
+    [
+     0.26,
+     293.6647679174076
+    ]
+   ],
+   "gain_db": -9,
+   "at": [
+    0.05
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.10400000000000001,
+    "release": 0.156,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_heavy_004.ogg",
+   "gain_db": 0,
+   "length": 0.3,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_004.ogg",
+   "gain_db": -3,
+   "start": 0.0201,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/switch24.ogg",
+   "gain_db": -6,
+   "start": 0.0814,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 140,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "key": "A minor pentatonic",
+ "description": "\u5c11\u4e00\u683c\u8b77\u76fe"
+}

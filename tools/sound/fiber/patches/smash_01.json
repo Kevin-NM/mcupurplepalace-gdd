@@ -1,0 +1,84 @@
+{
+ "name": "smash_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/chips-collide-1.ogg",
+   "gain_db": 0,
+   "start": 0.0794,
+   "length": 0.34,
+   "freq": 0.85,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_001.ogg",
+   "gain_db": -1,
+   "start": 0.0057,
+   "length": 0.18,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chips-stack-1.ogg",
+   "gain_db": -6,
+   "start": 0.0805,
+   "length": 0.3,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "at": [
+    0.06
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -8,
+   "start": 0.0499,
+   "length": 0.3,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.105,
+    "release": 0.165,
+    "curve": 1.5
+   }
+  }
+ ],
+ "master": {
+  "lufs": -22,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.07,
+   "decay": 0.35
+  }
+ },
+ "description": "\u52a0\u901f\u4e2d\u649e\u98db\u5c01\u5305"
+}

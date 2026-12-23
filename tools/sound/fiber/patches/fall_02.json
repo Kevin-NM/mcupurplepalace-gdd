@@ -1,0 +1,107 @@
+{
+ "name": "fall_02",
+ "layers": [
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     329.6275569128699
+    ],
+    [
+     0.16,
+     220.0
+    ]
+   ],
+   "gain_db": -6,
+   "at": [
+    0.0
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.064,
+    "release": 0.096,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     220.0
+    ],
+    [
+     0.26,
+     440.0
+    ]
+   ],
+   "gain_db": -3,
+   "at": [
+    0.16
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.10400000000000001,
+    "release": 0.156,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_002.ogg",
+   "gain_db": 0,
+   "length": 0.22,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 420
+    }
+   ],
+   "at": [
+    0.14
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/beltHandle2.ogg",
+   "gain_db": -4,
+   "start": 0.0848,
+   "length": 0.3,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.15
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.4
+  }
+ },
+ "key": "A minor pentatonic",
+ "description": "\u6389\u9032\u65b7\u8ecc\u88ab\u5f48\u56de"
+}

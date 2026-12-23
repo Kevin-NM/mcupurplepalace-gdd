@@ -1,0 +1,97 @@
+{
+ "name": "shock_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_heavy_003.ogg",
+   "gain_db": -4,
+   "length": 0.5,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": 0,
+   "start": 0.1018,
+   "length": 0.6,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 90
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.21,
+    "release": 0.33,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_003.ogg",
+   "gain_db": -1,
+   "length": 0.4,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 240
+    }
+   ],
+   "drive": 1
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     110.0
+    ],
+    [
+     0.34,
+     164.81377845643496
+    ]
+   ],
+   "gain_db": -5,
+   "at": [
+    0.02
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.136,
+    "release": 0.20400000000000001,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 700
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -22,
+  "peak_db": -1.5,
+  "highpass": 46,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.7
+  }
+ },
+ "key": "A minor pentatonic",
+ "description": "\u9707\u6ce2\u5347\u8d77"
+}
