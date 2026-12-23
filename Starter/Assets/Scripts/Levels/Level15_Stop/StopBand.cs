@@ -29,7 +29,7 @@ internal sealed class StopBand : MonoBehaviour
         StartCoroutine(Fetch());
     }
 
-    /// 伴奏放在 LocalMusic（不進版本庫）。整首解開放進記憶體，才能從任何一拍準確開始。
+    /// 伴奏由 PalaceMusic.LocalFile 找（LocalMusic 或隨遊戲附的 StreamingAssets/Music）。整首解開放進記憶體，才能從任何一拍準確開始。
     IEnumerator Fetch()
     {
         string file=PalaceMusic.LocalFile("Stop");

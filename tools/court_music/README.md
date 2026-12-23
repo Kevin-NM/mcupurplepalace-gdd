@@ -1,6 +1,6 @@
 # 第 10 關配樂
 
-七首都是自製，成品放 `LocalMusic/`（不進 Git）：CourtTrial 開庭、CourtTestimony 證詞、CourtCross 詰問、CourtChase 追擊、CourtTruth 真相、CourtVictory 勝訴、CourtRecess 休庭與調查。
+七首都是自製，成品放 `Starter/Assets/StreamingAssets/Music/`，隨遊戲出貨：CourtTrial 開庭、CourtTestimony 證詞、CourtCross 詰問、CourtChase 追擊、CourtTruth 真相、CourtVictory 勝訴、CourtRecess 休庭與調查。
 
 - `compose.py`：程式譜曲，七首都有。`python tools/court_music/compose.py [Trial ...]`，會直接寫進 `LocalMusic/`。
 - 本機 ACE-Step 1.5（MIT）生成的候選：只給曲風、樂器、速度與情緒的英文描述，不給作曲家、作品或遊戲名稱，也不用任何現有音樂當參考音。

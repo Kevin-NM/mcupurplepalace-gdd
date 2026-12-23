@@ -769,12 +769,12 @@
 ## 自製
 
 - `rule_made`、`rule_broken`、`hint`、`nobody`、`solved`、`fanfare`：Kenney 的鐵罐與玻璃敲擊調到音階上，加自製的木槌音底。
-- 配樂 `Rewrite.ogg`：`tools/rewrite_music/compose.py` 自製，放在 `LocalMusic/`，不進版本庫。
+- 配樂 `Rewrite.ogg`：`tools/rewrite_music/compose.py` 自製，隨遊戲放在 `StreamingAssets/Music/`。
 - 剪輯與合成工具：game-sfx skill（MIT）。
 - 02 的 `note`、`start`、`grow`、`open`、`stage`、`late`、`purify`、`fanfare`：鐵罐與玻璃敲擊調到 F 大調五聲。`roll_small`、`roll_big`：上表的摩擦與腳步切成小段疊成循環。
-- 配樂 `Roll.ogg`：`tools/roll_music/compose.py` 自製，放在 `LocalMusic/`，不進版本庫。
+- 配樂 `Roll.ogg`：`tools/roll_music/compose.py` 自製，隨遊戲放在 `StreamingAssets/Music/`。
 - 03 的 `note`、`perfect`、`combo`、`refuse`、`full`、`start`、`open`、`stage`、`clear`、`over`、`purify`、`fanfare`：鐵罐與玻璃敲擊調到 C 大調五聲。`bell`、`bellfull`：大鐘的錄音加速成桌上的叫人鈴。
-- 配樂 `Slide.ogg` 與尖峰疊加層 `SlideRush.ogg`：`tools/slide_music/compose.py` 自製，放在 `LocalMusic/`，不進版本庫。
+- 配樂 `Slide.ogg` 與尖峰疊加層 `SlideRush.ogg`：`tools/slide_music/compose.py` 自製，隨遊戲放在 `StreamingAssets/Music/`。
 
 - 06 的 `owl_stir`、`owl_wake`、`owl_hoot`：素材裡沒有貓頭鷹，叫聲是自製的柔和哨音，底下墊真實布料當氣聲。`owl_sleep`、`owl_hush` 是布料與紙的摩擦切成小段疊成。`dizzy`、`portrait`、`book_home`、`finale`：鐵罐與玻璃敲擊調到 A 小調五聲。
 - 07 的 `yes_1` 到 `yes_3`、`no`、`rule`、`bell`、`win`、`pick`、`sparkle`：同樣做法，D 大調五聲。`talk`、`laugh`、`laugh_big`：自製音加紙片與悶擊。
@@ -899,4 +899,13 @@
 
 - 每個角色的說話聲（`talk_*`）都是真實物件的短敲擊或摩擦，不是人聲。
 - `objection`、`press`、`gotcha`、`evidence`、`testimony`、`chapter`、`reveal`、`balance`、`lose`、`solved`：鐵罐與玻璃敲擊調到 D 小調或 D 大調。
-- 配樂 `Court*.ogg`：自製，放在 `LocalMusic/`，不進版本庫。做法寫在 `tools/court_music/`。
+- 配樂 `Court*.ogg`：自製，隨遊戲放在 `StreamingAssets/Music/`。做法寫在 `tools/court_music/`。
+
+## 配樂（`StreamingAssets/Music/`）
+
+全部是這個專案自製的，沒有使用任何現成音樂或取樣，也沒有拿現成音樂當參考音。做法有兩種：
+
+- **自行譜曲、程式演奏**：旋律、和聲、編曲都寫在 `tools/*_music/compose.py`，樂器是程式合成的。
+- **自行譜曲、AI 演奏後剪輯**：把上面的譜交給在本機執行的 ACE-Step 1.5（MIT 授權，<https://github.com/ace-step/ACE-Step-1.5>）重新演奏，再剪成無縫循環、對齊響度。給它的描述只有曲風、樂器、速度與情緒，沒有作曲家、作品或遊戲名稱。10 的 `CourtChase` 是只給描述、由 AI 作曲後剪輯。
+
+每一首用哪一種做法，列在 `tools/campus_music/README.md` 與 `tools/court_music/README.md`。

@@ -1,0 +1,66 @@
+{
+ "CampusTitle": {
+  "take": "b",
+  "by": "score"
+ },
+ "CampusWalk": {
+  "take": "d",
+  "by": "score"
+ },
+ "SoccerCup": {
+  "take": "d",
+  "by": "score"
+ },
+ "GymRelay": {
+  "take": "b",
+  "by": "score"
+ },
+ "LibraryNight": {
+  "take": "e",
+  "by": "score"
+ },
+ "CustomsDesk": {
+  "take": "e",
+  "by": "score"
+ },
+ "MagnetLab": {
+  "take": "b",
+  "by": "score"
+ },
+ "FiberRush": {
+  "take": "d",
+  "by": "score"
+ },
+ "ExamLoop": {
+  "take": "d",
+  "by": "score"
+ },
+ "DormNight": {
+  "take": "d",
+  "by": "score"
+ },
+ "MovingDay": {
+  "take": "d",
+  "by": "score"
+ },
+ "SeasonGarden": {
+  "take": "d",
+  "by": "score"
+ },
+ "FoldStreet": {
+  "take": "b",
+  "by": "score"
+ },
+ "FinalExam": {
+  "take": "b",
+  "by": "score"
+ },
+ "FinalExam2": {
+  "take": "b",
+  "by": "score"
+ },
+ "FinalExam3": {
+  "take": "d",
+  "by": "score"
+ }
+}

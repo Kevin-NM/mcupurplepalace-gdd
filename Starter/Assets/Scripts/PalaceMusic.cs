@@ -1,24 +1,32 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using System.IO;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.Networking;
 
-/// 僅從本機目錄載入，原聲帶不經 Unity 匯入或打包。
+/// 全遊戲的配樂。曲子都是自製的，隨遊戲放在 StreamingAssets/Music；想換成自己的歌，把檔案改成同樣的檔名放進 LocalMusic 就會優先播放。
 public sealed class PalaceMusic : MonoBehaviour
 {
-    // Local mixes measured at -15.1 / -17.6 / -13.8 LUFS. Aim for about -29 LUFS.
-    static float TrackGain(string track) => track switch
+    const string Cover = "CampusTitle", Campus = "CampusWalk";
+    /// 每一關播哪一首。10 的配樂由法庭自己換、15 的歌要和譜面逐取樣對齊，都由關卡自己播，這裡在關內保持安靜。
+    static readonly Dictionary<ZoneId, string> Songs = new()
     {
-        "Info" => .27f,
-        "Title" => .122f, // -10.7 LUFS before gain
-        "Lobby" => .20f,
-        "Rewrite" => .25f, // 01 自製曲，-18 LUFS，壓到約 -30，讓人安靜想題目
-        "Roll" => .25f, // 02 自製曲，同樣 -18 LUFS，讓撿東西的聲音在前面
-        "GymRelay" or "GymTune" => .25f, // 05 自製曲，同樣 -18 LUFS
-        "Slide" => .25f, // 03 自製曲，同上；尖峰的那一層 SlideRush 用同一個倍率疊上去
-        _ => .174f
+        [ZoneId.Info] = "Rewrite", [ZoneId.Design] = "Roll", [ZoneId.Dining] = "Slide", [ZoneId.Soccer] = "SoccerCup", [ZoneId.Gym] = "GymRelay", [ZoneId.Library] = "LibraryNight",
+        [ZoneId.Tourism] = "CustomsDesk", [ZoneId.Technology] = "MagnetLab", [ZoneId.Network] = "FiberRush", [ZoneId.Teaching] = "ExamLoop", [ZoneId.Dorm] = "DormNight",
+        [ZoneId.Housing] = "MovingDay", [ZoneId.Garden] = "SeasonGarden", [ZoneId.Side] = "FoldStreet", [ZoneId.Gate] = "FinalExam",
     };
+    /// 隨遊戲附的每一首，全部自製。建置時會核對 StreamingAssets/Music，多出來的檔案不准打包，免得混進有版權的歌。
+    public static readonly string[] Shipped =
+    {
+        Cover, Campus, "Rewrite", "Roll", "Slide", "SlideRush", "SoccerCup", "GymRelay", "GymRelayRush", "LibraryNight", "CustomsDesk", "MagnetLab", "FiberRush",
+        "CourtTrial", "CourtTestimony", "CourtCross", "CourtChase", "CourtTruth", "CourtVictory", "CourtRecess",
+        "ExamLoop", "DormNight", "MovingDay", "SeasonGarden", "Stop", "FoldStreet", "FinalExam", "FinalExam2", "FinalExam3",
+    };
+    static bool SelfScored(ZoneId? zone) => zone is ZoneId.Society or ZoneId.Stop;
+    /// 檔案都做到 -18 LUFS，乘上這裡之後約 -29 到 -31，讓音效在前面。
+    static float TrackGain(string track) => track switch { Cover => .28f, Campus => .23f, "LibraryNight" => .21f, _ => .25f };
     const float FadeSeconds = .38f;
     AudioSource source;
     AudioLowPassFilter lobby;
@@ -29,10 +37,10 @@ public sealed class PalaceMusic : MonoBehaviour
         if (lobby && lobby.enabled)
             lobby.cutoffFrequency = Mathf.Lerp(initialCutoff, 22000, progress);
     }
-    string directory;
     Coroutine switching;
     bool title;
-    string challenge;
+    ZoneId? challenge;
+    int act;
     float duck = 1;
     bool steady;
 
@@ -52,7 +60,7 @@ public sealed class PalaceMusic : MonoBehaviour
     public void Narrow(float amount)
     {
         narrow = Mathf.Clamp01(amount);
-        if (!lobby || source.clip && source.clip.name == "Lobby") return;
+        if (!lobby || source.clip && source.clip.name == Campus) return;
         if (!thin) thin = gameObject.AddComponent<AudioHighPassFilter>();
         lobby.enabled = thin.enabled = narrow > .005f;
         lobby.cutoffFrequency = Mathf.Lerp(20000, 4200, Mathf.Sqrt(narrow));
@@ -67,17 +75,20 @@ public sealed class PalaceMusic : MonoBehaviour
         if (layer) layer.volume = source.volume * rush;
     }
 
-    public void SetChallenge(MingChuan.CampusCore.ZoneId? zone)
+    public void SetChallenge(ZoneId? zone)
     {
         duck = 1;
         rush = rushGoal = 0;
-        challenge = zone?.ToString();
-        // 01、02 重做之後有自己的曲子；沒有檔案時沿用原本的 Info.ogg、Design.ogg
-        if (zone == MingChuan.CampusCore.ZoneId.Info && LocalFile("Rewrite") != null) challenge = "Rewrite";
-        if (zone == MingChuan.CampusCore.ZoneId.Design && LocalFile("Roll") != null) challenge = "Roll";
-        if (zone == MingChuan.CampusCore.ZoneId.Dining && LocalFile("Slide") != null) challenge = "Slide";
-        // 05 的曲子是 GymRelay.ogg，還沒有的時候用程式寫的 GymTune.ogg；不再使用舊的 Gym.ogg
-        if (zone == MingChuan.CampusCore.ZoneId.Gym) challenge = LocalFile("GymRelay") != null ? "GymRelay" : "GymTune";
+        act = 0;
+        challenge = zone;
+        if (source) Change();
+    }
+
+    /// 同一關換到下一段的曲子（17 的三個階段）：0 是原曲，之後是檔名加 2、加 3。已經是那一首就不動。
+    public void Act(int step)
+    {
+        if (step == act) return;
+        act = step;
         if (source) Change();
     }
 
@@ -87,14 +98,13 @@ public sealed class PalaceMusic : MonoBehaviour
         title = active;
         if (source) Change();
     }
-    /// 候車亭的譜面要和音樂逐取樣對齊，由關卡自己播；這裡只淡出並安靜等它結束，不會兩首疊在一起。
-    static bool SelfScored(string challenge) => challenge == nameof(MingChuan.CampusCore.ZoneId.Stop);
     static string folder;
-    /// 本機音樂的完整路徑，沒有這個檔案時是 null。
+    /// 這首曲子的完整路徑：先看玩家自己放的 LocalMusic，再看隨遊戲附的。兩邊都沒有時是 null。
     public static string LocalFile(string track)
     {
-        string path = folder == null ? null : Path.Combine(folder, track + ".ogg");
-        return path != null && File.Exists(path) ? path : null;
+        if (folder != null && File.Exists(Path.Combine(folder, track + ".ogg"))) return Path.Combine(folder, track + ".ogg");
+        string shipped = Path.Combine(Application.streamingAssetsPath, "Music", track + ".ogg");
+        return File.Exists(shipped) ? shipped : null;
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -107,10 +117,10 @@ public sealed class PalaceMusic : MonoBehaviour
         {
             string path = Path.Combine(root.FullName, "LocalMusic");
             if (!Directory.Exists(path)) continue;
-            var player = new GameObject("Palace Music").AddComponent<PalaceMusic>();
-            player.directory = folder = path;
+            folder = path;
             break;
         }
+        new GameObject("Palace Music").AddComponent<PalaceMusic>();
     }
 
     void Start()
@@ -125,21 +135,18 @@ public sealed class PalaceMusic : MonoBehaviour
 
     void Change()
     {
-        bool playTitle = title && File.Exists(Path.Combine(directory, "Title.ogg"));
-        string name = playTitle ? "Title" : challenge ?? "Lobby";
-        if (challenge != null && !playTitle && !File.Exists(Path.Combine(directory, name + ".ogg")))
-            name = "Lobby";
-        lobby.enabled = name == "Lobby";
+        bool quiet = !title && SelfScored(challenge);
+        string name = title ? Cover : challenge is ZoneId z && Songs.TryGetValue(z, out var song) ? act > 0 && LocalFile(song + (act + 1)) != null ? song + (act + 1) : song : Campus;
+        if (LocalFile(name) == null) name = Campus;     // 缺檔時退回校園曲，也是自製的
+        lobby.enabled = name == Campus && !quiet;
         narrow = 0;
         if (thin) thin.enabled = false;
         // 還沒淨化任何一區時，校園的音樂像隔著一層霧
-        var campus = MingChuan.CampusCore.CampusZoneRegistry.Instance;
+        var campus = CampusZoneRegistry.Instance;
         initialCutoff = campus && campus.GetPurifiedCount() > 0 ? 9000 : 1600;
         lobby.cutoffFrequency = initialCutoff;
         if (switching != null) StopCoroutine(switching);
-        string file = Path.Combine(directory, name + ".ogg");
-        bool exists = File.Exists(file) && (playTitle || !SelfScored(challenge));
-        switching = StartCoroutine(SwitchTrack(name, exists ? file : null));
+        switching = StartCoroutine(SwitchTrack(name, quiet ? null : LocalFile(name)));
     }
 
     IEnumerator SwitchTrack(string track, string path)
@@ -176,10 +183,9 @@ public sealed class PalaceMusic : MonoBehaviour
             yield break;
         }
         clip.name = track;
-        source.ignoreListenerPause = track == "Title";
+        source.ignoreListenerPause = track == Cover;
         source.clip = clip;
-        // 音效已換成新做法的關卡，配樂也接到混音器的 Music 軌；其他曲子維持原本的輸出
-        source.outputAudioMixerGroup = track is "Rewrite" or "Roll" or "Slide" or "GymRelay" or "GymTune" or "Library" or "Tourism" or "Technology" ? SoundBoard.Bus(SoundBus.Music) : null;
+        source.outputAudioMixerGroup = SoundBoard.Bus(SoundBus.Music);
         source.volume = 0;
         if (over != null) yield return LoadLayer(over);
         if (layer)
@@ -211,10 +217,13 @@ public sealed class PalaceMusic : MonoBehaviour
         layer.outputAudioMixerGroup = source.outputAudioMixerGroup;
     }
 
+    int fades;
+    /// 一次只准一個淡入淡出：換曲換到一半又換時，停掉外層的協程不會停掉這裡，兩個會互相拉扯。
     IEnumerator Fade(float target)
     {
-        float rate = Mathf.Abs(source.volume - target) / FadeSeconds;
-        while (source.volume != target)
+        int mine = ++fades;
+        float rate = Mathf.Max(.05f, Mathf.Abs(source.volume - target)) / FadeSeconds;
+        while (mine == fades && source.volume != target)
         {
             source.volume = Mathf.MoveTowards(source.volume, target, rate * Time.unscaledDeltaTime);
             yield return null;
