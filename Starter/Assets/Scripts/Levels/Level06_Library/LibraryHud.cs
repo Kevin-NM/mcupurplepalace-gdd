@@ -81,7 +81,7 @@ internal sealed class LibraryHud : MonoBehaviour
     internal void Ending(string text,string line) { last.text=text+"\n<size=23>"+line+"</size>"; endAge=0; }
     /// 收場時只留下館長的話。
     internal void Bare() { keys.gameObject.SetActive(false); under.gameObject.SetActive(false); face.transform.parent.gameObject.SetActive(false); paperIcon.gameObject.SetActive(false); paperText.gameObject.SetActive(false); dot.gameObject.SetActive(false); speechTime=0; }
-    float endAge=-1;
+    float endAge=-1; int stepShown=-1;
     internal void Shout(string text,float seconds) { shout.text=text; shoutTime=seconds; shake=1; }
     internal void Fade(bool dark) => fadeTarget=dark?1:0;
     internal void Speak(string text,float seconds) { says.text=text; speechTime=seconds; speech.rectTransform.sizeDelta=new(Mathf.Clamp(says.GetPreferredValues(text,900,60).x+130,360,960),66); says.rectTransform.sizeDelta=new(speech.rectTransform.sizeDelta.x-96,60); }
@@ -103,7 +103,7 @@ internal sealed class LibraryHud : MonoBehaviour
         float level=sim.scold>0?100:top?.alert??0; int mood=level>70?2:level>30?1:0, full=Mathf.CeilToInt(level/100*ticks.Length);
         for(int i=0;i<ticks.Length;i++) { float k=i/(ticks.Length-1f); ticks[i].color=i<Mathf.Max(1,full)?(k<.45f?calm:k<.75f?warm:hot):new Color(.30f,.28f,.48f,.55f); }
         face.texture=faces[Kind(top)][mood]; shake=Mathf.MoveTowards(shake,mood==2?.45f:0,dt*2); face.rectTransform.anchoredPosition=new Vector2(Mathf.Sin(Time.time*47),Mathf.Cos(Time.time*39))*shake*5;
-        who.text=Name(top); var g=sim.Under(sim.pos); var (walk,soft)=LibrarySim.Loud(g); float r=sim.sneaking?soft:walk; step.text=$"{floors[(int)g]}　傳 {r:0.#} 公尺"; step.color=sim.Masked?warm:r<2?calm:r<7?warm:hot;
+        who.text=Name(top); var g=sim.Under(sim.pos); var (walk,soft)=LibrarySim.Loud(g); float r=sim.sneaking?soft:walk; int ground=(int)g*2+(sim.sneaking?1:0); if(ground!=stepShown) { stepShown=ground; step.text=$"{floors[(int)g]}　傳 {r:0.#} 公尺"; } step.color=sim.Masked?warm:r<2?calm:r<7?warm:hot;
 
         for(int i=0;i<marks.Count;i++)
         {
@@ -122,7 +122,7 @@ internal sealed class LibraryHud : MonoBehaviour
             bool home=sim.returned[i],mine=sim.carrying==i; slots[i].color=home?tint[i]:mine?Color.Lerp(tint[i],Color.white,.35f+.35f*Mathf.Sin(Time.time*6)):new Color(.46f,.44f,.72f,.62f); slots[i].rectTransform.localScale=Vector3.Lerp(slots[i].rectTransform.localScale,Vector3.one*(home||mine?1.08f:.90f),1-Mathf.Exp(-9*dt));
         }
         int n=0; foreach(bool b in sim.plates) if(b) n++; if(n!=plateSeen) { plateSeen=n; plateBump=1; } if(sim.papers!=paperSeen) { paperSeen=sim.papers; paperBump=1; } plateBump=Mathf.MoveTowards(plateBump,0,dt*2); paperBump=Mathf.MoveTowards(paperBump,0,dt*3);
-        plateText.text=$"{n}/{sim.plates.Length}"; plateText.rectTransform.localScale=Vector3.one*(1+.5f*plateBump); paperText.text="×"+sim.papers; paperText.rectTransform.localScale=Vector3.one*(1+.4f*paperBump); paperIcon.color=new Color(1,1,1,sim.papers>0?1:.4f);
+        if(string.IsNullOrEmpty(plateText.text) || plateBump>0) plateText.text=$"{n}/{sim.plates.Length}"; plateText.rectTransform.localScale=Vector3.one*(1+.5f*plateBump); if(string.IsNullOrEmpty(paperText.text) || paperBump>0) paperText.text="×"+sim.papers; paperText.rectTransform.localScale=Vector3.one*(1+.4f*paperBump); paperIcon.color=new Color(1,1,1,sim.papers>0?1:.4f);
 
         bool covered=sim.Masked && sim.scold<=0; coverFade.alpha=Mathf.MoveTowards(coverFade.alpha,covered?1:0,dt*6); if(covered) { coverText.text=sim.chase?"天快亮了，可以跑！":sim.Room==Hall.Maze?"書架在滑，可以跑":"雷聲蓋過去了，快走"; coverBar.rectTransform.sizeDelta=new(210*(sim.chase?1:sim.Room==Hall.Maze?sim.SlideLeft:sim.ThunderPart),5); }
         cover.rectTransform.anchoredPosition=new(0,speechFade.alpha>.05f?-128:-52);

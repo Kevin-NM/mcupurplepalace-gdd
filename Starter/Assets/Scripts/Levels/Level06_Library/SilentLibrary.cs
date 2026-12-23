@@ -63,7 +63,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
         if(step) { sound.Play(c.name,c.volume,c.name is "land" or "crumple" or "paper_soft"?0:sim.stride%(2*Mathf.PI)<Mathf.PI?-.08f:.08f); return; }
         if(c.name=="owl_hush") { OwlSay(c.name); return; }
         // 雷聲、鐘聲和提醒類不隨距離變小；其餘照位置。
-        if(c.name.StartsWith("thunder") || c.name is "maze_chime" or "maze_slide" or "finale" or "book_home" or "chase" or "escaped" or "gate" or "glass_done" or "guard_bell" or "worm_squeal") { var (pan,_)=Ear(World(c.at)); sound.Play(c.name,c.volume,c.name.StartsWith("thunder")?-.35f:pan*.6f); return; }
+        if(c.name.StartsWith("thunder") || c.name.StartsWith("bloom") || c.name is "maze_chime" or "maze_slide" or "finale" or "book_home" or "chase" or "escaped" or "gate" or "glass_done" or "guard_bell" or "worm_squeal") { var (pan,_)=Ear(World(c.at)); sound.Play(c.name,c.volume,c.name.StartsWith("thunder")?-.35f:pan*.6f); return; }
         At(World(c.at),c.name,c.volume);
     }
     /// 持續的聲音：睡著的呼吸、窗外的雨、滑動的書架、地下的騷動。

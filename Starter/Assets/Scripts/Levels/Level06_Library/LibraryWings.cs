@@ -40,7 +40,7 @@ internal sealed class LibraryWings : MonoBehaviour
         {
             var t=new GameObject(names[i]+" room").transform; t.SetParent(hall.transform,false); rooms[i+1]=t; hall.Load(names[i]).SetParent(t,true); foreach(var p in lit[i].flames) hall.Fire(p,t);
             foreach(var p in Thin(lit[i].flames,i==3?2.2f:1.6f)) Burn(p+V.up*.25f,new Color(1,.58f,.26f),i==3?2.4f:1.9f,i==3?6.5f:5.2f,t);
-            foreach(var p in lit[i].points) { if(i==0 && p.y>2.6f) { Burn(p,new Color(1,.62f,.30f),1.5f,5.2f,t); continue; } var glow=hall.Card("Lamp glow",hall.Square(1.3f),hall.Glow(7,new Color(.09f,.24f,.11f),Resources.Load<Texture2D>("LibSoft")),t).transform; glow.localPosition=p; Burn(p+V.up*.35f,new Color(.95f,.86f,.45f),1.0f,3.2f,t); }
+            foreach(var p in lit[i].points) { if(i==0 && p.y>2.6f) { Burn(p,new Color(1,.62f,.30f),1.6f,4.6f,t); continue; } var glow=hall.Card("Lamp glow",hall.Square(1.3f),hall.Glow(7,new Color(.09f,.24f,.11f),Resources.Load<Texture2D>("LibSoft")),t).transform; glow.localPosition=p; Burn(p+V.up*.35f,new Color(.95f,.86f,.45f),1.0f,3.2f,t); }
         }
         hall.Paint("LibWingGlass").SetFloat("_Emit",.40f); hall.Paint("LibWingPrint").SetFloat("_Emit",.10f);
         Doors(); Maze(); Storm(); Glass(); Vault(); Things();
@@ -165,8 +165,15 @@ for(int i=0;i<8;i++) { var m=hall.Glow(0,Color.black); var l=new GameObject("Rip
         float w=hall.Warm*share[0]/sum,b=flash*.5f*share[2]/sum; s=Color.Lerp(s,new Color(.36f,.28f,.26f),w)+new Color(.5f,.6f,1)*b; g=Color.Lerp(g,new Color(.26f,.16f,.14f),w); f=Color.Lerp(f,new Color(.22f,.14f,.12f),w); PaintedStage.Air(s,g,f,Mathf.Lerp(d,.010f,w),Color.clear,0);
     }
 
+    readonly Renderer[][] rowParts=new Renderer[4][]; readonly bool[] rowShade=new bool[4];
     void ShowMaze(float dt)
     {
+        // 提燈只照得到旁邊兩排，遠的書架不用算影子。
+        for(int i=0;i<4;i++)
+        {
+            if(rowParts[i]==null) { var l=new List<Renderer>(); foreach(var c in cases) if(c.row==i) l.AddRange(c.body.GetComponentsInChildren<Renderer>(true)); rowParts[i]=l.ToArray(); rowShade[i]=true; }
+            bool near=Mathf.Abs(sim.map.rows[i].x-sim.pos.X)<4; if(near==rowShade[i]) continue; rowShade[i]=near; foreach(var q in rowParts[i]) q.shadowCastingMode=near?UnityEngine.Rendering.ShadowCastingMode.TwoSided:UnityEngine.Rendering.ShadowCastingMode.Off;
+        }
         foreach(var (body,row,off) in cases)
         {
             float z=sim.Gap(row)+off; bool on=z>-2.3f && z<13.3f; if(body.gameObject.activeSelf!=on) body.gameObject.SetActive(on); if(!on) continue; bool sign=Mathf.Abs(off)<.01f; float shake=sim.Sliding?.006f*Mathf.Sin(Time.time*47+off*9):0;

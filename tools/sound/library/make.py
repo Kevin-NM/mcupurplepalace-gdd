@@ -57,16 +57,16 @@ add('stone_soft', [[cut(f'{C}{k}', -2, .16, lo=70, hi=6000, env=(.004, .05, .10,
 
 # ---------------------------------------------------------------- sounds that cover yours: thunder, sliding shelves, the whole vault
 RUMB = [('impactSoft_heavy_000', 0), ('impactSoft_heavy_003', 0), ('impactPunch_heavy_000', -3), ('creak1', -8)]; CRACK = [('impactPlank_medium_000', .0, -7, .5, 2600), ('impactSoft_heavy_001', .02, -2, .5, 500)]
-woven('thunder', [shot(RUMB, 2.5, [(0, 40), (.5, 34), (2.5, 14)], 40, 760, -19, [(0, .55), (.12, 1), (.55, .7), (.9, .95), (1.6, .55), (2.5, 0)], seed=q, size=(.12, .34), pitch=(.34, .62), room=(.22, 1.2), also=CRACK) for q in (4, 9)], bus='Effects', gap=2, voices=2)
-woven('thunder_big', [shot(RUMB, 4.5, [(0, 46), (1.0, 40), (4.5, 14)], 38, 820, -17, [(0, .7), (.10, 1), (.7, .75), (1.2, 1), (2.0, .7), (2.6, .9), (3.6, .5), (4.5, 0)], seed=q, size=(.14, .40), pitch=(.30, .58), room=(.24, 1.3), also=CRACK + [('impactPlank_medium_001', .22, -10, .42, 2000)]) for q in (6, 13)], bus='Effects', gap=2, voices=2)
+woven('thunder', [shot(RUMB, 2.5, [(0, 40), (.5, 34), (2.5, 14)], 40, 760, -22, [(0, .55), (.12, 1), (.55, .7), (.9, .95), (1.6, .55), (2.5, 0)], seed=q, size=(.12, .34), pitch=(.34, .62), room=(.22, 1.2), also=CRACK) for q in (4, 9)], bus='Effects', gap=2, voices=2)
+woven('thunder_big', [shot(RUMB, 4.5, [(0, 46), (1.0, 40), (4.5, 14)], 38, 820, -21, [(0, .7), (.10, 1), (.7, .75), (1.2, 1), (2.0, .7), (2.6, .9), (3.6, .5), (4.5, 0)], seed=q, size=(.14, .40), pitch=(.30, .58), room=(.24, 1.3), also=CRACK + [('impactPlank_medium_001', .22, -10, .42, 2000)]) for q in (6, 13)], bus='Effects', gap=2, voices=2)
 DROP = [('chip-lay-1', 0), ('chip-lay-2', 0), ('die-throw-1', -2), ('die-throw-3', -2), ('card-place-2', 0), ('card-place-4', 0)]
 def shower(z): low = band(strew([('cloth2', 0), ('cloth4', 0)], len(z) / SR, 60, 8, (.2, .45), (.6, .95), True, 0, 1, 1), 250, 2600, True); low *= np.sqrt((z ** 2).mean()) / np.sqrt((low ** 2).mean()); return z * .55 + low * .75
 woven('rain', weave(DROP, 8.0, 560, 600, 8600, -36, 41, size=(.006, .02), pitch=(1.0, 1.9), extra=shower), bus='Ambience')
 GRIND = [('creak1', 0), ('creak3', -1), ('impactWood_heavy_000', -4), ('doorOpen_1', -2), ('impactPlank_medium_003', -6)]
-woven('maze_roll', weave(GRIND, 3.6, 30, 60, 2200, -22, 17, size=(.10, .26), pitch=(.34, .62), flat=.35), bus='Effects')
+woven('maze_roll', weave(GRIND, 3.6, 30, 60, 2200, -24, 17, size=(.10, .26), pitch=(.34, .62), flat=.35), bus='Effects')
 add('maze_slide', [[cut('impactWood_heavy_000', 0, .30, rate=.80, hi=2400), cut('metalLatch', -4, .14, rate=.8, hi=4200), cut('creak1', -5, .5, rate=.62, lo=140, hi=2200, at=.06)]], -21, room=(.18, .9), hp=50, gap=2, voices=1)
 add('maze_chime', [[cut('impactBell_heavy_002', 0, 1.7, rate=.973, hi=7000), cut('impactBell_heavy_002', -2, 2.2, rate=.729, hi=6000, at=.62), cut('metalLatch', -14, .1, hi=5000)] + chime('A4', 0, -12, -14, 1.2, 2200, False, 3600) + chime('E4', .62, -13, -14, 1.4, 2000, False, 3400)], -23, room=(.24, 1.2), hp=80, key=A_, pitch=0, gap=2, voices=1)
-woven('vault_roar', weave(GRIND + [('impactSoft_heavy_003', 0)], 4.0, 34, 42, 1500, -21, 23, size=(.12, .30), pitch=(.28, .56), flat=.4), bus='Effects')
+woven('vault_roar', weave(GRIND + [('impactSoft_heavy_003', 0)], 4.0, 34, 42, 1500, -23, 23, size=(.12, .30), pitch=(.28, .56), flat=.4), bus='Effects')
 
 # ---------------------------------------------------------------- the ones who listen
 def snore(z):

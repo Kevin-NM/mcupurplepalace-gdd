@@ -9,7 +9,7 @@ namespace MingChuan.Level06_Library
 /// think 是看懂一件事要想多久，turn 是每秒轉幾度，slip 是該小聲卻走快的機率，roam 是多繞幾個地方。
 public sealed class LibraryPilot
 {
-    public float think=.15f, turn=420, slip, roam; public bool deaf;       // deaf：不理雷聲與書架聲，想走就走
+    public float think=.15f, turn=420, slip, roam; public bool deaf,greedy;       // deaf：不理雷聲與書架聲，想走就走。greedy：順路把藏書票都收齊
      public string stage=""; public readonly List<(string what,float at,int scolds)> log=new(); public Action<string> Mark;
     readonly LibrarySim s; readonly Random dice; readonly IEnumerator<Pad> script; float yaw,pitch; int placed=-1; bool careless; float carelessFor;
     const float Cell=.25f; const int W=160,H=252; const float X0=-23,Z0=-28.5f; readonly bool[] wall=new bool[W*H]; readonly float[] cost=new float[W*H]; readonly int[] from=new int[W*H]; List<V> route=new(); float planned=-9; V routeTo;
@@ -87,7 +87,7 @@ public sealed class LibraryPilot
         {
             int n=s.Count; Tome next=Tome.None; foreach(var b in new[]{Tome.Moon,Tome.Tide,Tome.Index,Tome.Storm,Tome.Glass,Tome.Dawn}) if(!s.returned[(int)b]) { next=b; break; }
             if(next==Tome.None) yield break;
-            if(s.carrying<0) { Note("找"+LibrarySim.Names[(int)next]); foreach(var p in Fetch(next)) yield return p; if(s.carrying<0) continue; Note("拿到"+LibrarySim.Names[(int)next]); }
+            if(s.carrying<0) { Note("找"+LibrarySim.Names[(int)next]); if(greedy) foreach(var p in Plates(LibrarySim.HomeOf((int)next),next)) yield return p; foreach(var p in Fetch(next)) yield return p; if(s.carrying<0) continue; Note("拿到"+LibrarySim.Names[(int)next]); }
             foreach(var p in Bring()) yield return p; if(s.Count>n) { Note("歸還"+LibrarySim.Names[(int)next]); foreach(var p in Think(5)) yield return p; }
         }
     }
@@ -99,6 +99,19 @@ public sealed class LibraryPilot
         foreach(var p in Go(P(0,11.9f),.35f)) yield return p; if(s.carrying>=0 && s.AtDesk) foreach(var p in Tap(P(0,12.6f,1.5f),() => s.aimed==LibrarySim.Aimed.Desk)) yield return p;
     }
     IEnumerable<Pad> Fetch(Tome book) => book switch { Tome.Moon=>Moon(), Tome.Tide=>Tide(), Tome.Index=>Maze(), Tome.Storm=>Storm(), Tome.Glass=>Glass(), _=>Vault() };
+    IEnumerable<Pad> Plates(Hall room,Tome next)
+    {
+        if(room==Hall.Vault && !s.gateOpen) { foreach(var p in Vault()) yield return p; if(!s.gateOpen) yield break; }
+        for(int i=0;i<s.plates.Length;i++)
+        {
+            var q=s.map.plates[i]; if(q.room!=(int)room || s.plates[i] || q.y>3 && next!=Tome.Tide) continue; if(q.y>3) { foreach(var p in Climb(true)) yield return p; foreach(var p in Drive(P(-5.0f,13.1f),4,true)) yield return p; }
+            float y=room==Hall.Vault?s.map.deep:0; var at=new V(q.x+MathF.Sin(q.yaw*Deg)*1.1f,y,q.z+MathF.Cos(q.yaw*Deg)*1.1f); if(room==Hall.Main && q.y<3) foreach(var p in Go(at,.4f,true)) yield return p;
+            else if(room==Hall.Maze) { foreach(var p in Go(P(-8,4.4f))) yield return p; for(float e=s.clock+150;s.clock<e && Node(s.pos)!=Node(at) && s.Room==Hall.Maze;) foreach(var p in Cross(_ => Node(at))) yield return p; foreach(var p in Go(at,.4f)) yield return p; }
+            else if(q.y<3) foreach(var p in Go(at,.4f)) yield return p;
+            foreach(var p in Tap(new V(q.x,q.y,q.z),() => s.aimed==LibrarySim.Aimed.Plate)) yield return p; Note((s.plates[i]?"收下藏書票 ":"沒拿到藏書票 ")+(i+1));
+        }
+        if(room==Hall.Maze) for(float e=s.clock+200;s.clock<e && s.Room==Hall.Maze && Node(s.pos)!=0;) foreach(var p in Cross(_ => 0)) yield return p;
+    }
     IEnumerable<Pad> Shine(V at,Func<bool> done,float limit) { for(float e=s.clock+limit;s.clock<e && !done() && s.scold<=0;) { Face(at,1); yield return new Pad{Focus=true}; } }
     IEnumerable<Pad> Grab(int book) { foreach(var p in Tap(s.BookPos(book),() => s.aimed==LibrarySim.Aimed.Book && s.aimedAt==book)) yield return p; }
 
@@ -127,7 +140,7 @@ public sealed class LibraryPilot
     }
     /// 不看地圖，直接往那邊走。
     IEnumerable<Pad> Drive(V to,float limit,bool sneak) { for(float e=s.clock+limit;s.clock<e && Flat(s.pos,to)>.22f && s.scold<=0;) yield return Toward(to,sneak); }
-    IEnumerable<Pad> Tide() { foreach(var p in Think(4)) yield return p; foreach(var p in Climb(true)) yield return p; foreach(var p in Drive(P(-3f,13.2f),2,true)) yield return p; foreach(var p in Grab(1)) yield return p; }
+    IEnumerable<Pad> Tide() { foreach(var p in Think(4)) yield return p; if(s.pos.Y<2) foreach(var p in Climb(true)) yield return p; foreach(var p in Drive(P(-3f,13.2f),2,true)) yield return p; foreach(var p in Grab(1)) yield return p; }
 
     IEnumerable<Pad> Maze()
     {
