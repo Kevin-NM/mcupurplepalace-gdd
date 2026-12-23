@@ -153,7 +153,7 @@ public sealed partial class MovingDayGame
         while(!lid.Over) yield return null;
         mode=Mode.Intro; c.top=0; hud.Gauge(false); hud.Say(""); yield return Wait(.5f);
         // 被擠出來，縮成一小團
-        sound.Play("poof",1); PaintedStage.Burst(yard.smoke,big.transform.position,26); big.plump=0; big.scaleGoal=1.7f; big.Hop(new V(1.72f,0,1.75f)); hud.Pop("關起來了！",PackHud.Leaf,1.3f); sound.Play("hooray",.9f); yard.Cheer(true); yield return Wait(1.0f); yard.Cheer(false);
+        sound.Play("poof",1); PaintedStage.Burst(yard.smoke,big.transform.position,26); big.plump=0; big.scaleGoal=1.7f; big.Hop(new V(1.74f,0,2.55f)); hud.Pop("關起來了！",PackHud.Leaf,1.3f); sound.Play("hooray",.9f); yard.Cheer(true); yield return Wait(1.0f); yard.Cheer(false);
         yard.Frame(new V(1.75f,1.45f,3.0f),6.2f,11,-27,42,1.8f); Tell("狐小紅：「牠好像只是不想一個人留在宿舍。」",2.6f); yard.Speak("狐小紅"); yield return Wait(2.2f);
         window=true; opened=false; windowWait=0; hud.Controls("左鍵點窗戶，或按空白鍵　Esc 暫停"); mode=Mode.Press; while(!opened) yield return null; window=false; mode=Mode.Outro; kept.step=step+1; hud.Controls(Skip);
         hud.Say(""); sound.Play("window",1); big.Hop(new V(2.1f,1.35f,4.2f)); yield return Wait(.45f); yard.ClearFog(); big.Pop(); sound.Play("sweep",1);
@@ -171,7 +171,7 @@ public sealed partial class MovingDayGame
         }
         if(lid==null || lid.Over) return; lid.Tick(dt); hit|=click;
         carton.top=.02f+.42f*lid.Lift; big.plump=.9f*(1-lid.Lift); big.scale=big.scaleGoal=Mathf.Lerp(1.9f,3.4f-.45f*lid.done,lid.Lift); big.At(MovingYard.TableTop+V.up*(carton.Lid-.16f+.52f*lid.Lift));
-        hud.Gauge(true,$"扣好 {lid.done}／3 個扣子",lid.Lift*2-1,.999f-1+LidPress.Low,"","");
+        hud.Gauge(true,$"扣好 {lid.done}／3 個扣子",lid.Lift<LidPress.Low?lid.Lift/LidPress.Low*.3f:.3f+(lid.Lift-LidPress.Low)/(1-LidPress.Low)*.7f,.3f);      // 指針回到綠色裡就是蓋子落下來了
         if(sayClock<=0) hud.Say(lid.Ready?"就是現在，壓下去！":"等蓋子落下來……");
         if(!hit || lid.hold>0) return;
         if(lid.Press())
