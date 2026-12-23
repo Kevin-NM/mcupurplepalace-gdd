@@ -44,6 +44,8 @@ public sealed class GymGame : MonoBehaviour, ILevel
     string Ground { get { int g=sim.ground; if(g<0) return "wood"; string s=sim.map.blocks[g].skin; return s switch{"locker_floor" or "locker_floor2" or "tiles" or "step" or "board" => "tile","locker_row" or "locker_box" or "locker_lift" or "drawer_wall" => "metal","court" or "court_round" or "court_alley" or "stand" or "corner" or "bridge" or "bench" or "beam" => "wood",_=>"mat"}; } }
     void Step() => sound.Play("step_"+Ground,sim.dashing?1:.8f);
     V At(GymEvent e) => hall.transform.TransformPoint(new V(e.x,e.y,e.z));
+    /// 大字出來時，上面的標題先讓開，兩個不會疊在一起。
+    void Shout(string text,Color color,float seconds) { hud.Title(null,null,default,0); hud.hud.Shout(text,color,seconds); }
     void Cheer(float a) { hall.cheer=Mathf.Max(hall.cheer,a); if(a>=.6f) sound.Play("cheer",a); }
     void News()
     {
@@ -57,14 +59,14 @@ public sealed class GymGame : MonoBehaviour, ILevel
                 case GymNews.Spring: sound.Play(sim.map.blocks[e.id].skin=="board"?"board":"spring"); hall.Kick(e.id,1); PaintedStage.Burst(hall.sparks,At(e),5); break; case GymNews.Super: sound.Play("super"); hall.Kick(e.id,1); hall.kick=.4f; PaintedStage.Burst(hall.sparks,At(e),16); Cheer(.7f); break;
                 case GymNews.Grab: sound.Play("grab"); break; case GymNews.Swing: sound.Play("swing"); break; case GymNews.Float: sound.Play("float"); PaintedStage.Burst(hall.leaves,At(e)+V.up,3); break;
                 case GymNews.Suit: sound.Play("suit"); PaintedStage.Burst(hall.leaves,At(e)+V.up,16); break; case GymNews.SuitLost: sound.Play("suitlost"); sound.Play("hurt",.7f); PaintedStage.Burst(hall.leaves,At(e)+V.up,24); hall.kick=.5f; break;
-                case GymNews.Coin: climb=Time.time-lastCoin<1.1f?Mathf.Min(climb+1,7):0; lastCoin=Time.time; sound.Play("medal_"+climb,1,pan); PaintedStage.Burst(hall.sparks,At(e),4); if(sim.coinCount==sim.coins.Length) { hud.hud.Shout("全拿了！",GymHud.Orange,1.6f); Cheer(1); } break;
-                case GymNews.Star: sound.Play("star"); hud.Star(e.id); PaintedStage.Burst(hall.sparks,At(e),30); hud.hud.Shout($"綠星 {sim.starCount}／3",GymHall.Green,1.5f); Cheer(1); break;
-                case GymNews.Hoop: sound.Play("hoop"); hall.Net(e.id); PaintedStage.Burst(hall.sparks,At(e),14); Cheer(.8f); break; case GymNews.Hoops: hud.hud.Shout("全中！",GymHud.Orange,1.4f); PaintedStage.Burst(hall.confetti,At(e)+V.up*2,40); sim.hp=GymSim.Health; Cheer(1); break;
+                case GymNews.Coin: climb=Time.time-lastCoin<1.1f?Mathf.Min(climb+1,7):0; lastCoin=Time.time; sound.Play("medal_"+climb,1,pan); PaintedStage.Burst(hall.sparks,At(e),4); if(sim.coinCount==sim.coins.Length) { Shout("全拿了！",GymHud.Orange,1.6f); Cheer(1); } break;
+                case GymNews.Star: sound.Play("star"); hud.Star(e.id); PaintedStage.Burst(hall.sparks,At(e),30); Shout($"綠星 {sim.starCount}／3",GymHall.Green,1.5f); Cheer(1); break;
+                case GymNews.Hoop: sound.Play("hoop"); hall.Net(e.id); PaintedStage.Burst(hall.sparks,At(e),14); Cheer(.8f); break; case GymNews.Hoops: Shout("全中！",GymHud.Orange,1.4f); PaintedStage.Burst(hall.confetti,At(e)+V.up*2,40); sim.hp=GymSim.Health; Cheer(1); break;
                 case GymNews.Flag: sound.Play("flag"); hall.Raise(e.id); PaintedStage.Burst(hall.confetti,hall.Pole(e.id),26); Cheer(.8f); keptFlag=sim.flag; Keep(); Banner(); break;
                 case GymNews.Stomp: sound.Play(e.id<0?"stomp_ball":sim.Kind(e.id)==FoeKind.Crab?"stomp":"stomp_ball",1,pan); if(e.id>=0) hall.Pop(e.id); PaintedStage.Burst(hall.dust,At(e)+V.up*.6f,8); break;
-                case GymNews.Pop: sound.Play("pop",1,pan); PaintedStage.Burst(hall.mist,At(e)+V.up*.7f,22); PaintedStage.Burst(hall.sparks,At(e)+V.up*.7f,12); hall.kick=.35f; Cheer(.7f); break; case GymNews.Bridge: sound.Play("bridge"); Cheer(1); hud.hud.Shout("橋開了！",GymHud.Orange,1.3f); break;
+                case GymNews.Pop: sound.Play("pop",1,pan); PaintedStage.Burst(hall.mist,At(e)+V.up*.7f,22); PaintedStage.Burst(hall.sparks,At(e)+V.up*.7f,12); hall.kick=.35f; Cheer(.7f); break; case GymNews.Bridge: sound.Play("bridge"); Cheer(1); Shout("橋開了！",GymHud.Orange,1.3f); break;
                 case GymNews.Hurt: sound.Play("hurt"); hall.kick=.8f; hud.hud.Flash(new Color(1,.2f,.16f,.28f)); break; case GymNews.Knock: sound.Play("knock",near,pan); if(sim.move==Move.Hurt && Mathf.Abs(e.x-sim.x)<.1f) hall.kick=.6f; break; case GymNews.Fall: StartCoroutine(Sunk(e.power>0)); break;
-                case GymNews.Flip: sound.Play("flip",Flips()); break; case GymNews.Creak: sound.Play("creak",near,pan); break; case GymNews.Wave: sound.Play("wave"); if(told.Add("wave")) StartCoroutine(Rise()); else { hall.kick=1; hud.hud.Shout("快跑！",GymHud.Red,1.1f); } Cheer(1); break;
+                case GymNews.Flip: sound.Play("flip",Flips()); break; case GymNews.Creak: sound.Play("creak",near,pan); break; case GymNews.Wave: sound.Play("wave"); if(told.Add("wave")) StartCoroutine(Rise()); else { hall.kick=1; Shout("快跑！",GymHud.Red,1.1f); } Cheer(1); break;
                 case GymNews.Shot: if(near>.1f) { sound.Play("shot",near,pan); PaintedStage.Burst(hall.dust,At(e)+V.up*.6f,2); } break; case GymNews.Punch: if(near>.1f) sound.Play("punch",near,pan); break; case GymNews.Charge: sound.Play("charge",near,pan); break;
                 case GymNews.Dunk: sound.Play("super"); sound.Play("fly"); if(music) music.Duck(.55f); Cheer(1); PaintedStage.Burst(hall.sparks,At(e),24); hud.hud.Say(""); break; case GymNews.Win: StartCoroutine(Outro()); break;
             }
@@ -79,7 +81,7 @@ public sealed class GymGame : MonoBehaviour, ILevel
     IEnumerator Rise()
     {
         sim.frozen=true; hud.Title(null,null,default,0); hall.rise=0; var f=sim.map.final; hall.Shot(new V(sim.wave+8.5f,10.5f,f.z),25,20,14,5); for(float t=0;t<1.5f;t+=Time.deltaTime) { hall.rise=Mathf.SmoothStep(0,1,(t-.15f)/.95f); hall.kick=Mathf.Max(hall.kick,.35f); yield return null; }
-        hall.rise=1; hall.Release(); hall.kick=1; hud.hud.Shout("快跑！",GymHud.Red,1.1f); sim.frozen=false;
+        hall.rise=1; hall.Release(); hall.kick=1; Shout("快跑！",GymHud.Red,1.1f); sim.frozen=false;
     }
 
     IEnumerator Sunk(bool beaten)
@@ -91,7 +93,7 @@ public sealed class GymGame : MonoBehaviour, ILevel
     // ---------------------------------------------------------------- 結尾：灌進大籃框，紫霧退掉，地板回來了
     IEnumerator Outro()
     {
-        mode=Mode.Outro; var f=sim.map.final; hud.Play(false); hud.hud.shoutHeight=52; sim.frozen=true; hall.bear.hangEnd=true; hall.bear.end=new V(f.x,f.y-GymSim.Tall-.12f,f.z-2.5f); sound.Play("dunk"); hall.kick=1.4f; hud.hud.Flash(new Color(1,.92f,.70f,.8f)); hall.cheer=1.9f; hall.drain=.01f; sound.Bed("fog",0); var rim=hall.transform.TransformPoint(new V(f.x,f.y,f.z)); PaintedStage.Burst(hall.sparks,rim,40); PaintedStage.Burst(hall.confetti,rim+V.up*3,70); hud.hud.Shout("灌進去了！",GymHud.Orange,1.3f); hall.Shot(new V(f.x,f.y+.6f,f.z),11.5f,6,8,3.2f);
+        mode=Mode.Outro; var f=sim.map.final; hud.Play(false); hud.hud.shoutHeight=52; sim.frozen=true; hall.bear.hangEnd=true; hall.bear.end=new V(f.x,f.y-GymSim.Tall-.12f,f.z-2.5f); sound.Play("dunk"); hall.kick=1.4f; hud.hud.Flash(new Color(1,.92f,.70f,.8f)); hall.cheer=1.9f; hall.drain=.01f; sound.Bed("fog",0); var rim=hall.transform.TransformPoint(new V(f.x,f.y,f.z)); PaintedStage.Burst(hall.sparks,rim,40); PaintedStage.Burst(hall.confetti,rim+V.up*3,70); Shout("灌進去了！",GymHud.Orange,1.3f); hall.Shot(new V(f.x,f.y+.6f,f.z),11.5f,6,8,3.2f);
         for(float t=0;t<1.5f;t+=Time.deltaTime) { hall.Slam(9*Mathf.Sin(t*17)*Mathf.Exp(-t*2.4f)); yield return null; } sound.Play("purify"); yield return Wait(.3f); sound.Play("fanfare"); int c=sim.coinCount, s=sim.starCount; string rank=s==3 && c>=100?"金牌！":s>=2 || c>=80?"銀牌":"銅牌"; int sec=(int)sim.clock; hud.Title($"淨化完成！　{rank}",$"獎牌 {c}／{sim.coins.Length}　綠星 {s}／3　{sec/60} 分 {sec%60:00} 秒",GymHud.Orange,5.6f);
         for(float t=0;t<5.4f;t+=Time.deltaTime) { hall.cheer=1; hall.Shot(new V(f.x-2-t*1.1f,f.y-.5f-t*.35f,f.z+1.5f),14+t*2.1f,8+t*2.1f,8+t*2.4f,1.6f); if(Mathf.Repeat(t,.40f)<Time.deltaTime) PaintedStage.Burst(hall.confetti,hall.transform.TransformPoint(new V(f.x+UnityEngine.Random.Range(-9f,6f),f.y+6,f.z+UnityEngine.Random.Range(-4f,4f))),16); if(t>4.5f) hud.hud.dark=true; yield return null; }
         yield return Wait(.4f); Close(true);
