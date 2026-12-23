@@ -25,7 +25,7 @@ internal sealed class SideHud : MonoBehaviour
         badge=hud.Picture("LibCard",null,new(1,1),new(-112,-50),new(180,70),Cream); flat=hud.Picture("LibFoldFlat",badge.transform,mid,new(-52,0),new(58,58),Color.white); deep=hud.Picture("LibFoldDeep",badge.transform,mid,new(-52,0),new(58,58),Color.white);
         tab=hud.Text("Tab 翻頁",badge.transform,mid,new(32,0),new(104,40),21,Ink); tab.fontStyle=FontStyles.Bold;
         side=hud.Picture("LibCard",null,new(1,1),new(-112,-118),new(180,52),Cream); var q=hud.Text("Q 側面壓",side.transform,mid,Vector2.zero,new(164,40),21,Ink); q.fontStyle=FontStyles.Bold;
-        chase=hud.Picture("LibCard",null,new(.5f,1),new(0,-44),new(420,50),new Color(.36f,.17f,.60f,.95f)); fill=hud.Picture("LibCard",chase.transform,mid,new(62,0),new(260,18),Gold); fill.type=Image.Type.Filled; fill.fillMethod=Image.FillMethod.Horizontal; meters=hud.Text("",chase.transform,mid,new(-140,0),new(124,40),21,Cream); meters.fontStyle=FontStyles.Bold; chase.gameObject.SetActive(false); side.gameObject.SetActive(false);
+        chase=hud.Picture("LibCard",null,new(.5f,1),new(0,-44),new(470,50),new Color(.36f,.17f,.60f,.95f)); fill=hud.Picture("LibCard",chase.transform,mid,new(86,0),new(260,18),Gold); fill.type=Image.Type.Filled; fill.fillMethod=Image.FillMethod.Horizontal; meters=hud.Text("",chase.transform,mid,new(-140,0),new(170,40),21,Cream); meters.fontStyle=FontStyles.Bold; chase.gameObject.SetActive(false); side.gameObject.SetActive(false);
         plate=hud.Picture("LibCard",null,new(.5f,1),new(0,-128),new(400,120),new Color(.11f,.15f,.33f,.93f));
         big=hud.Text("",plate.transform,mid,new(0,22),new(1100,70),50,Cream); big.fontStyle=FontStyles.Bold; small=hud.Text("",plate.transform,mid,new(0,-30),new(1100,40),26,Gold); Show(false);
     }
@@ -56,7 +56,7 @@ internal sealed class SideHud : MonoBehaviour
     internal List<string> Overflow()
     {
         var bad=new List<string>();
-        foreach(var t in GetComponentsInChildren<TMP_Text>()) { if(string.IsNullOrEmpty(t.text) || t.alpha<.05f) continue; var s=t.GetPreferredValues(t.text,4000,400); if(s.x>t.rectTransform.rect.width+1) bad.Add(t.text); }
+        foreach(var t in GetComponentsInChildren<TMP_Text>()) { if(string.IsNullOrEmpty(t.text) || t.alpha<.05f) continue; var s=t.GetPreferredValues(t.text,4000,400); if(s.x>t.rectTransform.rect.width+1 || t.textInfo.lineCount>1) bad.Add(t.text); }
         return bad;
     }
 }

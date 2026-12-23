@@ -278,7 +278,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel
             wantTurn=false; goal=1-goal; sinceFlip=0; flips++; if(goal>0) punch=-1; sound.Turn(goal>0,sewn); sound.Play("stitch_"+sewn); sewn++; stage.bear.Bounce(.4f); modeClock=2;
             PaintedStage.Burst(stage.shine,World(Gate+new V(0,.55f+(sewn-1)*.78f,-1)),16);
         }
-        if(sewn==6 && raw==goal && modeClock>2.75f) { mode=Mode.Win; modeClock=0; skipped=false; finished=true; kept=null; hud.hud.Say(""); hud.hud.Flash(new Color(1,.97f,.85f,.9f)); sound.Play("win",1.1f); if(music) music.Narrow(0); stage.bear.cheering=true; for(int i=0;i<5;i++) PaintedStage.Burst(stage.confetti,World(Gate+new V(-5+i*2.5f,5.6f,-2)),26); }
+        if(sewn==6 && raw==goal && modeClock>2.75f) { mode=Mode.Win; modeClock=0; skipped=false; finished=true; kept=null; hud.hud.Say(""); hud.hud.Flash(new Color(1,.97f,.85f,.9f)); sound.Play("win",1.1f); if(music) music.Narrow(0); stage.bear.cheering=true; if(helper!=null) helper.Set(Gate+new V(-2.6f,7.62f,-.2f),5.2f); for(int i=0;i<5;i++) PaintedStage.Burst(stage.confetti,World(Gate+new V(-5+i*2.5f,5.6f,-2)),26); }
     }
     bool wantTurn, gateOn=true, closing;
     bool Win(float dt,bool jump)
