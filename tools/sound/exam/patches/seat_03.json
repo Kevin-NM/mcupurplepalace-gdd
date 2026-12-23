@@ -1,0 +1,54 @@
+{
+ "name": "seat_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak3.ogg",
+   "gain_db": 0,
+   "start": 0.0694,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.12,
+    "release": 0.165,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_004.ogg",
+   "gain_db": -9,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "at": [
+    0.21
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -34,
+  "peak_db": -1.5,
+  "highpass": 140,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.8
+  }
+ },
+ "description": "\u6905\u5b50\u5431\u560e"
+}

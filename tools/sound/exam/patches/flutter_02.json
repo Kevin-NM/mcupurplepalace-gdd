@@ -1,0 +1,59 @@
+{
+ "name": "flutter_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-fan-2.ogg",
+   "gain_db": 0,
+   "start": 0.6816,
+   "length": 0.26,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 320
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.1,
+    "release": 0.15,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip1.ogg",
+   "gain_db": -5,
+   "start": 0.5863,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "at": [
+    0.09
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -1.5,
+  "highpass": 200,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.6
+  }
+ },
+ "description": "\u8003\u5377\u5728\u7a7a\u4e2d\u98db"
+}

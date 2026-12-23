@@ -1,0 +1,91 @@
+{
+ "name": "snore_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak2.ogg",
+   "gain_db": -4,
+   "start": 0.0273,
+   "length": 0.6,
+   "freq": 0.4,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 90
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 620
+    }
+   ],
+   "env": {
+    "attack": 0.16,
+    "hold": 0.2,
+    "release": 0.24,
+    "curve": 1.4
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": 0,
+   "start": 0.0747,
+   "length": 0.7,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 800
+    }
+   ],
+   "env": {
+    "attack": 0.2,
+    "hold": 0.25,
+    "release": 0.25,
+    "curve": 1.4
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -3,
+   "start": 0.028,
+   "length": 0.7,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 400
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "env": {
+    "attack": 0.2,
+    "hold": 0.2,
+    "release": 0.3,
+    "curve": 1.4
+   },
+   "at": [
+    0.85
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -34,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.7
+  }
+ },
+ "description": "\u5b89\u5168\u9580\u5c0f\u4eba\u6253\u547c"
+}

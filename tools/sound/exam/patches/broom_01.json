@@ -1,0 +1,124 @@
+{
+ "name": "broom_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_000.ogg",
+   "gain_db": 0.0,
+   "length": 0.22,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_002.ogg",
+   "gain_db": -1.5,
+   "length": 0.22,
+   "freq": 1.07,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.24
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_003.ogg",
+   "gain_db": -3.0,
+   "length": 0.22,
+   "freq": 1.1400000000000001,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.33
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_001.ogg",
+   "gain_db": -4.5,
+   "length": 0.22,
+   "freq": 1.21,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.52
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_004.ogg",
+   "gain_db": -6.0,
+   "length": 0.22,
+   "freq": 1.28,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.6
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalPot2.ogg",
+   "gain_db": -7,
+   "start": 0.1125,
+   "length": 0.5,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.7
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -8,
+   "start": 0.028,
+   "length": 0.4,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.7
+  }
+ },
+ "description": "\u6383\u5177\u5012\u4e0b\u4f86"
+}

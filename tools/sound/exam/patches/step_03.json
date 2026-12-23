@@ -1,0 +1,50 @@
+{
+ "name": "step_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_002.ogg",
+   "gain_db": 0,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 80
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "env": {
+    "attack": 0.002,
+    "hold": 0.05,
+    "release": 0.1,
+    "curve": 1.8
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_002.ogg",
+   "gain_db": -7,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 260
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -1.5,
+  "highpass": 65,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.7
+  }
+ },
+ "description": "\u8d70\u5728\u78e8\u77f3\u5b50\u5730"
+}

@@ -1,0 +1,59 @@
+{
+ "name": "page_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip2.ogg",
+   "gain_db": 0,
+   "start": 0.0346,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 260
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6400
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.12,
+    "release": 0.165,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-slide-5.ogg",
+   "gain_db": -9,
+   "start": 0.1148,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 180,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.7
+  }
+ },
+ "description": "\u7ffb\u8003\u5377"
+}

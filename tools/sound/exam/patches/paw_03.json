@@ -1,0 +1,42 @@
+{
+ "name": "paw_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_003.ogg",
+   "gain_db": 0,
+   "length": 0.45,
+   "freq": 0.62,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 190
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_grass_003.ogg",
+   "gain_db": -9,
+   "length": 0.22,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -29,
+  "peak_db": -1.5,
+  "highpass": 38,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.18,
+   "decay": 0.9
+  }
+ },
+ "description": "\u5de8\u8c93\u7684\u8173\u6b65"
+}
