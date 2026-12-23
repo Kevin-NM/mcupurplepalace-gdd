@@ -3,7 +3,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lab import *
-GL = (.96, .58, .10); SLEEVE = (.05, .26, .50)
+BLU = (.05, .17, .72); GL = (.96, .58, .10); SLEEVE = (.05, .26, .50)
 
 
 # every actor faces +y and stands on its own origin
@@ -85,6 +85,36 @@ def ram():
         a.build(False)
 
 
+def crane():
+    """hangs from the roof rail. The battery stands on its head, hidden in the trolley until it comes down to steal a crate"""
+    t = Mesh('Crane_Trolley', (0, 0, 0)); t.box((0, 0, 0), (1.25, .62, .34), 'Tin', ORANGE, .07)  # its centre rides just under the rail
+    for q in S: t.box((q * .40, 0, -.24), (.16, .70, .50), 'Tin', (.30, .34, .44), .04); [t.lathe((q * .40, p * .30, .22), [(0, 0), (.12, 0), (.12, .08), (0, .08)], 'Steel', STEEL, 14, axis=(0, p, 0)) for p in S]
+    t.lathe((0, 0, -.10), [(.34, -.52), (.42, -.50), (.42, .04), (.34, .06)], 'Tin', YEL, 26); t.lathe((0, 0, -.10), [(.34, -.52), (.34, .06)], 'Plain', DARK, 26); t.build(False)
+    r = Mesh('Crane_Rope', (0, 0, 0)); [r.tube([(q * .30, 0, 0), (q * .30, 0, 1)], .022, 'Steel', STEEL, 6) for q in S]; r.build(False)
+    b = Mesh('Crane_Body', (0, 0, 0)); b.ball((0, 0, .22), (.46, .36, .32), 'Tin', fade(YEL, -.1, .5, .72), 34, fn=sq(.46)); b.box((0, 0, -.12), (.62, .50, .14), 'Tin', (.30, .34, .44), .04); screen(b, (0, .345, .24), .32, .20, ORANGE)
+    for q in S: b.lathe((q * .44, 0, .24), [(0, 0), (.15, 0), (.16, .05), (.12, .10), (0, .11)], 'Tin', ORANGE, 18, axis=(q, 0, 0)); b.tube([(q * .30, 0, .44), (q * .30, 0, .66)], .035, 'Steel', STEEL, 8); b.lathe((q * .30, 0, .62), [(0, 0), (.055, .01), (.055, .07), (0, .08)], 'Steel', STEEL, 12); b.box((q * .33, .30, -.02), (.10, .10, .06), 'Glow', (1, .72, .25), .01)
+    socket(b, (0, 0, .555), (0, 0, 1)); b.lathe((0, 0, -.18), [(.12, 0), (.16, -.04), (.16, -.20), (.10, -.24), (0, -.24)], 'Steel', STEEL, 18); b.build(False)
+    for k in range(3):  # claw fingers hang from the hub; the game opens and closes them around their hinge
+        a = PI / 2 + k * 2 * PI / 3; d = (math.cos(a), math.sin(a)); f = Mesh(f'Crane_Claw{k}', (d[0] * .14, d[1] * .14, -.36)); f.tube([(d[0] * .14, d[1] * .14, -.36), (d[0] * .42, d[1] * .42, -.44), (d[0] * .56, d[1] * .56, -.66), (d[0] * .44, d[1] * .44, -.90), (d[0] * .26, d[1] * .26, -.98)], [.06, .065, .06, .05, .02], 'Tin', RED, 10); f.lathe((d[0] * .14, d[1] * .14, -.36), [(0, -.07), (.07, -.05), (.07, .05), (0, .07)], 'Steel', STEEL, 12, axis=(-d[1], d[0], 0)); f.build(False)
+
+
+def flip():
+    """a drum that is red on one face and blue on the other, the battery stands between two horns of a big horseshoe"""
+    b = Mesh('Flip_Base', (0, 0, 0)); b.lathe((0, 0, 0), [(0, .06), (.40, .06), (.50, .12), (.50, .22), (.40, .30), (.26, .34), (.20, .40), (0, .40)], 'Tin', (.30, .34, .44), 34); b.tube(loop(.50, .17, 40), .06, 'Rubber', RUB, 10, False); [b.ball((.36 * math.cos(a), .36 * math.sin(a), .07), .075, 'Steel', STEEL, 12) for a in (PI / 6, 5 * PI / 6, 3 * PI / 2)]; b.build(False)
+    d = Mesh('Flip_Drum', (0, 0, 0)); n = 20
+    for p, sgn in ((0, 1), (1, -1)):  # front half red with an N, back half blue with an S
+        pr = [(0, .40), (.40, .40), (.47, .46), (.47, 1.00), (.40, 1.06), (0, 1.06)]; v = [(r * math.cos(PI * k / n) * sgn, r * math.sin(PI * k / n) * sgn, z) for r, z in pr for k in range(n + 1)]; w = n + 1
+        d.add(v, [[j * w + k, j * w + k + 1, (j + 1) * w + k + 1, (j + 1) * w + k] for j in range(5) for k in range(n)], [[(.1 * k, .1 * j), (.1 * k + .1, .1 * j), (.1 * k + .1, .1 * j + .1), (.1 * k, .1 * j + .1)] for j in range(5) for k in range(n)], 'Shiny', [RED, BLU][p])
+        c = Vector((0, .475 * sgn, .52)); f = .5 * p; W, H = .21, .0; q = []
+        for k in range(9): a = PI / 2 + (k / 8 - .5) * 1.0; q.append((.482 * math.cos(a) * sgn, .482 * math.sin(a) * sgn))
+        for k in range(8): (x0, y0), (x1, y1) = q[k], q[k + 1]; d.add([(x0, y0, .47), (x0, y0, .93), (x1, y1, .93), (x1, y1, .47)], [[0, 1, 2, 3]], [[(f + .02 + .46 * k / 8, .02), (f + .02 + .46 * k / 8, .98), (f + .02 + .46 * (k + 1) / 8, .98), (f + .02 + .46 * (k + 1) / 8, .02)]], 'Magnet', (1, 1, 1))
+    for q, c in ((1, RED), (-1, BLU)): d.tube([(q * .10, 0, 1.06), (q * .34, 0, 1.10), (q * .42, 0, 1.28), (q * .40, 0, 1.62)], [.10, .105, .10, .095], 'Shiny', c, 14); d.tube([(q * .40, 0, 1.60), (q * .39, 0, 1.76)], .098, 'Steel', (.90, .92, .96), 14)
+    d.tube(loop(.475, 1.0, 40), .028, 'Steel', STEEL, 8, False); d.tube(loop(.475, .46, 40), .028, 'Steel', STEEL, 8, False); socket(d, (0, 0, 1.0), (0, 0, 1)); d.build(False)
+    h = Mesh('Flip_Head', (0, 0, 0)); h.tube([(-.52, .06, .86), (-.56, .30, 1.0), (-.36, .52, 1.12), (0, .58, 1.14), (.36, .52, 1.12), (.56, .30, 1.0), (.52, .06, .86)], .05, 'Tin', SHELL, 10); h.ball((0, .62, 1.20), (.34, .14, .22), 'Tin', SHELL, 28, fn=sq(.42)); screen(h, (0, .74, 1.20), .25, .145, ORANGE, .04)
+    for q in S: h.lathe((q * .53, .02, .86), [(0, -.04), (.11, -.04), (.12, .02), (.08, .07), (0, .08)], 'Tin', ORANGE, 16, axis=(q, 0, 0)); h.tube([(q * .16, .60, 1.40), (q * .24, .60, 1.56)], .014, 'Steel', STEEL, 6); h.ball((q * .24, .60, 1.58), .045, 'Shiny', [BLU, RED][q > 0], 12)
+    h.build(False)
+
+
 def cells():
     """batteries stand on their contact, which is the pivot. their face looks along -y"""
     for n, glass, cap, glow in (('CellBad', (.30, .07, .52), (.20, .18, .28), HOT), ('CellGood', (.98, .62, .12), (.86, .88, .92), (1, .80, .35))):
@@ -146,9 +176,10 @@ def gun():
     b.lathe((-.02, .16, .13), [(0, 0), (.055, 0), (.055, .02), (.045, .03)], 'Steel', STEEL, 16); b.lathe((-.02, .16, .26), [(.045, -.01), (.055, 0), (.055, .02), (0, .03)], 'Steel', STEEL, 16); b.build(False)
     t = Mesh('Gun_Tank', (0, 0, 0)); t.lathe((-.02, .16, .155), [(.044, 0), (.048, .02), (.048, .08), (.044, .10)], 'Glow', (1, 1, 1), 16); t.build(False)
     c = Mesh('Gun_Coil', (0, .36, 0)); [c.tube([(r * math.cos(u), y, r * math.sin(u)) for u in np.linspace(0, 2 * PI, 22)], .019, 'Brass', COPPER, 8, False) for r, y in ((.115, .32), (.118, .355), (.118, .39), (.115, .425))]; c.ball((0, .37, 0), (.10, .10, .10), 'Tin', (.30, .32, .42), 14); c.build(False)
-    g = Mesh('Gun_Magnet', (0, .44, 0)); pts = [(.175, .78, 0)] + [(.175 * math.cos(u), .62 - .17 * math.sin(u), 0) for u in np.linspace(0, PI, 15)] + [(-.175, .78, 0)]; g.tube(pts, .062, 'Shiny', RED, 14)
-    for q in S: g.tube([(q * .175, .78, 0), (q * .175, .885, 0)], .066, 'Steel', (.88, .90, .95), 14); g.tube([(q * .175, .745, 0), (q * .175, .775, 0)], .068, 'Shiny', WHITE, 14)
-    g.build(False)
+    for name, tint in (('Gun_Magnet', RED), ('Gun_MagnetS', BLU)):  # red and blue, the game shows one at a time
+     g = Mesh(name, (0, .44, 0)); pts = [(.175, .78, 0)] + [(.175 * math.cos(u), .62 - .17 * math.sin(u), 0) for u in np.linspace(0, PI, 15)] + [(-.175, .78, 0)]; g.tube(pts, .062, 'Shiny', tint, 14)
+     for q in S: g.tube([(q * .175, .78, 0), (q * .175, .885, 0)], .066, 'Steel', (.88, .90, .95), 14); g.tube([(q * .175, .745, 0), (q * .175, .775, 0)], .068, 'Shiny', WHITE, 14)
+     g.build(False)
     n = Mesh('Gun_Needle', (0, 0, 0)); n.slab([(-.010, -.02), (.010, -.02), (.004, .088), (-.004, .088)], -.006, .004, 'Plain', INK, bev=.002); n.lathe((0, -.004, 0), [(0, -.012), (.018, -.008), (.018, .004)], 'Brass', GOLD, 12, axis=(0, 1, 0)); n.build(False)
     # yellow insulating gloves, blue sleeves like the bear's shirt
     h = Mesh('Gun_HandR', (0, 0, 0)); h.ball((.015, -.215, -.235), (.085, .075, .105), 'Cloth', GL, 20); h.tube([(.02, -.27, -.26), (.05, -.36, -.36), (.08, -.46, -.50)], [.075, .080, .092], 'Cloth', GL, 16); h.tube([(.078, -.45, -.485), (.085, -.475, -.52)], [.108, .108], 'Cloth', WHITE, 16); h.tube([(.085, -.47, -.515), (.13, -.60, -.74), (.18, -.75, -1.0)], [.100, .115, .13], 'Cloth', SLEEVE, 16)
@@ -159,5 +190,5 @@ def gun():
     l.tube([(-.13, .12, -.15), (-.175, .15, -.08), (-.168, .17, -.01)], [.034, .032, .026], 'Cloth', GL, 10); l.build(False)
 
 
-for f in (push, spin, ram, cells, gulp, core, gun): f()
+for f in (push, spin, ram, crane, flip, cells, gulp, core, gun): f()
 finish('LabBots'); print('BOTS DONE')

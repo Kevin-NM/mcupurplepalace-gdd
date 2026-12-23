@@ -1,0 +1,61 @@
+{
+ "name": "pole_turn_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": 0,
+   "start": 0.0401,
+   "length": 0.11,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4800
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_000.ogg",
+   "gain_db": -3,
+   "length": 0.18,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ],
+   "at": [
+    0.03
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/knifeSlice2.ogg",
+   "gain_db": -13,
+   "start": 0.0168,
+   "length": 0.18,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -4.5,
+  "highpass": 110,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.4
+  }
+ },
+ "description": "\u63db\u6975\u4e86"
+}

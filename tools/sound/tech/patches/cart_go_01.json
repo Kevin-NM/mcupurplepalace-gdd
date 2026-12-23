@@ -1,0 +1,82 @@
+{
+ "name": "cart_go_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_heavy_003.ogg",
+   "gain_db": -2,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": 0,
+   "start": 0.0401,
+   "length": 0.11,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "square",
+   "duty": 0.35,
+   "freq": [
+    [
+     0.0,
+     391.99543598174927
+    ],
+    [
+     0.118,
+     391.99543598174927
+    ],
+    [
+     0.12,
+     391.99543598174927
+    ],
+    [
+     0.238,
+     391.99543598174927
+    ]
+   ],
+   "gain_db": -10,
+   "env": {
+    "attack": 0.008,
+    "hold": 0.22,
+    "release": 0.05,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -4.5,
+  "highpass": 90,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.6
+  }
+ },
+ "description": "\u63a8\u8eca\u51fa\u767c"
+}

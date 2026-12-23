@@ -1,0 +1,54 @@
+{
+ "name": "grip_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_001.ogg",
+   "gain_db": 0,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalClick.ogg",
+   "gain_db": -5,
+   "start": 0.0872,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": -6,
+   "length": 0.18,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 260
+    }
+   ],
+   "drive": 0.6
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -4.5,
+  "highpass": 70,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.4
+  }
+ },
+ "description": "\u78c1\u675f\u6293\u4f4f\u9435\u7684\u6771\u897f"
+}

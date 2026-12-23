@@ -1,0 +1,117 @@
+{
+ "name": "claw_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/metalPot3.ogg",
+   "gain_db": -4,
+   "start": 0.0618,
+   "length": 0.12,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalPot3.ogg",
+   "gain_db": -4,
+   "start": 0.0618,
+   "length": 0.12,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "at": [
+    0.17
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": 0,
+   "start": 0.0401,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": 0,
+   "start": 0.0401,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.19
+   ]
+  },
+  {
+   "wave": "square",
+   "duty": 0.35,
+   "freq": [
+    [
+     0.0,
+     523.2511306011972
+    ],
+    [
+     0.098,
+     523.2511306011972
+    ],
+    [
+     0.1,
+     659.2551138257398
+    ],
+    [
+     0.198,
+     659.2551138257398
+    ]
+   ],
+   "gain_db": -9,
+   "env": {
+    "attack": 0.008,
+    "hold": 0.18,
+    "release": 0.05,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "at": [
+    0.36
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -4.5,
+  "highpass": 140,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.6
+  }
+ },
+ "description": "\u540a\u540a\u7684\u593e\u5b50\u5580\u5580\u5169\u4e0b"
+}

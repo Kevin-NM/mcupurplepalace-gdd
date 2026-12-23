@@ -1,0 +1,97 @@
+{
+ "name": "zip_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/knifeSlice2.ogg",
+   "gain_db": -6,
+   "start": 0.0168,
+   "length": 0.3,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": 0,
+   "start": 0.1018,
+   "length": 0.42,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 150
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.18,
+    "release": 0.22,
+    "curve": 1.4
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -2,
+   "start": 0.0499,
+   "length": 0.4,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4000
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.14,
+    "release": 0.2,
+    "curve": 1.4
+   },
+   "at": [
+    0.12
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_001.ogg",
+   "gain_db": -8,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -4.5,
+  "highpass": 80,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.6
+  }
+ },
+ "description": "\u98db\u51fa\u53bb"
+}
