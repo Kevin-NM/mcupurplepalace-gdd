@@ -1,0 +1,76 @@
+{
+ "name": "throw_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": 0,
+   "start": 0.0499,
+   "length": 0.5,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 100
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.175,
+    "release": 0.275,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak2.ogg",
+   "gain_db": -4,
+   "start": 0.0273,
+   "length": 0.6,
+   "freq": 0.32,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 700
+    }
+   ],
+   "env": {
+    "attack": 0.04,
+    "hold": 0.2,
+    "release": 0.34,
+    "curve": 1.5
+   },
+   "drive": 1
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMining_003.ogg",
+   "gain_db": -6,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "at": [
+    0.22
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -1.5,
+  "highpass": 60,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.6
+  }
+ },
+ "description": "\u6838\u5fc3\u4e1f\u51fa\u653b\u64ca"
+}

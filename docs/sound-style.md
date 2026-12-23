@@ -1,6 +1,6 @@
 # 音效風格
 
-2026-12-22 起的共用做法，除了 09、11、12（正在換）以外，所有關卡、校園與手帳選單都已照這份做。
+2026-12-22 起的共用做法，除了 11、12（正在換）以外，所有關卡、校園與手帳選單都已照這份做。
 
 ## 三條原則
 
@@ -20,6 +20,7 @@
 | 06 靜音金燈 | 夜裡的書庫：木地板、地毯、舊書、銅提燈。小聲和太大聲是兩種材質，不是同一個檔案調音量：踮腳是布鞋碰地毯，走路是鞋底踩木地板 | footstep_carpet＋cloth（踮腳）、footstep0x＋impactWood_medium（走路）、cards-pack-open（踩紙團）、bookFlip／bookPlace／card-slide（書）、metalLatch（燈）、creak＋doorOpen（畫像） |
 | 07 紙雕海關 | 紙和木頭做的櫃檯、木柄橡皮章、銅軸地球儀、老映像管 X 光機 | impactWood_heavy＋impactPlank＋bookPlace＋chop 對齊在同一瞬間（啪）、bookFlip／card-slide／card-place（證件）、chip-lay／die-throw（地球儀格子）、dice-shake 放慢（輸送帶）、switch（繼電器） |
 | 08 電磁拔河 | 鐵皮發條玩具、鋼地板、一條磁束。磁束是一口不停的鋼鐘，張力高時加上繩索吱嘎與接點劈啪 | impactBell_heavy_002（磁束）、creak（繩索）、metalClick／switch（接點、發條）、impactMetal／impactPlate／metalPot（機器人與撞擊）、footstep_concrete（走路） |
+| 09 光纖衝浪 | 塑膠衝浪板在玻璃光纖上滑。數位世界可以唱歌，但每個音都先是一次真實的敲擊：青色是玻璃，橘色是鐵片，封包是塑膠籌碼，防火牆與核心是石頭、粗繩和大鐘 | drawKnife／card-slide（滑行）、impactGlass（青色、光點）、impactTin＋switch（橘色）、chips-collide（封包）、impactMining（防火牆、拳頭）、creak 放慢（核心咆哮）、cloth（風） |
 | 10 紙片大法庭 | 木造法庭、紙片角色、鐵絞盤。角色不用人聲，各用一種東西說話：審判長是老木頭、鷹川是按筆、鵝學長是木門吱嘎、狐小紅是玻璃、阿里是布、小熊是軟槌 | impactWood_heavy／impactPlank（法槌、拍桌）、card-fan／bookFlip（紙片動作）、metalClick／creak（絞盤與吊燈）、footstep_carpet／cloth（旁聽席騷動） |
 | 13 爆倉大搬家 | 家當落進瓦楞紙箱：每次落箱都是「東西本身」加「底下的空紙箱」。膠帶、標籤、封箱章是獎勵 | cloth／metalPot／impactPlate_light／impactWood（家當）、bookPlace＋impactSoft（紙箱）、cards-pack-open 密集連撕（膠帶） |
 | 14 明園 | 很安靜的庭園，八種地面、四季各一條幾乎聽不到的空氣聲。素材沒有水，水泡用真實氣泡那種短促上滑的音，底下墊布與雪 | footstep_grass／snow（草、落葉、雪）、impactGlass_light（結冰）、impactMining（石磨） |
@@ -55,6 +56,7 @@
 | 06 | C 大調／A 小調 | A C D E G（A 小調五聲） |
 | 07 | D 大調，129 拍 | D E F♯ A B（D 大調五聲） |
 | 08 | C 大調，129 拍 | C D E G A（C 大調五聲） |
+| 09 | A 小調，164 拍 | A C D E G（A 小調五聲） |
 | 10 | D 小調為主，真相與勝訴轉 D 大調 | D F A 為主，大調時用 D A B |
 | 13 | G 大調，和 G 小調很接近 | G A C D E（兩邊都不衝突的五聲） |
 | 14 | G 小調 | G B♭ C D F（G 小調五聲） |
@@ -102,6 +104,16 @@
 - 用一段真實的鐘聲切成小段重疊成循環，低通 1.5 kHz 以下，音高隨張力升到大約一個小七度，不必變大聲也聽得出變緊。
 - 危險不要只靠音量：過了安全範圍才加第二層（繩索吱嘎），快斷才加第三層（劈啪）。
 - 每格都呼叫 `Bed`，音高不要剛好給 1（給 1 會走慢速淡入）。
+
+## 跟著速度走的聲音，與兩種顏色
+
+09 衝浪的做法。
+
+- 滑行聲用真實的摩擦錄音織成循環，裡面每隔固定距離有一下很輕的玻璃接縫聲。速度越快音量、音高和接縫都一起變快，跳起來就完全停掉，所以不會變成一直響的雜音。
+- 風聲另外一軌，音量跟速度的平方走，慢的時候幾乎聽不到。
+- 青和橘不靠音高分，靠材質分：青色是玻璃、高、往上兩個音；橘色是鐵片、低一個六度，前面有一聲繼電器。切換、穿過閘門都用同一套，閉著眼也知道現在是哪一色。
+- 連吃的光點從 E4 爬到 A5，共八級，斷掉就從頭來。
+- 核心的每個攻擊先有預告聲，再有落地聲。
 
 ## 沒有素材的生物
 

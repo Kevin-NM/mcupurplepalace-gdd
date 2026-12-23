@@ -1,5 +1,5 @@
 // Additive light shapes. _Mode 0 soft card, 1 moon shaft, 2 lantern cone, 3 ghost track, 4 dust, 5 flame, 6 night sky, 7 halo, 8 picture, 9 streak,
-// 10 fibre pulses running along world z, 11 hexagon phase membrane
+// 10 fibre pulses running along the lane (uv.y in metres), 11 hexagon phase membrane, 12 falls of light, 13 moving chevrons, 14 shield bubble
 Shader "Library/Glow"
 {
     Properties
@@ -88,17 +88,31 @@ Shader "Library/Glow"
                 else if (_Mode == 10)
                 {
                     float edge = smoothstep(0, .35, i.uv.x) * smoothstep(1, .65, i.uv.x);
-                    float a = frac(i.world.z / 9 - t * 4.2), b = frac(i.world.z / 2.6 - t * 9 + i.uv.x * .3);
+                    float a = frac(i.uv.y / 9 - t * 4.2), b = frac(i.uv.y / 2.6 - t * 9 + i.uv.x * .3);
                     k = edge * (.16 + 1.3 * pow(a, 10) + .45 * pow(b, 24));
                 }
                 else if (_Mode == 11)
                 {
-                    float2 p = i.uv * float2(13, 7) + float2(0, t * .4), r = float2(1, 1.732), h = r * .5;
+                    float2 p = i.uv * float2(13, 7) * _BaseMap_ST.xy + float2(0, t * .4), r = float2(1, 1.732), h = r * .5;
                     float2 a = (frac(p / r) - .5) * r, b = (frac((p - h) / r) - .5) * r, g = dot(a, a) < dot(b, b) ? a : b;
                     float d = max(dot(abs(g), float2(.5, .866)), abs(g.x));
                     float cell = smoothstep(.40, .49, d), scan = pow(frac(i.uv.y * 1.5 - t * .7), 14);
                     float rim = smoothstep(.07, 0, min(min(i.uv.x, 1 - i.uv.x), 1 - i.uv.y));
                     k = (.10 + .55 * cell + .35 * scan + .9 * rim) * (.85 + .15 * sin(t * 9 + p.y * 2)) * i.color.a;
+                }
+                else if (_Mode == 12)
+                {
+                    float x = i.uv.x * 26, id = floor(x), r = LibHash(float3(id, i.seed, 3)), f = frac(i.uv.y * (1.2 + r) + t * (.35 + r * .5) + r * 7);
+                    k = smoothstep(.5, .12, abs(frac(x) - .5)) * (.10 + .9 * pow(f, 5)) * smoothstep(0, .12, i.uv.y) * smoothstep(1, .93, i.uv.y) * smoothstep(0, .08, i.uv.x) * smoothstep(1, .92, i.uv.x);
+                }
+                else if (_Mode == 13)
+                {
+                    float v = frac(i.uv.y + abs(i.uv.x - .5) * .8 - t * 1.7); k = smoothstep(.40, .46, v) * smoothstep(.86, .80, v) * smoothstep(0, .08, i.uv.x) * smoothstep(1, .92, i.uv.x) + .10;
+                }
+                else if (_Mode == 14)
+                {
+                    float2 p = i.uv * float2(22, 12), r = float2(1, 1.732), h = r * .5; float2 a = (frac(p / r) - .5) * r, b = (frac((p - h) / r) - .5) * r, g = dot(a, a) < dot(b, b) ? a : b;
+                    float d = max(dot(abs(g), float2(.5, .866)), abs(g.x)), rim = pow(1 - abs(dot(V, normalize(i.normal))), 2.2); k = (rim * 1.1 + smoothstep(.42, .49, d) * (.16 + .5 * rim)) * (.85 + .15 * sin(t * 7 + i.uv.y * 20)) * i.color.a;
                 }
                 return half4(col * k, 0);
             }

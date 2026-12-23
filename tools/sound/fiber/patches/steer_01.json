@@ -1,0 +1,53 @@
+{
+ "name": "steer_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/drawKnife1.ogg",
+   "gain_db": 0,
+   "start": 0.0859,
+   "length": 0.17,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.05,
+    "release": 0.11,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chip-lay-1.ogg",
+   "gain_db": -7,
+   "start": 0.0451,
+   "length": 0.08,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 130,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.3
+  }
+ },
+ "description": "\u5207\u63db\u5149\u7e96"
+}

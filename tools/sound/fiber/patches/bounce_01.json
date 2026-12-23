@@ -1,0 +1,115 @@
+{
+ "name": "bounce_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/beltHandle1.ogg",
+   "gain_db": 0,
+   "start": 0.0155,
+   "length": 0.5,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_004.ogg",
+   "gain_db": 0,
+   "length": 0.4,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 280
+    }
+   ],
+   "drive": 1
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_heavy_000.ogg",
+   "gain_db": -5,
+   "length": 0.5,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     220.0
+    ],
+    [
+     0.3,
+     164.81377845643496
+    ]
+   ],
+   "gain_db": -5,
+   "at": [
+    0.04
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.12,
+    "release": 0.18,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     164.81377845643496
+    ],
+    [
+     0.34,
+     110.0
+    ]
+   ],
+   "gain_db": -5,
+   "at": [
+    0.3
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.136,
+    "release": 0.20400000000000001,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 700
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -20,
+  "peak_db": -1.5,
+  "highpass": 44,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.7
+  }
+ },
+ "key": "A minor pentatonic",
+ "description": "\u88ab\u6838\u5fc3\u5f48\u958b"
+}

@@ -1,0 +1,71 @@
+{
+ "name": "slam_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMining_002.ogg",
+   "gain_db": 0,
+   "length": 0.5,
+   "freq": 0.72,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_002.ogg",
+   "gain_db": 1,
+   "length": 0.42,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 220
+    }
+   ],
+   "drive": 1.4
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_heavy_002.ogg",
+   "gain_db": -8,
+   "length": 0.5,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMining_003.ogg",
+   "gain_db": -9,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.16
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -20,
+  "peak_db": -1.5,
+  "highpass": 40,
+  "limit_db": 8,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.7
+  }
+ },
+ "description": "\u62f3\u982d\u7838\u5730"
+}

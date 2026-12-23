@@ -1,0 +1,208 @@
+{
+ "name": "dizzy_01",
+ "layers": [
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     659.2551138257398
+    ],
+    [
+     0.22,
+     523.2511306011972
+    ]
+   ],
+   "gain_db": -4,
+   "at": [
+    0.0
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.08800000000000001,
+    "release": 0.132,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     587.3295358348151
+    ],
+    [
+     0.22,
+     440.0
+    ]
+   ],
+   "gain_db": -4,
+   "at": [
+    0.22
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.08800000000000001,
+    "release": 0.132,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     523.2511306011972
+    ],
+    [
+     0.22,
+     391.99543598174927
+    ]
+   ],
+   "gain_db": -4,
+   "at": [
+    0.44
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.08800000000000001,
+    "release": 0.132,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalPot2.ogg",
+   "gain_db": -5,
+   "start": 0.1125,
+   "length": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dice-shake-2.ogg",
+   "gain_db": -9,
+   "start": 0.2637,
+   "length": 0.7,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_002.ogg",
+   "gain_db": -3,
+   "freq": 0.77066,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 170
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "A4",
+   "at": [
+    0
+   ],
+   "gain_db": -19,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.5,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "A4",
+   "at": [
+    0
+   ],
+   "gain_db": -32,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.35,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 900.0
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -22,
+  "peak_db": -1.5,
+  "highpass": 110,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.8
+  }
+ },
+ "key": "A minor pentatonic",
+ "description": "\u6838\u5fc3\u982d\u660f"
+}

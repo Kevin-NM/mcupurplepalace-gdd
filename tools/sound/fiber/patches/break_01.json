@@ -1,0 +1,164 @@
+{
+ "name": "break_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_000.ogg",
+   "gain_db": 2,
+   "length": 0.8,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 200
+    }
+   ],
+   "drive": 1.6
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMining_000.ogg",
+   "gain_db": 0,
+   "length": 0.9,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMining_002.ogg",
+   "gain_db": -3,
+   "length": 0.7,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.14
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMining_004.ogg",
+   "gain_db": -5,
+   "length": 0.7,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.34
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_heavy_002.ogg",
+   "gain_db": -2,
+   "length": 1.2,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_heavy_004.ogg",
+   "gain_db": -6,
+   "length": 1.0,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.4
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak1.ogg",
+   "gain_db": -4,
+   "start": 0.1727,
+   "length": 1.8,
+   "freq": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 420
+    }
+   ],
+   "env": {
+    "attack": 0.1,
+    "hold": 0.6,
+    "release": 1.0,
+    "curve": 1.5
+   },
+   "at": [
+    0.1
+   ],
+   "drive": 1
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactBell_heavy_000.ogg",
+   "gain_db": -8,
+   "length": 2.0,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dice-throw-1.ogg",
+   "gain_db": -10,
+   "start": 0.0317,
+   "length": 0.6,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.6
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -18,
+  "peak_db": -1.5,
+  "highpass": 36,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.22,
+   "decay": 1.4
+  }
+ },
+ "description": "\u6838\u5fc3\u788e\u88c2"
+}
