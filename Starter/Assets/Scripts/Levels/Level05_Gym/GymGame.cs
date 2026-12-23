@@ -111,7 +111,7 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake
     IEnumerator Sunk(bool beaten)
     {
         if(fading) yield break; fading=true; mode=Mode.Sunk; hud.hud.Say(""); var at=hall.transform.TransformPoint(new V(sim.x,sim.y+.4f,sim.z)); if(beaten) sound.Play("over"); else { sound.Play("fall"); PaintedStage.Burst(hall.mist,at,28); } hall.bear.root.gameObject.SetActive(beaten); hall.kick=.6f; yield return Wait(.30f); hud.hud.dark=true; yield return Wait(.52f);
-        sim.Return(toFlag); toFlag=false; Keep(); sim.frozen=true; hall.bear.root.gameObject.SetActive(true); hall.Snap(); hud.Status(sim); yield return Wait(.06f); hud.hud.dark=false; sim.frozen=false; mode=Mode.Play; fading=false; sound.Play("back"); if(sim.streak==sim.Gift) Tell("送你一件羽球裝，按住空白鍵可以慢慢飄",3.4f); else if(beaten) Tell(sim.easy?"體力用完了，休息一下再來":"體力用完了，從旗子再來",2.2f); else if((sim.easy || sim.calm) && sim.falls>0) Once("safe","掉下去會從剛剛站的地方接著跳",3.2f);
+        sim.Return(toFlag); toFlag=false; Keep(); sim.frozen=true; hall.bear.root.gameObject.SetActive(true); hall.Snap(); hud.Status(sim); yield return Wait(.06f); hud.hud.dark=false; sim.frozen=false; mode=Mode.Play; fading=false; sound.Play("back"); if(sim.streak==sim.Gift) Tell("送你一件羽球裝，按住空白鍵可以慢慢飄",3.4f); else if(beaten) Tell(sim.easy?"體力用完了，休息一下再來":"體力用完了，從旗子再來",2.2f); else if(sim.easy && sim.falls>0) Once("safe","掉下去會從剛剛站的地方接著跳",3.2f);
     }
 
     // ---------------------------------------------------------------- 結尾：灌進大籃框，紫霧退掉，地板回來了

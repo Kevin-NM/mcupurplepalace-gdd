@@ -26,7 +26,7 @@ public sealed class GymSim
 
     /// 一般難度：手感一樣，掉下去從剛剛站的地方接著跳，器材與對手慢一點，按早按晚都更寬容。關掉就是困難版。
     public bool easy; public int Gift => easy?2:Mercy;
-    /// 自由模式的調整：器材、大浪、對手的快慢；calm 是不扣體力、掉下去原地接著跳。
+    /// 自由模式的調整：器材、大浪、對手的快慢；calm 是不扣體力；掉下去要回到哪裡，照原本的難度。
     public float gear=1, tide=1, foe=1; public bool calm;
     float Pace => (easy?.8f:1)*gear; float Beast => (easy?.8f:1)*foe; float Late => easy?.22f:Coyote; float Early => easy?.22f:Buffer; float Lip => easy?.55f:Edge; float Holds => easy?.95f:.55f;
     int safe=-1; float safeX,safeZ;          // 最後一次站穩的平台
@@ -81,7 +81,7 @@ public sealed class GymSim
         const float dt=Step; time+=dt; clock+=dt; if(p.jump) buffer=Early; if(lag>0) { lag=0; p.act=true; } float l=MathF.Sqrt(p.x*p.x+p.z*p.z); if(l>1) { p.x/=l; p.z/=l; } if(float.IsNaN(p.x+p.z)) p.x=p.z=0;
         nearLeft-=dt; if(nearLeft<=0) Gather(); if(quiet) for(int k=0;k<nearCount;k++) { int i=near[k]; if(!Rests(i)) Place(i,dt); } else for(int i=0;i<blocks.Length;i++) if(!Rests(i)) Place(i,dt); Foes(dt); Shots(dt); if(waving) Wave(dt); buffer-=dt; coyote-=dt; highLeft-=dt; invulnerable-=dt; for(int i=0;i<barCool.Length;i++) barCool[i]-=dt; for(int i=0;i<suits.Length;i++) if(suits[i]) { suitWait[i]-=dt; if(suitWait[i]<=0 && !suit) suits[i]=false; }
         switch(move) { case Move.Hang: Hanging(dt,p); break; case Move.Dunk: Dunking(dt); break; case Move.Won: case Move.Sunk: return; default: Body(dt,p); break; }
-        if(easy || calm) Footing(); Touch(); Danger();
+        if(easy) Footing(); Touch(); Danger();
     }
 
     // ---------------------------------------------------------------- 器材
@@ -293,7 +293,7 @@ public sealed class GymSim
     /// 掉下去或被打倒之後回來；拿到的東西都留著。困難版回到旗子，一般難度回到剛剛站的平台。
     public void Return(bool toFlag=false)
     {
-        streak++; if(!(easy || calm) || toFlag || safe<0) Reset(flag); else
+        streak++; if(!easy || toFlag || safe<0) Reset(flag); else
         {
             if(waving) { float back=map.blocks[safe].x-map.blocks[safe].w*.5f-.1f; for(int i=0;i<blocks.Length;i++) if((BlockMode)map.blocks[i].mode==BlockMode.Doomed && map.blocks[i].x+map.blocks[i].w*.5f>=back) blocks[i]=new BlockState{solid=true}; wave=Math.Min(wave,safeX-21); }
             for(int i=0;i<blocks.Length;i++) Place(i,0); x=safeX; z=safeZ; y=blocks[safe].y; vx=vy=vz=0; move=Move.Run; grounded=true; ground=safe; hp=Health; suit=floating=jumping=dashing=false; coyote=buffer=rollLeft=poundLeft=highLeft=run=lag=hurtLeft=0; bar=-1; hang=0; still=0; nearLeft=0; carry=0; invulnerable=1.6f; for(int i=0;i<shots.Length;i++) shots[i].on=false; Flips(); Keep();
