@@ -38,7 +38,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
         var w=WeatherRuleHub.Instance; sim.hot=w && w.Latest!=null && w.Latest.temperature>=w.hotThreshold; ui.Badge(sim.hot?"高溫：電池微過熱，拔除速度 +10%":"");
         Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false;
         if(kept>0) { sim.Restart((Save)kept); sim.news.Clear(); } else { smooth=snapped=0; rough=false; } part=sim.save;
-        props.Build(lab,sim); lab.Warm(); Settle(); if(kept==0) { intro=3.4f; ui.hud.Shout("電磁拔河",new Color(1,.86f,.42f),2.0f); sound.Play("roar",.7f); Say("紫霧鑽進主機，機器人全都被紫電池弄壞了",3); } else Say("從剛才那一段接著玩",2.5f);
+        props.Build(lab,sim); lab.Warm(); Settle(); if(kept==0) { intro=3.4f; ui.hud.Shout("電磁拔河",new Color(1,.86f,.42f),2.0f); sound.Play("roar",.7f); Say("紫霧鑽進主機，機器人全都被紫電池弄壞了",3); } else Say(free?"這一段開始，磁力線準備好了":"從剛才那一段接著玩",2.5f);
     }
 
     /// 重來或接著玩之後，把畫面對到規則現在的樣子。
