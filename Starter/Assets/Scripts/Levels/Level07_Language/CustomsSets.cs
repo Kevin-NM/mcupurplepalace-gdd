@@ -18,7 +18,7 @@ internal sealed partial class CustomsStage
         new(Color.white,new(.38f,.45f,.54f),new(.30f,.25f,.22f),new(.60f,.80f,.94f),new(.34f,.31f,.27f),new(1,.92f,.80f),150,new(.62f,.85f,1),15,new(1,.88f,.70f),9),
         new(new(.92f,.96f,1),new(.33f,.40f,.48f),new(.24f,.22f,.22f),new(.52f,.62f,.72f),new(.26f,.27f,.28f),new(1,.93f,.82f),135,new(.60f,.74f,.95f),11,new(1,.82f,.52f),12),
         new(new(.95f,.95f,1.05f),new(.24f,.26f,.44f),new(.20f,.17f,.24f),new(.16f,.17f,.38f),new(.16f,.16f,.24f),new(1,.86f,.66f),125,new(.55f,.62f,1),9,new(1,.70f,.38f),15),
-        new(new(.76f,.70f,.74f),new(.35f,.33f,.43f),new(.27f,.22f,.22f),new(.90f,.68f,.62f),new(.30f,.24f,.21f),new(1,.84f,.68f),140,new(1,.76f,.56f),16,new(1,.80f,.62f),8)};
+        new(new(.76f,.70f,.74f),new(.35f,.33f,.43f),new(.27f,.22f,.22f),new(.90f,.68f,.62f),new(.30f,.24f,.21f),new(1,.91f,.80f),140,new(1,.76f,.56f),16,new(1,.80f,.62f),8)};
     static readonly string[] skies={"LibPaperSky","LibPaperRain","LibPaperNight","LibPaperDawn"};
 
     readonly List<Layer>[] sets=new List<Layer>[4];
@@ -45,6 +45,7 @@ internal sealed partial class CustomsStage
         hallLeft=Lamp("Hall left",LightType.Point,new(-6.6f,5.0f,6.2f),Color.white,9,13);
         hallRight=Lamp("Hall right",LightType.Point,new(6.6f,5.0f,6.2f),Color.white,9,13);
         deskLamp=Lamp("Desk",LightType.Point,new(1.6f,3.6f,-1.3f),new Color(1,.84f,.62f),1.6f,6);
+        for(int i=0;i<3;i++) rowLamps[i]=Lamp("Row "+i,LightType.Point,new((i-1)*3.7f,3.0f,.9f),new Color(1,.95f,.88f),0,7.5f);
         torch=Lamp("Torch",LightType.Spot,new(-3.0f,2.7f,-2.0f),new Color(1,.95f,.80f),0,24);
         bubbleLamp=Lamp("Bubble",LightType.Point,new(-2.0f,3.1f,.9f),new Color(1,.96f,.88f),0,2.4f);
         torch.spotAngle=34; torch.innerSpotAngle=20;
@@ -157,17 +158,21 @@ internal sealed partial class CustomsStage
         // 顏色：乾淨時是這一班自己的光，紫霧越濃越偏紫；停電時全部壓暗，只剩手電筒。
         var a4=blend<1?Air4.Mix(airs[shownAir],airs[scene],blend):airs[scene]; float on=1-dark, low=.10f+.90f*on;
         skyPaints[scene].SetColor("_Color",Color.Lerp(a4.sky,new Color(.72f,.46f,.86f),f*(scene==0?1:.7f))*(.35f+.65f*on));
-        key.color=a4.key; key.intensity=a4.keyPower*on; key.enabled=on>.02f;
+        key.color=a4.key; key.intensity=a4.keyPower*on*(1-.62f*rowLight); key.enabled=on>.02f;
+        // 隊伍排開時從正面打平光，最邊邊的人毛色才和照片一樣。
+        rowLight=Mathf.MoveTowards(rowLight,fakesOut?1:0,dt*1.6f);
+        for(int i=0;i<3;i++) { rowLamps[i].enabled=rowLight>.01f; rowLamps[i].intensity=(i==1?5.5f:8.5f)*rowLight; }
         window.color=Color.Lerp(a4.window,new Color(.55f,.45f,1),f*.6f); window.intensity=a4.windowPower*(.12f+.88f*on);
         hallLeft.color=hallRight.color=a4.hall; hallLeft.intensity=hallRight.intensity=a4.hallPower*on;
         deskLamp.intensity=1.6f*on;
         view.backgroundColor=Color.Lerp(a4.haze,new Color(.45f,.32f,.62f),f)*(.2f+.8f*on);
-        bubbleLamp.enabled=dark>.02f; bubbleLamp.intensity=1.5f*dark;
+        bubbleLamp.enabled=dark>.02f; bubbleLamp.intensity=2.8f*dark;
         torch.enabled=dark>.02f; torch.intensity=260*dark;
         if(torch.enabled) torch.transform.localRotation=Quaternion.LookRotation(torchAt-torch.transform.localPosition);
         Air(Color.Lerp(a4.up,new Color(.27f,.23f,.43f),f)*low,Color.Lerp(a4.down,new Color(.20f,.13f,.28f),f)*low,
             Color.Lerp(a4.haze,new Color(.28f,.15f,.44f),f)*low,.006f+.007f*f,Color.Lerp(a4.fill,new Color(.17f,.13f,.21f),f)*low,0);
     }
+    readonly Light[] rowLamps=new Light[3]; float rowLight;
     float blend=1, flagUp=1; int shownAir;
 }
 }

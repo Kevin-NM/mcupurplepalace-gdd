@@ -326,8 +326,8 @@ save('LibPaperRain', other('', (.36, .44, .56), (.62, .70, .78), ((.52, .60, .70
 nite = other('', (.05, .06, .20), (.16, .17, .42), ((.15, .16, .40), (.17, .18, .44)), ((.20, .21, .48), (.22, .23, .50)), ((.25, .26, .54), (.28, .28, .56)), ((.26, .28, .56), (.20, .22, .48)), ((520, 330, 56), (1500, 300, 66)))
 S = 2; im = Image.new('L', (W * S, H * S)); d = ImageDraw.Draw(im); r = random.Random(3); [star5(d, r.uniform(0, W) * S, r.uniform(8, 400) * S, r.choice((3, 4, 5, 9, 12)) * S, r.randint(150, 255)) for _ in range(150)]; st = arr(im, W, H)[..., None]
 save('LibPaperNight', (nite * (1 - st) + np.array((1, .92, .66)) * st) * t_)
-dawn = other('', (.40, .44, .74), (1.0, .72, .56), ((.90, .62, .62), (.98, .72, .58)), ((1.0, .76, .60), (1.0, .82, .62)), ((1.0, .86, .68), (1.0, .90, .72)), ((1.0, .86, .80), (.96, .68, .66)), P_[:4])
-rad = np.hypot((np.arange(W)[None, :] - 1330), (np.arange(H)[:, None] - 470.)); ray = np.clip(1 - rad / 900, 0, 1)[..., None] ** 2; disc = np.clip((128 - rad) / 3, 0, 1)[..., None]; dawn = dawn + ray * np.array((.28, .20, .06)); dawn = dawn * (1 - disc) + np.array((1.0, .93, .66)) * disc; save('LibPaperDawn', np.clip(dawn, 0, 1) * t_)
+dawn = other('', (.30, .34, .66), (.92, .56, .48), ((.74, .46, .56), (.88, .54, .48)), ((.90, .56, .46), (.94, .64, .46)), ((.94, .66, .48), (.96, .72, .50)), ((.94, .70, .70), (.80, .50, .56)), P_[:4])
+rad = np.hypot((np.arange(W)[None, :] - 1330), (np.arange(H)[:, None] - 470.)); ray = np.clip(1 - rad / 900, 0, 1)[..., None] ** 2; disc = np.clip((128 - rad) / 3, 0, 1)[..., None]; dawn = dawn + ray * np.array((.14, .14, .06)); dawn = dawn * (1 - disc) + np.array((1.0, .93, .66)) * disc; save('LibPaperDawn', np.clip(dawn, 0, 1) * t_)
 # floors: starry carpet for the lounge, painted asphalt for the apron
 W = H = 1024; y, x = np.mgrid[0:H, 0:W]; S = 2; im = Image.new('RGB', (W * S, H * S), (58, 56, 118)); d = ImageDraw.Draw(im); r = random.Random(6)
 for i in range(4):

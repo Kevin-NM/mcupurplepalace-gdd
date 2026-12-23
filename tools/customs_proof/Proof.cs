@@ -45,7 +45,7 @@ static class Proof
     sealed record Skill(string name,double look,double slip,double first,double globe,double aim);
     static readonly Skill[] skills={ new("熟手",.55,.004,.01,1.7,.6), new("一般",1.15,.02,.12,3.2,1.0), new("新手",2.1,.05,.30,5.5,1.5) };
     // seconds the game spends on walking in, papers unfolding, stamping, goodbyes (measured in the game)
-    internal const double Enter=2.6, Leave=3.4, Caught=3.1, Title=7.0, Sum=4.0;
+    internal const double Enter=1.6, Leave=3.2, Caught=3.0, Title=7.0, Sum=4.0;
 
     sealed class Run { public double time; public int restarts, hearts, album; public bool ok; public double[] shift=new double[5]; public int[] again=new int[5]; }
     static Run Play(int seed,Skill k,int from=0)

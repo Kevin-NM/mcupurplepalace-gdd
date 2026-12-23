@@ -20,6 +20,7 @@ internal sealed class CustomsSim
     internal Guest guest;
     internal bool dark, lost, cleared;
     internal float patience, patienceMax;
+    internal float kind;                // 外面真的在下雨時，旅客多等幾秒
     internal readonly List<int> route=new();
     internal int album;                 // 集郵冊，一個位元一張
     internal int fresh=-1;              // 剛拿到的那張，畫面演完就清掉
@@ -84,7 +85,7 @@ internal sealed class CustomsSim
     void Call(Slot s)
     {
         guest=Make(s); made.Remove(s);
-        patience=patienceMax=s.patience;
+        patience=patienceMax=s.patience>0?s.patience+kind:0;
     }
 
     readonly Dictionary<Slot,Guest> made=new();

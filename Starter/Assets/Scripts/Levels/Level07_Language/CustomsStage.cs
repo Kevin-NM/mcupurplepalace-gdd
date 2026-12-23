@@ -89,6 +89,7 @@ internal sealed partial class CustomsStage : PaintedStage
         var b=Group("Photo booth",Booth);
         Lamp("Flash",LightType.Point,new(-1.6f,3.4f,-3.4f),Color.white,6,12,b);
         Lamp("Fill",LightType.Point,new(2.2f,2.2f,-3.2f),new Color(.9f,.95f,1),2.2f,12,b);
+        wide=Lamp("Group flash",LightType.Point,new(2.0f,3.2f,-3.6f),Color.white,5,12,b); wide.enabled=false;
         booth=new GameObject("Booth camera").AddComponent<Camera>();
         booth.transform.SetParent(b,false);
         booth.transform.localPosition=new(0,2.02f,-6);
@@ -117,7 +118,8 @@ internal sealed partial class CustomsStage : PaintedStage
 
     /// 替紙偶拍證件照，護照上的照片就是實際的模型。停電時照相館還是亮的。
     internal Texture Shoot(GameObject sitter,float lift) { Snap(sitter,portrait,lift); return portrait; }
-    internal Texture Crowd(GameObject group) { Snap(group,crowd,0); return crowd; }
+    internal Texture Crowd(GameObject group) { wide.enabled=true; Snap(group,crowd,0); wide.enabled=false; return crowd; }
+    Light wide;
     internal Texture Pet(int i) => pets[i];
     void Snap(GameObject sitter,RenderTexture film,float lift)
     {

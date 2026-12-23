@@ -61,6 +61,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
         Cursor.visible=true;
         seen=eye=wideEye; faced=look=wideLook;
         sim=kept ??= new CustomsSim(Seed!=0?Seed:Environment.TickCount,DateTime.Today.Month);
+        sim.kind=(WeatherRuleHub.Instance?.Latest?.weather ?? "").Contains("雨")?5:0;
         globe.northWinter=new World{month=DateTime.Today.Month}.NorthWinter;
         StartShift(sim.shift,true);
     }
@@ -244,7 +245,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
             caseAge=0;
         }
         lesson=s.tip!=null && g.misses==0;
-        if(sim.patienceMax>0 && !warned) { warned=true; Note("旅客趕飛機，上面的耐心條會慢慢變短",3); }
+        if(sim.patienceMax>0 && !warned) { warned=true; Note(sim.kind>0?"旅客趕飛機，上面是耐心條。外面下雨，大家多等你 5 秒":"旅客趕飛機，上面的耐心條會慢慢變短",3); }
         verdict=Answer.Ignored; timeout=false;
         mode=Mode.Inspect;
         while(verdict==Answer.Ignored && !timeout) yield return null;
