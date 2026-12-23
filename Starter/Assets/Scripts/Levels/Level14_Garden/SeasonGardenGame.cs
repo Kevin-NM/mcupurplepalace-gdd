@@ -230,7 +230,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel
     /// 紫霧醒來的兩秒多：時間停住，鏡頭先看牠從望遠鏡冒出來，再轉向後門。
     void Awake_(float dt,ref GardenInput i)
     {
-        if(scene>1 && scene-dt<=1) hud.Title("快跑！","換季會讓紫霧打噴嚏",3.2f); scene-=dt; i=new GardenInput{season=-1}; var d=scene>1.0f?PurpleFog.Birth-who.Head:new V(-3,-.1f,.3f); float yaw=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg, pitch=-Mathf.Atan2(d.y,Mathf.Sqrt(d.x*d.x+d.z*d.z))*Mathf.Rad2Deg, k=1-Mathf.Exp(-(scene>1.0f?7:9)*dt); who.yaw+=Mathf.DeltaAngle(who.yaw,yaw)*k; who.pitch=Mathf.Lerp(who.pitch,Mathf.Clamp(pitch,-50,40),k); if(scene<=0) scene=0;
+        if(scene>1 && scene-dt<=1) hud.Title("快跑！","換季會讓紫霧打噴嚏",3.2f); scene-=dt; i=new GardenInput{season=-1}; var d=scene>1.0f?PurpleFog.Birth+V.up*.9f-who.Head:new V(-3,-.1f,.3f); float yaw=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg, pitch=-Mathf.Atan2(d.y,Mathf.Sqrt(d.x*d.x+d.z*d.z))*Mathf.Rad2Deg, k=1-Mathf.Exp(-(scene>1.0f?7:9)*dt); who.yaw+=Mathf.DeltaAngle(who.yaw,yaw)*k; who.pitch=Mathf.Lerp(who.pitch,Mathf.Clamp(pitch,-70,40),k); if(scene<=0) scene=0;
     }
     float Water() { float a=sim.zone==Zone.Valley?1-Mathf.Clamp01(((sim.dam.at-who.pos).magnitude-4)/22):sim.zone==Zone.Home?1-Mathf.Clamp01(((new V(-3,1,16.6f)-who.pos).magnitude-3)/16):0; return clock.to==3?0:a*(sim.zone==Zone.Valley?.7f+.6f*sim.dam.rush:.6f); }
     void Sprout() { foreach(var s in new[]{sim.cliff,sim.tower,sim.crag,sim.ridge,sim.span}) { foreach(var p in s.fresh) { var at=new V(p.x,p.top,p.z); if((at-who.pos).magnitude>24) continue; Leafy(s.season,at,6); if(time-sproutAt>.05f) { sproutAt=time; Cast("sprout_"+Mathf.Clamp((int)((p.top-s.pads[0].top)*1.3f),0,5),at); } } s.fresh.Clear(); } }
