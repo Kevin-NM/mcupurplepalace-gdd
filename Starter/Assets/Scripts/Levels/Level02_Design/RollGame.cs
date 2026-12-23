@@ -88,7 +88,7 @@ public sealed class RollGame : MonoBehaviour, ILevel
         if(major) sound.Play("pick_big",.9f,0,Depth); if(chain>=3 && chain%2==1) { sound.Play("note_"+(chainStep%8),Mathf.Min(1,.55f+chain*.02f)); chainStep=chainStep%8==7?4:chainStep+1; } else if(chain==0) chainStep=0;
         var h=e.thing.Half; float big=2*Mathf.Max(h.X,Mathf.Max(h.Y,h.Z)); if(major || first || e.power>.45f || gap>.35f) hud.Pick(many>1?$"{k.label} 等 {many} 件":$"{k.label}　{RollHud.Metric(big)}",major); hud.Swell(Mathf.Clamp01(e.power));
         if(e.thing.index==sim.world.data.desk) { hud.Title("剛剛那張桌子也捲走了！","一開始你還在上面滾呢",RollHud.Pink,2.6f); place.fox.Cheer(2); }
-        if(milestone<Marks.Length && sim.Size>=Marks[milestone]) { while(milestone<Marks.Length && sim.Size>=Marks[milestone]) milestone++; hud.hud.Shout(Marks[milestone-1]<1?$"{Marks[milestone-1]*100:0} 公分！":$"{Marks[milestone-1]:0} 公尺！",new Color(1,.86f,.42f),1.1f); sound.Play("grow",.9f); place.fox.Cheer(1.2f); }
+        if(milestone<Marks.Length && sim.Size>=Marks[milestone]) { while(milestone<Marks.Length && sim.Size>=Marks[milestone]) milestone++; hud.Unbump(); hud.hud.Shout(Marks[milestone-1]<1?$"{Marks[milestone-1]*100:0} 公分！":$"{Marks[milestone-1]:0} 公尺！",new Color(1,.86f,.42f),1.1f); sound.Play("grow",.9f); place.fox.Cheer(1.2f); }
     }
 
     void Next(int s)
