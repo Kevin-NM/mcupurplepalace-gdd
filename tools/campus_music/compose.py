@@ -233,11 +233,12 @@ def FinalExam3():      # 第三階段：全校一起上，封面那一句回來�
     s = exam(156, 'F C/E Dm Bb F/A Bb C C7 ' 'Bb C Am Dm Gm C F F7 ' 'Bb C F Dm Bb C F C ' 'F C/E Dm Bb F/A Bb C F', 16, 2); s.sing(0, HOOK, brs, .18); s.sing(4, REPLY, brs, .18); s.sing(0, HOOK, vio, .35, -.2, .3, 12); s.sing(4, REPLY, vio, .35, -.2, .3, 12); s.sing(8, RISE, brs, .18); s.sing(12, FALL, brs, .18); s.sing(16, RISE, vio, .55, -.1); s.sing(16, RISE, hrn, .15, .2); s.sing(20, FALL, vio, .55, -.1); s.sing(24, HOOK, brs, .18); s.sing(24, HOOK, whistle, .10, .3, .3, 0); s.sing(28, REPLY, brs, .18); s.sing(28, REPLY, vio, .4, -.2); return s
 
 SONGS = {f.__name__: f for f in (CampusTitle, CampusWalk, SoccerCup, GymRelay, LibraryNight, CustomsDesk, MagnetLab, FiberRush, ExamLoop, DormNight, MovingDay, SeasonGarden, FoldStreet, FinalExam, FinalExam2, FinalExam3)}
-OUT = ROOT + '/local_test/BGM/draft'; PRE, POST = 2, 6
+OUT = ROOT + '/local_test/BGM/draft'; PRE = 2
 def make(k):
     s = SONGS[k](); y = s.loop(); wrap = lambda f, v: f(np.concatenate([v, v], 1))[:, v.shape[1]:]
     y = wrap(lambda v: squash(filt(filt(v, 'high', 36), 'low', 10500, 1) / np.abs(y).max() * .8, .42, 2.0), y); w = f'{OUT}/{k}.wav'; sf.write(w, y.T, SR, 'PCM_24'); i, _, _ = K.lufs(w); y = wrap(lambda v: limit(v * 10 ** ((-18 - i) / 20), .84), y); sf.write(w, y.T, SR, 'PCM_24')
-    bar = 4 * s.spb; sf.write(f'{OUT}/{k}_src.wav', np.concatenate([y[:, -PRE * bar:], y, y[:, :POST * bar]], 1).T, SR, 'PCM_16'); i, r, p = K.lufs(w); json.dump(dict(bpm=s.spb and 60 * SR / s.spb, bar=bar, bars=len(s.form), pre=PRE, post=POST, key=k), open(f'{OUT}/{k}.json', 'w'))
+    bar = 4 * s.spb; POST = len(s.form) + 4 if k[:9] == 'FinalExam' or k == 'DormNight' else 6      # 演奏版開頭會淡入、結尾會收尾，短的曲子多給一輪，才能從中間剪
+    sf.write(f'{OUT}/{k}_src.wav', np.concatenate([y[:, -PRE * bar:], y, np.concatenate([y, y], 1)[:, :POST * bar]], 1).T, SR, 'PCM_16'); i, r, p = K.lufs(w); json.dump(dict(bpm=s.spb and 60 * SR / s.spb, bar=bar, bars=len(s.form), pre=PRE, post=POST, key=k), open(f'{OUT}/{k}.json', 'w'))
     c = librosa_chroma(y) if '-v' in sys.argv else ''; print(f'{k:14s} {60 * SR / s.spb:5.1f} 拍　{len(s.form)} 小節　{y.shape[1] / SR:5.1f} 秒　{i:.1f} LUFS　起伏 {r:.1f}　峰值 {p:.1f} {c}', flush=True)
 def librosa_chroma(y):
     import librosa; c = librosa.feature.chroma_cqt(y=librosa.resample(y.mean(0), orig_sr=SR, target_sr=22050), sr=22050).mean(1); n = 'C C# D Eb E F F# G G# A Bb B'.split(); return ' '.join(n[i] for i in np.argsort(-c)[:7])
