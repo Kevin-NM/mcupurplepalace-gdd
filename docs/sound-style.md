@@ -1,6 +1,6 @@
 # 音效風格
 
-2026-12-22 起的共用做法，除了 11、12（正在換）以外，所有關卡、校園與手帳選單都已照這份做。
+2026-12-22 起的共用做法，除了 12（正在換）以外，所有關卡、校園與手帳選單都已照這份做。
 
 ## 三條原則
 
@@ -22,6 +22,7 @@
 | 08 電磁拔河 | 鐵皮發條玩具、鋼地板、一條磁束。磁束是一口不停的鋼鐘，張力高時加上繩索吱嘎與接點劈啪 | impactBell_heavy_002（磁束）、creak（繩索）、metalClick／switch（接點、發條）、impactMetal／impactPlate／metalPot（機器人與撞擊）、footstep_concrete（走路） |
 | 09 光纖衝浪 | 塑膠衝浪板在玻璃光纖上滑。數位世界可以唱歌，但每個音都先是一次真實的敲擊：青色是玻璃，橘色是鐵片，封包是塑膠籌碼，防火牆與核心是石頭、粗繩和大鐘 | drawKnife／card-slide（滑行）、impactGlass（青色、光點）、impactTin＋switch（橘色）、chips-collide（封包）、impactMining（防火牆、拳頭）、creak 放慢（核心咆哮）、cloth（風） |
 | 10 紙片大法庭 | 木造法庭、紙片角色、鐵絞盤。角色不用人聲，各用一種東西說話：審判長是老木頭、鷹川是按筆、鵝學長是木門吱嘎、狐小紅是玻璃、阿里是布、小熊是軟槌 | impactWood_heavy／impactPlank（法槌、拍桌）、card-fan／bookFlip（紙片動作）、metalClick／creak（絞盤與吊燈）、footstep_carpet／cloth（旁聽席騷動） |
+| 11 考場第 8 號 | 很安靜的階梯教室，沒有東西比時鐘大聲。紙、鉛筆、椅子、冷氣，窗外跟著時間換：蟬、雨、蟲。異常的聲音都很輕，當線索不當答案 | metalClick／metalLatch（時鐘）、card-slide 切碎（寫字）、creak（椅子）、footstep_concrete（磨石子地）、impactBell_heavy_002（下課鐘） |
 | 13 爆倉大搬家 | 家當落進瓦楞紙箱：每次落箱都是「東西本身」加「底下的空紙箱」。膠帶、標籤、封箱章是獎勵 | cloth／metalPot／impactPlate_light／impactWood（家當）、bookPlace＋impactSoft（紙箱）、cards-pack-open 密集連撕（膠帶） |
 | 14 明園 | 很安靜的庭園，八種地面、四季各一條幾乎聽不到的空氣聲。素材沒有水，水泡用真實氣泡那種短促上滑的音，底下墊布與雪 | footstep_grass／snow（草、落葉、雪）、impactGlass_light（結冰）、impactMining（石磨） |
 | 15 末班車節拍 | 夜裡的站牌：喇叭是敲玻璃的餘音疊成的簧片聲，迷你車像鐵皮小喇叭，雙節車低沉帶一聲悶撞，門鈴是玻璃和鐵罐。玩家自己的動作用敲擊：招手是拍手，刷卡是開關「喀」 | impactGlass_medium（餘音）、impactTin、bookPlace、switch、metalLatch、cloth |
@@ -58,6 +59,7 @@
 | 08 | C 大調，129 拍 | C D E G A（C 大調五聲） |
 | 09 | A 小調，164 拍 | A C D E G（A 小調五聲） |
 | 10 | D 小調為主，真相與勝訴轉 D 大調 | D F A 為主，大調時用 D A B |
+| 11 | E 小調（配樂 `ExamLoop.ogg`） | E G A B D（E 小調五聲，只有對錯、下課鐘用到） |
 | 13 | G 大調，和 G 小調很接近 | G A C D E（兩邊都不衝突的五聲） |
 | 14 | G 小調 | G B♭ C D F（G 小調五聲） |
 | 15 | C 大調，120 拍，最後三分之一升到 D 大調 | 跟著譜面的音，每個音各錄一個檔 |

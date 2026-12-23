@@ -1,6 +1,6 @@
 # Level 11 sound effects: an exam room where nothing is louder than the clock. Pencils, paper, a wall clock, an old air conditioner, and outside the window cicadas, rain or crickets
 # depending on the hour. Oddities whisper: each has a clue you may hear once you are close, never one you need. Cut and woven from Kenney's CC0 recordings; the only notes are the
-# answer, the bell and the closing phrase, in G major pentatonic (the level's music, ExamLoop.ogg, is in G). There are no insects or water among the recordings: cicadas are hundreds
+# answer, the bell and the closing phrase, on E G A B D, the E minor pentatonic (the level's music, ExamLoop.ogg, is in E minor). There are no insects or water among the recordings: cicadas are hundreds
 # of tiny metal clicks a second, crickets are glass ticks in groups, rain is thousands of small taps over cloth.
 #   python tools/sound/exam/make.py [name ...]
 import os, sys

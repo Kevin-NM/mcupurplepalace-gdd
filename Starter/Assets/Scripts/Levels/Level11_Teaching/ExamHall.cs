@@ -225,7 +225,7 @@ internal sealed class ExamHall : PaintedStage
         boardPeriod=Slot(new(-2.62f,2.98f),new(1.5f,.42f),3.0f,Chalk);
         boardMain=Slot(new(-.15f,2.30f),new(4.5f,.56f),4.6f,Chalk);
         boardHint=Slot(new(-1.0f,1.76f),new(3.0f,.32f),2.5f,new Color(.90f,.92f,.86f)); boardHint.text="寫完的人請把考卷交到講台";
-        boardPeek=Slot(new(-1.0f,1.32f),new(3.4f,.34f),3.0f,Pink); boardPeek.text=PeekText;
+        boardPeek=Slot(PeekAt,PeekSize,3.0f,Pink); boardPeek.text=PeekText;
         bool known=!float.IsNaN(temperature);
         tempText=known?$"今日氣溫 {temperature:0}°C":"";
         hotText=known?(temperature>=15?"-99°C":"88°C"):"";
@@ -240,6 +240,10 @@ internal sealed class ExamHall : PaintedStage
     static TMP_Text Fit(TMP_Text t) { t.enableAutoSizing=true; t.fontSizeMax=t.fontSize; t.fontSizeMin=t.fontSize*.4f; t.overflowMode=TextOverflowModes.Overflow; return t; }
 
     TMP_Text Slot(Vector2 at,Vector2 size,float points,Color color) => Fit(Text3(transform,new V(at.x,at.y,Front-.035f),size,points,color,Quaternion.identity,true));
+
+    /// 偷看的那行小字，和粉筆求救的大字：求救時交卷提示被擦掉，字才夠大，從座位也讀得到。
+    static readonly Vector2 PeekAt=new(-1.0f,1.32f), PeekSize=new(3.4f,.34f), HelpAt=new(-.25f,1.55f), HelpSize=new(4.3f,.62f);
+    void Note(Vector2 at,Vector2 size,float points) { boardPeek.transform.localPosition=new V(at.x,at.y,Front-.035f); boardPeek.rectTransform.sizeDelta=size; boardPeek.fontSizeMax=points; boardPeek.fontSizeMin=points*.4f; }
 
     /// 黑板可寫的範圍（框內留 5 公分）。
     internal static readonly Rect BoardArea=new(-3.55f,1.05f,7.1f,2.30f);
@@ -313,6 +317,7 @@ internal sealed class ExamHall : PaintedStage
         extinguisher.SetActive(true); boba.SetActive(false); airFace.gameObject.SetActive(false); chalkStick.gameObject.SetActive(false); face13.gameObject.SetActive(false);
         box.localScale=V.one;
         boardMain.text=MainText;
+        Note(PeekAt,PeekSize,3.0f); boardHint.gameObject.SetActive(true);
         boardPeek.gameObject.SetActive(false); boardPeek.text=PeekText; boardPeek.color=Pink; boardPeek.maxVisibleCharacters=99;
         sign.text=SignText;
         boardTemp.text=tempText; boardTemp.fontSizeMax=2.2f; boardTemp.color=TempInk;
@@ -346,7 +351,7 @@ internal sealed class ExamHall : PaintedStage
             case Nap: exitRun.SetActive(false); exitNap.SetActive(true); break;
             case Boba: extinguisher.SetActive(false); boba.SetActive(true); break;
             case Tongue: airFace.gameObject.SetActive(true); break;
-            case Chalky: boardPeek.gameObject.SetActive(true); boardPeek.text=HelpText; boardPeek.color=Chalk; chalkStick.gameObject.SetActive(true); break;
+            case Chalky: Note(HelpAt,HelpSize,5.4f); boardHint.gameObject.SetActive(false); boardPeek.gameObject.SetActive(true); boardPeek.text=HelpText; boardPeek.color=Chalk; chalkStick.gameObject.SetActive(true); break;
             case Ceiling: ceilingSeat.gameObject.SetActive(true); break;
             case Twin: twin.gameObject.SetActive(true); twin.Normal(); break;
             case Typo: boardMain.text="期末烤　60 分鐘"; break;
@@ -384,7 +389,7 @@ internal sealed class ExamHall : PaintedStage
         s.Append(prof.Pose).Append(prof.transform.localPosition.ToString("F2")).Append(prof.baseYaw);
         for(int i=0;i<7;i++) { On(kids[i].gameObject,pencils[i].gameObject,bananas[i].gameObject,boxes[i].gameObject); s.Append(kids[i].Pose).Append(kids[i].transform.localPosition.ToString("F1")); }
         s.Append('|'); On(floatDesk.gameObject,sky,eyeSky,eyeWhite.gameObject,eyeIris.gameObject,guest.gameObject,guestPencil.gameObject,twin.gameObject,ceilingSeat.gameObject,bigCat.gameObject,whale.gameObject,fish[0].gameObject,exitRun,exitNap,tableOk,tableOdd,luckOk,luckOdd,stripsOk,stripsOdd,extinguisher,boba,airFace.gameObject,chalkStick.gameObject,face13.gameObject,zzz.gameObject,boardPeek.gameObject,shade.gameObject,swirl[0].gameObject);
-        s.Append('|').Append(box.localScale.ToString("F2")).Append(boardMain.text).Append(boardPeek.text).Append(sign.text).Append(boardTemp.text).Append(boardTemp.fontSizeMax).Append(boardTemp.color);
+        s.Append('|').Append(box.localScale.ToString("F2")).Append(boardMain.text).Append(boardHint.gameObject.activeSelf).Append(boardPeek.transform.localPosition.ToString("F2")).Append(boardPeek.text).Append(sign.text).Append(boardTemp.text).Append(boardTemp.fontSizeMax).Append(boardTemp.color);
         s.Append('|').Append(skyMat.GetTexture("_BaseMap").name).Append(skyMat.GetFloat("_Emit")).Append(lampGlow.GetColor("_Tint")).Append(odd).Append(blackout>0);
         return s.ToString();
     }
@@ -393,7 +398,7 @@ internal sealed class ExamHall : PaintedStage
     internal V Focus(int id) => id switch
     {
         Clock or Thirteen => ClockAt, Flip => ProfAt+V.up*1.0f, Banana => tips[3]+V.up*.25f, Endless => boardMain.transform.localPosition, Typo => boardMain.transform.localPosition+V.left*.42f, Eye => EyeAt, Float => FloatAt,
-        Stare => kids[Starer].transform.localPosition+V.up*.86f, BigBox => BoxAt+V.up*.6f, Magenta => new V(0,5.4f,10), Peek => boardPeek.transform.localPosition, Chalky => boardPeek.transform.localPosition+V.left*.45f,
+        Stare => kids[Starer].transform.localPosition+V.up*.86f, BigBox => BoxAt+V.up*.6f, Magenta => new V(0,5.4f,10), Peek or Chalky => boardPeek.transform.localPosition,
         Sign => sign.transform.localPosition, Boxes => kids[Starer].transform.localPosition+V.up*.3f, Fan => FanSwirl+V.up*3, Shadow => ShadeAt, Hot => boardTemp.transform.localPosition,
         Sea or BigCat => new V(-8.9f,3.7f,13.2f), Quit => LuckAt, Nap => ExitAt, Boba => BobaAt, Tongue => AirAt, Ceiling => CeilingAt-V.up*.95f, Twin => twin.transform.localPosition+V.up*.8f,
         Horns => prof.transform.localPosition+V.up*2.15f, Swap => Seat(0,-3.3f).seat+V.up*.9f, Table => TableAt, Strips => new V(0,1.45f,5.4f), Creep => prof.transform.localPosition+V.up*1.6f,
@@ -484,10 +489,10 @@ internal sealed class ExamHall : PaintedStage
         if(odd==Tongue) { airFace.localScale=new V(1,1+.10f*Mathf.Sin(age*2.2f),1); airFace.localRotation=Quaternion.Euler(3*Mathf.Sin(age*1.3f),0,0); }
         if(odd==Chalky)
         {
-            // 一筆一筆寫出來，寫完停一下，擦掉再寫
-            float t=age%6.5f; int n=Mathf.Clamp((int)(t/.52f),0,HelpText.Length); boardPeek.maxVisibleCharacters=n; boardPeek.ForceMeshUpdate();
-            float x=boardPeek.textBounds.min.x+boardPeek.textBounds.size.x*(n>0?1:0); if(n==0) x=-.9f;
-            chalkStick.localPosition=boardPeek.transform.localPosition+new V(x+.05f+.03f*Mathf.Sin(age*17),.05f*Mathf.Sin(age*23)*(n<HelpText.Length?1:0),-.04f); chalkStick.localRotation=Quaternion.Euler(0,0,-24+8*Mathf.Sin(age*17));
+            // 一筆一筆寫出來，寫完停久一點，擦到剩兩個字再接著寫；任何時候抬頭都看得到字
+            float t=age%7.5f; int n=Mathf.Clamp(2+(int)(t/.42f),2,HelpText.Length); writing=n<HelpText.Length; boardPeek.maxVisibleCharacters=n; boardPeek.ForceMeshUpdate();
+            float x=boardPeek.textBounds.max.x;
+            chalkStick.localPosition=boardPeek.transform.localPosition+new V(x+.05f+.03f*Mathf.Sin(age*17),.05f*Mathf.Sin(age*23)*(writing?1:0),-.04f); chalkStick.localRotation=Quaternion.Euler(0,0,-24+8*Mathf.Sin(age*17));
         }
         if(odd==Creep) CreepUp(dt,eye); else blackout=0;
         if(zzz.gameObject.activeSelf && sleeper>=0) { var at=kids[sleeper].transform.localPosition; zzz.transform.localPosition=at+new V(.25f,1.12f+.06f*Mathf.Sin(age*1.5f),0); zzz.transform.localRotation=Quaternion.Euler(0,0,8*Mathf.Sin(age*.9f)); zzz.alpha=.55f+.35f*Mathf.Sin(age*1.5f); }
@@ -554,6 +559,7 @@ internal sealed class ExamHall : PaintedStage
         if(seen) { blackout=.17f; crept=true; creepWait=3.4f; } else creepWait=1.1f;
         creepStep=next; var p=approachPath[next]; p.y=Ground(p); prof.transform.localPosition=p; if(!seen) crept=true;
     }
+    internal bool writing; // 粉筆正在寫字，給聲音用
     internal bool crept; // 剛走了一步，給聲音用
 }
 }

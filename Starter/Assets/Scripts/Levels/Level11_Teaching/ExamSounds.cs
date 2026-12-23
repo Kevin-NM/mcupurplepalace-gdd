@@ -41,7 +41,7 @@ internal sealed class ExamSounds : MonoBehaviour
         {
             case ExamHall.Fan: name="flutter"; every=Random.Range(.4f,.9f); break;
             case ExamHall.Float: name="creak"; every=Random.Range(1.8f,3f); break;
-            case ExamHall.Chalky: name="chalk"; every=.52f; break;
+            case ExamHall.Chalky: name=hall.writing?"chalk":null; every=.42f; break;
             case ExamHall.Tongue: name="lick"; every=2.8f; break;
             case ExamHall.BigCat: name="paw"; every=1.05f; break;
             case ExamHall.Ceiling: name="scratch"; every=.8f; break;
