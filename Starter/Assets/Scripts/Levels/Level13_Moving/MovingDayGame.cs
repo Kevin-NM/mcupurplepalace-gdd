@@ -337,7 +337,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
         if(grid.fog.Count>0) Tell("都裝好了，可是紫霧還在。把牠四周都塞滿，牠才會散掉",6);
     }
 
-    void TurnBox(int step) { if(carton.Van) { orbit=Mathf.Clamp(orbit+34*step,-34,34); sound.Play("tick",.6f); idle=0; return; } carton.Turn(step); sound.Play("spin",.7f); turnedBox=true; idle=0; if(held) held.wish=Square(carton.Snap*held.turn); }
+    void TurnBox(int step) { if(carton.Van) { orbit=Mathf.Clamp(orbit+18*step,-18,18); sound.Play("tick",.6f); idle=0; return; } carton.Turn(step); sound.Play("spin",.7f); turnedBox=true; idle=0; if(held) held.wish=Square(carton.Snap*held.turn); }
 
     void Restart()
     {

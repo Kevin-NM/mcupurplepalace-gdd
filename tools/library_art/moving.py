@@ -336,7 +336,7 @@ def kitty():
 # ================================================================ the cartons
 def cartons():
     T = .035
-    for frame, W, H, D in (('Kraft', 3, 2, 3), ('Kraft', 3, 3, 3), ('Van', 4, 2, 3), ('Nook', 3, 3, 3)):
+    for frame, W, H, D in (('Kraft', 3, 2, 2), ('Kraft', 3, 2, 3), ('Kraft', 3, 3, 3), ('Van', 4, 2, 3), ('Nook', 3, 3, 3)):
         mat, skin, lid, inner, prints = dict(Kraft=('Kraft', KR, KR, (1, 1, 1), ('logo', 'care')), Van=('Paint', (.98, .95, .86), ORANGE, (.92, .96, 1), ('logo', 'goose')),
                                               Nook=('Paint', (.62, .74, .64), (.96, .90, .78), (1, .97, .90), ('goose', None)))[frame]
         rim = 'Corr' if frame == 'Kraft' else mat; rimc = (.86, .70, .50) if frame == 'Kraft' else cl(lid, .94)

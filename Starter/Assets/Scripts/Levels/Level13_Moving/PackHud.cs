@@ -101,7 +101,7 @@ internal sealed class PackHud : MonoBehaviour
     void Show(bool on) { titlePlate.gameObject.SetActive(on); titleEdge.gameObject.SetActive(on); }
 
     /// 封箱與過場時收起操作介面。
-    internal void Play(bool on) { playing=on; if(on) Show(false); boxCard.gameObject.SetActive(on); pad.gameObject.SetActive(on); map.gameObject.SetActive(on); if(!on) { Gauge(false); Card(null); Bubble(false,false,"",Vector2.zero); } }
+    internal void Play(bool on) { playing=on; if(on) Show(false); boxCard.gameObject.SetActive(on); pad.gameObject.SetActive(false); map.gameObject.SetActive(on); if(!on) { Gauge(false); Card(null); Bubble(false,false,"",Vector2.zero); } }
 
     internal void Box(int n,int all,string place,PackBox b,int left)
     {
@@ -176,9 +176,9 @@ internal sealed class PackHud : MonoBehaviour
 
     internal void Press(int key) => keyPop[key]=1;
     /// 滑鼠點在哪一顆轉向鍵上，沒有就是 -1。
-    internal int KeyAt(Vector2 screen) { if(playing) for(int i=0;i<6;i++) if(RectTransformUtility.RectangleContainsScreenPoint(keys[i].rectTransform,screen)) return i; return -1; }
+    internal int KeyAt(Vector2 screen) { if(pad.gameObject.activeSelf) for(int i=0;i<6;i++) if(RectTransformUtility.RectangleContainsScreenPoint(keys[i].rectTransform,screen)) return i; return -1; }
     /// 滑鼠在左下的轉向板上時，不當成點場景。
-    internal bool OnPad(Vector2 screen) => playing && RectTransformUtility.RectangleContainsScreenPoint(pad.rectTransform,screen);
+    internal bool OnPad(Vector2 screen) => pad.gameObject.activeSelf && RectTransformUtility.RectangleContainsScreenPoint(pad.rectTransform,screen);
     /// 提示列：太長就折成兩行，不碰到左下的轉向板。
     internal void Say(string text)
     {
@@ -191,6 +191,7 @@ internal sealed class PackHud : MonoBehaviour
 
     internal void Tick(float dt,bool holding)
     {
+        bool show=playing && holding; if(pad.gameObject.activeSelf!=show) pad.gameObject.SetActive(show);      // 手上有東西才用得到，平常不擋墊子
         hud.Tick(dt); age+=dt; titleAge+=dt; popAge+=dt;
         if(popAge>popLife) { if(popEdge.gameObject.activeSelf) popEdge.gameObject.SetActive(false); }
         else
@@ -227,7 +228,7 @@ internal sealed class PackHud : MonoBehaviour
         var bad=new List<string>();
         foreach(var (n,t,plate) in boxes)
         {
-            if(!t.gameObject.activeInHierarchy || t.text.Length==0) continue;
+            if(!t.gameObject.activeInHierarchy || t.text.Length==0 || plate.localScale.x<.3f || plate.parent.localScale.x<.3f) continue;      // 正在縮起來的字卡量不準
             t.ForceMeshUpdate(); var b=t.textBounds; var r=plate.rect; r.xMin+=4; r.xMax-=4; r.yMin+=3; r.yMax-=3;
             foreach(var corner in new[]{b.min,b.max})
             {
