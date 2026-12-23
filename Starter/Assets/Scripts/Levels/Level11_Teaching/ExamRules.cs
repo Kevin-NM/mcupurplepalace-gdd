@@ -32,7 +32,7 @@ internal sealed class Question
 }
 
 /// 第 11 關的全部規則，不碰 Unity。遊戲、tools/exam_proof 與測試共用這一份。
-/// 答錯只退一節，而且不會退過存點（第 2、4、6 節與兩次下課之後）；下課和最後一節答錯就在原地換一題。
+/// 答錯只退一節，而且不會退過存點（第 2 節，以及第 4 節起的每一節）；下課和最後一節答錯就在原地換一題；同一節第二次答錯也是。
 internal sealed class ExamRun
 {
     internal const int Periods=7, Steps=(int)Step.Won, KidCount=7, Tells=5, Features=3, MirrorCount=7, Faults=5, Diffs=2;
@@ -44,7 +44,7 @@ internal sealed class ExamRun
     internal static readonly string[] fakeLabels={"交倦處","父卷處","交卷廚","文卷處","交卷虎"};
     internal const string TrueLabel="交卷處";
 
-    static readonly int[] period={1,2,3,0,4,5,0,6,7,7,7,7}, back={0,1,1,3,4,4,6,7,8,9,10,11};
+    static readonly int[] period={1,2,3,0,4,5,0,6,7,7,7,7}, back={0,1,1,3,4,5,6,7,8,9,10,11};
     internal static int PeriodOf(Step s) => period[(int)s];
     internal static Step BackOf(Step s) => (Step)back[(int)s];
     internal static bool Exam(Step s) => s is Step.Learn or Step.Easy or Step.Plain or Step.Dark or Step.Hard;
@@ -152,7 +152,7 @@ internal sealed class ExamRun
             if(step==Step.Stair) return false; // 摸錯東西不算錯，只說一聲
             misses++; tries[(int)step]++;
             if(step==Step.Hall) return false; // 走廊開錯門只看到笑話，門不會重排
-            var to=BackOf(step);
+            var to=tries[(int)step]>1?step:BackOf(step); // 同一節第二次答錯就在原地重考，不再退
             // 重考的那幾節重新決定有沒有異常，不能用上一次的結果推。
             for(int i=(int)to;i<=(int)step;i++) if(i is (int)Step.Easy or (int)Step.Plain or (int)Step.Dark or (int)Step.Hard) plan[i]=dice.NextDouble()<.6;
             step=to; Ask(); return false;

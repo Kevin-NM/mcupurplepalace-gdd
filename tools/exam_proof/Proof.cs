@@ -100,7 +100,7 @@ static class Proof
         {
             var runs = Enumerable.Range(0, 20000).Select(s => Play(s, p)).ToList(); var t = runs.Select(x => x.time).OrderBy(x => x).ToList(); string M(double s) => $"{(int)s / 60}:{(int)s % 60:00}";
             Console.WriteLine($"     {p.name,-8}　{M(t[10000])}　{M(t[2000])}　{M(t[18000])}　{runs.Average(x => x.misses):F1}　{runs.Count(x => x.misses == 0) / 200.0:F0}%"); if (runs.Any(x => !x.done)) Check(false, p.name + " never got out");
-            if (p.name == "一般") Check(t[10000] is > 210 and < 420, "一般玩家的中位數在 3.5 到 7 分鐘"); if (p.name == "第一次") Check(t[10000] is > 300 and < 420, "第一次玩的中位數在 5 到 7 分鐘"); if (p.name == "會漏看的新手") Check(t[10000] < 480, "新手的中位數不超過 8 分鐘");
+            if (p.name == "一般") Check(t[10000] is > 210 and < 420, "一般玩家的中位數在 3.5 到 7 分鐘"); if (p.name == "第一次") Check(t[10000] is > 300 and < 420, "第一次玩的中位數在 5 到 7 分鐘"); if (p.name == "會漏看的新手") Check(t[18000] < 480, "新手九成在 8 分鐘以內");
         }
         Console.WriteLine(fails == 0 ? "RESULT PASS" : $"RESULT {fails} FAIL"); return fails;
     }
