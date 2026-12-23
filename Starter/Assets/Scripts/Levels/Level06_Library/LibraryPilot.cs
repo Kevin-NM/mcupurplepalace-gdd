@@ -87,6 +87,7 @@ public sealed class LibraryPilot
         {
             int n=s.Count; Tome next=Tome.None; foreach(var b in new[]{Tome.Moon,Tome.Tide,Tome.Index,Tome.Storm,Tome.Glass,Tome.Dawn}) if(!s.returned[(int)b]) { next=b; break; }
             if(next==Tome.None) yield break;
+            if(next!=Tome.Index && s.carrying<0) for(float e=s.clock+200;s.clock<e && s.Room==Hall.Maze && Node(s.pos)!=0;) foreach(var p in Cross(_ => 0)) yield return p;
             if(s.carrying<0) { Note("找"+LibrarySim.Names[(int)next]); if(greedy) foreach(var p in Plates(LibrarySim.HomeOf((int)next),next)) yield return p; foreach(var p in Fetch(next)) yield return p; if(s.carrying<0) continue; Note("拿到"+LibrarySim.Names[(int)next]); }
             foreach(var p in Bring()) yield return p; if(s.Count>n) { Note("歸還"+LibrarySim.Names[(int)next]); foreach(var p in Think(5)) yield return p; }
         }

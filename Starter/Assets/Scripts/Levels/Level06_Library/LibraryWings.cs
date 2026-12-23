@@ -55,7 +55,8 @@ internal sealed class LibraryWings : MonoBehaviour
         for(int i=0;i<4;i++)
         {
             var d=sim.map.doors[i]; bool wide=d.w>2; string k=wide?"Wide":"Door"; var g=new GameObject("Door "+d.name).transform; g.SetParent(hall.transform,false); g.localPosition=new(d.x,0,d.z); g.localRotation=Quaternion.Euler(0,d.yaw-(i==0?180:0),0);
-            hall.Copy(k+"Frame",g); hall.Find("DoorSign"+i).gameObject.SetActive(true); hall.Take("DoorSign"+i).SetParent(g,false); g.GetChild(g.childCount-1).localPosition=V.zero; g.GetChild(g.childCount-1).localRotation=Quaternion.identity;
+            hall.Copy(k+"Frame",g); var sign=hall.Take("DoorSign"+i); sign.SetParent(g,false); sign.localPosition=V.zero; sign.localRotation=Quaternion.identity;
+            if(i==1) { g.localScale=new(1,.83f,1); sign.localScale=new(1,1/.83f,1); sign.localPosition=new(1.62f,-1.36f,.16f); }     // 二樓下面比較矮，牌子掛在門旁邊才看得到
             var l=hall.Copy(k+"LeafL",g); var r=hall.Copy(k+"LeafR",g); l.localPosition=new(-d.w/2,0,.02f); r.localPosition=new(d.w/2,0,.02f); doors.Add((l,r,g.localPosition));
         }
     }
