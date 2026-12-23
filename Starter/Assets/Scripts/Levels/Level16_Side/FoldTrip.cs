@@ -8,7 +8,7 @@ public enum FoldNote { Jump, Land, Bump, Fold, Open, Blocked, NoFloor, Danger, S
 /// 一章的規則：旗子、撿東西、踏板、疊圖、探照燈籠、紙人、捲紙的霧。不依賴 Unity，每秒固定 120 步，遊戲和證明跑同一份。
 public sealed class FoldTrip
 {
-    public const float Seen=.32f, Clear=.45f;
+    public const float Seen=.45f, Clear=.45f;
     public readonly FoldLayout plan; public readonly FoldWorld world; public readonly FoldBody body;
     public int mark, stars, cranes, pins; public bool key, hunting, over, calm;   // calm 只給證明用：沒有燈籠、紙人和霧
     public readonly bool[] got, found, pulled, fled;
@@ -64,6 +64,7 @@ public sealed class FoldTrip
     // ---------------------------------------------------------------- 一步
     public void Step(float mx,float mz,bool press,bool hold)
     {
+        if(body.retry>0 && Danger(true)) body.retry=0;
         body.Step(mx,mz,press,hold); var b=body;
         if(b.late) { Note(FoldNote.Fold); Match(); }
         if(b.jumped) Note(FoldNote.Jump); if(b.landed) Note(FoldNote.Land); if(b.bumped) Note(FoldNote.Bump); if(b.toppled>=0) Note(FoldNote.Push,b.toppled);

@@ -34,17 +34,18 @@ public sealed class FoldPilot
 
     void Plan(int m)
     {
-        acts=new();
+        acts=new(); float slow=(float)skill*.8f;                  // 慢的人會等久一點才出發
         switch(chapter*10+m)
         {
             case 0: To(1.5f); Jump(2.2f,5.6f); To(7); To(7,2.2f); To(12.8f,3.9f); To(18.4f,3.9f); Flat(); To(23); Deep(); To(28.7f,-3.9f); break;
             case 1: To(33.5f,-3); To(39.5f,-3.4f); Flat(); Jump(39.7f,41.8f); Jump(42.4f,45,.4f); Jump(45.7f,48,.4f); To(52); Deep(); break;
             case 2: To(54); To(57.4f); Flat(); Jump(57.6f,59.4f,.4f); Jump(59.9f,62.4f,.4f); To(63.8f); To(60.7f,0,.1f); Wait(t=>t.body.grounded); To(61.4f); Deep(); To(61.6f); To(69); To(70.1f,0,.2f); Wait(t=>t.world.open); To(73); break;
-            case 3: To(77.2f,-3.6f); Flat(); Jump(77.6f,81.2f); Jump(82.4f,86.2f); Jump(87.4f,91.2f); Jump(92.4f,95.7f,.2f); To(95.8f); Deep(); To(98.6f,3.9f); To(101.75f,3.9f,.15f); Wait(t=>t.world.WheelX<99.2f); Flat(); To(102.9f); Deep(); To(109.8f,-3.9f); To(112,-3); break;
+            case 3: To(77.2f,-3.6f); Flat(); Jump(77.6f,81.2f); Jump(82.4f,86.2f); Jump(87.4f,91.2f); Jump(92.4f,95.7f,.2f); To(96.4f); break;
+            case 4: To(98.6f,3.9f); To(101.75f,3.9f,.15f); Wait(t=>t.world.WheelX<99.2f); Flat(); To(102.9f); Deep(); To(109.8f,-3.9f); To(112,-3); break;
 
             case 10: To(5.5f); To(6.4f,2.4f); To(13.6f,2.4f); Flat(); Jump(14.6f,17.4f,.2f); Jump(19.2f,22,.35f); Jump(24.3f,27,.2f); To(28); Deep(); break;
-            case 11: To(32.6f,-2.6f); To(34.4f,-2.6f); To(32.4f,-2.6f); To(34.4f,-2.6f); To(36.8f,-2.6f); Flat(); Jump(37.2f,39,.4f); Jump(39.9f,43.6f,.45f); Jump(44.6f,47.6f,.45f); To(51.2f); Deep(); break;
-            case 12: To(57); Wait(t=>Dark(t,57,66,2.2f)); Flat(); Jump(57.6f,60,.2f); Jump(62.4f,65.2f,.35f); Deep(); Wait(t=>Dark(t,64,75,2.4f)); Flat(); To(66.2f); Jump(66.8f,69.4f,.4f); Jump(71.8f,74.4f,.3f); Deep(); Wait(t=>Dark(t,73,84,2.6f)); Flat(); To(75.4f); Jump(76,78.6f,.3f); Jump(81,83.6f,.25f); To(84.6f); Deep(); break;
+            case 11: for(int k=0;k<4;k++) acts.Add(new Hold{until=null,mx=-1,limit=k,what="lamp "+k}); To(36.6f,-.6f); Flat(); Jump(37.2f,39,.4f); Jump(39.9f,43.6f,.45f); Jump(44.6f,47.6f,.45f); To(51.2f); Deep(); break;
+            case 12: To(57); Wait(t=>Dark(t,57,66,2.2f+slow)); Flat(); Jump(57.6f,60,.2f); Jump(62.4f,65.2f,.35f); Deep(); Wait(t=>Dark(t,64,75,2.4f+slow)); Flat(); To(66.2f); Jump(66.8f,69.4f,.4f); Jump(71.8f,74.4f,.3f); Deep(); Wait(t=>Dark(t,73,84,2.6f+slow)); Flat(); To(75.4f); Jump(76,78.6f,.3f); Jump(81,83.6f,.25f); To(84.6f); Deep(); break;
             case 13: To(87.4f,-2.2f); Wait(t=>!t.world.FoeUp(0) || t.world.FoeX(0) is >89 and <93); Chase(); To(94.6f,1); Flat(); To(106); Deep(); To(112); break;
 
             case 20: To(6.5f,3.6f); acts.Add(new Leap{at=float.NaN,to=6.5f,hold=.35f,below=6.4f,what="hop z"}); Flat(); Jump(7.4f,10.6f,.45f); Deep(); Side(); Jump(5.4f,2.4f,.45f); Deep(); break;
@@ -72,7 +73,7 @@ public sealed class FoldPilot
     double Shake(double a) => (dice.NextDouble()*2-1)*a*skill;
     /// 走不通就從這面旗子的走法重來一次：先攤開，再從頭走。
     void Redo() { Plan(mark); if(trip.body.flat) acts.Insert(0,new Turn{what="open first"}); at=-1; Next(); }
-    void Next() { at++; airborne=flipped=started=false; clock=flipWait=0; off=(float)Shake(.22); wait=(float)(skill*(.10+.35*dice.NextDouble())); if(trip.hunting) wait*=.5f; else if(skill>0 && at<acts.Count && acts[at] is Turn) wait+=(float)(skill*dice.NextDouble()*1.6); }
+    void Next() { at++; airborne=flipped=started=false; clock=flipWait=0; off=(float)Shake(.22); wait=(float)(skill*(.10+.35*dice.NextDouble())); if(trip.hunting || chapter==0 && mark==4) wait*=.5f; else if(at>0 && at<acts.Count && acts[at-1] is Hold { until: not null }) wait*=1.2f; else if(skill>0 && at<acts.Count && acts[at] is Turn) wait+=(float)(skill*dice.NextDouble()*1.6); }
     public Keys Think(float dt)
     {
         var k=new Keys(); var b=trip.body;
@@ -100,7 +101,7 @@ public sealed class FoldPilot
     /// 還要踩哪一塊踏板，-1 是已經對好。每塊踏板最多踩兩次，全部試一遍。
     static int Next(FoldTrip t,int seal)
     {
-        var w=t.world; var q=t.plan.seals[seal]; var p=t.plan.pedals; int best=99, first=-1, all=(int)Math.Pow(3,p.Length); if(w.now.step[w.Gear(q.opens)]==1) return -1;
+        var w=t.world; if(seal<0) return w.now.step[0]==1?-1:0; var q=t.plan.seals[seal]; var p=t.plan.pedals; int best=99, first=-1, all=(int)Math.Pow(3,p.Length); if(w.now.step[w.Gear(q.opens)]==1) return -1;
         for(int c=0;c<all;c++)
         {
             int sum=0, f=-1; bool fits=true; for(int i=0,r=c;i<p.Length;i++,r/=3) { sum+=r%3; if(f<0 && r%3>0) f=i; }

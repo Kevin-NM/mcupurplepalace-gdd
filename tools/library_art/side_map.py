@@ -49,7 +49,7 @@ BLOCKS = [
 FLAGS = [dict(x=-3, y=0, z=0, name='街角'), dict(x=28.6, y=0, z=-3.9, name='早餐街'), dict(x=51, y=0, z=0, name='剖面屋'), dict(x=72.6, y=0, z=-1, name='吊橋'), dict(x=110.6, y=0, z=0, name='連頁街'), dict(x=146.8, y=0, z=0, name='電線桿'), dict(x=164.4, y=0, z=3.9, name='高台')]
 GOAL = 187.4                                       # the torn gate starts to be sewn here
 KEY = dict(x=64.2, y=4.2, z=-8)
-WHEEL = dict(x0=98.2, x1=106, y=1.7, r=1.7, z=0, period=5.2)
+WHEEL = dict(x0=98.2, x1=106, y=1.7, r=1.7, z=0, period=7)
 def arc(x0, x1, y, h, z, n): return [(round(x0 + (x1 - x0) * i / (n - 1), 2), round(y + h * 4 * (i / (n - 1)) * (1 - i / (n - 1)), 2), z) for i in range(n)]
 STARS = [dict(x=x, y=y, z=z) for x, y, z in
          [(4.1, 2.2, 0)] + arc(15.5, 19.5, .9, 0, 3.9, 3) + arc(21.8, 25.4, .9, 0, -3.9, 3)
@@ -87,7 +87,7 @@ NIGHT = [
     ground('N3', 82.6, 96), shade('CatA', 95.6, 104.8, 0, 6, look='cat'), ground('N4', 104.4, 120),
 ]
 night = dict(model='SideNight', blocks=NIGHT, goal=111, flags=[dict(x=-3, y=0, z=0, name='夜市口'), dict(x=27.6, y=0, z=0, name='皮影戲台'), dict(x=51, y=0, z=0, name='探照燈籠'), dict(x=84.4, y=0, z=-2, name='長長的貓')],
-    gears=[gear('lamp', 3, 2), gear('guard')], pedals=[pedal(34.4, 0, -2.6, 'lamp')], eyes=[dict(x0=55, x1=85, y=8.6, z=5, w=2.5, period=10, phase=0)], foes=[dict(x0=88.6, x1=94.2, y=0, z=0, w=.62, h=2.1, period=6, gear='guard')],
+    gears=[gear('lamp', 3, 2), gear('guard')], pedals=[pedal(34.4, 0, -2.6, 'lamp')], eyes=[dict(x0=55, x1=85, y=8.6, z=5, w=2.4, period=13, phase=0)], foes=[dict(x0=88.6, x1=94.2, y=0, z=0, w=.62, h=2.1, period=6, gear='guard')],
     stars=spots([(9.2, 1, 2.6)] + [(x, 1, 12) for x in (16.6, 18.6)] + [(x, 1.6, 12) for x in (22, 24)] + [(35.3, 2.1, 15), (39.2, 2.6, 13), (43.8, 4.1, 13), (47.8, 5.4, 0)] + [(61, 1, 12), (65.7, 1.4, -3.2), (70.3, 2, 12), (74.9, 1.4, 3.2), (79.5, 1.3, 12)] + [(97.5, 1.1, 6), (100, 1.4, 6), (102.5, 1.1, 6)]),
     cranes=spots([(31, 1, 15.6)]))
 
@@ -122,7 +122,7 @@ roofs = dict(model='SideRoof', blocks=ROOF, goal=179, flags=[dict(x=-3, y=0, z=0
     cranes=spots([(58, 4, 14)]))
 
 NEAR = [s for s in STARS if s['x'] < 111]; LATE = [s for s in STARS if s['x'] >= 111]
-CHAPTERS = [dict(STREET, title='紙板街', goal=111.4, flags=FLAGS[:4], stars=NEAR, cranes=CRANES[:2]), dict(night, title='夜市'), dict(house, title='公寓剖面'), dict(roofs, title='屋頂與高架'),
+CHAPTERS = [dict(STREET, title='紙板街', goal=111.4, flags=FLAGS[:4] + [dict(x=96.4, y=0, z=3.9, name='紙輪')], stars=NEAR, cranes=CRANES[:2]), dict(night, title='夜市'), dict(house, title='公寓剖面'), dict(roofs, title='屋頂與高架'),
             dict(STREET, title='回到側門', goal=999, flags=FLAGS[4:] + [dict(x=187, y=-3.4, z=-2, name='側門')], stars=LATE + spots([(187.5, -.9, 14), (190.4, .7, 14), (201, 0, -3)]), cranes=CRANES[2:], pins=PINS)]
 def layout(): return dict(chapters=CHAPTERS)
 if __name__ == '__main__':

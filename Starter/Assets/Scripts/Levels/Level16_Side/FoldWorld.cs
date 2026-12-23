@@ -143,7 +143,7 @@ public sealed class FoldBody
         if(flat) return Open()?FoldReply.Opened:FoldReply.NoFloor;
         if(side && front.twin!=null) Turn(true);
         if(Press()) return FoldReply.Folded;
-        Turn(false); retry=Patience; late2=side; return FoldReply.Blocked;
+        Turn(false); retry=Patience; late2=side && front.twin!=null; return FoldReply.Blocked;
     }
     bool late2;
 
