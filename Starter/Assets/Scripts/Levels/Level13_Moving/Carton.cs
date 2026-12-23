@@ -36,7 +36,7 @@ internal sealed class Carton : MonoBehaviour
     internal float Lid => height+Wall*2;
 
     internal bool Van => box.frame=="Van";
-    internal float slope;                 // 左右不一樣重時整箱斜多少度
+    internal float slope;                 // 路上車子歪的時候，整箱跟著斜多少度
     float slopeNow;
     internal void Build(MovingYard stage,PackBox b)
     {
@@ -49,7 +49,6 @@ internal sealed class Carton : MonoBehaviour
             // 切低的箱壁留一片淡淡的框，邊界還是看得出來
             float half=i<2?hz:hx; V at=Normals[i]*(i<2?hx:hz), u=(i<2?V.forward:V.right)*half;
             var m=yard.Guide(0,new Color(1,.97f,.88f,.75f)); m.SetFloat("_Fill",.02f); m.SetFloat("_Line",.10f);
-            if(b.balance>=0 && i<2) { var tab=yard.Card("Side",yard.Sheet(at-u*.97f+V.up*(height+.006f)-Normals[i]*.01f,at-u*.97f+V.up*(height+.006f)+Normals[i]*.075f,at+u*.97f+V.up*(height+.006f)+Normals[i]*.075f,at+u*.97f+V.up*(height+.006f)-Normals[i]*.01f),yard.Guide(2,i==0?PackHud.RedSide:PackHud.BlueSide,Texture2D.whiteTexture),transform); tab.transform.SetParent(walls[i],true); }
             panes[i]=yard.Card("Pane",yard.Sheet(at-u,at+u,at+u+V.up*height,at-u+V.up*height),m,transform);
         }
         if(b.cat.Length>0)

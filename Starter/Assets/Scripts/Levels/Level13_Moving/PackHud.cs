@@ -10,7 +10,7 @@ namespace MingChuan.Level13_Moving
 /// 還有跟著家當走的落點標籤、上面中間的平衡尺。中間留給紙箱。所有的字在 1280×720 都不小於 16。
 internal sealed class PackHud : MonoBehaviour
 {
-    internal static readonly Color Paper=new(1,.97f,.90f,.97f), Ink=new(.24f,.16f,.14f), Soft=new(.52f,.42f,.36f), Orange=new(.90f,.42f,.10f), Leaf=new(.10f,.56f,.27f), Red=new(.82f,.16f,.14f), Kraft=new(.86f,.72f,.52f), Hole=new(.74f,.58f,.40f), RedSide=new(.90f,.30f,.26f,1), BlueSide=new(.20f,.48f,.88f,1), Mist=new(.62f,.42f,.92f);
+    internal static readonly Color Paper=new(1,.97f,.90f,.97f), Ink=new(.24f,.16f,.14f), Soft=new(.52f,.42f,.36f), Orange=new(.90f,.42f,.10f), Leaf=new(.10f,.56f,.27f), Red=new(.82f,.16f,.14f), Kraft=new(.86f,.72f,.52f), Hole=new(.74f,.58f,.40f), RedSide=new(.90f,.30f,.26f), BlueSide=new(.20f,.48f,.88f), Mist=new(.62f,.42f,.92f);
     internal StageHud hud;
     Image boxCard, pad, map, thingCard, bubble, bubbleIcon, titlePlate, titleEdge;
     TMP_Text boxHead, boxName, boxLeft, bubbleText, thingName, thingStory, thingMark, titleText, titleBody, mapHead, padHead;
@@ -58,7 +58,7 @@ internal sealed class PackHud : MonoBehaviour
         thingName=hud.Text("",thingCard.transform,new(0,1),new(92,-25),new(152,30),22,Ink,TextAlignmentOptions.Left); thingName.fontStyle=FontStyles.Bold;
         thingMark=hud.Text("",thingCard.transform,new(1,1),new(-64,-25),new(100,24),17,Red,TextAlignmentOptions.Right); thingMark.fontStyle=FontStyles.Bold;
         thingStory=hud.Text("",thingCard.transform,new(.5f,0),new(0,48),new(264,76),19,new Color(.32f,.22f,.18f),TextAlignmentOptions.TopLeft);
-        // 上面中間：平衡尺，挑扁擔與開車共用
+        // 上面中間：平衡尺，開車與壓蓋子用
         gauge=hud.Picture("LibCard",R,new(.5f,1),new(0,-50),new(460,84),Paper);
         gaugeHead=hud.Text("",gauge.transform,new(.5f,1),new(0,-18),new(430,24),18,Ink); gaugeHead.fontStyle=FontStyles.Bold;
         gaugeL=hud.Picture("LibCard",gauge.transform,new(.5f,0),new(-81,24),new(158,16),BlueSide); gaugeR=hud.Picture("LibCard",gauge.transform,new(.5f,0),new(81,24),new(158,16),RedSide);
@@ -139,7 +139,7 @@ internal sealed class PackHud : MonoBehaviour
     internal void Card(Thing t)
     {
         thingCard.gameObject.SetActive(t!=null && playing); if(t==null) return;
-        thingName.text=t.name; thingStory.text=t.story; thingMark.text=t.keep?"捨不得":t.Mark; thingMark.color=t.heat<0 || t.stuff || t.pocket.HasValue?BlueSide:t.soft?Mist:t.keep?new Color(.88f,.30f,.46f):Red;
+        thingName.text=t.name; thingStory.text=t.story; thingMark.text=t.keep?"捨不得":t.Mark; thingMark.color=t.soft?Mist:t.keep?new Color(.88f,.30f,.46f):Red;
     }
 
     /// 落點標籤：畫面座標（像素）。

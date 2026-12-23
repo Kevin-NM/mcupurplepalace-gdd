@@ -16,16 +16,15 @@ static class Proof
     /// replays the steps with the rules of the game only
     static string Play(PackBox b,List<Step> steps,int given)
     {
-        var g=new PackGrid(b); int here=PackSolver.Here(b,g);
+        var g=new PackGrid(b); 
         foreach(var s in steps)
         {
-            if(b.queue) { here=Math.Max(here,PackSolver.Here(b,g)); if(s.id>=here) return "not here yet"; }
-            var d=g.Try(s.id,s.turn,s.origin.x,s.origin.z); if(!d.Ok) return b.things[s.id].name+" "+d.stop; g.Place(s.id,s.turn,d);
+            var d=g.Try(s.id,s.turn,s.origin.x,s.origin.z); if(!d.Ok) return b.things[s.id].name+" "+d.stop; g.Place(s.id,d);
         }
         return g.Done(b,given)?"ok":"not done";
     }
 
-    static List<Step> Solve(PackBox b,int given,Off off,double seconds,out bool late,bool yaw=false) { var s=new PackSolver(b,new PackGrid(b,off),-1,yaw,given,b.queue?0:-1); var r=s.Solve(seconds); late=s.timedOut; return r; }
+    static List<Step> Solve(PackBox b,int given,Off off,double seconds,out bool late,bool yaw=false) { var s=new PackSolver(b,new PackGrid(b,off),-1,yaw,given); var r=s.Solve(seconds); late=s.timedOut; return r; }
 
     static void Boxes(PackBox[] all)
     {
@@ -48,27 +47,23 @@ static class Proof
         void Needs(int k,Off off,string rule) { var b=all[k-1]; foreach(int g in Gives(b)) { var s=Solve(b,g,off,50,out bool late); Check(s==null && !late,$"{k} {b.title}: no way to pack it without {rule}"); } }
         void Bites(int k,Off off,string rule)
         {
-            var b=all[k-1]; int seen=0, good=0; var g=new PackGrid(b,off); var s=new PackSolver(b,g,-1,false,-1,-1);
+            var b=all[k-1]; int seen=0, good=0; var g=new PackGrid(b,off); var s=new PackSolver(b,g,-1,false,-1);
             s.accept=steps => { seen++; if(Holds(b,steps,off)) good++; return false; };
             s.Count(1,6); Check(seen>=20 && good<seen*.6f && good>0,$"{k} {b.title}: ignoring {rule}, {good} of {seen}{(s.timedOut?"+":"")} full boxes happen to respect it ({100f*good/Math.Max(1,seen):F1}%)");
         }
-        Parallel.Invoke(() => Needs(2,Off.Soft,"pressing the soft one"),() => Needs(3,Off.Nest,"the socks in the boots"),() => Needs(10,Off.Soft,"pressing the soft one"),() => Needs(10,Off.Nest,"the socks in the boots"),
-            () => Bites(5,Off.Balance,"the balance"),() => Bites(6,Off.Heat,"hot and cold"),() => Bites(8,Off.Late,"the delivery order"),() => Bites(10,Off.Heat,"hot and cold"),() => Bites(3,Off.Fragile,"the fragile mug"));
+        Parallel.Invoke(() => Needs(2,Off.Soft,"pressing the soft one"),() => Needs(5,Off.Soft,"pressing the soft one"),() => Bites(4,Off.Late,"the delivery order"),() => Bites(2,Off.Fragile,"the fragile mug"));
         // the fog: with every fog cell left standing there is not enough room for what has to go in
-        foreach(int k in new[]{9,10}) { var b=all[k-1]; int room=b.w*b.h*b.d-b.wall.Length-b.fog.Length, need=0; foreach(var t in b.things) need+=t.stuff?0:t.soft?t.cells.Length/2:t.cells.Length; Check(need>room,$"{k} {b.title}: {need} cells to pack, only {room} free unless the fog is popped"); }
-        { var b=all[6]; int room=36-4, need=b.things.Sum(t => t.cells.Length); Check(need>room,$"7 {b.title}: all ten need {need} cells, the carton holds {room}: one has to be given away"); }
-        { var b=all[3]; Check(b.things.Length>PackSolver.Window,"4 the slide holds things back"); }
+        { var b=all[4]; int room=27-b.wall.Length-b.fog.Length, need=b.things.Sum(t => t.soft?t.cells.Length/2:t.cells.Length); Check(need>room,$"5 {b.title}: {need} cells to pack, only {room} free unless the fog is popped"); }
+        { var b=all[2]; int room=27-4, need=b.things.Sum(t => t.cells.Length); Check(need>room,$"3 {b.title}: all of it needs {need} cells, the carton holds {room}: one has to be given away"); }
     }
 
     /// does a full box made without one rule respect it anyway? (checked on the end state, whatever the order was)
     static bool Holds(PackBox b,List<Step> steps,Off off)
     {
-        var at=new Dictionary<Vector3Int,int>(); foreach(var s in steps) if(s.into<0) foreach(var c in s.cells) at[c]=s.id;
-        if(off==Off.Balance) { int l=0,r=0; foreach(var (c,i) in at) if(c.x*2+1<b.w) l+=b.things[i].mass; else if(c.x*2+1>b.w) r+=b.things[i].mass; return Math.Abs(l-r)<=b.balance; }
+        var at=new Dictionary<Vector3Int,int>(); foreach(var s in steps) foreach(var c in s.cells) at[c]=s.id;
         foreach(var (c,i) in at)
         {
             var t=b.things[i];
-            if(off==Off.Heat && t.heat!=0) foreach(var d in new Vector3Int[]{new(1,0,0),new(0,1,0),new(0,0,1),new(-1,0,0),new(0,-1,0),new(0,0,-1)}) if(at.TryGetValue(c+d,out int j) && b.things[j].heat==-t.heat) return false;
             if(off==Off.Late) foreach(var (e,j) in at) if(e.x==c.x && (e.y==c.y && e.z<c.z || e.z==c.z && e.y>c.y) && b.things[j].stop>t.stop) return false;
             if(off==Off.Fragile && t.fragile && at.TryGetValue(c+Vector3Int.up,out int k) && k!=i) return false;
         }
@@ -81,24 +76,24 @@ static class Proof
         var worst=new double[all.Length]; var steps=new int[all.Length]; var fails=new int[all.Length]; var why=new string[all.Length];
         Parallel.For(0,all.Length*rounds,job =>
         {
-            int k=job%all.Length; var b=all[k]; var rnd=new System.Random(job*7919+13); var g=new PackGrid(b); var order=new List<int>(); int here=b.queue?PackSolver.Here(b,g):-1; int given=-1;
+            int k=job%all.Length; var b=all[k]; var rnd=new System.Random(job*7919+13); var g=new PackGrid(b); var order=new List<int>(); int given=-1;
             var keep=Gives(b).ToArray(); if(keep[0]>=0) given=keep[rnd.Next(keep.Length)];
             for(int m=rnd.Next(26);m>0;m--)
             {
                 if(rnd.Next(4)==0 && order.Count>0) { int i=order[rnd.Next(order.Count)]; if(g.Above(i)<0) { g.Lift(i); order.Remove(i); Sane(b,g,ref why[k],ref fails[k]); } continue; }
-                int id=rnd.Next(b.things.Length); if(g.placed[id]!=null || id==given || here>=0 && id>=here) continue;
+                int id=rnd.Next(b.things.Length); if(g.placed[id]!=null || id==given ) continue;
                 var q=PackSolver.Turns(b.things[id],false,Quaternion.identity); var turn=q[rnd.Next(q.Count)]; var z=PackGrid.Size(PackGrid.Turn(b.things[id].cells,turn)); if(z.x>b.w || z.z>b.d) continue; var d=g.Try(id,turn,rnd.Next(b.w-z.x+1),rnd.Next(b.d-z.z+1));
-                if(!d.Ok) continue; g.Place(id,turn,d); order.Add(id); if(here>=0) here=Math.Max(here,PackSolver.Here(b,g)); Sane(b,g,ref why[k],ref fails[k]);
+                if(!d.Ok) continue; g.Place(id,d); order.Add(id); Sane(b,g,ref why[k],ref fails[k]);
             }
             int n=0;
             for(;n<60 && !g.Done(b,given);n++)
             {
-                var t=System.Diagnostics.Stopwatch.StartNew(); var c=Clue.Think(b,g,-1,given,here,order); lock(gate) worst[k]=Math.Max(worst[k],t.Elapsed.TotalSeconds);
+                var t=System.Diagnostics.Stopwatch.StartNew(); var c=Clue.Think(b,g,-1,given,order); lock(gate) worst[k]=Math.Max(worst[k],t.Elapsed.TotalSeconds);
                 if(c.step.HasValue)
                 {
                     var s=c.step.Value; var d=g.Try(s.id,s.turn,s.origin.x,s.origin.z);
-                    if(!d.Ok || g.placed[s.id]!=null || d.origin!=s.origin || here>=0 && s.id>=here) { lock(gate) { fails[k]++; why[k]="illegal hint "+b.things[s.id].name+" "+d.stop; } return; }
-                    g.Place(s.id,s.turn,d); order.Add(s.id); if(here>=0) here=Math.Max(here,PackSolver.Here(b,g));
+                    if(!d.Ok || g.placed[s.id]!=null || d.origin!=s.origin) { lock(gate) { fails[k]++; why[k]="illegal hint "+b.things[s.id].name+" "+d.stop; } return; }
+                    g.Place(s.id,d); order.Add(s.id);
                 }
                 else if(c.remove>=0 && g.Above(c.remove)<0) { g.Lift(c.remove); order.Remove(c.remove); }
                 else { lock(gate) { fails[k]++; why[k]="no hint"; } return; }
@@ -114,14 +109,12 @@ static class Proof
         for(int i=0;i<b.things.Length;i++)
         {
             var p=g.placed[i]; if(p==null) continue;
-            if(g.Host(i)>=0) { if(g.placed[g.Host(i)]==null) w="guest without a host"; continue; }
             int want=g.pressed[i]?b.things[i].cells.Length/2:b.things[i].cells.Length; if(p.Length!=want) w="lost cells";
             foreach(var c in p) { if(!g.Inside(c) || g.At(c)!=i+1 || !seen.TryAdd(c,i)) w="cells disagree "+b.things[i].name; }
         }
         int filled=0; for(int x=0;x<b.w;x++) for(int y=0;y<b.h;y++) for(int z=0;z<b.d;z++) { int u=g.At(new Vector3Int(x,y,z)); if(u>0) filled++; if(u==PackGrid.FogCell && !g.fog.Contains(new Vector3Int(x,y,z))) w="ghost fog"; }
         if(filled!=seen.Count) w="leftover cells"; foreach(var f in g.fog) if(g.At(f)!=PackGrid.FogCell) w="fog lost its cell";
         foreach(var (c,i) in seen) if(b.things[i].fragile && c.y+1<b.h && g.At(c+Vector3Int.up)>0 && g.At(c+Vector3Int.up)!=i+1) w="something on the fragile one";
-        foreach(var (c,i) in seen) if(b.things[i].heat!=0 && c.x+1<b.w && seen.TryGetValue(c+new Vector3Int(1,0,0),out int j) && b.things[j].heat==-b.things[i].heat) w="hot beside cold";
         if(w!=null) lock(gate) { fails++; why=w; }
     }
 
@@ -156,8 +149,6 @@ static class Proof
 
     static void Small()
     {
-        int far=0, most=0; for(int seed=0;seed<400;seed++) { var h=new CatHunt(seed); var rnd=new System.Random(seed); int n=0; while(!h.over && n++<200) { while(!h.guessing) h.Tick(1/60f); if(Math.Abs(h.at-h.from)>2) far++; h.Guess(rnd.Next(CatHunt.Boxes)); } most=Math.Max(most,h.misses); if(!h.over) far+=1000; }
-        Check(far==0,$"cat hunt: 400 players who only guess all find the cat, {most} misses at worst"); { var h=new CatHunt(1); float t=0; while(!h.over) { t+=1/60f; h.Tick(1/60f); if(h.guessing) h.Guess(h.at); } Check(t>5 && t<14,$"cat hunt takes at least {t:F1} s"); }
         foreach(float fps in new[]{15f,60f,144f}) { var l=new LidPress(); float t=0; while(!l.Over && t<60) { t+=1/fps; l.Tick(1/fps); if(l.Ready) l.Press(); } Check(l.Over && l.slips==0,$"lid: pressing when it is down closes it at {fps} fps in {t:F1} s"); }
         int ok=0; for(int seed=0;seed<200;seed++) { var l=new LidPress(); var rnd=new System.Random(seed); float t=0; while(!l.Over && t<120) { t+=1/60f; l.Tick(1/60f); if(rnd.Next(30)==0) l.Press(); } if(l.Over) ok++; } Check(ok==200,$"lid: {ok}/200 random mashers still close it");
     }

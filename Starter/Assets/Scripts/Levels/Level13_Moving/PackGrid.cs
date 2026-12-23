@@ -5,10 +5,10 @@ using UnityEngine;
 namespace MingChuan.Level13_Moving
 {
 /// 放不進去的原因。Fits 以外都不能放。
-internal enum Stop { Fits, TooLong, TooHigh, Fragile, Cat, Tipped, Fog, Melt, Late }
+internal enum Stop { Fits, TooLong, TooHigh, Fragile, Cat, Tipped, Fog, Late }
 
 /// 證明程式用：關掉其中一條規則，看看題目會不會變。遊戲裡永遠是 None。
-[Flags] internal enum Off { None=0, Soft=1, Nest=2, Heat=4, Late=8, Balance=16, Fog=32, Fragile=64 }
+[Flags] internal enum Off { None=0, Soft=1, Late=2, Fog=4, Fragile=8 }
 
 /// 一次「從上面直直放下去」的結果：停在哪裡、佔哪幾格、被誰擋住。
 internal struct Drop
@@ -17,7 +17,6 @@ internal struct Drop
     internal Vector3Int origin;
     internal Vector3Int[] cells;
     internal int blocker;       // 擋住的那一件，沒有就是 -1
-    internal int into;          // 塞進哪一件裡面，沒有就是 -1
     internal List<int> press;   // 會被壓扁的軟東西
     internal bool Ok => stop==Stop.Fits;
 }
@@ -26,8 +25,7 @@ internal struct Drop
 /// 家當從箱口直直往下掉，碰到箱底或別的東西就停；整件要在箱口以下。
 /// 　易碎品、宿貓、紫霧的正上方那一格不能有東西；直立品不能倒。
 /// 　軟的東西站兩格高，被重的東西壓到就扁成一格；重的拿走會彈回來。
-/// 　有開口的東西開口朝上時，小東西可以整件塞進去，不佔格子。
-/// 　熱的和冰的不能面貼面。車廂裡先下車的，前面和上面不能有晚下車的。
+/// 　車廂裡先下車的，前面和上面不能有晚下車的。
 /// 　紫霧佔一格：旁邊一放東西就往空的那邊躲，四面都沒得躲就噗一聲散掉。
 internal sealed class PackGrid
 {
@@ -39,8 +37,6 @@ internal sealed class PackGrid
     internal readonly Off off;
     internal readonly Vector3Int[][] placed;     // 每件家當佔的格子，沒放就是 null
     internal readonly bool[] pressed;            // 軟的東西現在是不是扁的
-    readonly int[] inside;                       // 塞在哪一件裡面，-1 是沒有
-    readonly Vector3Int[] mouth;                 // 開口那一格（y 是 -1 代表開口沒朝上）
     internal readonly List<Vector3Int> fog=new();
     readonly List<Vector3Int> den=new();         // 紫霧一開始待的地方
     internal readonly List<(Vector3Int from,Vector3Int to,bool gone)> fogMoves=new();   // 上一次放下之後紫霧怎麼動，畫面用
@@ -48,8 +44,7 @@ internal sealed class PackGrid
     internal PackGrid(PackBox b,Off rules=Off.None)
     {
         W=b.w; H=b.h; D=b.d; off=rules; things=b.things; int n=things.Length;
-        cell=new int[W,H,D]; placed=new Vector3Int[n][]; pressed=new bool[n]; inside=new int[n]; mouth=new Vector3Int[n];
-        for(int i=0;i<n;i++) inside[i]=-1;
+        cell=new int[W,H,D]; placed=new Vector3Int[n][]; pressed=new bool[n];
         foreach(var c in b.wall) cell[c.x,c.y,c.z]=WallCell;
         foreach(var c in b.cat) cell[c.x,c.y,c.z]=CatCell;
         if((off&Off.Fog)==0) foreach(var c in b.fog) { cell[c.x,c.y,c.z]=FogCell; fog.Add(c); den.Add(c); }
@@ -58,14 +53,12 @@ internal sealed class PackGrid
     internal PackGrid(PackGrid o)
     {
         W=o.W; H=o.H; D=o.D; off=o.off; things=o.things; cell=(int[,,])o.cell.Clone(); placed=(Vector3Int[][])o.placed.Clone();
-        pressed=(bool[])o.pressed.Clone(); inside=(int[])o.inside.Clone(); mouth=(Vector3Int[])o.mouth.Clone(); fog.AddRange(o.fog); den.AddRange(o.den);
+        pressed=(bool[])o.pressed.Clone(); fog.AddRange(o.fog); den.AddRange(o.den);
     }
 
     bool On(Off rule) => (off&rule)==0;
     internal int At(Vector3Int c) => cell[c.x,c.y,c.z];
     internal bool Inside(Vector3Int c) => c.x>=0 && c.y>=0 && c.z>=0 && c.x<W && c.y<H && c.z<D;
-    internal int Host(int id) => inside[id];
-    internal int Guest(int id) => Array.IndexOf(inside,id);
 
     /// 轉過之後的格子，最小角移到 (0,0,0)。
     internal static Vector3Int[] Turn(Vector3Int[] cells,Quaternion q)
@@ -88,7 +81,7 @@ internal sealed class PackGrid
     internal Drop Try(int id,Quaternion q,int x,int z)
     {
         var t=things[id]; var shape=Turn(t.cells,q); var size=Size(shape);
-        var r=new Drop{blocker=-1,into=-1,cells=new Vector3Int[shape.Length]};
+        var r=new Drop{blocker=-1,cells=new Vector3Int[shape.Length]};
         if(size.x>W || size.z>D)
         {
             r.stop=Stop.TooLong; r.origin=new Vector3Int(x,H,z); Move(shape,r.origin,r.cells);
@@ -109,12 +102,6 @@ internal sealed class PackGrid
             y=lower; r.press=soft;
         }
         r.origin=new Vector3Int(x,y,z); Move(shape,r.origin,r.cells); r.stop=Stop.Fits;
-        // 小東西剛好對到開口：塞進去
-        if(t.stuff && On(Off.Nest) && shape.Length==1 && y>0)
-        {
-            int host=At(new Vector3Int(x,y-1,z))-1;
-            if(host>=0 && things[host].pocket.HasValue && Guest(host)<0 && mouth[host]==new Vector3Int(x,y-1,z)) { r.into=host; r.origin=mouth[host]; r.cells[0]=mouth[host]; return r; }
-        }
         foreach(var c in r.cells)
         {
             var under=c+Vector3Int.down;
@@ -126,16 +113,12 @@ internal sealed class PackGrid
         }
         if(r.stop==Stop.Fits && y+size.y>H) r.stop=Stop.TooHigh;
         if(r.stop==Stop.Fits && t.upright && !Upright(q)) r.stop=Stop.Tipped;
-        if(r.stop==Stop.Fits && t.heat!=0 && On(Off.Heat))
-            foreach(var c in r.cells) foreach(var n in Six) { var p=c+n; if(!Inside(p)) continue; int u=At(p)-1; if(u>=0 && things[u].heat==-t.heat && !(r.press!=null && r.press.Contains(u) && !Under(u,p))) { r.stop=Stop.Melt; r.blocker=u; } }
         if(r.stop==Stop.Fits && t.stop>0 && On(Off.Late)) { r.blocker=Late(t.stop,r.cells); if(r.blocker>=0) r.stop=Stop.Late; }
         return r;
     }
-    static readonly Vector3Int[] Six={new(1,0,0),new(-1,0,0),new(0,1,0),new(0,-1,0),new(0,0,1),new(0,0,-1)};
     static void Move(Vector3Int[] shape,Vector3Int by,Vector3Int[] to) { for(int i=0;i<shape.Length;i++) to[i]=shape[i]+by; }
     static int Height(Vector3Int[] cells) { int a=99,b=0; foreach(var c in cells) { a=Math.Min(a,c.y); b=Math.Max(b,c.y); } return b-a+1; }
     static int Base(Vector3Int[] cells) { int a=99; foreach(var c in cells) a=Math.Min(a,c.y); return a; }
-    bool Under(int id,Vector3Int p) => p.y==Base(placed[id]);
 
     /// 車門在 z=0 那一面：早下車的東西，前面和上面不能有晚下車的。回傳卡住的那一件。
     int Late(int stop,Vector3Int[] cells)
@@ -173,18 +156,12 @@ internal sealed class PackGrid
         return true;
     }
 
-    internal void Place(int id,Quaternion q,Drop d)
+    internal void Place(int id,Drop d)
     {
         fogMoves.Clear();
         if(d.press!=null) foreach(int s in d.press) Press(s,true);
-        placed[id]=d.cells; inside[id]=d.into; mouth[id]=new Vector3Int(0,-1,0);
-        if(d.into>=0) return;
+        placed[id]=d.cells;
         foreach(var c in d.cells) cell[c.x,c.y,c.z]=id+1;
-        if(things[id].pocket.HasValue && Upright(q))
-        {
-            // 開口跟著轉：找出它在箱子裡是哪一格
-            int at=Array.IndexOf(things[id].cells,things[id].pocket.Value); mouth[id]=d.cells[at];
-        }
         Scare(d.cells);
     }
 
@@ -200,7 +177,6 @@ internal sealed class PackGrid
     internal void Lift(int id)
     {
         fogMoves.Clear();
-        if(inside[id]>=0) { inside[id]=-1; placed[id]=null; return; }
         foreach(var c in placed[id]) cell[c.x,c.y,c.z]=Empty;
         placed[id]=null; pressed[id]=false;
         for(int k=0;k<fog.Count;k++) { var a=fog[k]; var b=Sink(a); if(a!=b) { Put(k,b); fogMoves.Add((a,b,false)); } }
@@ -232,25 +208,15 @@ internal sealed class PackGrid
         }
     }
 
-    /// 要直直往上拿出來，正上方不能有別的家當，裡面也不能塞著東西。回傳擋住的那一件，沒有就是 -1。
+    /// 要直直往上拿出來，正上方不能有別的家當。回傳擋住的那一件，沒有就是 -1。
     internal int Above(int id)
     {
-        int guest=Guest(id); if(guest>=0) return guest;
-        int me=inside[id]>=0?inside[id]+1:id+1;
         foreach(var c in placed[id])
-            for(int y=c.y+1;y<H;y++) { int u=cell[c.x,y,c.z]; if(u>0 && u!=me) return u-1; }
+            for(int y=c.y+1;y<H;y++) { int u=cell[c.x,y,c.z]; if(u>0 && u!=id+1) return u-1; }
         return -1;
     }
 
     internal int PlacedCount { get { int n=0; foreach(var p in placed) if(p!=null) n++; return n; } }
-
-    /// 左半邊與右半邊現在各有多重（每格重量加起來，中線上的不算）。
-    internal (int left,int right) Sides()
-    {
-        int l=0, r=0;
-        for(int i=0;i<placed.Length;i++) if(placed[i]!=null) foreach(var c in placed[i]) { int m=things[i].mass; if(pressed[i]) m*=2; if(c.x*2+1<W) l+=m; else if(c.x*2+1>W) r+=m; }
-        return (l,r);
-    }
 
     /// 宿貓正上方那一格算「留給貓的空間」，不必填滿。
     internal bool CatAir(Vector3Int c) => c.y>0 && At(c)==Empty && At(c+Vector3Int.down)==CatCell;
@@ -273,14 +239,12 @@ internal sealed class PackGrid
         return l;
     }
 
-    /// 除了送人的那一件都進箱了、沒有紫霧、左右也平。
+    /// 除了送人的那一件都進箱了，也沒有紫霧。
     internal bool Done(PackBox b,int given)
     {
         for(int i=0;i<placed.Length;i++) if(placed[i]==null && i!=given) return false;
-        if(b.Gives && given<0 || fog.Count>0) return false;
-        return Level(b);
+        return !(b.Gives && given<0) && fog.Count==0;
     }
-    internal bool Level(PackBox b) { if(b.balance<0 || !On(Off.Balance)) return true; var (l,r)=Sides(); return Math.Abs(l-r)<=b.balance; }
 
     /// 找順序時用來認出「一樣的局面」。
     internal string Key()

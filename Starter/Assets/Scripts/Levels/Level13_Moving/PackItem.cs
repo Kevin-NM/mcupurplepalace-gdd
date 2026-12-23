@@ -9,7 +9,7 @@ namespace MingChuan.Level13_Moving
 /// 外層支點放在「底面中心」負責位置與壓扁回彈，內層負責三軸轉向，兩者分開所以轉向時不會歪斜。
 internal sealed class PackItem : MonoBehaviour
 {
-    internal enum Where { Home, Toss, Held, Falling, Packed, Slide }
+    internal enum Where { Home, Toss, Held, Falling, Packed }
     internal Thing thing;
     internal int id;
     internal Where where;
@@ -20,7 +20,6 @@ internal sealed class PackItem : MonoBehaviour
     Transform body, fish, puffy, thin;
     V middle;                                 // 模型座標裡的外框中心
     internal bool flat;                       // 軟的東西被壓扁了
-    internal bool tucked;                     // 塞在別的東西裡面，只露出一點點
     internal float sway;                      // 車子晃的時候跟著歪
     float squash, speed, fallTime, fallLength, tossAge, tossLength, swim, glow, glowNow, shake;
     V fallFrom, tossFrom; bool swayed;
@@ -68,8 +67,7 @@ internal sealed class PackItem : MonoBehaviour
     }
 
     internal void Turn(Quaternion q) { turn=q; Shape(); }
-    /// 在滑梯上排隊，或是直接擺在某個地方。
-    internal void Queue(V at,bool now=false) { where=Where.Slide; goal=at; if(now) transform.localPosition=at; }
+    /// 直接躺在箱子裡的某個位置。
     internal void Rest(V at) { where=Where.Packed; goal=at; transform.localPosition=at; transform.localRotation=Quaternion.identity; landed=null; squash=speed=0; body.gameObject.SetActive(true); }
 
     /// 換父物件但外觀不動，轉向改用新父物件的座標表示。
@@ -108,7 +106,6 @@ internal sealed class PackItem : MonoBehaviour
         {
             case Where.Held: p=V.Lerp(p,goal,1-Mathf.Exp(-24*dt)); break;
             case Where.Home: case Where.Packed: p=V.Lerp(p,goal+V.up*lift,ease); break;
-            case Where.Slide: p=V.MoveTowards(p,goal,dt*2.6f); break;
             case Where.Falling:
                 fallTime+=dt;
                 float k=Mathf.Clamp01(fallTime/fallLength); p=V.Lerp(fallFrom,goal,k*k);
@@ -128,7 +125,7 @@ internal sealed class PackItem : MonoBehaviour
         Seat();
         // 轉到一半時角會低於底面，先往上讓開，看起來就是用手翻的
         float off=Quaternion.Angle(body.localRotation,turn)/90; body.localPosition+=V.up*(.10f*Mathf.Sin(Mathf.Clamp01(off)*Mathf.PI))+V.right*(shake>0?Mathf.Sin(shake*70)*.03f:0);
-        transform.localScale=new V(1-squash*.5f,1+squash,1-squash*.5f)*(tucked?.66f:1);
+        transform.localScale=new V(1-squash*.5f,1+squash,1-squash*.5f);
         if(fish) { fish.localPosition=new V(Mathf.Sin(swim*1.3f)*.045f,Mathf.Sin(swim*2.1f)*.025f,Mathf.Cos(swim*1.3f)*.03f); fish.localRotation=Quaternion.Euler(0,Mathf.Cos(swim*1.3f)>0?180+12*Mathf.Sin(swim*9):12*Mathf.Sin(swim*9),0); }
         glowNow=Mathf.MoveTowards(glowNow,glow,dt*3);
         foreach(var r in skins) { if(glowNow<=.001f) { r.SetPropertyBlock(null); continue; } block.SetFloat(Emit,glowNow); r.SetPropertyBlock(block); }
@@ -137,12 +134,12 @@ internal sealed class PackItem : MonoBehaviour
     /// 滑鼠射線有沒有碰到這件家當（用它佔的格子判定，跟看到的形狀一致）。
     internal bool Hit(Ray world,out float distance)
     {
-        distance=float.MaxValue; if(where==Where.Slide) return false;
+        distance=float.MaxValue;
         var o=transform.InverseTransformPoint(world.origin); var d=transform.InverseTransformDirection(world.direction);
         var s=PackGrid.Size(shape); var corner=new V(-s.x*.5f,0,-s.z*.5f)*Cell;
         foreach(var c in shape)
         {
-            var b=new Bounds(corner+((V)c+V.one*.5f)*Cell,V.one*Cell*(tucked?1.6f:.96f));
+            var b=new Bounds(corner+((V)c+V.one*.5f)*Cell,V.one*Cell*.96f);
             if(b.IntersectRay(new Ray(o,d),out float t) && t<distance) distance=t;
         }
         return distance<float.MaxValue;

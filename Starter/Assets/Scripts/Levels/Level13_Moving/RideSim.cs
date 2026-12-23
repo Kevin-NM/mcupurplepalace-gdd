@@ -13,7 +13,7 @@ internal sealed class RideSim
 {
     internal const float Step=1/120f, Speed=5.2f;
     internal const int Legs=3;
-    internal static readonly float[] Length={62,72,80};
+    internal static readonly float[] Length={42,48,54};
     internal int leg, spills, mercy;                 // 第幾段、掉了幾次、這一段放寬幾次
     internal float along, lean, rate, steer, firm=.6f, worst;
     internal bool arrived, spilled;
@@ -23,12 +23,12 @@ internal sealed class RideSim
     float clock;
 
     static Event E(Road k,float at,int side,float length=0) => new(){kind=k,at=at,side=side,length=length};
-    /// 每段的路況。第一段只有減速丘和一個彎，第二段多了紫霧，第三段混在一起。
+    /// 每段的路況。第一段是減速丘和一個彎，第二段多了紫霧，第三段混在一起。
     internal static readonly Event[][] Plan=
     {
-        new[]{E(Road.Bump,12,1),E(Road.Curve,22,-1,9),E(Road.Bump,38,-1),E(Road.Curve,46,1,9)},
-        new[]{E(Road.Fog,10,1),E(Road.Curve,24,1,10),E(Road.Bump,38,1),E(Road.Fog,45,-1),E(Road.Curve,56,-1,9)},
-        new[]{E(Road.Curve,9,-1,8),E(Road.Curve,20,1,8),E(Road.Fog,32,-1),E(Road.Bump,42,-1),E(Road.Bump,47,1),E(Road.Curve,54,1,10),E(Road.Fog,67,1)},
+        new[]{E(Road.Bump,10,1),E(Road.Curve,20,-1,9),E(Road.Bump,35,-1)},
+        new[]{E(Road.Fog,8,1),E(Road.Curve,20,1,10),E(Road.Bump,36,1)},
+        new[]{E(Road.Curve,8,-1,8),E(Road.Curve,19,1,8),E(Road.Fog,30,-1),E(Road.Bump,42,-1)},
     };
     internal Event[] Now => Plan[leg];
     internal float Left => Length[leg]-along;
@@ -68,37 +68,6 @@ internal sealed class RideSim
         rate+=(push+1.0f*lean-2.1f*rate+4.4f*Math.Clamp(steer,-1,1))*Step; lean+=rate*Step; worst=MathF.Max(worst,MathF.Abs(lean));
         if(MathF.Abs(lean)>=1) { lean=MathF.Sign(lean); spilled=true; spills++; mercy++; return; }
         if(Left<=.05f) arrived=true;
-    }
-}
-
-/// 躲貓貓：宿貓叼走膠帶，在五個紙箱之間跳，停下來之後猜牠在哪一箱。猜錯就再看牠跳一次，不會失敗。
-internal sealed class CatHunt
-{
-    internal const int Boxes=5, Rounds=3;
-    internal int round, at=2, from=2, hops, misses, lastWrong=-1;
-    internal bool guessing, over;
-    internal float clock;                            // 這一跳跳到哪裡了，0 到 1
-    static readonly int[] Many={3,4,5}; static readonly float[] Quick={.78f,.64f,.54f};
-    readonly System.Random dice;
-    internal CatHunt(int seed) { dice=new System.Random(seed); Next(Many[0]); }
-    internal float Beat => Quick[Math.Min(round,Rounds-1)]+Math.Min(misses,3)*.08f;
-    void Next(int n) { hops=n; guessing=false; Hop(); }
-    void Hop() { from=at; int to; do to=dice.Next(Boxes); while(to==at || Math.Abs(to-at)>2); at=to; clock=0; }
-
-    /// 回傳 true 代表剛好落進一個箱子。
-    internal bool Tick(float dt)
-    {
-        if(over || guessing) return false;
-        clock+=dt/Beat; if(clock<1) return false;
-        clock=1; hops--; if(hops<=0) guessing=true; else Hop();
-        return true;
-    }
-    internal bool Guess(int box)
-    {
-        if(!guessing || over) return false;
-        if(box!=at) { misses++; lastWrong=box; Next(1); return false; }
-        round++; if(round>=Rounds) over=true; else Next(Many[round]);
-        return true;
     }
 }
 

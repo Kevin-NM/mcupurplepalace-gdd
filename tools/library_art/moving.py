@@ -336,9 +336,9 @@ def kitty():
 # ================================================================ the cartons
 def cartons():
     T = .035
-    for frame, W, H, D in (('Kraft', 3, 2, 3), ('Kraft', 4, 2, 3), ('Kraft', 4, 2, 2), ('Kraft', 4, 3, 3), ('Cooler', 3, 2, 3), ('Van', 4, 2, 4), ('Shelf', 3, 2, 2), ('Nook', 3, 3, 3)):
-        mat, skin, lid, inner, prints = dict(Kraft=('Kraft', KR, KR, (1, 1, 1), ('logo', 'care')), Cooler=('Cloth', (.30, .58, .90), (.96, .97, .98), (.86, .94, 1), ('goose', 'fox')), Van=('Paint', (.98, .95, .86), ORANGE, (.92, .96, 1), ('logo', 'goose')),
-                                             Shelf=('Wood', (.94, .80, .60), (.98, .88, .72), (1, .94, .84), (None, None)), Nook=('Wood', (.78, .86, .78), (.94, .80, .58), (1, .95, .86), (None, None)))[frame]
+    for frame, W, H, D in (('Kraft', 3, 2, 3), ('Kraft', 3, 3, 3), ('Van', 4, 2, 3), ('Nook', 3, 3, 3)):
+        mat, skin, lid, inner, prints = dict(Kraft=('Kraft', KR, KR, (1, 1, 1), ('logo', 'care')), Van=('Paint', (.98, .95, .86), ORANGE, (.92, .96, 1), ('logo', 'goose')),
+                                              Nook=('Wood', (.78, .86, .78), (.94, .80, .58), (1, .95, .86), (None, None)))[frame]
         rim = 'Corr' if frame == 'Kraft' else mat; rimc = (.86, .70, .50) if frame == 'Kraft' else cl(lid, .94)
         n = f'{frame}{W}{H}{D}_'; hx, hy, h = W * C / 2 + .008, D * C / 2 + .008, H * C + .012; dark = lambda v: tuple(c * (.80 + .20 * min(1, max(0, v[2] / h))) for c in inner)
         def flat(m): o = m.build(False); o['flat'] = 1
@@ -403,12 +403,6 @@ def extras():
     b.slab([(-.096, .212), (0, .10), (.096, .212)], -.478, -.460, 'Cloth', RED, bev=.004); b.ball((.0, 0, .70), (.10, .05, .055), 'Cloth', CORAL, 12)
     for q in S: b.ball((q * .13, 0, .70), (.10, .045, .07), 'Cloth', CORAL, 12, rot=(0, q * .3, 0))
     b.build(False)
-    # an open carton for the cat to hide in
-    h = Mesh('HideBox'); X, Y, Z = .50, .42, .56; T = .03
-    for q in S:
-        h.box((q * X, 0, Z / 2), (T, 2 * Y, Z), 'Kraft', KR, .006); h.box((0, q * Y, Z / 2), (2 * X, T, Z), 'Kraft', cl(KR, .97), .006); h.box((q * (X + .13), 0, Z + .03), (.30, 2 * Y - .04, T * .8), 'Kraft', cl(KR, 1.05), .006, (0, q * .35, 0)); h.box((0, q * (Y + .13), Z + .03), (2 * X - .04, .30, T * .8), 'Kraft', cl(KR, 1.05), .006, (-q * .35, 0, 0))
-    h.box((0, 0, .015), (2 * X, 2 * Y, .03), 'Kraft', cl(KR, .6), .006); decal(h, 'front', (0, -Y - T / 2 - .004, Z * .5), .80, .40, 'logo'); decal(h, 'right', (X + T / 2 + .004, 0, Z * .5), .60, .30, 'care'); h.box((0, -Y - T / 2 - .006, Z - .05), (.09, .006, .10), 'Paper', (.94, .78, .50), .002); h.build(False)
-    t = Mesh('TailTip'); t.tube([(0, 0, 0), (.02, 0, .14), (-.03, 0, .27), (.03, 0, .38)], [.045, .048, .046, .038], 'Fur', (.95, .58, .22), 12); t.ball((.035, 0, .40), (.046, .044, .055), 'Fur', CREAMC, 12); t.build(False)
     # old photographs, one per place
     for k, n in enumerate(('st_bear', 'dino', 'fox', 'goose', 'st_tower')):
         p = Mesh(f'Photo{k}'); p.box((0, 0, 0), (.30, .012, .36), 'Paper', WHITE, .004); decal(p, 'front', (0, -.009, .03), .25, .25, n); p.box((0, -.010, .175), (.10, .004, .05), 'Paper', (.98, .84, .50), .001, (0, .12, 0)); p.build(False)
@@ -565,6 +559,6 @@ def yard():
 if __name__ == '__main__':
     what = sys.argv[sys.argv.index('--') + 1]
     if what == 'things':
-        for f in (noodle, cooker, roll, goose_toy, books_, pillow, guitar, phones, mug, desk_lamp, fox_toy, box_fan, amp, suitcase, quilt, dino, longboard, stool, snake, fishbowl, cactus, ball_, kitty, cartons, extras): f()
+        for f in (noodle, cooker, roll, goose_toy, books_, pillow, phones, mug, desk_lamp, fox_toy, amp, suitcase, dino, stool, snake, fishbowl, cactus, ball_, kitty, cartons, extras): f()
         finish('Moving')
     else: yard(); finish('Yard')
