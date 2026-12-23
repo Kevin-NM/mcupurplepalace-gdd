@@ -67,7 +67,7 @@ public sealed partial class MovingDayGame
         yard.Roof(true); yard.Set(false); foreach(var f in yard.friends) f.gameObject.SetActive(false); yard.bear.gameObject.SetActive(false);
         orbit=0; yard.Frame(new V(0,.98f,.3f),6.6f,13,0,40,2.2f); yard.Cut(); carton.yaw=carton.yawGoal=0; carton.sealing=false;
         stowed.Clear(); foreach(var it in items) stowed[it.id]=it.goal;
-        ride=new RideSim(Mathf.Clamp(kept.leg,0,2)){firm=Firm()}; gone=0; for(int i=0;i<ride.leg;i++) gone+=RideSim.Length[i];
+        ride=new RideSim(Mathf.Clamp(kept.leg,0,2)){firm=Firm(),sway=Free.Times("sway"),calm=Free.Safe}; gone=0; for(int i=0;i<ride.leg;i++) gone+=RideSim.Length[i];
         foreach(var it in items) if(it.thing.stop<=ride.leg) it.gameObject.SetActive(false);
         for(int i=0;i<strips.Length;i++) if(!strips[i]) { var m=yard.Guide(1,new Color(1,.80f,.18f,1)); m.SetFloat("_Fill",.85f); strips[i]=yard.Card("Bump",yard.Sheet(new(-3.3f,.03f,-.28f),new(3.3f,.03f,-.28f),new(3.3f,.03f,.28f),new(-3.3f,.03f,.28f)),m,transform).transform; }
         yard.Drive(gone,0); hud.hud.dark=false; sound.Play("engine",.8f);
@@ -150,7 +150,7 @@ public sealed partial class MovingDayGame
         foreach(var it in items) it.gameObject.SetActive(false);
         big=yard.Puff(new V(0,.3f,0),1,transform); big.scaleGoal=3.4f; big.At(MovingYard.TableTop+V.up*(c.Lid+.30f)); sound.Play("bigfog",1); yard.kick=.4f; for(int i=0;i<3;i++) PaintedStage.Burst(yard.smoke,big.transform.position+V.right*(i-1)*.5f,10);
         hud.Title("蓋子蓋不起來！","散掉的紫霧又擠成了一大團",PackHud.Mist,1.9f); yield return Wait(1.8f);
-        lid=new LidPress(); hud.Controls("蓋子落下來的時候，按空白鍵或左鍵　Esc 暫停"); mode=Mode.Press;
+        lid=new LidPress{beat=Free.Times("lid")}; hud.Controls("蓋子落下來的時候，按空白鍵或左鍵　Esc 暫停"); mode=Mode.Press;
         while(!lid.Over) yield return null;
         mode=Mode.Intro; c.top=0; hud.Gauge(false); hud.Say(""); yield return Wait(.5f);
         // 被擠出來，縮成一小團

@@ -12,15 +12,15 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Intro, Choose, Play, Sunk, Outro }
     /// 困難版：第一次淨化之後才選得到。地圖、器材、手感都是同一份，只差 GymSim.easy。
-    static bool keptHard; internal static bool straight; bool unlocked; internal int choice;     // straight：測試用，不問難度
-    static int keptFlag, keptFalls; static bool[] keptCoins, keptStars; static float keptTime; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { keptFlag=keptFalls=0; keptTime=0; keptHard=false; keptCoins=keptStars=null; }
+    [Kept] static bool keptHard; internal static bool straight; bool unlocked; internal int choice;     // straight：測試用，不問難度
+    [Kept] static int keptFlag, keptFalls; [Kept] static bool[] keptCoins, keptStars; [Kept] static float keptTime; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { keptFlag=keptFalls=0; keptTime=0; keptHard=false; keptCoins=keptStars=null; }
     Action<bool> done; internal GymSim sim; internal GymHall hall; internal GymHud hud; internal SoundBoard sound; PalaceMusic music; internal Mode mode; internal bool finished; internal static Func<Pad> Driver;     // 測試用：不是 null 就由它決定操作
     float owed, sayLeft, clock, lastCoin=-9; string saying; int climb; readonly System.Collections.Generic.HashSet<string> told=new(); bool holding, fading;
     static readonly string[] Lines={"把這裡當遊樂場，就是別踩到地板","球會滾，籃框是拿來穿過去的","每跳一次，紅墊藍墊就翻一次面","從頭上踩扁三顆壺鈴，橋就會放下來","浮板會沉，別在上面聊天","穿上羽球，按住空白鍵慢慢飄","紫霧追上來了，一路跑到大籃框！"};
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; var layout=JsonUtility.FromJson<GymLayout>(Resources.Load<TextAsset>("GymLayout").text); sim=new GymSim(layout){easy=!keptHard}; var zone=MingChuan.CampusCore.CampusZoneRegistry.Instance; unlocked=zone && zone.Get(MingChuan.CampusCore.ZoneId.Gym).state==MingChuan.CampusCore.ZoneState.Purified; if(keptCoins!=null) { Array.Copy(keptCoins,sim.coins,sim.coins.Length); Array.Copy(keptStars,sim.stars,3); foreach(bool b in keptCoins) if(b) sim.coinCount++; foreach(bool b in keptStars) if(b) sim.starCount++; } sim.falls=keptFalls; sim.clock=keptTime; if(keptFlag>3) sim.beaten=3; sim.Reset(keptFlag); sim.frozen=true;
+        done=finish; var layout=JsonUtility.FromJson<GymLayout>(Resources.Load<TextAsset>("GymLayout").text); if(Free.On) keptFlag=Free.Num("from",0); sim=new GymSim(layout){easy=!keptHard,gear=Free.Times("pace"),tide=Free.Times("wave"),foe=Free.Times("foe"),calm=Free.Safe}; var zone=MingChuan.CampusCore.CampusZoneRegistry.Instance; unlocked=zone && zone.Get(MingChuan.CampusCore.ZoneId.Gym).state==MingChuan.CampusCore.ZoneState.Purified; if(keptCoins!=null) { Array.Copy(keptCoins,sim.coins,sim.coins.Length); Array.Copy(keptStars,sim.stars,3); foreach(bool b in keptCoins) if(b) sim.coinCount++; foreach(bool b in keptStars) if(b) sim.starCount++; } sim.falls=keptFalls; sim.clock=keptTime; if(keptFlag>3) sim.beaten=3; sim.Reset(keptFlag); sim.frozen=true;
         sound=SoundBoard.Open(transform,"Gym"); hall=gameObject.AddComponent<GymHall>(); hall.Build(sim); hall.bear.step=Step; hud=new GameObject("Gym HUD",typeof(RectTransform)).AddComponent<GymHud>(); hud.transform.SetParent(transform,false); hud.Build("WASD／方向鍵 跑　空白鍵 跳　Shift 翻滾、空中墜擊　R 回旗子　Esc 暫停");
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false; sound.Bed("hall",1); StartCoroutine(Intro());
     }
@@ -55,7 +55,7 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake
         if((choice==1)!=keptHard)
         {
             // 換一種難度就從頭開始；選同一種會接著上次的旗子
-            Forget(); keptHard=choice==1; Array.Clear(sim.coins,0,sim.coins.Length); Array.Clear(sim.stars,0,sim.stars.Length); sim.coinCount=sim.starCount=sim.falls=sim.streak=sim.beaten=0; sim.clock=0; sim.easy=!keptHard; sim.Reset(0);
+            Forget(); keptHard=choice==1; Array.Clear(sim.coins,0,sim.coins.Length); Array.Clear(sim.stars,0,sim.stars.Length); sim.coinCount=sim.starCount=sim.falls=sim.streak=sim.beaten=0; sim.clock=0; sim.easy=!keptHard; if(Free.On) { keptFlag=Free.Num("from",0); if(keptFlag>3) sim.beaten=3; } sim.Reset(keptFlag);
         }
         sim.frozen=true; hud.Choice(false,0); sound.Play("whistle"); yield return null;
     }
@@ -111,7 +111,7 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake
     IEnumerator Sunk(bool beaten)
     {
         if(fading) yield break; fading=true; mode=Mode.Sunk; hud.hud.Say(""); var at=hall.transform.TransformPoint(new V(sim.x,sim.y+.4f,sim.z)); if(beaten) sound.Play("over"); else { sound.Play("fall"); PaintedStage.Burst(hall.mist,at,28); } hall.bear.root.gameObject.SetActive(beaten); hall.kick=.6f; yield return Wait(.30f); hud.hud.dark=true; yield return Wait(.52f);
-        sim.Return(toFlag); toFlag=false; Keep(); sim.frozen=true; hall.bear.root.gameObject.SetActive(true); hall.Snap(); hud.Status(sim); yield return Wait(.06f); hud.hud.dark=false; sim.frozen=false; mode=Mode.Play; fading=false; sound.Play("back"); if(sim.streak==sim.Gift) Tell("送你一件羽球裝，按住空白鍵可以慢慢飄",3.4f); else if(beaten) Tell(sim.easy?"體力用完了，休息一下再來":"體力用完了，從旗子再來",2.2f); else if(sim.easy && sim.falls>0) Once("safe","掉下去會從剛剛站的地方接著跳",3.2f);
+        sim.Return(toFlag); toFlag=false; Keep(); sim.frozen=true; hall.bear.root.gameObject.SetActive(true); hall.Snap(); hud.Status(sim); yield return Wait(.06f); hud.hud.dark=false; sim.frozen=false; mode=Mode.Play; fading=false; sound.Play("back"); if(sim.streak==sim.Gift) Tell("送你一件羽球裝，按住空白鍵可以慢慢飄",3.4f); else if(beaten) Tell(sim.easy?"體力用完了，休息一下再來":"體力用完了，從旗子再來",2.2f); else if((sim.easy || sim.calm) && sim.falls>0) Once("safe","掉下去會從剛剛站的地方接著跳",3.2f);
     }
 
     // ---------------------------------------------------------------- 結尾：灌進大籃框，紫霧退掉，地板回來了

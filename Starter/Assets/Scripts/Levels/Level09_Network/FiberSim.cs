@@ -32,6 +32,8 @@ public sealed class FiberSim
     public readonly FiberFoe foe=new();
     public readonly List<Happening> news=new();
     public Ride state=Ride.Wait;
+    /// 自由模式的調整：幾格護盾、無敵多久、撞到不扣護盾。
+    public int full=MaxShield; public float guard=1; public bool calm;
     public int track, lane, color, shields=MaxShield, save, zone, streak;
     public float s, x, y, vy, xVel, speed, boost, invuln, clock, stateTime, waitFor=1;
     public bool grounded=true;
@@ -53,7 +55,7 @@ public sealed class FiberSim
     {
         save=at; state=Ride.Wait; stateTime=0; waitFor=wait;
         if(again) restarts++;
-        shields=MaxShield; lane=0; x=xVel=y=vy=0; grounded=true; boost=invuln=jumpBuffer=coyote=0; color=0; streak=0;
+        shields=full; lane=0; x=xVel=y=vy=0; grounded=true; boost=invuln=jumpBuffer=coyote=0; color=0; streak=0;
         track=0; flyT=0;
         if(at<C.BossPoint)
         {
@@ -157,8 +159,8 @@ public sealed class FiberSim
         if(track!=0 || foe.state!=Foe.Away) return;
         int z=C.Zone(s);
         if(z!=zone) { zone=z; Say(News.Zone,null,z); }
-        for(int i=C.BossPoint-1;i>save;i--) if(s>=C.Starts[i]) { save=i; if(shields<MaxShield) shields++; Say(News.Save,null,i); break; }
-        if(s>=C.Arena) { save=C.BossPoint; foe.phase=0; foe.struck=0; if(shields<MaxShield) shields=MaxShield; Arrive(); }
+        for(int i=C.BossPoint-1;i>save;i--) if(s>=C.Starts[i]) { save=i; if(shields<full) shields++; Say(News.Save,null,i); break; }
+        if(s>=C.Arena) { save=C.BossPoint; foe.phase=0; foe.struck=0; if(shields<full) shields=full; Arrive(); }
     }
 
     // ---------------------------------------------------------------- 加速板的飛越
@@ -255,7 +257,7 @@ public sealed class FiberSim
                 case Thing.Hoop:
                     if(s<m.z) break;
                     m.done=true;
-                    if(MathF.Abs(x-m.lane*C.Lane)<1.05f && MathF.Abs(y+.9f-m.h)<1.0f) { rings++; m.hit=true; bool heal=shields<MaxShield; if(heal) shields++; else bits+=5; Say(News.Hoop,m,heal?1:0); }
+                    if(MathF.Abs(x-m.lane*C.Lane)<1.05f && MathF.Abs(y+.9f-m.h)<1.0f) { rings++; m.hit=true; bool heal=shields<full; if(heal) shields++; else bits+=5; Say(News.Hoop,m,heal?1:0); }
                     break;
                 case Thing.Bit:
                     if(s<m.z-.3f) break;
@@ -270,7 +272,7 @@ public sealed class FiberSim
     void Hurt(string why,bool slow,Mark m)
     {
         if(invuln>0) return;
-        hits++; shields--; invuln=1.4f; streak=0; boost=0;
+        hits++; if(!calm) shields--; invuln=1.4f*guard; streak=0; boost=0;
         if(slow) speed*=.68f;
         Say(News.Hurt,m,shields,why);
         if(shields<=0) { state=Ride.Down; stateTime=0; downs++; Say(News.Down); }
@@ -324,7 +326,7 @@ public sealed class FiberSim
                 break;
             case Foe.Struck:
                 f.z=Math.Max(f.z,s+Math.Min(36,6+f.t*24));
-                if(f.t>1.9f) { f.phase++; save=C.BossPoint+f.phase; if(shields<MaxShield) shields++; f.tries=0; Arrive(); }
+                if(f.t>1.9f) { f.phase++; save=C.BossPoint+f.phase; if(shields<full) shields++; f.tries=0; Arrive(); }
                 break;
             case Foe.Bounce:
                 f.z=s+Math.Min(36,5+f.t*26);

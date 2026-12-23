@@ -15,6 +15,8 @@ namespace MingChuan.Level02_Design
     {
         public const float Step=1/120f; const int Shown=190; const float MaxSize=5.8f;
         public static readonly float[] Gain={.118f,.124f,.117f}, Limit={150,170,170}, Begin={.040f,0,0};
+        /// 自由模式的調整。全部是 1 就是一般遊玩。grow 長大、rush 衝刺間隔、limit 時間、calm 時間停住。
+        public float grow=1, rush=1, limit=1; public bool calm;
         public readonly RollWorld world; public readonly List<RollEvent> news=new();
         public Vector3 pos,was,vel; public Quaternion rot=Quaternion.Identity,rotWas=Quaternion.Identity; public float radius,lift,left; public double volume; public int stage,count; public bool won,late,grounded,frozen;
         public float dash,dashWait,stun; public Vector3 push; public float Size => radius*2; public float Goal => world.data.goals[stage]; public bool Open => (float)Math.Cbrt(volume)>=Goal;
@@ -27,7 +29,7 @@ namespace MingChuan.Level02_Design
         {
             foreach(var t in world.things) { t.state=RollState.Down; t.pos=t.home; t.yaw=t.homeYaw; t.leg=0; t.wait=t.alarm=t.jolt=0; }
             foreach(var s in world.solids) s.off=false;
-            volume=Math.Pow(Begin[0],3); radius=lift=Begin[0]/2; var p=world.data.start; pos=was=new(p[0],p[1]+radius,p[2]); vel=default; rot=rotWas=Quaternion.Identity; stage=count=order=0; left=Limit[0]; stuck.Clear(); falling.Clear(); Settle();
+            volume=Math.Pow(Begin[0],3); radius=lift=Begin[0]/2; var p=world.data.start; pos=was=new(p[0],p[1]+radius,p[2]); vel=default; rot=rotWas=Quaternion.Identity; stage=count=order=0; left=Limit[0]*limit; stuck.Clear(); falling.Clear(); Settle();
         }
         void Settle()
         {
@@ -35,7 +37,7 @@ namespace MingChuan.Level02_Design
         }
         public RollSave Save()
         {
-            var s=new RollSave{pos=pos,rot=rot,volume=volume,stage=stage,count=count,order=order,left=Limit[stage],things=new RollThing[world.things.Length],off=new bool[world.solids.Length]};
+            var s=new RollSave{pos=pos,rot=rot,volume=volume,stage=stage,count=count,order=order,left=Limit[stage]*limit,things=new RollThing[world.things.Length],off=new bool[world.solids.Length]};
             for(int i=0;i<s.things.Length;i++) { var t=world.things[i]; s.things[i]=new RollThing{state=t.state==RollState.Falling?RollState.Down:t.state,pos=t.state==RollState.Falling?t.to:t.pos,yaw=t.yaw,leg=t.leg,dir=t.dir,rise=t.rise,reach=t.reach,turn=t.turn,order=t.order}; }
             for(int i=0;i<s.off.Length;i++) s.off[i]=world.solids[i].off; return s;
         }
@@ -54,7 +56,7 @@ namespace MingChuan.Level02_Design
         public void Advance(float dt,Vector2 move,bool dashNow)
         {
             if(float.IsNaN(move.X+move.Y)) move=default; if(move.LengthSquared()>1) move=Vector2.Normalize(move); push=new(move.X,0,move.Y);
-            if(dashNow && dashWait<=0 && push.LengthSquared()>.04f && hop<0 && !frozen) { dash=.55f; dashWait=2.4f; vel+=Vector3.Normalize(push)*Pace(Size)*.55f; news.Add(new RollEvent{what=RollNews.Dash,at=pos}); }
+            if(dashNow && dashWait<=0 && push.LengthSquared()>.04f && hop<0 && !frozen) { dash=.55f; dashWait=2.4f*rush; vel+=Vector3.Normalize(push)*Pace(Size)*.55f; news.Add(new RollEvent{what=RollNews.Dash,at=pos}); }
             rest=MathF.Min(rest+dt,.14f); while(rest>=Step) { rest-=Step; Tick(); }
         }
         public float Blend => Math.Clamp(rest/Step,0,1);
@@ -62,7 +64,7 @@ namespace MingChuan.Level02_Design
         void Tick()
         {
             was=pos; rotWas=rot; if(frozen) return;
-            if(!won && !late) { left-=Step; if(left<=0) { left=0; late=true; news.Add(new RollEvent{what=RollNews.Late}); } }
+            if(!won && !late && !calm) { left-=Step; if(left<=0) { left=0; late=true; news.Add(new RollEvent{what=RollNews.Late}); } }
             dash=MathF.Max(0,dash-Step); dashWait=MathF.Max(0,dashWait-Step); stun=MathF.Max(0,stun-Step); bumpWait=MathF.Max(0,bumpWait-Step);
             Walkers(); Drops(); if(hop>=0) { Hop(); return; }
             // 球慢慢長到該有的大小；被夾住時先不長
@@ -138,7 +140,7 @@ namespace MingChuan.Level02_Design
         // ---------------------------------------------------------------- 黏上、掉落
         void Take(RollThing t)
         {
-            pocketClock=0; pocketFrom=pos; Bond(t); double n=t.Need; volume+=Gain[Math.Min(2,stage)]*n*n*n*Math.Min(1,1.15*n/Math.Max(.01,Size)+.25); count++; news.Add(new RollEvent{what=RollNews.Pick,thing=t,power=t.Need/Size,at=pos+Vector3.Transform(t.dir,rot)*radius});
+            pocketClock=0; pocketFrom=pos; Bond(t); double n=t.Need; volume+=Gain[Math.Min(2,stage)]*grow*n*n*n*Math.Min(1,1.15*n/Math.Max(.01,Size)+.25); count++; news.Add(new RollEvent{what=RollNews.Pick,thing=t,power=t.Need/Size,at=pos+Vector3.Transform(t.dir,rot)*radius});
             foreach(var o in world.things) if(o.on==t.index && o.state==RollState.Down) { if(o.Need<=Size*1.3f) Take(o); else o.state=RollState.Gone; }
             if(t.index==world.data.desk) { foreach(var o in world.things) if(o.stage==0 && o.state==RollState.Down) { o.state=RollState.Gone; count++; } Off("desk"); Off("ramp"); }
             if(t.index==world.data.ramp) Off("ramp");
@@ -161,7 +163,7 @@ namespace MingChuan.Level02_Design
             double floor=Math.Pow(stage==0?Begin[0]:world.data.goals[stage-1]*.98,3); int gone=0;
             for(int i=stuck.Count-1;i>=0 && gone<many && i>stuck.Count-26;i--)
             {
-                var t=stuck[i]; if(t.Need>Size*.92f || t.path!=null || t.index==world.data.desk || t.index==world.data.ramp) continue; double back=Gain[Math.Min(2,stage)]*Math.Pow(t.Need,3); if(volume-back<floor) continue;
+                var t=stuck[i]; if(t.Need>Size*.92f || t.path!=null || t.index==world.data.desk || t.index==world.data.ramp) continue; double back=Gain[Math.Min(2,stage)]*grow*Math.Pow(t.Need,3); if(volume-back<floor) continue;
                 float turn=(float)(dice.NextDouble()*2.2-1.1),far=radius*(2.2f+1.6f*(float)dice.NextDouble()); var go=new Vector3(side.X*MathF.Cos(turn)-side.Z*MathF.Sin(turn),0,side.X*MathF.Sin(turn)+side.Z*MathF.Cos(turn)); var to=pos+go*far; if(!Ground(to,t,out to)) continue;
                 volume-=back; count--; gone++; stuck.RemoveAt(i); t.from=pos+Vector3.Transform(t.dir,rot)*radius; t.to=to; t.fly=0; t.state=RollState.Falling; t.yaw=(float)dice.NextDouble()*360; t.on=-1; falling.Add(t);
             }
@@ -230,7 +232,7 @@ namespace MingChuan.Level02_Design
             pocketClock+=Step; if(pocketClock>8) { pocketClock=3; if(Pocketed()) { Rescue(true); return; } }
             trapClock+=Step; if((pos-trapFrom).LengthSquared()>radius*radius*.36f) { trapClock=0; trapFrom=pos; } else if(trapClock>1.3f) { trapClock=.5f; if(Caged()) Rescue(); }
         }
-        void Next(int s) { stage=s; left=Limit[s]; crumbs.Clear(); crumbs.Add(pos); news.Add(new RollEvent{what=RollNews.Stage,power=s}); }
+        void Next(int s) { stage=s; left=Limit[s]*limit; crumbs.Clear(); crumbs.Add(pos); news.Add(new RollEvent{what=RollNews.Stage,power=s}); }
 
         bool Clear(Vector3 p,float r) => Clear(p,r,world.things);
         bool Clear(Vector3 p,float r,IReadOnlyList<RollThing> among)

@@ -12,9 +12,9 @@ namespace MingChuan.Level08_Tech
 /// 規則全在 TugSim（純 C#，證明程式與自動玩家用同一份），這裡負責輸入、鏡頭、提示、聲音與演出。
 public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
 {
-    static int kept; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=0;
+    [Kept] static int kept; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=0;
     /// 紀念冊：十一段裡哪幾段一路平安（九段就算收齊）、磁力線斷過幾次。跟著 kept 一起算，從頭開始就清掉。
-    static int smooth, snapped; static bool rough; Save part; int scuffs, redone;
+    [Kept] static int smooth, snapped; [Kept] static bool rough; readonly bool free=Free.On; Save part; int scuffs, redone;
     int Scuffs => sim.hits+sim.bites+sim.falls+redone;
     void Passed() { if(!rough && Scuffs==scuffs) smooth|=1<<(int)part; rough=false; scuffs=Scuffs; part=sim.save; }
     internal static Func<Pad> Driver;     // 測試用：不是 null 就由它決定每一步的輸入
@@ -26,7 +26,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; transform.position=new(6300,110,0); sim=new TugSim(Environment.TickCount);
+        done=finish; transform.position=new(6300,110,0); sim=new TugSim(Environment.TickCount){might=Free.Times("pull"),tough=Free.Times("line"),brisk=Free.Times("walk"),calm=Free.Safe}; if(Free.On) kept=Free.Num("from",0);
         lab=gameObject.AddComponent<TechLab>(); lab.sim=sim; lab.Build(); eye=lab.view;
         sound=new GameObject("Sounds").AddComponent<TechSounds>(); sound.transform.SetParent(transform,false); sound.Build(eye.transform);
         gun=new GameObject("Gun").AddComponent<MagnetGun>(); gun.Build(lab,eye);
@@ -54,7 +54,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
     bool ILevel.Ended => ended;
     bool ILevel.Cleared => finale;
     string ILevel.LeaveNote => sim.save==Save.Lab?"離開的話，要從頭開始":"這次遊戲裡再進來，會從這一段接著玩";
-    void ILevel.Leave() { ended=true; if(finale) kept=0; done(finale); if(!finale) { rough|=Scuffs>scuffs; snapped+=sim.snaps; } }
+    void ILevel.Leave() { ended=true; if(finale) kept=0; done(finale); if(!finale && !free) { rough|=Scuffs>scuffs; snapped+=sim.snaps; } }
     (int,int) IKeepsake.Gathered { get { int n=0; for(int i=0;i<=(int)Save.Boss3;i++) n+=smooth>>i&1; return (n,9); } } bool IKeepsake.Feat => snapped+sim.snaps==0;
     float ILevel.Runway => .9f;
     void ILevel.Paused() { frozen=true; }

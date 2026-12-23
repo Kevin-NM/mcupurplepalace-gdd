@@ -20,7 +20,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
     internal int chapter, flips, blocked, falls, sewn, starsBefore, cranesBefore, starsAll, cranesAll; internal bool finished;
     internal int mark => trip.mark; internal int stars => starsBefore+trip.stars; internal int cranes => cranesBefore+trip.cranes; internal bool hasKey => trip.key;
     /// 同一次遊戲中途離開，再進來接著翻到的那一頁。不寫進存檔。
-    internal sealed class Bookmark { internal int chapter, stars, cranes; internal FoldTrip trip; } internal static Bookmark kept;
+    internal sealed class Bookmark { internal int chapter, stars, cranes; internal FoldTrip trip; } [Kept] internal static Bookmark kept;
     FoldLens lens; PalaceMusic music; SidePage page;
     float acc, clock, noFloor, snap, slapClock,  modeClock, sinceFlip=9, bonk=1, punch, yaw, side=1, card=1, stride, mouseIdle, ground, stay, sectionFalls, said, warnClock, bearRun; int combo, tipSection=-1; bool wantJump, carryA, carryD, skipped, wantSide, waiting; SideCat helper; int snapped;
     bool torn; bool AtGate => mode==Mode.Sew && skipped || mode==Mode.Win || mode==Mode.Intro && !skipped;
@@ -44,9 +44,11 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
             if(trip.pins>0 && trip.pins==trip.pulled.Length) Next();   // 三根霧釘都拔了才離開的，直接回到縫門
             Draw(0); return;
         }
-        chapter=4; Open(new FoldTrip(book.chapters[4])); Stand(0); raw=goal=1; mode=Mode.Intro; sewn=6; hud.Stars(0); hud.Cranes(0); hud.Page(false,false); Aim(0,true); hud.Title("側門","紙片摺疊：2D／3D 翻轉",1.6f); Draw(0);
+        chapter=4; Open(Trip(4)); Stand(0); raw=goal=1; mode=Mode.Intro; sewn=6; hud.Stars(0); hud.Cranes(0); hud.Page(false,false); Aim(0,true); hud.Title("側門","紙片摺疊：2D／3D 翻轉",1.6f); Draw(0);
     }
 
+    /// 新的一章，帶著自由模式的調整。
+    FoldTrip Trip(int n) => new(book.chapters[n]){patience=Free.Times("eye"),haste=Free.Times("roll"),safe=Free.Safe};
     /// 把某一章攤開來。
     void Open(FoldTrip t)
     {
@@ -76,7 +78,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
                 if((turn || jump) && modeClock>.5f && !skipped) modeClock=Mathf.Max(modeClock,3.9f);
                 if(!torn && modeClock>1.5f) { torn=true; sewn=0; if(modeClock<3.8f) { sound.Play("rip",1); PaintedStage.Burst(stage.goo,World(Gate+new V(0,2.4f,-1)),30); hud.hud.Say("側門被紫霧撕成了六片！"); } }
                 if(goal>0 && modeClock>2.3f && modeClock<3.8f) { goal=0; sound.Turn(false,0); }
-                if(modeClock>4.0f && !skipped) { skipped=true; hud.hud.Flash(new Color(1,.97f,.89f,1)); chapter=0; Open(new FoldTrip(book.chapters[0])); Stand(0); raw=goal=0; Aim(0,true); sound.Play("flag",.4f); hud.hud.Say(""); hud.Title("第 1 頁　紙板街","一頁一頁翻過去，把側門縫回來",2.6f); }
+                if(modeClock>4.0f && !skipped) { skipped=true; hud.hud.Flash(new Color(1,.97f,.89f,1)); chapter=Free.Num("from",0); Open(Trip(chapter)); Stand(0); raw=goal=0; Aim(0,true); sound.Play("flag",.4f); hud.hud.Say(""); hud.Title("第 1 頁　紙板街","一頁一頁翻過去，把側門縫回來",2.6f); }
                 if(modeClock>4.25f) { mode=Mode.Play; hud.Show(true); stay=0; }
                 break;
             case Mode.Play: Play(dt,k,turn,jump); break;
@@ -176,7 +178,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
     {
         if(!skipped && modeClock>.25f)
         {
-            skipped=true; page.Take(stage.view); starsBefore+=trip.stars; cranesBefore+=trip.cranes; chapter++; Open(new FoldTrip(book.chapters[chapter])); Stand(0); raw=goal=0; Aim(0,true); sound.Play("page",1);
+            skipped=true; page.Take(stage.view); starsBefore+=trip.stars; cranesBefore+=trip.cranes; chapter++; Open(Trip(chapter)); Stand(0); raw=goal=0; Aim(0,true); sound.Play("page",1);
         }
         if(skipped && page.Done && modeClock>1.35f) { mode=Mode.Play; stay=0; hud.Show(true); sound.Play("flag",.4f); hud.Title($"第 {chapter+1} 頁　{trip.plan.title}",chapter switch { 1=>"影子也是路", 2=>"換一面看，就是另一張圖", 3=>"撐開的那一下，會把你彈起來", _=>"三根霧釘釘住了側門" },2.6f); }
     }

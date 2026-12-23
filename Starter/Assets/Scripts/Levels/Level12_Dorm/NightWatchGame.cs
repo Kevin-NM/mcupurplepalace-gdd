@@ -25,6 +25,14 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
         new(){title="02:00　夜半",intro="背後的上舖開始嘎吱作響",hour=2,events=10,maxActive=2,spots=new[]{Spot.Door,Spot.Window,Spot.Bunk},approach=2.3f,peek=2.6f,creep=2.1f,windup=.65f,gapMin=3.0f,gapMax=4.2f,fake=.35f,cats=.3f,expect=56},
         new(){title="04:00　天亮前",intro="連右邊的衣櫃都不安分了",hour=4,events=13,maxActive=2,spots=new[]{Spot.Door,Spot.Window,Spot.Closet,Spot.Bunk},approach=2.1f,peek=2.3f,creep=1.9f,windup=.6f,gapMin=2.4f,gapMax=3.4f,fake=.35f,cats=.25f,expect=64},
     };
+    /// 自由模式照倍率另外做一份時間表，原本的不動。
+    readonly Pace[] night=Scaled(); readonly float thirst=Free.Times("drain");
+    static Pace[] Scaled()
+    {
+        float foe=Free.Times("foe"), many=Free.Times("many"); if(foe==1 && many==1) return Paces;
+        var a=new Pace[Paces.Length]; for(int i=1;i<a.Length;i++) { var p=Paces[i]; a[i]=new(){title=p.title,intro=p.intro,hour=p.hour,maxActive=p.maxActive,spots=p.spots,fake=p.fake,cats=p.cats,events=Mathf.Max(3,Mathf.RoundToInt(p.events*many)),approach=p.approach/foe,peek=p.peek/foe,creep=p.creep/foe,windup=p.windup/foe,gapMin=p.gapMin/foe,gapMax=p.gapMax/foe,expect=p.expect*many/foe}; }
+        return a;
+    }
     internal const float Drain=.12f, Regen=.07f, RegenDelay=.6f, Wake=.25f, FlashCost=.30f, PeekNeed=.55f, CreepNeed=.9f, WindNeed=.3f;
 
     Action<bool> done;
@@ -68,6 +76,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
         if(music) music.Duck(.18f); // 守夜要聽聲辨位：配樂壓到很低，腳步、敲窗、嘎吱聲才是主角
         Cursor.lockState=CursorLockMode.Locked;
         Cursor.visible=false;
+        if(Free.Num("from",0)>0) { StartSegment(Free.Num("from",0)); return; }
         StartTutorial();
         hud.Card("N 第一宿舍","手電筒守夜：怪談防線",DormHud.Moon,3.6f);
     }
@@ -92,7 +101,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
     void StartSegment(int n)
     {
         Reset(n); mode=Mode.Watch;
-        var p=Paces[n];
+        var p=night[n];
         hud.Card(p.title,p.intro,DormHud.Moon,3.2f);
         sound.Play("chord",.5f);
     }
@@ -106,7 +115,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
 
     bool Cleared()
     {
-        if(started<Paces[segment].events) return false;
+        if(started<night[segment].events) return false;
         foreach(var h in haunts) if(h.Busy) return false;
         return !cat.Busy;
     }
@@ -162,12 +171,12 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
                 if(tutClock>1.5f && lightOnFor>.5f) Next();
                 break;
             case 1:
-                if(!launched && tutClock>1.0f) { Launch(door,Paces[1],true); launched=true; }
+                if(!launched && tutClock>1.0f) { Launch(door,night[1],true); launched=true; }
                 hud.Say(door.stage==Stage.Retreat?"照住它就會僵住、縮回去！":door.Visible?"照住門口的紙鬼，照到它縮回去為止":"左邊的門外有腳步聲……轉頭看門口");
                 if(launched && !door.Busy) Next();
                 break;
             case 2:
-                if(!launched && tutClock>1.6f) { Launch(win,Paces[1],true); launched=true; }
+                if(!launched && tutClock>1.6f) { Launch(win,night[1],true); launched=true; }
                 hud.Say(win.stage==Stage.Retreat?"很好！聲音從哪裡來，就轉向哪裡":win.Visible?"陽台窗外有東西，照它！":launched?"前面的陽台傳來叩叩叩……":"");
                 if(launched && !win.Busy) Next();
                 break;
@@ -183,7 +192,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
     // ---------------------------------------------------------------- scheduling the night
     void Schedule(float dt)
     {
-        var p=Paces[segment];
+        var p=night[segment];
         segClock+=dt;
         int danger=0, approaching=0; bool any=cat.Busy;
         foreach(var x in haunts) { if(x.Danger) danger++; if(x.stage==Stage.Approach) approaching++; any|=x.Busy; }
@@ -269,7 +278,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
 
     void Step(Haunt h,float dt,bool lit)
     {
-        var p=Paces[Mathf.Max(1,segment)];
+        var p=night[Mathf.Max(1,segment)];
         float before=h.t;
         bool frozen=pounceFreeze>0 && h.stage!=Stage.Pounce;
         switch(h.stage)
@@ -342,7 +351,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
 
     void Pounce(Haunt h)
     {
-        caught++; hearts=Mathf.Max(0,hearts-1); hud.Hearts(hearts);
+        caught++; if(!Free.Safe) hearts=Mathf.Max(0,hearts-1); hud.Hearts(hearts);
         h.pounceFrom=h.ghost.transform.position; h.Enter(Stage.Pounce,.9f);
         pounceFreeze=1.5f;
         sound.At(h.Index,"boo",.88f); hurtIn=.30f;   // 扣膽量的提示慢一點點，不和撲上來的那一聲疊在同一瞬間
@@ -362,7 +371,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
 
     void Cat(float dt,bool lit)
     {
-        var p=Paces[Mathf.Max(1,segment)];
+        var p=night[Mathf.Max(1,segment)];
         float before=cat.t;
         if(cat.Busy && pounceFreeze<=0 || mode==Mode.Dawn) cat.t+=dt;
         catHappy-=dt;
@@ -410,7 +419,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
         if(hold && dead && k.spaceKey.wasPressedThisFrame | (m!=null && m.leftButton.wasPressedThisFrame)) sound.Play("fizzle",.4f,.3f);
         if(on)
         {
-            float was=battery; battery=Mathf.Max(0,battery-Drain*dt); regenWait=RegenDelay; lightOnFor+=dt;
+            float was=battery; battery=Mathf.Max(0,battery-Drain*thirst*dt); regenWait=RegenDelay; lightOnFor+=dt;
             if(was>=.2f && battery<.2f) sound.Play("beep",.6f,.3f);
             if(battery<=0) { dead=true; if(mode==Mode.Watch) blackouts++; on=false; sound.Play("fizzle",.8f,.3f); hud.Say("沒電了！放開手電筒，等它充回來"); sayClock=2.6f; }
         }
@@ -515,7 +524,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
     {
         if(mode==Mode.Dawn) return "06:00";
         if(segment==0) return "23:58";
-        var p=Paces[segment];
+        var p=night[segment];
         int minutes=mode==Mode.Between?(p.hour+2)*60:p.hour*60+(int)(120*Mathf.Min(.98f,segClock/p.expect));
         return $"{minutes/60:00}:{minutes%60:00}";
     }

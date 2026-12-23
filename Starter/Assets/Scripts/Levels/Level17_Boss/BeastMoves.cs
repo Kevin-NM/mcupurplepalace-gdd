@@ -174,6 +174,8 @@ internal sealed class Duel
     // ---------------- 打回去 ----------------
     /// left 是金球還有多久到眼前，負的是已經過頭。
     internal const float Perfect=.105f, Good=.215f, Pass=.34f, Late=.07f;
-    internal static Grade Judge(float left) => left<-Late || left>Pass?Grade.Miss:left<=Perfect?Grade.Perfect:left<=Good?Grade.Good:Grade.Pass;
+    internal static Grade Judge(float left) => left<-Late*wide || left>Pass*wide?Grade.Miss:left<=Perfect*wide?Grade.Perfect:left<=Good*wide?Grade.Good:Grade.Pass;
+    /// 自由模式放寬或縮緊揮筆的時機。關卡開始時設定，一般遊玩是 1。
+    internal static float wide=1;
 }
 }

@@ -44,7 +44,9 @@ public sealed class CupSim
     float Dice(float a,float b) => a+(b-a)*Dice();
     void Tell(CupNews n,float px,float py,float pz,float power=0,int id=0) { if(!quiet) news.Add(new CupEvent{what=n,x=px,y=py,z=pz,power=power,id=id}); }
     public int Goalsneeded => Need[(int)part];
-    public float Ease => MathF.Max(.68f,1-.08f*tries);
+    /// 自由模式的調整：對手快慢、風力、倒數長短、愛心增減、失誤不扣心。
+    public float foe=1, gust=1, count=1; public int extra; public bool calm;
+    public float Ease => MathF.Max(.68f,1-.08f*tries)*foe;
 
     public void CopyFrom(CupSim s)
     {
@@ -52,14 +54,14 @@ public sealed class CupSim
         spotX=s.spotX; spotZ=s.spotZ; aimX=s.aimX; aimZ=s.aimZ; aimRX=s.aimRX; aimRZ=s.aimRZ; reach=s.reach; hold=s.hold; bend=s.bend; u=s.u; v=s.v; limit=s.limit; holding=s.holding; far=s.far; bx=s.bx; bz=s.bz; bvx=s.bvx; bvz=s.bvz; stun=s.stun; safe=s.safe; runs=s.runs;
         if(blocks.Length!=s.blocks.Length) blocks=new Block[s.blocks.Length]; Array.Copy(s.blocks,blocks,blocks.Length); if(marks.Length!=s.marks.Length) marks=new Mark[s.marks.Length]; Array.Copy(s.marks,marks,marks.Length); Array.Copy(s.slides,slides,slides.Length); Array.Copy(s.balls,balls,balls.Length);
         passT=s.passT; passTime=s.passTime; landX=s.landX; landZ=s.landZ; fromX=s.fromX; fromZ=s.fromZ; slideNext=s.slideNext; passes=s.passes; striker=s.striker; shotT=s.shotT; shotTime=s.shotTime; shotX=s.shotX; shotY=s.shotY; shotBow=s.shotBow; shotFrom=s.shotFrom; tell=s.tell; fake=s.fake; shotLive=s.shotLive; volleys=s.volleys;
-        phase=s.phase; beat=s.beat; rally=s.rally; beatLeft=s.beatLeft; goldT=s.goldT; goldTime=s.goldTime; goldX=s.goldX; goldZ=s.goldZ; stunLeft=s.stunLeft; slamX=s.slamX; slamLeft=s.slamLeft; slamHold=s.slamHold; kingX=s.kingX; gold=s.gold; pressAt=s.pressAt; dice=s.dice; laid=s.laid; goldEarly=s.goldEarly; wait=s.wait; next=s.next;
+        phase=s.phase; beat=s.beat; rally=s.rally; beatLeft=s.beatLeft; goldT=s.goldT; goldTime=s.goldTime; goldX=s.goldX; goldZ=s.goldZ; stunLeft=s.stunLeft; slamX=s.slamX; slamLeft=s.slamLeft; slamHold=s.slamHold; kingX=s.kingX; gold=s.gold; pressAt=s.pressAt; dice=s.dice; laid=s.laid; goldEarly=s.goldEarly; wait=s.wait; next=s.next; foe=s.foe; gust=s.gust; count=s.count; extra=s.extra; calm=s.calm;
     }
 
     // ---------------------------------------------------------------- 開一段。失敗重來時心多一顆、對手慢一點
     /// from 是章魚王已經破到第幾階段，重來時不必從頭打。
     public void Begin(Part p,int seed,int again=0,int from=0)
     {
-        part=p; tries=again; dice=seed*7919+(int)p*104729+17; task=0; laid=-1; goldEarly=false; most=(p switch{Part.Warm=>5,Part.Storm=>5,Part.Rush=>4,Part.King=>4,_=>4})+Math.Min(again,3); hearts=most; streak=0; clock=0; phase=from; beat=0; rally=0; stun=safe=0; volleys=passes=0; live=false; wind=0; Array.Clear(slides,0,slides.Length); Array.Clear(balls,0,balls.Length); marks=new Mark[0]; blocks=new Block[0]; gold=shotLive=false; stunLeft=slamLeft=slamHold=0; pressAt=-9;
+        part=p; tries=again; dice=seed*7919+(int)p*104729+17; task=0; laid=-1; goldEarly=false; most=(p switch{Part.Warm=>5,Part.Storm=>5,Part.Rush=>4,Part.King=>4,_=>4})+Math.Min(again,3); if(extra!=0) most=Math.Clamp(most+extra,1,8); hearts=most; streak=0; clock=0; phase=from; beat=0; rally=0; stun=safe=0; volleys=passes=0; live=false; wind=0; Array.Clear(slides,0,slides.Length); Array.Clear(balls,0,balls.Length); marks=new Mark[0]; blocks=new Block[0]; gold=shotLive=false; stunLeft=slamLeft=slamHold=0; pressAt=-9;
         runs=p is Part.Rush or Part.Save or Part.King; bx=0; bz=p switch{Part.Rush=>-9,Part.Save=>14.7f,Part.King=>.8f,_=>0}; bvx=bvz=0; Lay();
     }
     Block Penguin(float px,float pz,float swing=0,float period=3,float jump=0,float ph=0) => new(){kind=BlockKind.Penguin,x=px,z=pz,homeX=px,homeZ=pz,r=.42f,h=1.82f,swing=swing,period=period/Ease,jump=jump,phase=ph,fallen=-1,on=true};
@@ -87,7 +89,7 @@ public sealed class CupSim
             case Part.Rush: marks=new Mark[0]; blocks=new Block[0]; Pass(); return;
             case Part.Storm:
             {
-                far=true; float sx=task switch{0=>0,1=>-7,2=>7,_=>-2.5f}; Aim(sx,-9.5f,0,15.7f,4.0f); wind=(task==0?3.4f:task==1?-4.8f:task==2?5.6f:-6.2f)*(.9f+.1f*Ease); if(marks.Length==0) marks=new[]{Hole(-2.45f,2.2f),Hole(2.45f,2.2f),Hole(-1.25f,1.05f),Hole(1.25f,1.05f)}; blocks=task==0?new Block[0]:Row(task==1?2:3,sx*.55f,1.8f,task==1?.9f:1.2f,4.4f,0); break;
+                far=true; float sx=task switch{0=>0,1=>-7,2=>7,_=>-2.5f}; Aim(sx,-9.5f,0,15.7f,4.0f); wind=(task==0?3.4f:task==1?-4.8f:task==2?5.6f:-6.2f)*(.9f+.1f*Ease)*gust; if(marks.Length==0) marks=new[]{Hole(-2.45f,2.2f),Hole(2.45f,2.2f),Hole(-1.25f,1.05f),Hole(1.25f,1.05f)}; blocks=task==0?new Block[0]:Row(task==1?2:3,sx*.55f,1.8f,task==1?.9f:1.2f,4.4f,0); break;
             }
             case Part.Save: Guard(); return;
             case Part.King: Fight(); return;
@@ -201,7 +203,7 @@ public sealed class CupSim
     {
         misses++; streak=0; live=false; Tell(CupNews.Miss,x,y,z); if(part is Part.Save or Part.King) { if(part==Part.King) { if(stunLeft>1.4f) { Ready(); return; } Tell(CupNews.Wake,kingX,2,15); } Pause(.5f,Mode.Aim); return; } Hurt(); Next(.55f);
     }
-    void Hurt() { hearts--; streak=0; Tell(CupNews.Heart,bx,1,bz,hearts); }
+    void Hurt() { if(!calm) hearts--; streak=0; Tell(CupNews.Heart,bx,1,bz,hearts); }
     void Next(float s) { bool won=part==Part.King?false:part==Part.Storm?AllDone():task>=Goalsneeded; Pause(s,hearts<=0?Mode.Over:won?Mode.Clear:part==Part.King && phase>=4?Mode.Finale:Mode.Aim); }
     /// 整份進度，0 到 1，介面用。
     public int Done => part==Part.King?phase:task;
@@ -222,7 +224,7 @@ public sealed class CupSim
     void Rush(float dt,CupPad p)
     {
         Runner(dt,p); passT+=dt; float k=Math.Clamp(passT/passTime,0,1); x=fromX+(landX-fromX)*k; z=fromZ+(landZ-fromZ)*k; y=BallR+4*4.2f*k*(1-k)+.7f*k; Sliders(dt);
-        if(mode!=Mode.Run) return; if(passT<passTime) return; float dx=bx-landX,dz=bz-landZ; if(dx*dx+dz*dz<1.7f*1.7f && stun<=0) { Tell(CupNews.Receive,bx,1,bz); Aim(bx+.3f,bz+.45f,0,GoalZ,3.8f); x=spotX; y=.95f; z=spotZ; Array.Clear(slides,0,slides.Length); limit=2.9f; hold=bend=0; holding=false; mode=Mode.Aim; bvx=bvz=0; blocks=Join(Row(task>=2?4:3,spotX+(aimX-spotX)*.36f,spotZ+(aimZ-spotZ)*.36f,task>=1?.5f:0,3.4f,0),new[]{Keeper(task>=3?1.8f:1.1f,3.6f)}); }
+        if(mode!=Mode.Run) return; if(passT<passTime) return; float dx=bx-landX,dz=bz-landZ; if(dx*dx+dz*dz<1.7f*1.7f && stun<=0) { Tell(CupNews.Receive,bx,1,bz); Aim(bx+.3f,bz+.45f,0,GoalZ,3.8f); x=spotX; y=.95f; z=spotZ; Array.Clear(slides,0,slides.Length); limit=2.9f*count; hold=bend=0; holding=false; mode=Mode.Aim; bvx=bvz=0; blocks=Join(Row(task>=2?4:3,spotX+(aimX-spotX)*.36f,spotZ+(aimZ-spotZ)*.36f,task>=1?.5f:0,3.4f,0),new[]{Keeper(task>=3?1.8f:1.1f,3.6f)}); }
         else { Tell(CupNews.Lost,landX,.3f,landZ); Hurt(); live=true; vx=2; vy=3; vz=-3; ax=az=0; ay=-G; curling=false; touches=9; flown=0; scored=true; Next(.8f); }
     }
     void Sliders(float dt)
@@ -242,7 +244,7 @@ public sealed class CupSim
     {
         Runner(dt,p); if(p.act||p.down) { if(shotLive) pressAt=shotT; } if(!shotLive) { tell-=dt; if(tell<=0) { if(fake) { fake=false; Tell(CupNews.Fake,shotFrom,1,z,0,striker); striker=(striker+1+(int)(Dice()*1.999f))%3; shotFrom=(striker-1)*3.6f; x=shotFrom; z=striker==1?2.1f:3.1f; tell=.62f/Ease; } else { shotLive=true; shotT=0; Tell(CupNews.Shoot,x,y,z,shotBow,striker); } } return; }
         shotT+=dt; (x,y,z)=Shot(shotT); if(shotT<shotTime) return; shotLive=false; if(MathF.Abs(bx-shotX)>1.12f) { Tell(CupNews.Conceded,shotX,shotY,GoalZ); Hurt(); live=true; inNet=true; vx=0; vy=1; vz=6; ay=-G; ax=az=0; curling=false; touches=9; scored=true; flown=0; Next(.95f); return; }
-        float early=shotTime-pressAt; if(early<=.24f) { Tell(CupNews.Counter,bx,1,14.7f,early); Aim(bx,14.4f,0,2.4f,6.4f); x=bx; y=.7f; z=14.4f; mode=Mode.Aim; limit=3.4f; hold=bend=0; holding=false; far=false; float s=task%2==0?-1:1; marks=new[]{new Mark{kind=MarkKind.Shield,x=s*(1.2f+1.1f*task),y=1.35f,z=1.0f,r=1.0f}}; blocks=task==0?new[]{Penguin(-s*3.6f,3.4f),Penguin(-s*1.6f,3.4f)}:Join(new[]{Penguin(marks[0].x*.80f+bx*.20f,4.6f),Penguin(marks[0].x*.80f+bx*.20f+.86f,4.6f)},new[]{Penguin(marks[0].x*.80f+bx*.20f-.86f,4.6f)}); }
+        float early=shotTime-pressAt; if(early<=.24f) { Tell(CupNews.Counter,bx,1,14.7f,early); Aim(bx,14.4f,0,2.4f,6.4f); x=bx; y=.7f; z=14.4f; mode=Mode.Aim; limit=3.4f*count; hold=bend=0; holding=false; far=false; float s=task%2==0?-1:1; marks=new[]{new Mark{kind=MarkKind.Shield,x=s*(1.2f+1.1f*task),y=1.35f,z=1.0f,r=1.0f}}; blocks=task==0?new[]{Penguin(-s*3.6f,3.4f),Penguin(-s*1.6f,3.4f)}:Join(new[]{Penguin(marks[0].x*.80f+bx*.20f,4.6f),Penguin(marks[0].x*.80f+bx*.20f+.86f,4.6f)},new[]{Penguin(marks[0].x*.80f+bx*.20f-.86f,4.6f)}); }
         else { Tell(CupNews.Saved,bx,1,14.6f); live=true; vx=Dice(-2,2); vy=5; vz=-7; ay=-G; ax=az=0; curling=false; touches=9; scored=true; flown=0; Next(.7f); }
     }
 

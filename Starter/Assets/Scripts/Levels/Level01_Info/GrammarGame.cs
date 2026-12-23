@@ -16,8 +16,8 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Intro, Play, Clear, Outro }
     const float Walk=.150f, Shove=.185f, Rewind=.070f;
-    static int reached;                              // 這次開遊戲以來做到第幾頁；中途離開再進來會接著做
-    static int alone, shortest, asking;              // 哪幾頁沒看提示、哪幾頁走最少步、哪幾頁問過，一個位元一頁
+    [Kept] static int reached;                              // 這次開遊戲以來做到第幾頁；中途離開再進來會接著做
+    [Kept] static int alone, shortest, asking;              // 哪幾頁沒看提示、哪幾頁走最少步、哪幾頁問過，一個位元一頁
     Action<bool> done;
     internal WordRoom room; internal WordHud hud; internal SoundBoard sound; PalaceMusic music;
     internal WordRules rules; internal Mode mode; internal int number; internal bool finished;
@@ -39,7 +39,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake
         hud=new GameObject("Grammar HUD",typeof(RectTransform)).AddComponent<WordHud>(); hud.transform.SetParent(transform,false);
         hud.Build("WASD／方向鍵 走路推字　Z 退一步　R 整頁重來　H 提示　Esc 暫停");
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.None; Cursor.visible=false;
-        if(reached>=WordPuzzles.All.Length) reached=0; if(reached==0) alone=shortest=asking=0;
+        if(reached>=WordPuzzles.All.Length) reached=0; if(reached==0) alone=shortest=asking=0; if(Free.On) reached=Free.Num("from",0);
         room.SkipFog(reached); room.Face(Mood(reached),true); StartCoroutine(Intro());
     }
 
@@ -66,7 +66,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake
 
     IEnumerator Open(int n)
     {
-        mode=Mode.Intro; number=n; reached=n; var z=WordPuzzles.All[n]; Clear(); rules=z.Open(); first=(byte[])rules.at.Clone(); history.Clear(); before=new(); steps=0; fair=true; asked=0; thinking=null; idle=0; queued=-1; wasLost=false;
+        mode=Mode.Intro; number=n; reached=n; var z=WordPuzzles.All[n]; Clear(); rules=z.Open(); first=(byte[])rules.at.Clone(); history.Clear(); before=new(); steps=0; fair=true; asked=Free.Num("guide",0)>0?99:0; thinking=null; idle=0; queued=-1; wasLost=false;
         page=room.Sheet(rules.w,rules.h); Desk(3.4f); sound.Play("page",1,.3f); hud.Title($"第 {n+1} 頁　{z.title}",z.lesson,WordHud.Teal,2.2f);
         room.bear.transform.localPosition=new V(0,-3,0);
         // 機櫃是稿紙的牆，跟著紙一起滑進來

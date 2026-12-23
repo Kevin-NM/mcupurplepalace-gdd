@@ -67,6 +67,8 @@ internal sealed class StopJudge
 {
     internal const double PerfectS=.055, NearS=.110, EdgeS=.190;
     internal const float Pass=.65f, StrayCost=.25f, HoldWorth=4;   // 忍住一次抵四下，否則從頭招到尾也能過
+    /// 自由模式的調整：判定寬度、亂按扣多少。
+    internal double wide=1; internal float fine=1;
     readonly double spb;
     internal int strays, caught, resisted;
     internal StopJudge(double secondsPerBeat) { spb=secondsPerBeat; }
@@ -76,7 +78,7 @@ internal sealed class StopJudge
     /// 找同一種動作裡最近、還沒按過的一拍；都不在範圍內就是空揮。
     internal Result Hit(Press what,double beat,List<BusRun> runs)
     {
-        Note best=null; double near=EdgeS/spb;
+        Note best=null; double near=EdgeS*wide/spb;
         foreach(var r in runs)
         {
             foreach(var n in what==Press.Wave?r.waves:r.taps)
@@ -89,7 +91,7 @@ internal sealed class StopJudge
         {
             if(best.grade==Grade.Skipped) return new Result();   // 車已經跑了，這一下不罰
             double s=near*spb; best.error=(float)((beat-best.beat)*spb); best.pressed=beat;
-            best.grade=s<=PerfectS?Grade.Perfect:s<=NearS?Grade.Near:Grade.Off;
+            best.grade=s<=PerfectS*wide?Grade.Perfect:s<=NearS*wide?Grade.Near:Grade.Off;
             return new Result{note=best};
         }
         if(what==Press.Wave) foreach(var r in runs) if(r.Hold && !r.caught && beat>r.at+1.5 && beat<r.at+3.9) { r.caught=true; r.caughtAt=beat; caught++; return new Result{caught=r}; }
@@ -99,7 +101,7 @@ internal sealed class StopJudge
     /// 過了時間還沒按的算漏掉。招手漏掉，這班車就開走，後面的刷卡不再要求。
     internal void Expire(double beat,List<BusRun> runs,Action<Note> missed,Action<BusRun> held)
     {
-        double late=EdgeS/spb;
+        double late=EdgeS*wide/spb;
         foreach(var r in runs)
         {
             if(r.Hold && !r.told && beat>r.at+3.9) { r.told=true; if(!r.caught) { resisted++; held(r); } }
@@ -125,7 +127,7 @@ internal sealed class StopJudge
             if(r.Hold) { all+=HoldWorth; if(r.told && !r.caught) got+=HoldWorth; }
             foreach(var n in r.Notes) { all+=n.grade==Grade.Skipped?.5f:1; got+=Worth(n.grade); }
         }
-        if(kind<0) got-=strays*StrayCost;
+        if(kind<0) got-=strays*StrayCost*fine;
         return all==0?1:Mathf.Clamp01(got/all);
     }
     internal int Weakest(List<BusRun> runs) { int w=0; float low=2; for(int k=0;k<Kind.Count;k++) { float s=Score(runs,k); if(s<low-.001f) { low=s; w=k; } } return w; }

@@ -17,11 +17,14 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake
     Action<bool> done; internal StopStage stage; internal StopHud hud; internal StopBand band; internal StopJudge judge; internal readonly StopClock clock=new(); internal StopChart chart; internal StopTuner tuner;
     InputAction wave, tap; internal readonly StopFinger finger=new(); readonly List<(Press what,double time)> presses=new(); internal readonly List<BusRun> live=new(), song=new();
     internal Mode mode; internal double origin, latency, beat; internal bool paused, waking, finished, won; bool merging; internal float score; internal int lesson, wins, fails, tries, rewinds, lastErrorCount; internal double lastError; internal bool demo; BusRun drill; double restAt; bool sayAgain, rated, rode; int variant, hey; float quietFor; string tip="";
-    double Spb => chart.Beat; internal double Dsp(double b) => origin+b*Spb; double BeatAt(double dsp) => (dsp-origin)/Spb;
+    /// 自由模式：歌曲速度直接改一拍多長，伴奏跟著變速；其他是判定與門檻。
+    readonly float tempo=global::Free.Times(global::Free.Speed), need=global::Free.Safe?0:global::Free.Num("pass",StopJudge.Pass);
+    StopJudge Judge() => new(Spb){wide=global::Free.Times("window"),fine=global::Free.Times("stray")};
+    double Spb => chart.Beat/tempo; internal double Dsp(double b) => origin+b*Spb; double BeatAt(double dsp) => (dsp-origin)/Spb;
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; transform.position=new V(3400,220,0); chart=StopChart.Read(); judge=new StopJudge(Spb); latency=StopTuner.Latency;
+        done=finish; transform.position=new V(3400,220,0); chart=StopChart.Read(); judge=Judge(); latency=StopTuner.Latency;
         stage=gameObject.AddComponent<StopStage>(); stage.Build(); band=new GameObject("Band").AddComponent<StopBand>(); band.transform.SetParent(transform,false); band.Build();
         clock.pulse=new GameObject("Pulse",typeof(AudioSource)).AddComponent<StopPulse>(); clock.pulse.transform.SetParent(transform,false);
         hud=new GameObject("Stop HUD",typeof(RectTransform)).AddComponent<StopHud>(); hud.transform.SetParent(transform,false); hud.Build("左鍵 招手攔車　右鍵 嗶悠遊卡　空白鍵 跳過練習　R 重來　C 校正　Esc 暫停");
@@ -40,7 +43,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake
 
     // ---------------------------------------------------------------- 各階段的起點
     void Clean() { live.Clear(); drill=null; hud.Hide(); hud.Quiet(); hud.Road(-1); tip=""; presses.Clear(); }
-    void StartVamp(double lead=.35) { origin=clock.Now+lead; band.Vamp(origin); stage.Reset(-lead/Spb); }
+    void StartVamp(double lead=.35) { origin=clock.Now+lead; band.tempo=tempo; band.Vamp(origin); stage.Reset(-lead/Spb); }
     void StartTune() { Clean(); mode=Mode.Tune; tuner=new StopTuner(); band.Silence(); origin=clock.Now+1.4; stage.Reset(-1.4/Spb); tuner.start=origin; for(int i=0;i<StopTuner.Clicks;i++) band.Cue("count",tuner.At(i),0,null,.5f); ShowTune(); }
     void ShowTune() => hud.Tune("先對一下拍子","每聽到一聲「叩」，就按一下滑鼠左鍵","喇叭或藍牙耳機會慢一點點，量一次就會記住",tuner.Heard);
     void StartMenu() { Clean(); StartVamp(); mode=Mode.Menu; hud.Menu(); }
@@ -49,7 +52,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake
     void StartSong(bool smooth)
     {
         double at=clock.Now+.9; if(smooth) { double b=Math.Ceiling((BeatAt(clock.Now)+2)/4)*4; at=Dsp(b); } Clean(); if(smooth) band.VampUntil(at); else band.Silence();
-        song.Clear(); foreach(var p in chart.song) song.Add(new BusRun(p,p.at)); judge=new StopJudge(Spb); mode=Mode.Song; rated=rode=won=false; hey=0; score=0; origin=at; stage.Reset(BeatAt(clock.Now-latency)); band.Song(at,0,Dsp(chart.beats)); hud.Road(0); tip="聽到喇叭再動，不用急";
+        song.Clear(); foreach(var p in chart.song) song.Add(new BusRun(p,p.at)); judge=Judge(); mode=Mode.Song; rated=rode=won=false; hey=0; score=0; origin=at; stage.Reset(BeatAt(clock.Now-latency)); band.tempo=tempo; band.Song(at,0,Dsp(chart.beats)); hud.Road(0); tip="聽到喇叭再動，不用急";
     }
 
     static readonly string[] Hints={"叭、叭、叭，下一拍招手。門鈴叮叮，兩拍後照著嗶","門鈴唱叮叮、叮，你就嗶嗶、嗶","小巴喇叭又短又急：叭叭、招手、叮、嗶","低音喇叭叫兩輪，手也要招兩次","喇叭走音往下滑就是幽靈車，手放好別動","前兩聲很像公車，第三聲露餡就要忍住"};
@@ -97,7 +100,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake
     V Face(BusRun r) { var a=stage.Of(r); return a!=null?a.Driver+V.up*.7f:stage.bear.Head.position+V.up; }
 
     /// 最後一次招手：這時所有題目都按完了，合拍度夠就跳上車。
-    void Ride(double b) { if(rode) return; rode=true; stage.Ride(b,Mathf.Clamp01(judge.Score(song))>=StopJudge.Pass); }
+    void Ride(double b) { if(rode) return; rode=true; stage.Ride(b,Mathf.Clamp01(judge.Score(song))>=need); }
 
     // ---------------------------------------------------------------- 排音與推進
     void Cue(BusRun r)
@@ -144,7 +147,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake
         Advance(); if(!(rated && won)) hud.Road((float)(beat/200)); if(beat>14 && tip!="" && !paused) tip="";
         var gold=song[^1]; if(beat>=gold.at) stage.LastCall();
         while(hey<3 && beat>=gold.at+8+hey) { hey++; stage.Board(gold.at+7+hey,false); }
-        if(!rated && beat>=gold.at+11.45) { rated=true; score=judge.Score(song); top=Mathf.Max(top,score); calm=judge.strays==0; won=score>=StopJudge.Pass; if(!rode) { rode=true; stage.Ride(beat,won); } if(won) { stage.clearGoal=1; stage.Fireworks(); } }
+        if(!rated && beat>=gold.at+11.45) { rated=true; score=judge.Score(song); top=Mathf.Max(top,score); calm=judge.strays==0; won=score>=need; if(!rode) { rode=true; stage.Ride(beat,won); } if(won) { stage.clearGoal=1; stage.Fireworks(); } }
         if(rated && won) { stage.Follow(true); hud.Road(-1); }
         if(rated && !won && beat>=gold.at+12.8) band.Leave(1.7f);
         if(rated && beat>=gold.at+(won?19.5:17)) { mode=Mode.Result; quietFor=0; Report(); }
@@ -185,7 +188,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake
     void Rewind(int i)
     {
         double from=Math.Max(0,song[i].at-LeadBeats), start=clock.Now+.7; band.Silence(); live.Clear(); rated=rode=won=false; hey=0; for(int k=i;k<song.Count;k++) song[k].Reset(); judge.caught=judge.resisted=0; for(int k=0;k<i;k++) if(song[k].Hold) { if(song[k].caught) judge.caught++; else judge.resisted++; }
-        origin=start-from*Spb; stage.Reset(BeatAt(clock.Now-latency)); band.Song(start,from*Spb,Dsp(chart.beats)); for(int b=0;b<LeadBeats && from+b<song[i].at;b++) band.Cue("count",Dsp(from+b),0,null,.42f);
+        origin=start-from*Spb; stage.Reset(BeatAt(clock.Now-latency)); band.Song(start,from*chart.Beat,Dsp(chart.beats)); for(int b=0;b<LeadBeats && from+b<song[i].at;b++) band.Cue("count",Dsp(from+b),0,null,.42f);
     }
 
     // ---------------------------------------------------------------- 每一格

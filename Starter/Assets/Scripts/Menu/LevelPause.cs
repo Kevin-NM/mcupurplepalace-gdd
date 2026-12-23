@@ -70,7 +70,7 @@ public sealed class LevelPause : MonoBehaviour
     void Show()
     {
         Build(); step=Step.Menu; focus=0; age=0; Cursor.lockState=CursorLockMode.None; Cursor.visible=true; sheet.gameObject.SetActive(true);
-        note.text=level.Cleared?"這一關已經完成，現在離開也算過關":level.LeaveNote+(replay?"，淨化紀錄不受影響":"");
+        note.text=level.Cleared && !Free.On?"這一關已經完成，現在離開也算過關":Free.On?"自由模式：這一趟的進度不會留著，紀念冊也不變":level.LeaveNote+(replay?"，淨化紀錄不受影響":"");
         foreach(var p in picks) p.warm=0;
     }
 

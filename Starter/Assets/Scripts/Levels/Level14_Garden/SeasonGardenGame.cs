@@ -13,8 +13,8 @@ namespace MingChuan.Level14_Garden
 public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Intro, Play, Bloom }
-    static readonly V Tree=GardenSim.Tree; static GardenSim.Memory kept;             // 同一次遊戲離開再進來，從這裡接著玩
-    static bool hugged;             // 被紫霧抱住過；離開再進來還是算，從頭玩才清掉
+    static readonly V Tree=GardenSim.Tree; [Kept] static GardenSim.Memory kept;             // 同一次遊戲離開再進來，從這裡接著玩
+    [Kept] static bool hugged;             // 被紫霧抱住過；離開再進來還是算，從頭玩才清掉
     Action<bool> done;
     internal GardenSim sim; internal GardenStage stage; internal GardenYard yard; internal GardenFolk folk; internal GardenHud hud; internal GardenSounds sound; internal SeasonDial dial; internal Heron heron;
     internal Mode mode; internal bool finished, resumed; readonly Bouncy[] bloom={new(),new(),new(),new()}; readonly HashSet<string> told=new(); float pink;
@@ -24,7 +24,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake
     public void Begin(Action<bool> finish)
     {
         done=finish; transform.position=new V(2400,200,0); T Read<T>(string n) => JsonUtility.FromJson<T>(Resources.Load<TextAsset>(n).text);
-        sim=new GardenSim(Read<GardenLayout>("GardenLayout"),Read<GardenWilds>("GardenWilds")); if(kept!=null) { sim.Load(kept); resumed=true; } else hugged=false; before=who.pos;
+        sim=new GardenSim(Read<GardenLayout>("GardenLayout"),Read<GardenWilds>("GardenWilds")){cool=GardenSim.Cooldown*Free.Times("turn"),glow=GardenSim.LampRadius*Free.Times("lamp"),haste=Free.Times("fog"),calm=Free.Safe}; if(kept!=null) { sim.Load(kept); resumed=true; } else hugged=false; before=who.pos;
         stage=gameObject.AddComponent<GardenStage>(); stage.Build(clock,sim.ground); eye=stage.view; yard=new GardenYard(stage,sim); folk=new GardenFolk(stage,sim);
         dial=new GameObject("Dial").AddComponent<SeasonDial>(); dial.transform.SetParent(transform,false); dial.Build(stage,eye.transform,sim.season); dial.away=true;
         heron=new GameObject("Heron").AddComponent<Heron>(); heron.transform.SetParent(transform,false); heron.Build(stage,clock);
@@ -214,7 +214,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake
         {
             var look=scene>0?Vector2.zero:mouse?.delta.ReadValue()??Vector2.zero; who.yaw+=look.x*.11f; who.pitch=Mathf.Clamp(who.pitch-look.y*.11f,-75,75); var i=new GardenInput{season=-1,move=new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue()+k.rightArrowKey.ReadValue()-k.leftArrowKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue()+k.upArrowKey.ReadValue()-k.downArrowKey.ReadValue())};
             if(k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame) i.season=0; if(k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame) i.season=1; if(k.digit3Key.wasPressedThisFrame || k.numpad3Key.wasPressedThisFrame) i.season=2; if(k.digit4Key.wasPressedThisFrame || k.numpad4Key.wasPressedThisFrame) i.season=3;
-            float wheel=mouse?.scroll.ReadValue().y??0; if(i.season<0 && Mathf.Abs(wheel)>.01f && sim.wait<=GardenSim.Cooldown-.18f) i.season=((sim.queued>=0?sim.queued:sim.season)+(wheel>0?1:3))%4;
+            float wheel=mouse?.scroll.ReadValue().y??0; if(i.season<0 && Mathf.Abs(wheel)>.01f && sim.wait<=Mathf.Max(0,sim.cool-.18f)) i.season=((sim.queued>=0?sim.queued:sim.season)+(wheel>0?1:3))%4;
             i.jump=k.spaceKey.wasPressedThisFrame; i.lamp=k.fKey.wasPressedThisFrame; i.restart=k.rKey.wasPressedThisFrame; bool use=k.eKey.wasPressedThisFrame || mouse?.leftButton.wasPressedThisFrame==true, bird=NearHeron; i.use=use; if(k.hKey.wasPressedThisFrame || use && bird && sim.prompt==Prompt.None) Hint(); idle=i.move.sqrMagnitude>.01f?0:idle+dt;
             if(scene>0) Awake_(dt,ref i);
             // 這一格沒跑到任何一步時，按鍵留到下一格

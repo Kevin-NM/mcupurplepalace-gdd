@@ -12,6 +12,8 @@ internal sealed class CustomsSim
     internal const int Hearts=3, Stamps=12, Suitcases=8;
     internal const int WindStamp=8, CaseStamp=9, GroupStamp=10, KingStamp=11;
 
+    /// 自由模式的調整：每班幾顆心、耐心長短、突發事件快慢、蓋錯不扣心。
+    internal int full=Hearts; internal float leisure=1, rush=1; internal bool calm;
     readonly Random dice;
     readonly int month;
     internal int shift, at=-1, lives=Hearts, streak, served, total;
@@ -53,7 +55,7 @@ internal sealed class CustomsSim
     internal void Open(int which)
     {
         if(which==shift && at>=0) redone++;
-        shift=which; at=-1; lives=Hearts; streak=0; served=0; lost=dark=false;
+        shift=which; at=-1; lives=full; streak=0; served=0; lost=dark=false;
         slots=CustomsPlan.Shift(which);
         world=CustomsPlan.World(which,month);
         guest=null; last=null; made.Clear(); route.Clear(); tainted=false; round=hits=escapes=clue=0; fresh=-1;
@@ -87,7 +89,7 @@ internal sealed class CustomsSim
     void Call(Slot s)
     {
         guest=Make(s); made.Remove(s);
-        patience=patienceMax=s.patience>0?s.patience+kind:0;
+        patience=patienceMax=s.patience>0?(s.patience+kind)*leisure:0;
     }
 
     readonly Dictionary<Slot,Guest> made=new();
@@ -111,7 +113,7 @@ internal sealed class CustomsSim
     void Award(int i) { if((album>>i&1)!=0) return; album|=1<<i; fresh=i; }
     internal int Collected { get { int n=0; for(int i=0;i<Stamps;i++) n+=album>>i&1; return n; } }
 
-    void Hurt() { if(lost) return; lives--; streak=0; tainted=true; if(lives<=0) lost=true; }
+    void Hurt() { if(lost) return; if(!calm) lives--; streak=0; tainted=true; if(lives<=0) lost=true; }
     void Blame() { guest.misses++; if(guest.cast!=Cast.None) hurt[(int)guest.cast]++; }
 
     // ---------- 地球儀 ----------

@@ -35,6 +35,8 @@ internal sealed class TugSim
     internal readonly TugBot[] bots=new TugBot[5]; internal readonly TugBot core;
     internal readonly List<TugItem> items=new(); internal readonly List<TugCrate> crates=new(); internal readonly List<TugBall> balls=new(); internal readonly List<Told> news=new();
     internal readonly TugSlider[] sliders; internal readonly bool[] open=new bool[9]; internal readonly TugCart[] carts=new TugCart[5];
+    /// 自由模式的調整：拉力、磁力線耐力、腳步；calm 是線不會斷、撞到不會飛。
+    internal float might=1, tough=1, brisk=1; internal bool calm;
     readonly Random dice;
 
     internal V pos, vel, input; internal float fall, yaw, pitch, dash, dashCool, knock, age, saveAge, slow=1, slowFor; internal bool air, control;
@@ -290,7 +292,7 @@ internal sealed class TugSim
     {
         var b=hooked; bool boss=b==core; V n=M.Level(b.pos-pos);
         b.swing=boss&&b.notch>=1?1.15f:0; b.Drive(n,dt);
-        float strength=PlayerForce*(boss&&phase==2?1.45f:1);
+        float strength=PlayerForce*might*(boss&&phase==2?1.45f:1);
         bool off=b.Poled && b.pole==pole; wrong=off?wrong+dt:0;
         // 兩個質點用一條有彈性的磁束連著。換錯極時磁束變成往外推。
         var d=b.pos-pos; d.Y=0; float len=d.Length(); var u=d/MathF.Max(len,.01f);
@@ -320,8 +322,8 @@ internal sealed class TugSim
         float extra=(looking?0:.9f)+(blocked?boss?.75f:1.8f:0)+(off&&wrong>.35f?1.15f:0), red=boss?Red+3:Red;
         // 暴衝時還往後拉（斜著拉也算），撐不過一次暴衝就會斷。
         float stubborn=!boss&&b.act==Act.Surge?1.7f*Math.Clamp((back-.3f)/.3f,0,1):0, load=MathF.Max(teff>red?(teff-red)/4+1.1f:0,stubborn);
-        if(load>0) strain+=load*dt; else strain=MathF.Max(0,strain-.5f*dt);
-        strain+=extra*dt;
+        if(load>0) strain+=load*dt/tough; else strain=MathF.Max(0,strain-.5f*dt);
+        strain+=extra*dt/tough; if(calm) strain=MathF.Min(strain,.95f);
         if(!finalYank)
         {
             if(off) b.progress=MathF.Max(b.notch/3f,b.progress-.03f*dt);
@@ -547,7 +549,7 @@ internal sealed class TugSim
         {
             if(dash>0) { }
             else if(knock>0) vel=MoveTo(vel,V.Zero,dt*12);
-            else if(moored<0) vel=MoveTo(vel,input*Walk+new V(0,0,1)*suck+Side(suck),dt*(air?9:input.LengthSquared()>.01f?26:20));
+            else if(moored<0) vel=MoveTo(vel,input*Walk*brisk+new V(0,0,1)*suck+Side(suck),dt*(air?9:input.LengthSquared()>.01f?26:20));
             var p=pos+new V(vel.X*dt,0,vel.Z*dt); Bound(ref p,M.Body); pos.X=p.X; pos.Z=p.Z;
             foreach(var b in bots)
             {
@@ -609,7 +611,7 @@ internal sealed class TugSim
     float struckAt=-9;
     void Struck(TugBot b)
     {
-        if(age-struckAt<.7f || zip>0 || ferry>=0) return; struckAt=age;
+        if(calm || age-struckAt<.7f || zip>0 || ferry>=0) return; struckAt=age;
         // 被撞只會被撞飛、手上的電池掉下來，不會失敗。
         var d=M.Level(pos-b.pos); bool ram=b.kind==Kind.Ram; vel=ram?b.heading*8+d*3:d*4.5f; knock=ram?.55f:.25f; if(ram) { hits++; Drop(); beam=Beam.None; needRelease=true; DropHeld(); } else bumps++;
         Tell(ram?News.Slam:News.Bump,pos,(int)b.kind);
@@ -707,7 +709,7 @@ internal sealed class TugSim
             if(c.x<M.CartEnd) { c.x=M.CartEnd; c.v=3.5f; if(c==carted) { carted=null; needRelease=true; } Tell(News.CrateHit,c.At,4); }
             if(c.v>0 && c.x>=M.CartDock) { c.x=M.CartDock; c.v=0; c.docked=true; if(c==carted) { carted=null; needRelease=true; } Tell(News.CartDock,c.At,c.lane); continue; }
             if(c.x>M.CartDock) c.x=M.CartDock;
-            if(MathF.Abs(c.x-pos.X)<1.05f && MathF.Abs(c.z-pos.Z)<1.05f && c.v<.5f && age-struckAt>.8f) { struckAt=age; vel=new(-6.5f,0,(pos.Z>=c.z?1:-1)*3.2f); knock=.4f; hits++; c.v=4.5f; if(carted==c) carted=null; needRelease=true; Tell(News.CartHit,pos,c.lane); }
+            if(MathF.Abs(c.x-pos.X)<1.05f && MathF.Abs(c.z-pos.Z)<1.05f && c.v<.5f && age-struckAt>.8f && !calm) { struckAt=age; vel=new(-6.5f,0,(pos.Z>=c.z?1:-1)*3.2f); knock=.4f; hits++; c.v=4.5f; if(carted==c) carted=null; needRelease=true; Tell(News.CartHit,pos,c.lane); }
         }
     }
 
@@ -779,7 +781,7 @@ internal sealed class TugSim
             var o=balls[i]; o.age+=dt; o.pos+=o.vel*dt; bool stop=o.pos.Z<-.2f||MathF.Abs(o.pos.X)>8.4f; if(stop) { balls.RemoveAt(i); continue; }
             bool wall=false; var q=o.pos; for(int k=0;k<4;k++) if(M.Round(ref q,M.Pillars[k].X,M.Pillars[k].Z,1.05f)) wall=true; foreach(var c in crates) if(c.room==Room.Lab && c.pos.Y<.5f && MathF.Abs(c.pos.X-o.pos.X)<M.CrateHalf+.35f && MathF.Abs(c.pos.Z-o.pos.Z)<M.CrateHalf+.35f) { wall=true; c.vel+=o.vel*.22f; }
             if(wall) { Tell(News.BallBlock,o.pos); balls.RemoveAt(i); continue; }
-            var d=pos-o.pos; d.Y=0; if(d.Length()<.82f && pos.Y<.4f) { balls.RemoveAt(i); hits++; Drop(); beam=Beam.None; needRelease=true; vel=M.Level(o.vel)*7; knock=.4f; Tell(News.BallHit,pos); }
+            var d=pos-o.pos; d.Y=0; if(d.Length()<.82f && pos.Y<.4f) { balls.RemoveAt(i); if(calm) { Tell(News.BallBlock,o.pos); continue; } hits++; Drop(); beam=Beam.None; needRelease=true; vel=M.Level(o.vel)*7; knock=.4f; Tell(News.BallHit,pos); }
         }
     }
     void Puff() { To(Foe.Puff); Tell(News.FoePuff,M.Mouth); }

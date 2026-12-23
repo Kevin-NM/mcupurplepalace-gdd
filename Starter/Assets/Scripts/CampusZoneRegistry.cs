@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using TMPro;
 using UnityEngine;
 using MingChuan.Level01_Info;
@@ -94,6 +95,7 @@ namespace MingChuan.CampusCore
             $"正門尚需淨化 {Remaining} 區解鎖" : "紫霧濃度過高，暫時無法進入";
         public TMP_FontAsset Font { get; private set; }
         CampusMapUI map;
+        FreePage free;
         Camera view;
         GameObject session;
         bool crosshair;
@@ -124,12 +126,14 @@ namespace MingChuan.CampusCore
             if (campus) campus.GetComponent<CampusZones>().Listen(this);
             map=gameObject.AddComponent<CampusMapUI>();
             gameObject.AddComponent<AlbumBook>();
+            free=gameObject.AddComponent<FreePage>();
         }
 
         void OnDestroy()
         {
             if (Instance==this) Instance=null;
             if (session) Destroy(session);
+            Free.Stop();
         }
 
         bool Unlock()
@@ -204,7 +208,16 @@ namespace MingChuan.CampusCore
             return (near.spawn,near.yaw);
         }
 
-        public void Enter(ZoneRuntimeData z)
+        /// 走到門口。全部淨化之後，先看自由模式的調整頁。
+        public void Knock(ZoneRuntimeData z)
+        {
+            if (!FreePage.Unlocked || !free) { Enter(z); return; }
+            PurificationDirector.Skip();
+            free.Open(z);
+        }
+
+        /// 進關。tune 是自由模式的設定，一般遊玩是 null。
+        public void Enter(ZoneRuntimeData z,Dictionary<string,int> tune=null)
         {
             PurificationDirector.Skip();
             if (!map || PlayerContext.PanelOpen || session) return;
@@ -222,22 +235,26 @@ namespace MingChuan.CampusCore
             void Finish(bool won)
             {
                 if (!session) return;
-                bool better=session.GetComponent<IKeepsake>() is { } level && Album.Collect(z.id,level,won);
+                // 自由模式的成績不進紀念冊，也不碰淨化、存檔與結局
+                bool tuned=Free.On;
+                bool better=!tuned && session.GetComponent<IKeepsake>() is { } level && Album.Collect(z.id,level,won);
                 session.SetActive(false);
                 Destroy(session);
                 session=null;
+                Free.Stop();
                 if (music) music.SetChallenge(null);
                 view.enabled=true;
                 if (sight) sight.enabled=crosshair;
                 // 重玩拿到更好的成績也要存；第一次過關時 MarkPurified 自己會存
                 if (better && saveProgress && !(won && z.state==ZoneState.Infected)) StartCoroutine(AutoSave());
-                if (won)
+                if (won && !tuned)
                 {
                     MarkPurified(z.id);
                     if (z.id==ZoneId.Gate) GameEvents.RaiseAllPurified();
                 }
                 StartCoroutine(Resume());
             }
+            if (tune!=null) Free.Start(z.id,tune,Game(z.id));
             switch(z.id)
             {
                 case ZoneId.Info: session.AddComponent<GrammarGame>().Begin(Finish); break;
@@ -263,6 +280,15 @@ namespace MingChuan.CampusCore
             foreach(var part in session.GetComponents<MonoBehaviour>())
                 if (part is ILevel) { session.AddComponent<LevelPause>().Bind(part,z.state==ZoneState.Purified); break; }
         }
+
+        /// 每一關的中途進度記在哪些類別裡，自由模式要先收起來。
+        internal static System.Type Game(ZoneId id)=>id switch
+        {
+            ZoneId.Info=>typeof(GrammarGame), ZoneId.Design=>typeof(RollGame), ZoneId.Dining=>typeof(DineGame), ZoneId.Soccer=>typeof(CupGame),
+            ZoneId.Gym=>typeof(GymGame), ZoneId.Library=>typeof(SilentLibrary), ZoneId.Tourism=>typeof(GlobeCustomsGame), ZoneId.Technology=>typeof(MagnetTugGame),
+            ZoneId.Network=>typeof(FiberSurfGame), ZoneId.Society=>typeof(PaperCourtGame), ZoneId.Teaching=>typeof(ExamLoopGame), ZoneId.Dorm=>typeof(NightWatchGame),
+            ZoneId.Housing=>typeof(MovingDayGame), ZoneId.Garden=>typeof(SeasonGardenGame), ZoneId.Stop=>typeof(LastBusGame), ZoneId.Side=>typeof(SideGateGame), _=>typeof(FinalExamGame)
+        };
 
         static IEnumerator Resume()
         {

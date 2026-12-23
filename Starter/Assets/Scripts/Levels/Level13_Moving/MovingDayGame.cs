@@ -24,7 +24,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake
     static readonly (string head,string body)[] Hours={("上午 10:00　宿舍前庭","退宿日。三位室友、一隻貓、四年的家當"),("傍晚 5:30　貨車","三個地方，一台貨車"),("晚上 7:00　新家","燈是新的，東西是舊的")};
     /// 同一次遊戲裡離開再進來，從這裡接著搬；不寫進存檔。
     internal sealed class Kept { internal int step, given=-1, photos, leg, spills; }
-    internal static Kept kept=new();
+    [Kept(true)] internal static Kept kept=new();
 
     const float K=PackItem.Cell;
     const string Skip="空白鍵或左鍵 快轉　Esc 暫停";
@@ -63,7 +63,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; day=kept;
+        done=finish; day=kept; if(Free.On) kept.step=Free.Num("from",0);
         transform.position=new V(12000,150,0);
         yard=gameObject.AddComponent<MovingYard>(); yard.Build();
         home=yard.Group("Belongings",V.zero);

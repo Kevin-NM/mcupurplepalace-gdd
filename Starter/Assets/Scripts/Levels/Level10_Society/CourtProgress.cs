@@ -25,7 +25,7 @@ internal static class CourtProgress
     /// 改過的台詞要重新算沒讀過，所以記內容的雜湊，不記第幾句。
     static int Hash(string t) { unchecked { int h=17; foreach(char c in t) h=h*31+c; return h; } }
     internal static bool Read(string text) => Seen.Contains(Hash(text));
-    internal static void Mark(string text) { if(Seen.Add(Hash(text))) dirty=true; }
+    internal static void Mark(string text) { if(!Free.On && Seen.Add(Hash(text))) dirty=true; }
     internal static void Flush() { if(!dirty) return; dirty=false; PlayerPrefs.SetString(Slot+"Read",string.Join(",",Seen)); PlayerPrefs.Save(); }
     internal static void Forget() { read=null; }
 
@@ -33,6 +33,7 @@ internal static class CourtProgress
     internal static bool Save(int chapter)
     {
         if(chapter>Done) Done=chapter;
+        if(Free.On) return true;     // 自由模式不寫存檔，也不算讀過
         Flush();
         var registry=CampusZoneRegistry.Instance; if(!registry || !registry.saveProgress) return true;
         var campus=GameObject.FindWithTag("MainCamera"); var cam=campus?campus.GetComponent<Camera>():null; bool was=cam && cam.enabled;

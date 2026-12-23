@@ -17,7 +17,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Show, Fight, Lamp, Dead, Ride, End }
     internal enum Ball { None, Held, Coming, Going }
-    internal const int Lives=4;
+    internal const int Lives=4; readonly int full=Free.Num("lives",Lives); readonly float power=Free.Times("power");
     static readonly V Spot=new(-600,140,600);
     /// 看過的演出可以跳過。測試時換掉名稱就不會動到玩家的紀錄。
     internal static string Slot="Gate17"; static string SeenKey => Slot+".Seen";
@@ -69,11 +69,11 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
         // 整個舞台轉向，讓校園的太陽從小熊的左後方照到巨獸臉上
         var sun=GameObject.Find("Directional Light"); float bearing=sun?Mathf.Atan2(sun.transform.forward.x,sun.transform.forward.z)*Mathf.Rad2Deg:-38; transform.SetPositionAndRotation(Spot,Q.Euler(0,bearing-32,0));
         music=FindFirstObjectByType<PalaceMusic>(); var w=WeatherRuleHub.Instance?.Latest; wet=w!=null && (w.humidity>=90 || w.weather?.Contains("雨")==true);
-        duel=new Duel(Environment.TickCount); StartAct(0,true); main.Tick(0); Eye();   // 第一格就要有鏡頭位置
+        Duel.wide=Free.Times("window"); duel=new Duel(Environment.TickCount); StartAct(Free.Num("from",0),true); main.Tick(0); Eye();   // 第一格就要有鏡頭位置
     }
     const string Controls="WASD 移動　空白鍵 跳　滑鼠 瞄準　左鍵 揮筆　R 重試這一階段　Esc 暫停";
     bool Seen(int bit) => (seen&(1<<bit))!=0;
-    void Remember(int bit) { if(Seen(bit)) return; seen|=1<<bit; PlayerPrefs.SetInt(SeenKey,seen); PlayerPrefs.Save(); }
+    void Remember(int bit) { if(Free.On || Seen(bit)) return; seen|=1<<bit; PlayerPrefs.SetInt(SeenKey,seen); PlayerPrefs.Save(); }
 
     // ---------------- 階段的起點 ----------------
     /// 0 反彈、1 打燈、2 齊射、3 最後一擊。演出播完或跳過都會走到 Ready，所以狀態只有一種。
@@ -87,7 +87,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
 
     void Ready()
     {
-        hud.Skip(false); skippable=false; duel.Clear(); arms.Clear(); ClearShots(); Leave(); ball=Ball.None; guard=0; whackable=false; lives=Lives; hp=act==3?.12f:1; round=0; immune=0; lockout=0; swing=1; shoveAge=9; slow=freeze=0; paint=false; combo=0; seek=false; command=false; riding=false; big.gameObject.SetActive(false); music?.Duck(1); music?.Narrow(0);
+        hud.Skip(false); skippable=false; duel.Clear(); arms.Clear(); ClearShots(); Leave(); ball=Ball.None; guard=0; whackable=false; lives=full; hp=act==3?.12f:1; round=0; immune=0; lockout=0; swing=1; shoveAge=9; slow=freeze=0; paint=false; combo=0; seek=false; command=false; riding=false; big.gameObject.SetActive(false); music?.Duck(1); music?.Narrow(0);
         bear.cheering=false; bear.gameObject.SetActive(true); beast.gameObject.SetActive(true); beast.Calm(); beast.look=V.zero; beast.place=ExamBeast.Home; beast.Damage(act==0?0:act==1?1:2); beast.rage=act>=2?.8f:0; beast.mood=act==0?Mood.Smug:Mood.Angry; beast.idle=0; beast.talking=false;
         stage.Weather(act==0?0:act==1?1:2,.01f); stage.mistGoal=act==1?1:0; stage.lettersOn=0; stage.clock=act==0?17:act==1?23.983f:29.6f; foreach(var l in stage.lamps) { l.levelGoal=0; l.broken=false; l.soften=act==2?.5f:1; }
         if(act>=2) { crew.Dismiss(); crew.Assemble(); } else crew.Away();
@@ -175,7 +175,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
             V to=Chest+V.back*0; ballAt=V.LerpUnclamped(ballFrom,to+V.forward*.55f,1-ballLeft/ballTime)+V.up*(ballArc*4*t*(1-t)); arms.GoldAt(ballAt,dt,ballLeft<.4f);
             if(!ballSeen && ballLeft<.62f) { ballSeen=true; sound.Play("coming"); }
             arms.Cue(Chest,view,ballLeft,Duel.Judge(ballLeft));
-            if(ballLeft<-Duel.Late) { ball=Ball.None; grade=Grade.Miss; arms.GoldAway(); stage.Burst(stage.sparks,Chest,30,.4f); Hurt("來不及打回去！"); }
+            if(ballLeft<-Duel.Late*Duel.wide) { ball=Ball.None; grade=Grade.Miss; arms.GoldAway(); stage.Burst(stage.sparks,Chest,30,.4f); Hurt("來不及打回去！"); }
             return;
         }
         ballAt=V.Lerp(ballFrom,ballTo,t)+V.up*(ballArc*t*(1-t)); arms.GoldAt(ballAt,dt,true); if(t>=1) ball=Ball.None;
@@ -202,7 +202,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
 
     internal void Hurt(string why)
     {
-        if(immune>0 || mode is Mode.Dead or Mode.Show or Mode.End) return; hurts++; lives--; immune=1.4f; bear.Hurt(); hud.Lives(lives); hud.hud.Flash(new Color(.85f,.08f,.16f,.38f)); Impact(.06f,.7f,"hurt"); hud.hud.Shout("好痛！",GateHud.Rose,.7f); if(!string.IsNullOrEmpty(why)) { hint=why; hintAge=0; } stage.Burst(stage.scraps,Chest,10,.4f);
+        if(immune>0 || mode is Mode.Dead or Mode.Show or Mode.End) return; hurts++; if(!Free.Safe) lives--; immune=1.4f; bear.Hurt(); hud.Lives(lives); hud.hud.Flash(new Color(.85f,.08f,.16f,.38f)); Impact(.06f,.7f,"hurt"); hud.hud.Shout("好痛！",GateHud.Rose,.7f); if(!string.IsNullOrEmpty(why)) { hint=why; hintAge=0; } stage.Burst(stage.scraps,Chest,10,.4f);
         if(R.value<.6f && !beast.flat && !beast.kneel) { beast.mood=Mood.Laugh; sound.Play("laugh",.8f); }
         if(lives<=0) Die();
     }
@@ -227,7 +227,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
         if(!atHeart && (heavy || combo==1)) beast.Ink(new[]{0,1,6,9,12,7,14}[whacks%7],R.Range(-2.1f,2.1f),R.Range(8.1f,11.0f),R.Range(1.0f,1.5f)); if(heavy) { sound.Play("yelp",.8f,R.Range(.9f,1.1f)); if((int)combo%6==0) hud.hud.Shout($"{(int)combo} 連擊！",GateHud.Gold,.6f); }
         return true;
     }
-    void Damage(float amount) { hp=Mathf.Max(act==2?.10f:0,hp-amount); }
+    void Damage(float amount) { hp=Mathf.Max(act==2?.10f:0,hp-amount*power); }
 
     // ---------------- 鏡頭 ----------------
     V eyeAt, eyeLook; internal float eyeYaw; float eyeFov=52; internal V showAt, showLook; internal float showFov=50, showSpeed=3;

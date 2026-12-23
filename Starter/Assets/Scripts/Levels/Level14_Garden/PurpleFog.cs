@@ -57,8 +57,8 @@ internal sealed class PurpleFog
     {
         var who=sim.who; mine=Project(who.pos,mine);
         for(int i=safe+1;i<4;i++) if(who.grounded && who.on==null && mine>Project(sim.Safe(i),i switch{1=>13,2=>27,_=>36})-.6f && Mathf.Abs(who.pos.y-sim.Safe(i).y)<.4f) { safe=i; sim.Cue("safe",who.pos); }
-        gap=mine-along; float pace=sneeze>0 || calm>0?0:gap>13?4.2f:wear==sim.season?2.5f:1.7f; if(who.sink>0 || who.Flying) pace=0; along=Mathf.Min(along+pace*dt,mine-.3f); pos=On(along)+V.up*.2f;
-        if(gap<1.25f && calm<=0 && who.sink<=0) { sim.caught++; hug=.9f; sim.Cue("hug",who.pos); Again(); return; }
+        gap=mine-along; float pace=sneeze>0 || calm>0?0:gap>13?4.2f:wear==sim.season?2.5f:1.7f; if(who.sink>0 || who.Flying) pace=0; along=Mathf.Min(along+pace*sim.haste*dt,mine-.3f); pos=On(along)+V.up*.2f;
+        if(gap<1.25f && calm<=0 && who.sink<=0) { sim.caught++; hug=.9f; if(sim.calm) { along=mine-9; calm=1.4f; sim.Cue("sneeze",pos); return; } sim.Cue("hug",who.pos); Again(); return; }
         if(who.pos.z<20.2f) { sim.zone=Zone.Finale; sim.Cue("enter5",who.pos); pos=On(length); Begin(1); calm=2.6f; }
     }
 

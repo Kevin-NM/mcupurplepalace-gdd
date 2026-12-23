@@ -23,6 +23,8 @@ internal enum Prompt { None, Offer, Plant, Lantern, Bolt, BoltShut }
 internal sealed class GardenSim
 {
     internal const float Step=1f/120, Cooldown=.95f, LampRadius=3.4f; internal const int Presses=8;
+    /// 自由模式的調整：換季間隔、燈籠半徑、紫霧快慢；calm 是被抱住也不退回去。
+    internal float cool=Cooldown, glow=LampRadius, haste=1; internal bool calm;
     internal static readonly V Tree=new(-5.2f,0,-7);
     /// 押花只在自己的季節露面。
     internal static readonly int[] PressSeason={1,2,3,0,3,0,1,2};
@@ -72,7 +74,7 @@ internal sealed class GardenSim
     {
         if(s==season) { queued=-1; if(wait<=0) Cue("tick",who.pos); return; }
         if(wait>0) { queued=s; return; }
-        season=s; queued=-1; wait=Cooldown; turns++; clock.Begin(s,who.pos+V.up*.5f); fog.Turned(s); Cue("turn",who.pos);
+        season=s; queued=-1; wait=cool; turns++; clock.Begin(s,who.pos+V.up*.5f); fog.Turned(s); Cue("turn",who.pos);
     }
 
     // ---------------------------------------------------------------- 季節燈籠
@@ -82,7 +84,7 @@ internal sealed class GardenSim
         if(placed) { placed=false; lampGoal=0; Cue("recall",clock.lamp.at); return; }
         if(!who.grounded || who.sink>0 || who.Flying) return;
         V ahead=who.pos+new V(Mathf.Sin(who.yaw*Mathf.Deg2Rad),0,Mathf.Cos(who.yaw*Mathf.Deg2Rad))*1.1f; ground.Under(ahead,who.pos.y+.5f,out float top,out _,out _); bool clear=Mathf.Abs(top-who.pos.y)<.5f && (ground.Push(ahead,top,.3f)-ahead).sqrMagnitude<1e-4f;
-        int s=clock.At(who.pos+V.up*.3f); clock.lamp.at=clear?new V(ahead.x,top,ahead.z):who.pos; clock.lamp.season=s==SeasonClock.All?season:s; clock.lamp.r=.1f; lampGoal=LampRadius; placed=true; Cue("lamp",clock.lamp.at);
+        int s=clock.At(who.pos+V.up*.3f); clock.lamp.at=clear?new V(ahead.x,top,ahead.z):who.pos; clock.lamp.season=s==SeasonClock.All?season:s; clock.lamp.r=.1f; lampGoal=glow; placed=true; Cue("lamp",clock.lamp.at);
     }
 
     // ---------------------------------------------------------------- 互動
