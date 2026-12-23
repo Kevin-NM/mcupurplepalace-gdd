@@ -44,7 +44,7 @@ internal sealed class GardenGround
         pav=Spot("roof0").At; bridge=Spot("bridge"); pit=Spot("bowl");
         // 亭子與橋下露出水面的石台：從冰面可以一階一階走上去
         blocks.Add(new Block{name="ledge",kind=2,steady=1,x=pav.x,z=pav.z,hx=2.95f,hz=2.95f,y0=-2,y1=.22f});
-        blocks.Add(new Block{name="ledge",kind=1,steady=1,x=pav.x,z=pav.z,hx=3.32f,hz=3.32f,y0=-2,y1=-.05f});
+        blocks.Add(new Block{name="ledge",kind=1,steady=1,x=pav.x,z=pav.z,hx=3.32f,hz=3.32f,y0=-2,y1=-.01f});
     }
 
     internal Anchor Spot(string name)

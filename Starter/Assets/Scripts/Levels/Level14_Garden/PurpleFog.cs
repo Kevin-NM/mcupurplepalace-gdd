@@ -16,7 +16,8 @@ internal sealed class PurpleFog
     }
 
     // ---------------------------------------------------------------- 路
-    internal V On(float m) { var t=sim.ground.trail; if(m<=0) return t[0].At; for(int i=1;i<t.Length;i++) if(m<=mile[i]) return V.Lerp(t[i-1].At,t[i].At,(m-mile[i-1])/(mile[i]-mile[i-1])); return t[^1].At; }
+    internal static readonly V Birth=new(3.3f,10.3f,59.3f);       // 從望遠鏡頭冒出來
+    internal V On(float m) { var t=sim.ground.trail; if(m<=0) return V.Lerp(t[0].At,Birth,-m/7); for(int i=1;i<t.Length;i++) if(m<=mile[i]) return V.Lerp(t[i-1].At,t[i].At,(m-mile[i-1])/(mile[i]-mile[i-1])); return t[^1].At; }
     /// 玩家走到路上的哪裡：只在現在的附近找，繞路不會跳段。
     float Project(V p,float near)
     {
@@ -25,7 +26,7 @@ internal sealed class PurpleFog
         return at;
     }
 
-    internal void Wake() { awake=0; along=-7; mine=0; calm=1.6f; sim.veil.off=true; wear=sim.season; }
+    internal void Wake() { awake=0; along=-7; mine=0; calm=1.6f; sim.veil.off=true; wear=sim.season; pos=Birth; }
     /// 換季是玩家唯一的武器：霧還穿著上一季的衣服，會愣住打個噴嚏。連續亂轉的效果比較小。
     internal void Turned(int s)
     {

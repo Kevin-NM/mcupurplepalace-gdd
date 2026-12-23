@@ -17,7 +17,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel
     Action<bool> done;
     internal GardenSim sim; internal GardenStage stage; internal GardenYard yard; internal GardenFolk folk; internal GardenHud hud; internal GardenSounds sound; internal SeasonDial dial; internal Heron heron;
     internal Mode mode; internal bool finished, resumed; readonly Bouncy[] bloom={new(),new(),new(),new()}; readonly HashSet<string> told=new(); float pink;
-    PalaceMusic music; Camera eye; float time, sayClock, punch, shake, idle, lastYaw, sproutAt, ahead, fogFlash, whiff; string said=""; int lesson, asked; string askedFor=""; V before; GardenInput keysHeld; readonly Queue<(string text,float s)> lines=new();
+    PalaceMusic music; Camera eye; float time, sayClock, punch, shake, idle, lastYaw, sproutAt, ahead, fogFlash, whiff; string said=""; float scene; int lesson, asked; string askedFor=""; V before; GardenInput keysHeld; readonly Queue<(string text,float s)> lines=new();
     internal SeasonClock clock => sim.clock; internal GardenWalker who => sim.who;
 
     public void Begin(Action<bool> finish)
@@ -116,7 +116,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel
     {
         hud.Item(id,1); sound.Play(id<4?"petal":"stamen",1); PaintedStage.Burst(stage.sparkle,World(at),30); dial.Bump(); punch=.5f;
         if(id<4) Tell(sim.Held==4-sim.Petals && sim.Petals+sim.Held==4?"四片花瓣到齊了！帶回櫻花樹":$"找到{SeasonClock.Names[id]}之花瓣！帶回櫻花樹旁的石座",3.4f); else if(id<6) Tell("找到一枝花蕊！帶回櫻花樹",3.2f);
-        else { sound.Play("awake"); shake=.8f; fogFlash=1; hud.Title("快跑！","換季會讓紫霧打噴嚏",3.2f); Chat("紫、紫霧醒了！走後面，快跟我跑！"); }
+        else { sound.Play("awake"); shake=.8f; scene=2.7f; Chat("紫、紫霧醒了！走後面，快跟我跑！"); }
     }
     void Slotted(int id)
     {
@@ -213,17 +213,23 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel
             if(k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame) i.season=0; if(k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame) i.season=1; if(k.digit3Key.wasPressedThisFrame || k.numpad3Key.wasPressedThisFrame) i.season=2; if(k.digit4Key.wasPressedThisFrame || k.numpad4Key.wasPressedThisFrame) i.season=3;
             float wheel=mouse?.scroll.ReadValue().y??0; if(i.season<0 && Mathf.Abs(wheel)>.01f && sim.wait<=GardenSim.Cooldown-.18f) i.season=((sim.queued>=0?sim.queued:sim.season)+(wheel>0?1:3))%4;
             i.jump=k.spaceKey.wasPressedThisFrame; i.lamp=k.fKey.wasPressedThisFrame; i.restart=k.rKey.wasPressedThisFrame; bool use=k.eKey.wasPressedThisFrame || mouse?.leftButton.wasPressedThisFrame==true, bird=NearHeron; i.use=use; if(k.hKey.wasPressedThisFrame || use && bird && sim.prompt==Prompt.None) Hint(); idle=i.move.sqrMagnitude>.01f?0:idle+dt;
+            if(scene>0) Awake_(dt,ref i);
             // 這一格沒跑到任何一步時，按鍵留到下一格
             i.jump|=keysHeld.jump; i.lamp|=keysHeld.lamp; i.restart|=keysHeld.restart; i.use|=keysHeld.use; if(i.season<0 && keysHeld.jump|keysHeld.lamp|keysHeld.use|keysHeld.restart|keysHeld.season>0) i.season=keysHeld.season-1; ahead+=dt; keysHeld=new GardenInput{jump=i.jump,lamp=i.lamp,restart=i.restart,use=i.use,season=i.season+1};
-            while(ahead>=GardenSim.Step && mode==Mode.Play) { ahead-=GardenSim.Step; before=who.pos; sim.Tick(i); i.jump=i.lamp=i.restart=i.use=false; i.season=-1; keysHeld=default; }
+            if(scene>0) { ahead=0; keysHeld=default; before=who.pos; } while(ahead>=GardenSim.Step && mode==Mode.Play && scene<=0) { ahead-=GardenSim.Step; before=who.pos; sim.Tick(i); i.jump=i.lamp=i.restart=i.use=false; i.season=-1; keysHeld=default; }
         }
         else clock.Tick(dt);
         float mix=Mathf.Clamp01(ahead/GardenSim.Step); var pos=(who.pos-before).sqrMagnitude<.5f?V.Lerp(before,who.pos,mix):who.pos; shake=Mathf.MoveTowards(shake,0,dt*1.4f); if(play) { var jolt=new V(Mathf.PerlinNoise(time*21,0)-.5f,Mathf.PerlinNoise(0,time*23)-.5f,0)*(shake*.16f); eye.transform.localPosition=pos+(who.Head-who.pos)+Quaternion.Euler(0,who.yaw,0)*jolt; eye.transform.localRotation=Quaternion.Euler(who.pitch+jolt.y*18,who.yaw+jolt.x*18,jolt.x*14); }
         var head=eye.transform.localPosition; yard.Tick(dt,time); yard.Cull(head); folk.Tick(dt,time,head,play); foreach(var s in yard.vines) {} Sprout();
         punch=Mathf.MoveTowards(punch,0,dt*2.6f); float fast=who.Flying?10:0; whiff=Mathf.Lerp(whiff,fast,1-Mathf.Exp(-6*dt)); if(mode!=Mode.Bloom) eye.fieldOfView=66+7*Mathf.Sin(Mathf.PI*punch*punch)+whiff;
-        V hand=transform.InverseTransformPoint(dial.Tip); foreach(var t in yard.items) t.Tick(dt,time,hand); Blossom(dt); hud.Under(who.sink>0?Mathf.Clamp01((.55f-who.sink)*4):0); fogFlash=Mathf.MoveTowards(fogFlash,0,dt*1.5f); hud.Violet(fogFlash);
+        V hand=transform.InverseTransformPoint(dial.Tip); foreach(var t in yard.items) t.Tick(dt,time,hand); Blossom(dt); hud.Under(who.sink>0?Mathf.Clamp01((.55f-who.sink)*4):0); fogFlash=Mathf.MoveTowards(fogFlash,0,dt*1.5f); float close=play && sim.zone==Zone.Chase && scene<=0?.42f*Mathf.Clamp01((6-sim.fog.gap)/5):0; hud.Violet(Mathf.Max(fogFlash,close));
         if(play) { bool dark=sim.zone>=Zone.Chase; stage.haze=Mathf.MoveTowards(stage.haze,1-sim.Placed/7f,dt*.3f); stage.murk=Mathf.MoveTowards(stage.murk,dark?sim.fog.stage<4?.75f:0:0,dt*.5f); Birds(dt,head); Speak(dt); hud.Press(sim.Pressed,GardenSim.Presses); hud.Lamp(!sim.owned?-1:sim.placed?1:0,clock.lamp.season); if(music) music.Duck(dark?1:.8f); }
         heron.Tick(dt,time,head,mode==Mode.Bloom); dial.Tick(dt,who.stride,Mathf.DeltaAngle(lastYaw,who.yaw)); lastYaw=who.yaw; stage.Tick(dt,eye.transform.position); sound.Mood(clock.Lit(who.pos+V.up*.5f)?clock.lamp.season:clock.to,Water(),sim.zone==Zone.Chase || sim.zone==Zone.Finale && sim.fog.stage<4?Mathf.Clamp01(1.3f-(sim.fog.pos-who.pos).magnitude/16):0,dt); hud.Tick(dt);
+    }
+    /// 紫霧醒來的兩秒多：時間停住，鏡頭先看牠從望遠鏡冒出來，再轉向後門。
+    void Awake_(float dt,ref GardenInput i)
+    {
+        if(scene>1 && scene-dt<=1) hud.Title("快跑！","換季會讓紫霧打噴嚏",3.2f); scene-=dt; i=new GardenInput{season=-1}; var d=scene>1.0f?PurpleFog.Birth-who.Head:new V(-3,-.1f,.3f); float yaw=Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg, pitch=-Mathf.Atan2(d.y,Mathf.Sqrt(d.x*d.x+d.z*d.z))*Mathf.Rad2Deg, k=1-Mathf.Exp(-(scene>1.0f?7:9)*dt); who.yaw+=Mathf.DeltaAngle(who.yaw,yaw)*k; who.pitch=Mathf.Lerp(who.pitch,Mathf.Clamp(pitch,-50,40),k); if(scene<=0) scene=0;
     }
     float Water() { float a=sim.zone==Zone.Valley?1-Mathf.Clamp01(((sim.dam.at-who.pos).magnitude-4)/22):sim.zone==Zone.Home?1-Mathf.Clamp01(((new V(-3,1,16.6f)-who.pos).magnitude-3)/16):0; return clock.to==3?0:a*(sim.zone==Zone.Valley?.7f+.6f*sim.dam.rush:.6f); }
     void Sprout() { foreach(var s in new[]{sim.cliff,sim.tower,sim.crag,sim.ridge,sim.span}) { foreach(var p in s.fresh) { var at=new V(p.x,p.top,p.z); if((at-who.pos).magnitude>24) continue; Leafy(s.season,at,6); if(time-sproutAt>.05f) { sproutAt=time; Cast("sprout_"+Mathf.Clamp((int)((p.top-s.pads[0].top)*1.3f),0,5),at); } } s.fresh.Clear(); } }

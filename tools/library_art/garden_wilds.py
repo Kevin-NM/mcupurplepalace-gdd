@@ -57,6 +57,9 @@ def strata(m, path, side, z0, z1, n, seed, cols, back=.35, wob=.16, depth=1.6, s
                 q = [j * N_ + i, j * N_ + i + 1, (j + 1) * N_ + i + 1, (j + 1) * N_ + i]; u0, u1 = run[i] * .35, run[i + 1] * .35; w0, w1 = ((a * .35, b * .35), (.5, .5), (0, .5))[j]; t = [(u0, w0), (u1, w0), (u1, w1), (u0, w1)]
                 if side < 0: q, t, cc = q[::-1], t[::-1], cc[::-1]
                 f.append(q); uv.append(t); c.append(cc)
+        for i in (0, N_ - 1):                                            # close both ends, a cut stack must not show its gaps
+            q = [i, N_ * 2 + i, N_ * 3 + i]; o = len(v); v += [(*B[i], a)]; q = [i, o, N_ * 3 + i, N_ * 2 + i, N_ + i]; q = q if (i == 0) == (side > 0) else q[::-1]
+            f.append(q); uv.append([(v[k][0] * .35 + v[k][1] * .35, v[k][2] * .35) for k in q]); c.append([cl(col, .92)] * 5)
         base = len(m.f); m.add(v, f, uv, 'Strata', WHITE)
         for i, q in enumerate(c): m.c[base + i] = q
 
