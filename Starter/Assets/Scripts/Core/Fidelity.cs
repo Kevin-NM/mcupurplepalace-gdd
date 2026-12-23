@@ -82,7 +82,8 @@ public static class Fidelity
     {
         Use(Preset.High,true); var rt=RenderTexture.GetTemporary(Mathf.Max(640,Screen.width),Mathf.Max(360,Screen.height),24,RenderTextureFormat.ARGB32); var px=new Texture2D(1,1); var old=cam.targetTexture; var on=RenderTexture.active; cam.targetTexture=rt; var w=System.Diagnostics.Stopwatch.StartNew(); var took=new List<float>();
         for(int i=0;i<28;i++) { double from=w.Elapsed.TotalMilliseconds; cam.Render(); RenderTexture.active=rt; px.ReadPixels(new Rect(0,0,1,1),0,0); if(i>=4) took.Add((float)(w.Elapsed.TotalMilliseconds-from)); if(w.ElapsedMilliseconds>1200 && took.Count>=5) break; }
-        took.Sort(); Measured=took[took.Count/4];      // 別的程式搶走時間的那幾張不算 cam.targetTexture=old; RenderTexture.active=on; RenderTexture.ReleaseTemporary(rt); UnityEngine.Object.Destroy(px);
+        took.Sort(); Measured=took[took.Count/4];      // 別的程式搶走時間的那幾張不算
+        cam.targetTexture=old; RenderTexture.active=on; RenderTexture.ReleaseTemporary(rt); UnityEngine.Object.Destroy(px);
         var pick=Pick(Measured); Use(pick,true); Debug.Log($"[Picture] {SystemInfo.graphicsDeviceName} {Screen.width}x{Screen.height} {Measured:F1} ms -> {pick}"); return pick;
     }
     /// 校園算是最重的場景之一。高畫質 12 毫秒以內留得住每秒 60 幀，19 毫秒以內降到中就夠，再慢就用低。
