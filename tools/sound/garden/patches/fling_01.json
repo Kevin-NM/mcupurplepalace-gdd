@@ -1,0 +1,130 @@
+{
+ "name": "fling_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak2.ogg",
+   "gain_db": -8,
+   "start": 0.0273,
+   "length": 0.3,
+   "freq": 1.4,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_001.ogg",
+   "gain_db": -2,
+   "length": 0.16,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1800
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     190
+    ],
+    [
+     0.1,
+     420
+    ],
+    [
+     0.34,
+     300
+    ]
+   ],
+   "at": [
+    0.04
+   ],
+   "gain_db": -7,
+   "env": {
+    "attack": 0.004,
+    "hold": 0.06,
+    "release": 0.3,
+    "curve": 1.6
+   },
+   "vibrato": {
+    "rate": 19,
+    "depth": 1.4
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -1,
+   "start": 0.0499,
+   "length": 0.9,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.16,
+    "hold": 0.3,
+    "release": 0.44,
+    "curve": 1.4
+   },
+   "at": [
+    0.06
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_grass_002.ogg",
+   "gain_db": -6,
+   "length": 0.4,
+   "freq": 1.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 400
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -24,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.8
+  }
+ },
+ "description": "\u88ab\u7af9\u5b50\u5f48\u51fa\u53bb"
+}

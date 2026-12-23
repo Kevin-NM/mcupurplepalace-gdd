@@ -29,7 +29,7 @@ internal sealed class GardenGround
     internal readonly List<Block> blocks=new();
     internal readonly List<Pad> pads=new();
     internal readonly List<Pad> sprung=new();      // 這一格剛長出來的，可能長在玩家身上
-    internal readonly List<Basin> basins=new(); internal readonly List<Anchor> spots=new(); internal readonly Stop[] trail; readonly Anchor gulf;
+    internal readonly List<Basin> basins=new(); internal readonly List<Anchor> spots=new(); internal readonly Stop[] trail; internal readonly Cluster[] wildLeaves; readonly Anchor gulf;
     readonly SeasonClock clock;
     readonly V pav; readonly Anchor bridge;
     internal Anchor pit; internal bool pitOpen;     // 落葉吹散後，石碗的坑才露出來
@@ -37,7 +37,7 @@ internal sealed class GardenGround
     internal GardenGround(GardenLayout map,GardenWilds wild,SeasonClock clock)
     {
         this.map=map; this.clock=clock;
-        blocks.AddRange(map.blocks); blocks.AddRange(wild.blocks); spots.AddRange(map.anchors); spots.AddRange(wild.anchors); trail=wild.trail;
+        blocks.AddRange(map.blocks); blocks.AddRange(wild.blocks); spots.AddRange(map.anchors); spots.AddRange(wild.anchors); trail=wild.trail; wildLeaves=wild.leaves;
         basins.Add(new Basin{name="pond",y=0,dots=map.pond}); basins.AddRange(wild.ponds);
         foreach(var b in basins) { b.x0=b.z0=1e9f; b.x1=b.z1=-1e9f; foreach(var d in b.dots) { b.x0=Mathf.Min(b.x0,d.x); b.x1=Mathf.Max(b.x1,d.x); b.z0=Mathf.Min(b.z0,d.z); b.z1=Mathf.Max(b.z1,d.z); } }
         gulf=Spot("void");

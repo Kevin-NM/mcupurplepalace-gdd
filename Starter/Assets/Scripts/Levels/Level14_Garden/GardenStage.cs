@@ -41,6 +41,8 @@ internal sealed class GardenStage : PaintedStage
         string key=name+cover+"/"+moss;
         if(papers.TryGetValue(key,out var m)) return m;
         if(name=="LibSeasonSky") { m=Keep(new Material(Get("LibraryGardenSky"))); m.SetTexture("_BaseMap",Resources.Load<Texture2D>("LibCloudCut")); return papers[key]=m; }
+        if(name=="LibGoo") { m=Keep(new Material(Get("LibraryGoo"))); m.SetFloat("_Tall",1); m.SetFloat("_Scale",1.5f); m.SetFloat("_Crest",.45f); m.SetFloat("_Level",1.1f); return papers[key]=m; }
+        if(name=="LibFiberGlass") return papers[key]=Glow(9,new Color(.16f,.20f,.20f));
         if(name=="LibWater") { m=Keep(new Material(Get("LibraryPond"))); m.SetTexture("_BaseMap",Resources.Load<Texture2D>("LibPondMarks")); return papers[key]=m; }
         var like=Paint(name); m=Keep(new Material(Get("LibraryGarden")));
         foreach(var p in new[]{"_Spec","_Gloss","_Metal","_Emit","_Rim"}) m.SetFloat(p,like.GetFloat(p));
@@ -97,21 +99,25 @@ internal sealed class GardenStage : PaintedStage
         this.clock=clock; this.ground=ground;
         LeafPaper=Keep(new Material(Get("LibraryLeaf")));
         Bring("Garden",n=>n switch{ "Cliff" or "Isle" or "Rockery"=>(1,.9f), "Bank" or "Props"=>(1,.45f), "Screen" or "Rope" or "Icicles"=>(0,0), _=>(1,0) });
+        foreach(var n in new[]{"Valley","Grove","Peak"}) lands.Add(Bring("Garden"+n,k=>k.EndsWith("Cliff")?(1,.75f):k.EndsWith("Bank")?(1,.45f):k is "Mill" or "Glasshouse" or "Scope" or "Dome"?(.8f,0):k.EndsWith("Stalks")?(.3f,0):(1,k.EndsWith("Props")?.35f:0)));
+        foreach(var n in new[]{"ValleyGround","GroveGround","PeakGround","CreekWater","TankWater","BrookWater","Panes","ValleyBank","PeakBank"}) Shadows(Find(n),false);
+        foreach(var n in new[]{"CreekFalls","TankFalls","BrookFalls"}) { Shadows(Find(n),false); Mine(Find(n)).SetFloat("_Falls",1); }
+        Bring("GardenFolk",n=>n is "SideGate" or "StoneDoor" or "Plate"?(1,0):(0,0));
         Bring("GardenBits",n=>n=="Bowl"?(.0f,0):(0,0));
         foreach(var n in new[]{"Water","Falls","Hills","Sky","Icicles","Ground","Bank","Path","DryA","DryB"}) Shadows(Find(n),false);
         var falls=Mine(Find("Falls")); falls.SetFloat("_Falls",1);
-        sky=Take("Sky"); sky.localScale=V.one*190; icicles=Find("Icicles");
+        sky=Take("Sky"); sky.localScale=V.one*260; icicles=Find("Icicles");
         foreach(var r in sky.GetComponentsInChildren<Renderer>()) r.receiveShadows=false;
         leafCount=GardenFoliage.Build(this,ground);
 
-        view=View("Garden view",66,420,"GardenGrade0");
+        view=View("Garden view",66,600,"GardenGrade0");
         grades[0]=GetComponentInChildren<Volume>();
         for(int i=1;i<4;i++) { var v=new GameObject("Grade "+i).AddComponent<Volume>(); v.transform.SetParent(transform,false); v.priority=100+i; v.sharedProfile=Resources.Load<VolumeProfile>("GardenGrade"+i); grades[i]=v; }
 
         Fair(); Critters(); Weather();
         shardScale=Find("Shard").lossyScale.x;
         shards=Puffs("Ice chips",Color.white,1.5f,1.2f*shardScale,4.6f,1.5f); { var r=shards.GetComponent<ParticleSystemRenderer>(); r.renderMode=ParticleSystemRenderMode.Mesh; r.mesh=Find("Shard").GetComponent<MeshFilter>().sharedMesh; r.sharedMaterial=Paper("LibShiny",0,0); var m=shards.main; m.startRotation3D=true; m.startRotationX=m.startRotationY=m.startRotationZ=new ParticleSystem.MinMaxCurve(0,6.28f); var c=shards.colorOverLifetime; c.enabled=false; var z=shards.sizeOverLifetime; z.enabled=true; z.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.EaseInOut(0,1,1,0)); var o=shards.rotationOverLifetime; o.enabled=true; o.x=o.y=new ParticleSystem.MinMaxCurve(-6,6); o.z=new ParticleSystem.MinMaxCurve(-6,6); }
-        Hide("Shard","LotusLeaf","LotusStalk","LotusFlower","LotusPod","VineStep","Koi","Flyer0_Body","Flyer0_L","Flyer0_R","Flyer1_Body","Flyer1_L","Flyer1_R","Pop0","Pop1","Pop2","Pop3");
+        Hide("Shard","LotusLeaf","LotusStalk","LotusFlower","LotusPod","VineStep","Koi","Flyer0_Body","Flyer0_L","Flyer0_R","Flyer1_Body","Flyer1_L","Flyer1_R","Pop0","Pop1","Pop2","Pop3","SideGate","GateLeaf","Press0","Press1","Press2","Press3","Stamen","Bee_Body","Bee_L","Bee_R","Frog","Seedling","PumpkinVine","Pumpkin","SnowRamp","Squirrel","Squirrel_Tail");
         Ease(9);
     }
 
@@ -136,6 +142,21 @@ internal sealed class GardenStage : PaintedStage
         }
     }
 
+    // ---------------------------------------------------------------- 程式拉出來的藤、繩子與竹子
+    internal static void Tube(Mesh m,List<V> p,float radius,Color c,float thin=1)
+    {
+        const int n=8; int k=p.Count; var v=new V[k*(n+1)]; var u=new Vector2[v.Length]; var col=new Color[v.Length]; var t=new int[(k-1)*n*6]; V side=V.Cross((p[1]-p[0]).normalized,Mathf.Abs((p[1]-p[0]).normalized.y)>.8f?V.right:V.up).normalized;
+        for(int i=0;i<k;i++)
+        {
+            var d=(p[Mathf.Min(i+1,k-1)]-p[Mathf.Max(i-1,0)]).normalized; side=(side-d*V.Dot(side,d)).normalized; var w=V.Cross(d,side); float r=radius*Mathf.Lerp(1,thin,i/(k-1f));
+            for(int j=0;j<=n;j++) { float a=j*Mathf.PI*2/n; int q=i*(n+1)+j; v[q]=p[i]+(side*Mathf.Cos(a)+w*Mathf.Sin(a))*r; u[q]=new Vector2(j/(float)n,i/(k-1f)); col[q]=c*(i%3==0 && thin<1?1.18f:1); col[q].a=1; }
+        }
+        for(int i=0,q=0;i<k-1;i++) for(int j=0;j<n;j++) { int a=i*(n+1)+j, b=a+n+1; t[q++]=a; t[q++]=b; t[q++]=b+1; t[q++]=a; t[q++]=b+1; t[q++]=a+1; }
+        m.Clear(); m.vertices=v; m.uv=u; m.colors=col; m.triangles=t; m.RecalculateNormals(); m.RecalculateBounds();
+    }
+    internal Transform Rope(string name,List<V> path,float radius,Color c,Material paper) { var m=Own(new Mesh{name=name}); Tube(m,path,radius,c,name.Contains("bamboo")?.4f:1); var g=Card(name,m,paper); var r=g.GetComponent<MeshRenderer>(); r.receiveShadows=true; r.shadowCastingMode=name.Contains("ine")?ShadowCastingMode.Off:ShadowCastingMode.TwoSided; return g.transform; }
+
+    internal Material Soft(Color c) => Flake("LibSoft",c);
     Material Flake(string mask,Color c) { var m=Keep(new Material(Get("LibraryGuide"))); m.SetFloat("_Mode",2); m.SetColor("_Color",c); m.SetTexture("_BaseMap",Resources.Load<Texture2D>(mask)); return m; }
 
     ParticleSystem Fall(string name,string mask,Color a,Color b,float rate,float size,float down,float drift,float life)
@@ -165,6 +186,11 @@ internal sealed class GardenStage : PaintedStage
         splash=Puffs("Splash",new(.86f,.97f,1),.9f,.26f,4.2f,1.3f); splash.GetComponent<ParticleSystemRenderer>().sharedMaterial=Flake("LibSoft",new(.92f,.99f,1,.95f));
         dust=Puffs("Dust",Color.white,.7f,.42f,1.1f,-.02f); dust.GetComponent<ParticleSystemRenderer>().sharedMaterial=Flake("LibSoft",new(1,.98f,.92f,.6f));
         sparkle=Puffs("Sparkle",new(1.3f,1.05f,.7f),1.0f,.20f,2.6f,.15f,"LibStar");
+        // 竹林的晨霧：淡淡的白，走進竹林才看得到
+        mist=new GameObject("Bamboo mist").AddComponent<ParticleSystem>(); mist.transform.SetParent(transform,false); mist.Stop(); mist.transform.localPosition=new V(30.5f,1.2f,-6);
+        var mm=mist.main; mm.loop=true; mm.playOnAwake=false; mm.prewarm=true; mm.maxParticles=60; mm.startLifetime=14; mm.startSpeed=0; mm.startSize=new ParticleSystem.MinMaxCurve(4,7); mm.startRotation=new ParticleSystem.MinMaxCurve(0,6.28f); mm.startColor=new ParticleSystem.MinMaxGradient(new Color(.92f,.97f,.96f,.17f),new Color(.80f,.92f,.90f,.11f)); mm.simulationSpace=ParticleSystemSimulationSpace.World;
+        var ms=mist.shape; ms.shapeType=ParticleSystemShapeType.Box; ms.scale=new V(18,1.6f,32); var mv=mist.velocityOverLifetime; mv.enabled=true; mv.x=new ParticleSystem.MinMaxCurve(-.25f,.25f); mv.y=new ParticleSystem.MinMaxCurve(0,.02f); mv.z=new ParticleSystem.MinMaxCurve(-.3f,.3f);
+        var mc=mist.colorOverLifetime; mc.enabled=true; var mg=new Gradient(); mg.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},new[]{new GradientAlphaKey(0,0),new GradientAlphaKey(1,.3f),new GradientAlphaKey(1,.7f),new GradientAlphaKey(0,1)}); mc.color=mg; var me=mist.emission; me.rateOverTime=4; var mr=mist.GetComponent<ParticleSystemRenderer>(); mr.sharedMaterial=Flake("LibSoft",Color.white); mr.shadowCastingMode=ShadowCastingMode.Off; mr.maxParticleSize=1.0f; mist.Play();
         // 紫霧：慢慢滾的大團，插回一片花瓣就少四分之一
         fog=new GameObject("Purple fog").AddComponent<ParticleSystem>(); fog.transform.SetParent(transform,false); fog.Stop(); fog.transform.localPosition=new V(0,.9f,1);
         var fm=fog.main; fm.loop=true; fm.playOnAwake=false; fm.prewarm=true; fm.maxParticles=80; fm.startLifetime=12; fm.startSpeed=0; fm.startSize=new ParticleSystem.MinMaxCurve(5,9); fm.startRotation=new ParticleSystem.MinMaxCurve(0,6.28f); fm.startColor=new ParticleSystem.MinMaxGradient(new Color(.46f,.22f,.66f,.26f),new Color(.62f,.36f,.80f,.20f)); fm.simulationSpace=ParticleSystemSimulationSpace.World;
@@ -183,13 +209,23 @@ internal sealed class GardenStage : PaintedStage
         for(int k=0;k<4;k++) { mix[k]=Mathf.MoveTowards(mix[k],to==SeasonClock.All?.25f:k==to?1:0,dt*1.35f); sum+=mix[k]; }
         Color a=Color.clear, b=a, c=a, s=a; float d=0, h=0;
         for(int k=0;k<4;k++) { float w=mix[k]/Mathf.Max(sum,.01f); a+=Sky[k]*w; b+=Low[k]*w; c+=Mist[k]*w; s+=Sun[k]*w; d+=Thick[k]*w; h+=Deep[k]*w; }
-        float p=haze*.16f; a=Color.Lerp(a,new(.42f,.34f,.66f),p); c=Color.Lerp(c,new(.70f,.54f,.86f),haze*.26f);
-        c=Color.Lerp(c,new(.74f,.86f,.98f),shine*.55f); Air(a,b,c,d*(1+haze*.45f)*(1-.7f*shine),s*(1+shine*.10f),h);
+        float p=haze*.16f+murk*.30f; a=Color.Lerp(a,new(.42f,.34f,.66f),p); c=Color.Lerp(c,new(.70f,.54f,.86f),haze*.26f+murk*.34f);
+        c=Color.Lerp(c,new(.74f,.86f,.98f),shine*.55f); Air(a,b,c,d*(1+haze*.45f+murk*1.6f)*(1-.7f*shine),s*(1+shine*.10f),h);
         // 後面的蓋前面的：權重換算成依序混合
         float left=1; for(int k=3;k>=0;k--) { float w=mix[k]/Mathf.Max(sum,.01f); grades[k].weight=left<.001f?0:Mathf.Clamp01(w/left); left-=w; }
         for(int k=0;k<4;k++) { var e=weather[k].emission; e.rateOverTimeMultiplier=new[]{46f,16f,34f,110f}[k]*(to==SeasonClock.All?.35f:mix[k]>.5f?1:0); }
         var f=fog.emission; f.rateOverTime=4.4f*haze;
     }
+
+    /// 季節的三個來源（波、燈籠、四季同在）交給所有著色器，與 SeasonClock.At 同一條公式。
+    internal void Push()
+    {
+        V c=transform.TransformPoint(clock.centre), h=transform.TransformPoint(SeasonClock.Heart), l=transform.TransformPoint(clock.lamp.at), o=transform.position;
+        Shader.SetGlobalVector("_GardenWave",new Vector4(c.x,c.y,c.z,clock.Radius)); Shader.SetGlobalVector("_GardenTurn",new Vector4(clock.from,clock.to,SeasonClock.Pace,0));
+        Shader.SetGlobalVector("_GardenHeart",new Vector4(h.x,h.y,h.z,clock.wind)); Shader.SetGlobalVector("_GardenBase",o); Shader.SetGlobalVector("_GardenLamp",new Vector4(l.x,l.y,l.z,clock.lamp.r)); Shader.SetGlobalVector("_GardenLampIs",new Vector4(clock.lamp.season,0,0,0));
+    }
+    internal readonly List<Transform> lands=new(); internal readonly List<Renderer>[] greens={new(),new(),new()};
+    internal ParticleSystem mist; internal float murk;
 
     /// 換季的風把上一季還在飄的東西帶走。
     static readonly ParticleSystem.Particle[] floating=new ParticleSystem.Particle[900];
@@ -204,7 +240,7 @@ internal sealed class GardenStage : PaintedStage
 
     internal void Tick(float dt,V eye)
     {
-        time+=dt; Ease(dt); sky.position=eye; var local=transform.InverseTransformPoint(eye);
+        time+=dt; Push(); Ease(dt); sky.position=eye; var local=transform.InverseTransformPoint(eye);
         foreach(var w in weather) w.transform.localPosition=new V(local.x,Mathf.Max(local.y,1.5f)+(w==weather[1]?.4f:4.6f),local.z)+Quaternion.Euler(0,view.transform.eulerAngles.y,0)*V.forward*5;
         bool ice=clock.At(new V(4.2f,3.5f,6))==SeasonClock.Winter; if(icicles.gameObject.activeSelf!=ice) icicles.gameObject.SetActive(ice);
         foreach(var (t,season,at,b) in pops) { float k=Mathf.Max(0,b.Tick(clock.At(at)==season?1:0,dt,150,11)); t.gameObject.SetActive(k>.02f); t.localScale=new V(k,k*(1+.25f*Mathf.Clamp(b.v*.1f,-1,1)),k); }
@@ -224,7 +260,7 @@ internal sealed class GardenStage : PaintedStage
         if(!clock.still && clock.to<4 && clock.Radius<34)
             for(int i=0;i<4;i++)
             {
-                float a=Random.value*6.2832f, r=clock.Radius; var p=clock.centre+new V(Mathf.Cos(a)*r,0,Mathf.Sin(a)*r); if(Mathf.Abs(p.x)>20 || p.z<-17 || p.z>20) continue; bool wet=ground.InPond(p); p.y=wet?-.2f:.15f;
+                float a=Random.value*6.2832f, r=clock.Radius; var p=clock.centre+new V(Mathf.Cos(a)*r,0,Mathf.Sin(a)*r); if(ground.Under(p,clock.centre.y+1.2f,out float top,out _,out _)==Floor.None && !ground.InPond(p)) continue; bool wet=ground.InPond(p) && top<.1f; p.y=wet?-.2f:top+.15f;
                 Burst(bits[clock.to],transform.TransformPoint(p),wet?2:4); if(wet && (clock.to==3 || clock.from==3)) Burst(shards,transform.TransformPoint(p),2);
             }
     }

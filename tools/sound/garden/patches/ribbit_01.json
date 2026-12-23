@@ -1,0 +1,127 @@
+{
+ "name": "ribbit_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak2.ogg",
+   "gain_db": 0,
+   "start": 0.0273,
+   "length": 0.13,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.05,
+    "release": 0.06,
+    "curve": 1.5
+   },
+   "drive": 1
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     230.0
+    ],
+    [
+     0.12,
+     300.0
+    ]
+   ],
+   "at": [
+    0
+   ],
+   "gain_db": -5,
+   "env": {
+    "attack": 0.012,
+    "hold": 0.06,
+    "release": 0.05,
+    "curve": 1.5
+   },
+   "vibrato": {
+    "rate": 42,
+    "depth": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak2.ogg",
+   "gain_db": 0,
+   "start": 0.0273,
+   "length": 0.13,
+   "freq": 1.062,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.05,
+    "release": 0.06,
+    "curve": 1.5
+   },
+   "at": [
+    0.17
+   ],
+   "drive": 1
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     271.4
+    ],
+    [
+     0.12,
+     354.0
+    ]
+   ],
+   "at": [
+    0.17
+   ],
+   "gain_db": -5,
+   "env": {
+    "attack": 0.012,
+    "hold": 0.06,
+    "release": 0.05,
+    "curve": 1.5
+   },
+   "vibrato": {
+    "rate": 42,
+    "depth": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.7
+  }
+ },
+ "description": "\u9752\u86d9\u53eb"
+}

@@ -1,0 +1,60 @@
+{
+ "name": "plant_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_grass_003.ogg",
+   "gain_db": 0,
+   "length": 0.3,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_001.ogg",
+   "gain_db": -5,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 400
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dropLeather.ogg",
+   "gain_db": -7,
+   "start": 0.0493,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1200
+    }
+   ],
+   "at": [
+    0.16
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6
+ },
+ "description": "\u7a2e\u4e0b\u5357\u74dc\u7c7d"
+}

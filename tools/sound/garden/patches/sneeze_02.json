@@ -1,0 +1,142 @@
+{
+ "name": "sneeze_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -5,
+   "start": 0.0499,
+   "length": 0.3,
+   "freq": 1.3,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "env": {
+    "attack": 0.2,
+    "hold": 0.06,
+    "release": 0.05,
+    "curve": 1.4
+   }
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     160
+    ],
+    [
+     0.22,
+     250
+    ]
+   ],
+   "at": [
+    0
+   ],
+   "gain_db": -8,
+   "env": {
+    "attack": 0.03,
+    "hold": 0.11,
+    "release": 0.11,
+    "curve": 1.5
+   },
+   "vibrato": {
+    "rate": 7,
+    "depth": 0.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 700
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dropLeather.ogg",
+   "gain_db": 0,
+   "start": 0.0493,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.3
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_snow_004.ogg",
+   "gain_db": -2,
+   "length": 0.3,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "at": [
+    0.3
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     220
+    ],
+    [
+     0.16,
+     110
+    ]
+   ],
+   "at": [
+    0.3
+   ],
+   "gain_db": -4,
+   "env": {
+    "attack": 0.03,
+    "hold": 0.08,
+    "release": 0.08,
+    "curve": 1.5
+   },
+   "vibrato": {
+    "rate": 7,
+    "depth": 0.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 700
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.8
+  }
+ },
+ "description": "\u7d2b\u9727\u6253\u5674\u568f"
+}

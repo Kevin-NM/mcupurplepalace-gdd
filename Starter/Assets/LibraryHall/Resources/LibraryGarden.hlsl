@@ -8,10 +8,14 @@ float4 _GardenWave;   // centre, radius
 float4 _GardenTurn;   // season before, season after (4 = each quarter keeps its own), metres per second, unused
 float4 _GardenHeart;  // where the four quarters meet, wind strength
 float4 _GardenBase;   // level origin
+float4 _GardenLamp;   // the season lantern: centre, radius (0 when there is none)
+float4 _GardenLampIs; // its season
+
+bool GardenLit(float3 w) { float3 d = w - _GardenLamp.xyz; return _GardenLamp.w > .01 && dot(d, d) < _GardenLamp.w * _GardenLamp.w; }
 
 float GardenQuarter(float3 w) { float2 d = w.xz - _GardenHeart.xz; return d.y < 0 ? (d.x < 0 ? 0 : 1) : (d.x < 0 ? 3 : 2); }
-float GardenPick(float which, float3 w) { return which > 3.5 ? GardenQuarter(w) : which; }
-float GardenAge(float3 w) { return (_GardenWave.w - distance(w, _GardenWave.xyz)) / _GardenTurn.z; }   // seconds since the wave passed
+float GardenPick(float which, float3 w) { return GardenLit(w) ? _GardenLampIs.x : which > 3.5 ? GardenQuarter(w) : which; }
+float GardenAge(float3 w) { return GardenLit(w) ? 9 : (_GardenWave.w - distance(w, _GardenWave.xyz)) / _GardenTurn.z; }   // seconds since the wave passed
 bool GardenStill() { return abs(_GardenTurn.x - _GardenTurn.y) < .5; }
 half4 GardenOne(float s) { return half4(s < .5, s > .5 && s < 1.5, s > 1.5 && s < 2.5, s > 2.5); }
 
@@ -21,7 +25,8 @@ float GardenSeason(float3 w, out half lip, out half shade)
     lip = 0; shade = 1;
     float n = LibNoise((w - _GardenBase.xyz) * 1.4) * .7 + LibNoise((w - _GardenBase.xyz) * 5.3) * .3 - .5;
     float3 q = w; if (_GardenTurn.y > 3.5) { q.xz += n * 1.1; float2 e = abs(q.xz - _GardenHeart.xz); lip = step(min(e.x, e.y), .045); }
-    if (GardenStill()) return GardenPick(_GardenTurn.y, q);
+    if (_GardenLamp.w > .01) { float e = distance(w, _GardenLamp.xyz) + n * .28 - _GardenLamp.w; lip = max(lip, step(abs(e), .035)); q += normalize(w - _GardenLamp.xyz + 1e-4) * n * .28; }
+    if (GardenStill() || GardenLit(w)) return GardenPick(_GardenTurn.y, q);
     float age = GardenAge(w) + n * .10;
     if (age < 0) { shade = lerp(.62, 1, saturate(-age / .07)); lip = 0; return GardenPick(_GardenTurn.x, q); }
     lip = max(lip, step(age, .030)); return GardenPick(_GardenTurn.y, q);

@@ -129,6 +129,16 @@ P(d, circ(0, 0, 84, 60), (196, 132, 62), C0, C0); P(d, circ(0, 0, 70, 60), (255,
 for k in range(60): a = k * PI / 30; d.line(((C0 + 494 * math.cos(a)) * K, (C0 + 494 * math.sin(a)) * K, (C0 + (506 if k % 5 else 510) * math.cos(a)) * K, (C0 + (506 if k % 5 else 510) * math.sin(a)) * K), fill=(150, 104, 62), width=(3 if k % 5 else 7) * K)
 c = arr(im.resize((W, W), Image.LANCZOS)) * fibre(W, W, .025); save('LibDialFace', c)
 
+# stamen, lantern and pressed flower for the HUD
+w_ = (255, 255, 255, 255)
+im, d = canvas(256, 256)
+for q, h in ((-.62, .60), (-.32, .86), (0, 1.0), (.32, .86), (.62, .60)): d.line((128 * K, 226 * K, (128 + 100 * q) * K, (212 - 150 * h) * K), fill=w_, width=11 * K); P(d, circ(0, 0, 21, 24, 1, 1.25), w_, 128 + 100 * q, 208 - 150 * h)
+P(d, [(-34, 0), (0, -30), (34, 0), (0, 26)], w_, 128, 214); out(im, 'LibStamen', 128, 128)
+im, d = canvas(256, 256); d.arc((94 * K, 16 * K, 162 * K, 84 * K), 180, 360, fill=w_, width=11 * K); P(d, [(-20, -92), (20, -92), (88, -40), (-88, -40)], w_, 128, 134)
+P(d, [(-58, -30), (58, -30), (50, 62), (-50, 62)], w_, 128, 134); P(d, [(-40, -18), (40, -18), (35, 50), (-35, 50)], (255, 255, 255, 70), 128, 134); P(d, [(-70, 70), (70, 70), (60, 90), (-60, 90)], w_, 128, 134)
+q_, e_ = canvas(256, 256); sakura(e_, 128, 150, 30, w_, None); im.alpha_composite(q_); out(im, 'LibLantern', 128, 128)
+im, d = canvas(256, 256); d.ellipse((14 * K, 14 * K, 242 * K, 242 * K), outline=w_, width=16 * K); sakura(d, 128, 132, 78, w_, None); out(im, 'LibPressed', 128, 128)
+
 # HUD icons, white so the canvas can tint them
 for k in range(4):
     im, d = canvas(256, 256); w = (255, 255, 255, 255)

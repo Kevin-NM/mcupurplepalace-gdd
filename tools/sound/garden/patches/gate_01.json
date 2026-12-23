@@ -1,0 +1,298 @@
+{
+ "name": "gate_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak3.ogg",
+   "gain_db": -8,
+   "start": 0.0694,
+   "length": 0.6,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.25,
+    "release": 0.3,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip3.ogg",
+   "gain_db": -5,
+   "start": 0.0298,
+   "length": 0.3,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_000.ogg",
+   "gain_db": -4,
+   "length": 0.25,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.55
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_001.ogg",
+   "gain_db": -7,
+   "freq": 0.56156,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "at": [
+    0.16
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "D4",
+   "at": [
+    0.16
+   ],
+   "gain_db": -14,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.7,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": "D4",
+   "at": [
+    0.16
+   ],
+   "gain_db": -27,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.48999999999999994,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1320.0
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_002.ogg",
+   "gain_db": -7,
+   "freq": 0.68658,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "at": [
+    0.29
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "G4",
+   "at": [
+    0.29
+   ],
+   "gain_db": -14,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.7,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": "G4",
+   "at": [
+    0.29
+   ],
+   "gain_db": -27,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.48999999999999994,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1320.0
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_001.ogg",
+   "gain_db": -7,
+   "freq": 0.89141,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "at": [
+    0.42
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "Bb4",
+   "at": [
+    0.42
+   ],
+   "gain_db": -14,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 1.26,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "Bb4",
+   "at": [
+    0.42
+   ],
+   "gain_db": -27,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.8819999999999999,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1320.0
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.16,
+   "decay": 0.9
+  }
+ },
+ "description": "\u5074\u9580\u6253\u958b"
+}

@@ -1,0 +1,194 @@
+{
+ "name": "lamp_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": -7,
+   "start": 0.0401,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_004.ogg",
+   "gain_db": -5,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_002.ogg",
+   "gain_db": -5,
+   "freq": 0.68658,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "at": [
+    0.03
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "G4",
+   "at": [
+    0.03
+   ],
+   "gain_db": -12,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.6,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": "G4",
+   "at": [
+    0.03
+   ],
+   "gain_db": -25,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.42,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1320.0
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_001.ogg",
+   "gain_db": -5,
+   "freq": 1.00058,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "at": [
+    0.13
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "C5",
+   "at": [
+    0.13
+   ],
+   "gain_db": -12,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 1.08,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "C5",
+   "at": [
+    0.13
+   ],
+   "gain_db": -25,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.756,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1320.0
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 130,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.16,
+   "decay": 0.9
+  }
+ },
+ "description": "\u653e\u4e0b\u71c8\u7c60"
+}

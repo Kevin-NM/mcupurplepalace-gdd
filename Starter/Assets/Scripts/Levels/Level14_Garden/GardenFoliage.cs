@@ -55,7 +55,7 @@ internal sealed class GardenFoliage
     /// 草叢、春天的小花、夏天的繡球、秋天的落葉：避開池塘、石板與建築。
     static void Meadow(Bag[] low,GardenGround g,R r)
     {
-        var slabs=new List<Vector2>(); foreach(var a in g.map.anchors) if(a.name=="slab") slabs.Add(new Vector2(a.x,a.z));
+        var slabs=new List<Vector2>(); foreach(var a in g.spots) if(a.name=="slab") slabs.Add(new Vector2(a.x,a.z));
         var pit=g.Spot("bowl");
         bool Free(float x,float z,float gap)
         {
@@ -92,6 +92,32 @@ internal sealed class GardenFoliage
         }
     }
 
+    /// 每一層平台都有草：高度照地面規則問，牆頂、屋頂與石板路不長。
+    static void Wilds(Bag[] low,GardenGround g,R r)
+    {
+        var slabs=new List<Vector2>(); foreach(var a in g.spots) if(a.name=="slab") slabs.Add(new Vector2(a.x,a.z)); var house=g.Spot("house");
+        foreach(var (bag,x0,x1,z0,z1,levels,count) in new[]{(0,-59.5f,-21.5f,-25.5f,3.5f,new[]{0f,2.4f,4.6f},4200),(1,21.5f,61.5f,-23.5f,9.5f,new[]{0f},4600),(2,-3.5f,23.5f,21.5f,61.5f,new[]{0f,2f,5.2f},3800),(2,-21.5f,-4.5f,41.6f,61.5f,new[]{5.2f},900)})
+            for(int i=0;i<count;i++)
+            {
+                float x=F(r,x0,x1), z=F(r,z0,z1), patch=Mathf.PerlinNoise(x*.23f+7,z*.23f+3); if(patch<.42f) continue; float h=-1; foreach(float l in levels) { var f=g.Under(new V(x,0,z),l+.05f,out float top,out var pad,out _); if(pad==null && Mathf.Abs(top-l)<.02f) h=l; } if(h<0) continue;
+                var p=new V(x,h,z); if(g.InPond(p) || g.EdgeDistance(p)<.6f || (g.Push(p,h,.02f)-p).sqrMagnitude>1e-6f) continue; if(Mathf.Abs(x-house.x)<6 && Mathf.Abs(z-house.z)<5) continue; bool near=false; foreach(var s in slabs) if((s-new Vector2(x,z)).sqrMagnitude<.5f) { near=true; break; } if(near) continue; var b=low[bag];
+                switch(i%4)
+                {
+                    case 0: case 1: { int n=r.Next(3,6); float t=F(r,.20f,.36f)*(.7f+patch*.7f); for(int k=0;k<n;k++) { float a=F(r,0,6.28f); var o=new V(Mathf.Cos(a),0,Mathf.Sin(a)); var up=(V.up+o*F(r,.15f,.6f)).normalized; Leaf(b,p+o*.05f+up*t*.45f,(o*.7f+V.up*.7f).normalized,up,t,.11f,Grass,F(r,.80f,1),.18f,-1,(float)r.NextDouble()); } break; }
+                    case 2: { float s=F(r,.10f,.16f), t=F(r,0,6), q=(float)r.NextDouble(); var c=p+V.up*F(r,.10f,.24f); for(int k=0;k<5;k++) { float a=t+k*1.2566f; var o=new V(Mathf.Cos(a),.25f,Mathf.Sin(a)); Leaf(b,c+o*s*.55f,V.up,o.normalized,s,.32f,Bloom,F(r,.92f,1),.10f,-1,q); } break; }
+                    default: for(int k=0;k<3;k++) Leaf(b,p+new V(F(r,-.5f,.5f),F(r,.02f,.05f),F(r,-.5f,.5f)),(V.up+Ball(r)*.35f).normalized,Ball(r),F(r,.16f,.27f),.42f,Fallen,F(r,.85f,1),0,-1,(float)r.NextDouble()); break;
+                }
+            }
+    }
+
+    /// 坡形的落葉堆，長寬高都是 1，沿 +z 升高。
+    internal static Mesh Bank(int count,int seed)
+    {
+        var b=new Bag(); var r=new R(seed);
+        for(int i=0;i<count;i++) { float u=F(r,-1,1), v=F(r,-1,1), h=(v+1)*.5f; Leaf(b,new V(u,h*F(r,.80f,1)+.02f,v),(V.up+new V(u*.3f,0,-.6f)+Ball(r)*.45f).normalized,Ball(r),F(r,.16f,.26f),.42f,Mound,F(r,.74f,1),0,-1,(float)r.NextDouble()); }
+        return Make(b,"Leaf bank");
+    }
+
     static Mesh Make(Bag b,string name)
     {
         var m=new Mesh{name=name,indexFormat=IndexFormat.UInt32};
@@ -106,6 +132,11 @@ internal sealed class GardenFoliage
         foreach(var c in g.map.leaves) Fill(high[c.species==Cherry?4:(c.x<0?0:1)+(c.z<2?0:2)],c,r);
         Meadow(low,g,r);
         var paper=s.LeafPaper; int n=0;
+        // 圍牆外的樹叢與草地，每一區兩包，走遠了可以整包不畫
+        var wild=new Bag[3]; var turf=new Bag[3]; for(int i=0;i<3;i++) { wild[i]=new(); turf[i]=new(); }
+        int Land(float x) => x<-21 && x>-61?0:x>21?1:2;
+        foreach(var c in g.wildLeaves) Fill(wild[c.z>21?2:Land(c.x)],c,r); Wilds(turf,g,r);
+        for(int i=0;i<3;i++) { if(wild[i].v.Count>0) { var o=s.Card("Wild leaves "+i,s.Own(Make(wild[i],"Wild leaves")),paper).GetComponent<MeshRenderer>(); o.shadowCastingMode=ShadowCastingMode.On; o.receiveShadows=true; s.greens[i].Add(o); n+=wild[i].v.Count/4; } if(turf[i].v.Count>0) { var o=s.Card("Wild meadow "+i,s.Own(Make(turf[i],"Wild meadow")),paper).GetComponent<MeshRenderer>(); o.receiveShadows=true; s.greens[i].Add(o); n+=turf[i].v.Count/4; } }
         for(int i=0;i<5;i++) { var o=s.Card("Leaves "+i,s.Own(Make(high[i],"Leaves")),paper).GetComponent<MeshRenderer>(); o.shadowCastingMode=ShadowCastingMode.On; o.receiveShadows=true; n+=high[i].v.Count/4; }
         for(int i=0;i<4;i++) { var o=s.Card("Meadow "+i,s.Own(Make(low[i],"Meadow")),paper).GetComponent<MeshRenderer>(); o.receiveShadows=true; n+=low[i].v.Count/4; }
         return n;
