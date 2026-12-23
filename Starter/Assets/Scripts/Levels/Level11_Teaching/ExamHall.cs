@@ -32,7 +32,7 @@ internal sealed class ExamHall : PaintedStage
     internal const int Starer=1;
     static readonly Color TempInk=new(.98f,.94f,.66f), Chalk=new(.95f,.96f,.92f), Pink=new(1,.70f,.80f), Pinkish=new(1,.12f,.78f);
 
-    /// 一節課的時間與天氣。0 到 4 是午後到入夜，5 是走廊，6 停電，7 樓梯間，8 最後一節。
+    /// 一節課的時間與天氣。0 到 4 是午後到入夜，5 是走廊，6 停電，7 樓梯間，8 最後一節，9 最後一節停電。
     internal sealed class Day { internal string name, sky; internal int hour, minute; internal float emit, power, angle, tube, rain; internal V sunAt, sunTo; internal Color sun, up, down, lamp; }
     internal static readonly Day[] days={
         new(){name="午後",sky="LibDaySky",hour=14,minute=40,emit=.10f,sunAt=new(-19,15,12.5f),sunTo=new(-2.2f,.8f,8.6f),sun=new(1,.86f,.62f),power=5200,angle=34,up=new(.62f,.63f,.64f),down=new(.52f,.47f,.41f),lamp=new(.95f,.98f,1),tube=1.7f},
@@ -44,9 +44,10 @@ internal sealed class ExamHall : PaintedStage
         new(){name="停電",sky="LibExamSky4",hour=18,minute=30,emit=.22f,sunAt=new(-19,13,11.5f),sunTo=new(0,.8f,8.6f),sun=new(.80f,.88f,1),power=5200,angle=58,up=new(.075f,.085f,.15f),down=new(.05f,.05f,.09f),lamp=new(.03f,.03f,.05f),tube=0,rain=1},
         new(){name="樓梯間",sky="LibExamSky4",hour=18,minute=50,emit=.80f,sunAt=V.up,sunTo=V.zero,sun=Color.black,power=0,angle=30,up=new(.40f,.40f,.48f),down=new(.30f,.28f,.32f),lamp=new(1,.95f,.86f),tube=0},
         new(){name="深夜",sky="LibExamSky4",hour=19,minute=55,emit=.80f,sunAt=new(-19,14,10.5f),sunTo=new(-2.0f,.8f,8.4f),sun=new(.62f,.42f,1),power=700,angle=38,up=new(.23f,.20f,.36f),down=new(.17f,.14f,.24f),lamp=new(1,.92f,.80f),tube=2.9f},
+        new(){name="深夜",sky="LibExamSky4",hour=19,minute=55,emit=.20f,sunAt=new(-19,13,11.5f),sunTo=new(0,.8f,8.6f),sun=new(.80f,.74f,1),power=4200,angle=58,up=new(.085f,.075f,.16f),down=new(.055f,.05f,.10f),lamp=new(.03f,.03f,.05f),tube=0},
     };
     /// 每一步是哪個時間。
-    internal static int HourOf(Step s) => s switch { Step.Learn => 0, Step.Easy => 1, Step.Plain => 2, Step.Hall => 5, Step.Roll => 3, Step.Dark => 6, Step.Stair => 7, Step.Hard => 4, _ => 8 };
+    internal static int HourOf(Step s) => s switch { Step.Learn => 0, Step.Easy => 1, Step.Plain => 2, Step.Hall => 5, Step.Roll => 3, Step.Dark => 6, Step.Stair => 7, Step.Hard => 4, Step.Eyes => 9, _ => 8 };
 
     internal Camera view;
     internal int odd=-1, guestStage;
@@ -373,7 +374,7 @@ internal sealed class ExamHall : PaintedStage
         skyMat.SetTexture("_BaseMap",Resources.Load<Texture2D>(day.sky)); skyMat.SetFloat("_Emit",day.emit);
         sun.transform.localPosition=day.sunAt; sun.transform.localRotation=Quaternion.LookRotation(day.sunTo-day.sunAt); sun.color=day.sun; sun.spotAngle=day.angle; sun.innerSpotAngle=day.angle*.7f; sun.enabled=day.power>0;
         if(day.rain>0) { if(!rain.isPlaying) { var e=rain.emission; e.enabled=true; rain.Play(); rain.Simulate(1.2f,true,false); rain.Play(); } } else { rain.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear); }
-        umbrellas.SetActive(day.rain>0 || i==3); dark=i==6; bolt=0; boltAge=9; boltWait=1.6f;
+        umbrellas.SetActive(day.rain>0 || i==3); dark=i is 6 or 9; bolt=0; boltAge=9; boltWait=1.6f;
     }
 
     static readonly (V at,float yaw)[] stands={(ProfAt,-8),(new V(-2.75f,0,12.8f),9),(new V(3.55f,0,12.9f),-12)};

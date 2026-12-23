@@ -92,7 +92,6 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
         if(q.kid>=0) hall.Disguise(q.kid,q.tell);
         if(s==Step.Profs) hall.Lineup(q.faults);
         if(s==Step.Boxes) hall.BoxTrio(q.labels);
-        if(s==Step.Eyes) hall.dark=true;
         sound.quietSky=s==Step.Dark || s==Step.Eyes;
         velocity=V.zero; grounded=true; idle=0; tipClock=0; stuck=0; hall.doorOpen=0; stride=0;
         mode=Mode.Play; pos=H.Spawn; yaw=0; pitch=8;
@@ -174,9 +173,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
             if(ExamRun.PeriodOf(run.step)<ExamRun.PeriodOf(s)) head+=$"，退回第 {ExamRun.PeriodOf(run.step)} 節";
             sound.Play("rewind",.8f); accent=ExamHud.Red;
         }
-        Setup(); var after=mode; mode=Mode.Blink;
-        hud.Period(ExamRun.PeriodOf(run.step),Passed(run.step),hall.day.name,run.step==Step.Hall?"三樓走廊":run.step==Step.Stair?"三樓樓梯間":"EE-008 考場第 8 號");
-        mode=after; Look(); freeze=true;
+        Setup(); freeze=true;
         yield return Wait(.12f); yield return Part(.32f);
         if(fresh>0 && good) { body+=$"　　圖鑑＋{fresh}"; sound.Play("stamp",.8f); }
         hud.Reveal(head,body,accent,seconds); Announce(Mathf.Min(seconds,2.0f)+.1f); if(run.step==Step.Dark || run.step==Step.Eyes) sound.Play("power");
@@ -384,7 +381,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
     bool ILevel.Ended => finished;
     bool ILevel.Cleared => mode==Mode.Won;
     string ILevel.LeaveNote => $"離開後再進來，會接著考「{ExamRun.Rule(run.step).head.Replace("　"," ")}」";
-    void ILevel.Leave() { bool won=((ILevel)this).Cleared; finished=true; done(won); }
+    void ILevel.Leave() { bool won=((ILevel)this).Cleared; if(won) kept=null; finished=true; done(won); }
 
     void Update()
     {
