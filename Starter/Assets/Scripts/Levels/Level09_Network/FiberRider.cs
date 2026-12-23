@@ -78,7 +78,9 @@ internal sealed class FiberRider : MonoBehaviour
         // 板頭隨速度微微翹起、左右細抖；切道時板尾先甩出去
         float pitch=(grounded?Mathf.Sin(tm*7)*.8f-3.5f*fast:-Mathf.Clamp(vy*2.4f,-16,16))+flip;
         tilt.localRotation=Quaternion.Euler(pitch,-side*2.2f+1.1f*fast*Mathf.Sin(tm*23),roll+twirl);
-        tilt.localPosition=new(0,(grounded?.03f*Mathf.Sin(tm*9)+.012f*fast*Mathf.Sin(tm*47):0)+(spin>0?.55f*Mathf.Sin(spin*Mathf.PI):0),0);
+        // 翻滾時繞著身體中心轉，還要稍微騰空，才不會整隻轉到光纖底下
+        var middle=Vector3.up*.85f; float air=barrel<1||spin>0?1:0;
+        tilt.localPosition=new Vector3(0,(grounded?.03f*Mathf.Sin(tm*9)+.012f*fast*Mathf.Sin(tm*47):0)+(barrel<1?.45f*Mathf.Sin(barrel*Mathf.PI):0),0)+air*(middle-Quaternion.Euler(flip,0,twirl)*middle);
         bear.bank=-roll*.9f;
         bear.cheering=cheer;
         bear.surf=cheer?0:1;

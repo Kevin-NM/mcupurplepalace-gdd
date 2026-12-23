@@ -222,6 +222,8 @@ internal sealed partial class FiberWorld : PaintedStage
         spray=Puffs("Spray",new Color(.8f,1.7f,2f),.38f,.13f,5,.7f);
         embers=Puffs("Embers",new Color(2f,.7f,.25f),2.6f,.22f,5,-.12f);
         confetti=Puffs("Confetti",new Color(.9f,.9f,1),4.5f,.25f,10,.3f);
+        // 貼到鏡頭前的星星不能蓋住路
+        foreach(var p in new[]{sparks,shards,smoke,stars,data,spray,embers,confetti}) p.GetComponent<ParticleSystemRenderer>().maxParticleSize=p==smoke?.16f:.035f;
         foreach(var p in new[]{embers,confetti,shards}) { var m=p.main; m.maxParticles=900; }
         var c=confetti.main; c.startColor=new ParticleSystem.MinMaxGradient(new Color(.4f,1,1.2f),new Color(1.2f,.6f,.2f));
         lines=Streaks("Speed lines",new Color(.5f,.8f,1.2f),9,.05f);

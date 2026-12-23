@@ -178,7 +178,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel
             case News.Tip: Say(e.text,3.8f); break;
             case News.Zone:
                 ui.hud.Shout(C.Names[e.n],zoneInk[e.n],1.3f); Kick(1); sound.Play("zone"); break;
-            case News.Save: if(e.n>1) ui.Pop("檢查點",new Color(.7f,1,.85f),.7f); break;
+            case News.Save: if(Array.IndexOf(C.Zones,C.Starts[e.n])<0) ui.Pop("檢查點",new Color(.7f,1,.85f),.7f); break;
             case News.Launch: rider.Trick(); Kick(1.3f); sound.Play("launch"); if(e.n==1) ui.hud.Shout("捷徑！",new Color(1,.8f,.4f),1.2f); break;
             case News.Touch: Settle(); rider.Bounce(-.5f); sound.Play("touch"); shake=Mathf.Max(shake,.35f); PaintedStage.Burst(world.spray,rider.root.position,30); break;
             case News.Down: StartCoroutine(Downed()); break;
@@ -199,7 +199,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel
             case News.Won: script=StartCoroutine(Finale()); break;
         }
     }
-    static readonly Color[] zoneInk={new(.55f,1,1),new(1,.55f,.85f),new(.5f,1,.75f),new(1,.8f,.45f),new(1,.82f,.75f),new(1,.45f,.45f)};
+    static readonly Color[] zoneInk={new(.55f,1,1),new(1,.55f,.85f),new(.5f,1,.75f),new(1,.8f,.45f),new(1,.95f,.85f),new(1,.84f,.50f)};
     float quiet, blink;
 
     void Aim(int color,string lead)
