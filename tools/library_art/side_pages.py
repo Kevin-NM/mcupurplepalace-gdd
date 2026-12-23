@@ -152,10 +152,10 @@ def bits2():
     flat(m)
     # the long cat: head, one metre of body, tail and front paws; curled up she is one more card
     HD = [(-.62, .30), (-.60, .92), (-.54, 1.18), (-.20, .98), (.20, .98), (.54, 1.18), (.60, .92), (.62, .30), (.30, .04), (-.30, .04)]; m = Mesh('CatHead'); print_card(m, HD, 'cat', 1.6, 1.25, .05); flat(m)
-    m = Mesh('CatBody'); plain(m, 0, 1, -.35, 0, -.06, .06, (.17, .22, .42), 'FoldPaint'); [front(m, a, a + .10, -.35, -.10, -.065, U, 'FoldPaint', (.30, .36, .60)) for a in (.2, .7)]; flat(m)
-    m = Mesh('CatTail'); m.tube([(0, 0, -.2), (-.4, 0, -.1), (-.62, 0, .35), (-.45, 0, .8), (-.7, 0, 1.05)], .10, 'FoldPaint', (.17, .22, .42), 8); flat(m)
-    m = Mesh('CatPaw'); [cutout(m, oval(x, -.42, .17, .2, 14), .07, (.17, .22, .42), .04) for x in (0, .42)]; [cutout(m, oval(x, -.56, .15, .07, 12), .085, WHITE, .01) for x in (0, .42)]; flat(m)
-    m = Mesh('CatCurl'); cutout(m, oval(0, .5, .95, .52), .05, (.17, .22, .42), .06); [front(m, -.5 + k * .34, -.38 + k * .34, .55, .98, -.06, U, 'FoldPaint', (.30, .36, .60)) for k in range(3)]; o = len(m.v); print_card(m, [(a * .8 + .62, b * .8 + .06) for a, b in HD], 'cat', 1.28, 1.0, .09, None, .62, .06); flat(m)
+    m = Mesh('CatBody'); plain(m, 0, 1, -.35, 0, -.06, .06, (.36, .42, .74), 'FoldPaint'); [front(m, a, a + .10, -.35, -.10, -.065, U, 'FoldPaint', (.52, .58, .90)) for a in (.2, .7)]; flat(m)
+    m = Mesh('CatTail'); m.tube([(0, 0, -.2), (-.4, 0, -.1), (-.62, 0, .35), (-.45, 0, .8), (-.7, 0, 1.05)], .10, 'FoldPaint', (.36, .42, .74), 8); flat(m)
+    m = Mesh('CatPaw'); [cutout(m, oval(x, -.42, .17, .2, 14), .07, (.36, .42, .74), .04) for x in (0, .42)]; [cutout(m, oval(x, -.56, .15, .07, 12), .085, WHITE, .01) for x in (0, .42)]; flat(m)
+    m = Mesh('CatCurl'); cutout(m, oval(0, .5, .95, .52), .05, (.36, .42, .74), .06); [front(m, -.5 + k * .34, -.38 + k * .34, .55, .98, -.06, U, 'FoldPaint', (.52, .58, .90)) for k in range(3)]; o = len(m.v); print_card(m, [(a * .8 + .62, b * .8 + .06) for a, b in HD], 'cat', 1.28, 1.0, .09, None, .62, .06); flat(m)
     # pictures that make one picture when the page is flat
     ring = oval(-1.35, 0, .85, .85, 28); m = Mesh('PaneA'); cutout(m, ring, .04, MUST, .07); cutout(m, oval(-1.35, 0, .36, .36, 20), .06, WHITE, .05); flat(m)
     m = Mesh('PaneB'); cutout(m, [(-.55, -.2), (2.0, -.2), (2.0, .2), (-.55, .2)], .04, MUST, .07); flat(m)
@@ -167,7 +167,7 @@ def bits2():
         for p in polys:   # a dashed outline
             for i in range(len(p)):
                 a, b = p[i], p[(i + 1) % len(p)]; l = math.hypot(b[0] - a[0], b[1] - a[1]); k = max(1, int(l / .3))
-                for j in range(k): q = lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); s, e = q((j + .1) / k), q((j + .72) / k); nx, ny = -(b[1] - a[1]) / l * .045, (b[0] - a[0]) / l * .045; m.add([(s[0] - nx, 0, s[1] - ny), (e[0] - nx, 0, e[1] - ny), (e[0] + nx, 0, e[1] + ny), (s[0] + nx, 0, s[1] + ny)], [[0, 1, 2, 3]], [U], 'FoldLine', WHITE)
+                for j in range(k): q = lambda t: (a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t); s, e = q((j + .1) / k), q((j + .72) / k); nx, ny = -(b[1] - a[1]) / l * .045, (b[0] - a[0]) / l * .045; m.add([(s[0] - nx, 0, s[1] - ny), (e[0] - nx, 0, e[1] - ny), (e[0] + nx, 0, e[1] + ny), (s[0] + nx, 0, s[1] + ny)], [[0, 1, 2, 3]], [U], 'FoldLine', NAVY)
         flat(m)
     m = Mesh('LockDoor'); lines(m, 0, .6, 0, 6.7, -6, 1); left(m, -6, 1, 0, 6.7, 0, cut('2lock')); right(m, -6, 1, 0, 6.7, .6, cut('2lock')); front(m, 0, .6, 0, 6.7, -6, U, 'FoldPaint', DTEAL); back(m, 0, .6, 0, 6.7, 1, U, 'FoldPaint', DTEAL); top(m, 0, .6, -6, 1, 6.7, U, 'FoldPaint', TEAL_); flat(m)
     m = Mesh('Plank'); block(m, dict(name='Stair', look='deck', x0=0, x1=6.8, y0=-.3, y1=0, z0=-1.5, z1=1.5)); flat(m)

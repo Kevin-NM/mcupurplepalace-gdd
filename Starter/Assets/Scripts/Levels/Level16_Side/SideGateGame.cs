@@ -268,12 +268,12 @@ public sealed class SideGateGame : MonoBehaviour, ILevel
         body.vx=body.vz=0; body.flat=goal>0; yaw=Mathf.LerpAngle(yaw,95,dt*5); snap=Mathf.Max(0,snap-dt);
         if(modeClock>1.6f && sewn==0 && snapped==0) hud.hud.Say("六片都回來了！按 Tab 翻頁，一針一針把裂縫縫起來"); else if(sewn>0) hud.hud.Say(snap>0?"":sewn<6?(snapped>0?$"摺摺壓住了，繼續縫　{sewn}／6":$"再翻一次，線就穿過去了　{sewn}／6"):"");
         wantTurn=turn && modeClock>1.3f && snap<=0 || wantTurn;
-        if(sewn==4 && snapped==0 && raw==goal && sinceFlip>.75f)
+        if(sewn==4 && snapped==0 && raw==goal && sinceFlip>.6f)
         {
             snapped=1; sewn=2; snap=2.3f; wantTurn=false; sound.Play("rip",1); sound.Play("hunt",.6f); PaintedStage.Burst(stage.goo,World(Gate+new V(0,2.6f,-1)),36); bonk=0; hud.Title("紫霧又扯開了！","",1.1f);
         }
         if(snapped==1 && snap<1.25f) { snapped=2; helper=new SideCat(stage,transform,Gate+new V(-2.6f,2.4f,-1.1f),5.2f); sound.Play("meow",1); hud.Title("摺摺來幫忙了","",1.5f); PaintedStage.Burst(stage.shine,World(Gate+new V(0,2.4f,-1)),24); }
-        if(wantTurn && sewn<6 && snap<=0 && Mathf.Abs(raw-goal)<.35f)
+        if(wantTurn && sewn<6 && snap<=0 && !(sewn==4 && snapped==0) && Mathf.Abs(raw-goal)<.35f)
         {
             wantTurn=false; goal=1-goal; sinceFlip=0; flips++; if(goal>0) punch=-1; sound.Turn(goal>0,sewn); sound.Play("stitch_"+sewn); sewn++; stage.bear.Bounce(.4f); modeClock=2;
             PaintedStage.Burst(stage.shine,World(Gate+new V(0,.55f+(sewn-1)*.78f,-1)),16);
@@ -326,7 +326,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel
         for(int i=0;i<stage.stars.Length;i++) if(!trip.got[i] && Mathf.Abs(world.plan.stars[i].x-shown.x)<60) { var s=world.plan.stars[i]; stage.stars[i].localPosition=new(s.x,s.y+.09f*Mathf.Sin(clock*3+i),s.z); stage.stars[i].localRotation=Quaternion.Euler(0,spin+(1-raw)*i*25,0); }
         for(int i=0;i<stage.cranes.Length;i++) if(!trip.found[i]) stage.cranes[i].localRotation=Quaternion.Euler(0,(1-raw)*(90+40*Mathf.Sin(clock*1.3f+i)),8*Mathf.Sin(clock*2.2f+i));
         if(stage.key && !hasKey) { var s=world.plan.key; stage.key.localPosition=new(s.x,s.y+.10f*Mathf.Sin(clock*2.6f),s.z); stage.key.localRotation=Quaternion.Euler(0,(1-raw)*(60+50*Mathf.Sin(clock*1.7f)),10*Mathf.Sin(clock*2)); }
-        stage.Move(clock); stage.props.Tick(dt,clock,shown,raw); if(helper!=null) helper.Tick(dt,clock,1,shown,true); if(matched>0 && (matched-=dt)<=0) { sound.Play("seal",1); hud.hud.Flash(new Color(1,.93f,.6f,.5f)); hud.Title("疊對了！",trip.plan.seals[stage.props.sealed_].side==1?"天橋從書裡彈出來了":"門鎖打開了",2.2f); var q=trip.plan.seals[stage.props.sealed_]; PaintedStage.Burst(stage.shine,World(new V(q.x,q.y,q.z)),30); stay=0; }
+        stage.Move(clock); stage.props.quiet=mode==Mode.Intro && !torn || mode is Mode.Sew or Mode.Win && skipped || mode==Mode.Win; stage.props.Tick(dt,clock,shown,raw); if(helper!=null) helper.Tick(dt,clock,1,shown,true); if(matched>0 && (matched-=dt)<=0) { sound.Play("seal",1); hud.hud.Flash(new Color(1,.93f,.6f,.5f)); hud.Title("疊對了！",trip.plan.seals[stage.props.sealed_].side==1?"天橋從書裡彈出來了":"門鎖打開了",2.2f); var q=trip.plan.seals[stage.props.sealed_]; PaintedStage.Burst(stage.shine,World(new V(q.x,q.y,q.z)),30); stay=0; }
         float gap=trip.hunting?shown.x-trip.roll:-1; hud.Chase(gap); sound.Bed("roll",trip.hunting && mode==Mode.Play?Mathf.Lerp(1,.35f,Mathf.Clamp01(gap/14)):0); if(stage.shutter) stage.shutter.gameObject.SetActive(trip.door<1 || raw>0 || shown.x<71.2f); if(AtGate) stage.Quiet(); else stage.Held(body,shown,moving);
         Gates(dt); stage.Tick(dt); hud.Tick(dt); if(music && mode!=Mode.Win) music.Narrow(raw*.8f);
     }

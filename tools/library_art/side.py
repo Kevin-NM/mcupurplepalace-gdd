@@ -64,6 +64,7 @@ def block(m, b, dx=0, dy=0, dz=0):
     left(m, z0, z1, y0, y1, x0, E(z0, z1, y0, y1, 1.2)); right(m, z0, z1, y0, y1, x1, E(z0, z1, y0, y1, 1.2)); back(m, x0, x1, y0, y1, z1, E(-x1, -x0, y0, y1, 8)); under(m, x0, x1, z0, z1, y0, E(x0, x1, z0, z1, 8))
     if L_ == 'ground':
         q = min(7, H); front(m, x0, x1, y1 - q, y1, z0, [(x0 / 8, 1 - q / 7), (x1 / 8, 1 - q / 7), (x1 / 8, 1), (x0 / 8, 1)], 'FoldEarth'); top(m, x0, x1, z0, z1, y1, E(x0, x1, z0, z1, 4), 'FoldTop')
+        if b['name'] == 'Yard': left(m, z0, z1, y1 - q, y1, x0 - .003, Cut([(z0 / 8, 1 - q / 7), (z1 / 8, 1 - q / 7), (z1 / 8, 1), (z0 / 8, 1)]), 'FoldEarth')   # this page is also read from the side
         for z in (z0 + .16, z1 - .16):
             if D > 3: top(m, x0, x1, z - .10, z + .10, y1 + .004, [(0, 0)] * 4, 'FoldPaint', CORAL)  # the red kerb line of a no-parking street
     elif L_ in ('ruler', 'pencil', 'eraser'):

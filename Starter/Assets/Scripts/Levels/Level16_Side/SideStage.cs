@@ -21,7 +21,7 @@ internal sealed class SideStage : PaintedStage
     internal readonly List<SideFriend> friends=new();
     internal SideProps props;                         // 這一章會動的東西
     internal bool aside;                              // 這一頁是從側面壓的
-    readonly Dictionary<string,Transform> scenes=new(); Transform items; Vector4 ink=new(.80f,.93f,.86f,0);
+    readonly Dictionary<string,Transform> scenes=new(); Transform items; System.Action air; Vector4 ink=new(.80f,.93f,.86f,0);
     internal SideTear tear;
     readonly List<(int block,Transform t)> swings=new();
     readonly Dictionary<string,Material> papers=new(), actors=new();
@@ -136,13 +136,14 @@ internal sealed class SideStage : PaintedStage
     /// 每一頁自己的天色：早晨的街、夜市、午後的公寓、傍晚的高架。
     void Mood(string model)
     {
+        void Lit(Color sky,Color ground,Color fog,float density,Color sun,float shadow) { air=()=>Air(sky,ground,fog,density,sun,shadow); air(); }
         void Sky(V low,V mid,V high,V rim,V core,V lit) { skyMat.SetVector("_Low",low); skyMat.SetVector("_Mid",mid); skyMat.SetVector("_High",high); skyMat.SetVector("_SunRim",rim); skyMat.SetVector("_SunCore",core); skyMat.SetVector("_SunLit",lit); }
         switch(model)
         {
-            case "SideNight": Air(new(.34f,.36f,.62f),new(.40f,.30f,.44f),new(.17f,.15f,.38f),.0046f,new(.44f,.36f,.46f),.50f); ink=new(.13f,.13f,.33f,0); Sky(new(.42f,.22f,.44f),new(.14f,.14f,.40f),new(.05f,.06f,.22f),new(1,.95f,.80f),new(1,.88f,.58f),new(1,.96f,.84f)); break;
-            case "SideHouse": Air(new(.62f,.62f,.66f),new(.56f,.48f,.48f),new(.98f,.86f,.72f),.0036f,new(.60f,.50f,.36f),.55f); ink=new(.97f,.90f,.76f,0); Sky(new(1,.92f,.76f),new(1,.82f,.66f),new(.78f,.72f,.88f),new(1,.90f,.55f),new(.98f,.60f,.36f),new(1,.76f,.50f)); break;
-            case "SideRoof": Air(new(.60f,.54f,.64f),new(.60f,.44f,.44f),new(1,.70f,.52f),.0038f,new(.66f,.46f,.28f),.58f); ink=new(1,.83f,.68f,0); Sky(new(1,.80f,.46f),new(.98f,.56f,.44f),new(.46f,.36f,.66f),new(1,.90f,.60f),new(1,.46f,.26f),new(1,.66f,.36f)); break;
-            default: Air(new(.58f,.63f,.70f),new(.50f,.47f,.56f),new(.66f,.89f,.82f),.0040f,new(.60f,.52f,.38f),.60f); ink=new(.80f,.93f,.86f,0); Sky(new(1,.90f,.70f),new(.62f,.90f,.80f),new(.27f,.70f,.74f),new(1,.86f,.42f),new(.95f,.40f,.28f),new(1,.56f,.38f)); break;
+            case "SideNight": Lit(new(.40f,.42f,.70f),new(.42f,.33f,.50f),new(.17f,.15f,.38f),.0046f,new(.44f,.36f,.46f),.50f); ink=new(.13f,.13f,.33f,0); Sky(new(.42f,.22f,.44f),new(.14f,.14f,.40f),new(.05f,.06f,.22f),new(1,.95f,.80f),new(1,.88f,.58f),new(1,.96f,.84f)); break;
+            case "SideHouse": Lit(new(.62f,.62f,.66f),new(.56f,.48f,.48f),new(.98f,.86f,.72f),.0036f,new(.60f,.50f,.36f),.55f); ink=new(.97f,.90f,.76f,0); Sky(new(1,.92f,.76f),new(1,.82f,.66f),new(.78f,.72f,.88f),new(1,.90f,.55f),new(.98f,.60f,.36f),new(1,.76f,.50f)); break;
+            case "SideRoof": Lit(new(.60f,.54f,.64f),new(.60f,.44f,.44f),new(1,.70f,.52f),.0038f,new(.66f,.46f,.28f),.58f); ink=new(1,.83f,.68f,0); Sky(new(1,.80f,.46f),new(.98f,.56f,.44f),new(.46f,.36f,.66f),new(1,.90f,.60f),new(1,.46f,.26f),new(1,.66f,.36f)); break;
+            default: Lit(new(.58f,.63f,.70f),new(.50f,.47f,.56f),new(.66f,.89f,.82f),.0040f,new(.60f,.52f,.38f),.60f); ink=new(.80f,.93f,.86f,0); Sky(new(1,.90f,.70f),new(.62f,.90f,.80f),new(.27f,.70f,.74f),new(1,.86f,.42f),new(.95f,.40f,.28f),new(1,.56f,.38f)); break;
         }
     }
     ParticleSystem Paper(string name,Color c,float life,float size,float speed,float gravity,string mask="LibSoft")
@@ -180,6 +181,7 @@ internal sealed class SideStage : PaintedStage
     internal void Warn(int block,bool side) { if(block<0) return; var k=world.blocks[block]; float y0=Mathf.Max(k.y0,-1); warned=1; warn.localPosition=new((k.x0+k.x1)/2,(y0+k.y1)/2,(world.Near(block)+world.Far(block))/2-.1f); warn.localRotation=Quaternion.Euler(0,side?90:0,0); if(side) warn.localPosition=new(k.x0-.1f,(y0+k.y1)/2,(k.z0+k.z1)/2); warn.localScale=new(side?k.z1-k.z0:k.x1-k.x0,k.y1-y0,1); }
     internal void Tick(float dt)
     {
+        air?.Invoke();                                // 校園的日光在進關那一格還會再寫一次，所以每格都由關卡決定
         warned=Mathf.Max(0,warned-dt*1.5f); warn.gameObject.SetActive(warned>0); warnMat.SetColor(Tint,new(.95f,.16f,.42f,.62f*warned*(.7f+.3f*Mathf.Sin(warned*30))));
     }
 }

@@ -18,6 +18,7 @@ internal sealed class SideProps
     readonly List<Shade> shades=new(); readonly List<Card> cards=new(); readonly List<Spring> springs=new(); readonly List<Pane> panes=new(); readonly List<Lid> lids=new(); readonly List<Transform> pedals=new(), pins=new(), threads=new(), ghosts=new(); readonly List<(Transform t,float down,float side)> foes=new(); readonly List<(Transform eye,Transform beam)> eyes=new();
     internal readonly List<SideCat> cats=new(); internal Transform roll; Transform lamp; readonly float[] press=new float[8], pulled=new float[8];
     readonly Material shadeMat, rimMat, beamMat; float lampAt=2, rollShow;
+    internal bool quiet;                              // 開場側門還完整、或已經在縫門時，霧釘和影子都收起來
     internal float seal=-1; internal int sealed_=-1;
 
     internal SideProps(SideStage s,FoldTrip t,Transform r)
@@ -70,7 +71,7 @@ internal sealed class SideProps
         foreach(var q in shades)
         {
             foreach(int i in q.blocks) if(world.Live(i)) q.now=Vector4.Lerp(q.now,Rect(i),1-Mathf.Exp(-9*dt)); var n=q.now;
-            q.body.localPosition=new((n.x+n.y)/2,(n.z+n.w)/2,q.z+.12f); q.body.localScale=new(n.y-n.x,n.w-n.z,1); q.rim.localPosition=new((n.x+n.y)/2,n.w-.05f,q.z+.10f); q.rim.localScale=new(n.y-n.x,.10f,1);
+            q.body.localPosition=new((n.x+n.y)/2,(n.z+n.w)/2,q.z+.12f); q.body.localScale=new(n.y-n.x,n.w-n.z,1); q.rim.localPosition=new((n.x+n.y)/2,n.w-.05f,q.z+.10f); q.rim.localScale=new(n.y-n.x,.10f,1); q.body.gameObject.SetActive(!quiet); q.rim.gameObject.SetActive(!quiet);
         }
         foreach(var c in cats) c.Tick(dt,clock,fold,who);
         foreach(var q in springs)
@@ -108,8 +109,8 @@ internal sealed class SideProps
         }
         for(int i=0;i<pins.Count;i++)
         {
-            pulled[i]=Mathf.MoveTowards(pulled[i],trip.pulled[i]?1:0,dt*1.6f); float k=pulled[i]; var p=plan.pins[i]; pins[i].gameObject.SetActive(k<1); pins[i].localPosition=new(p.x,p.y+.10f*Mathf.Sin(clock*2.4f+i)+k*3,p.z); pins[i].localRotation=Quaternion.Euler(0,k*720,0); pins[i].localScale=V.one*(1.25f*(1-k*k));
-            V a=pins[i].localPosition, b=SideGateGame.Gate+new V(-3+i*3,3.2f+.4f*i,0), d=b-a; threads[i].gameObject.SetActive(k<=0); threads[i].localPosition=(a+b)/2; threads[i].localRotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg); threads[i].localScale=new(new Vector2(d.x,d.y).magnitude,.09f,1);
+            pulled[i]=Mathf.MoveTowards(pulled[i],trip.pulled[i]?1:0,dt*1.6f); float k=pulled[i]; var p=plan.pins[i]; pins[i].gameObject.SetActive(k<1 && !quiet); pins[i].localPosition=new(p.x,p.y+.10f*Mathf.Sin(clock*2.4f+i)+k*3,p.z); pins[i].localRotation=Quaternion.Euler(0,k*720,0); pins[i].localScale=V.one*(1.25f*(1-k*k));
+            V a=pins[i].localPosition, b=SideGateGame.Gate+new V(-3+i*3,3.2f+.4f*i,0), d=b-a; threads[i].gameObject.SetActive(k<=0 && !quiet); threads[i].localPosition=(a+b)/2; threads[i].localRotation=Quaternion.Euler(0,0,Mathf.Atan2(d.y,d.x)*Mathf.Rad2Deg); threads[i].localScale=new(new Vector2(d.x,d.y).magnitude,.09f,1);
         }
     }
     internal System.Action<V> Slap;
@@ -118,16 +119,16 @@ internal sealed class SideProps
 /// 摺摺：平常蜷成一張貓形紙片打瞌睡，書頁一壓平就把身體伸得好長好長，讓你從背上走過去。
 internal sealed class SideCat
 {
-    readonly Transform root, head, body, tail, front, back, curl; internal V from; internal float length, reach; float meow;
+    readonly Transform root, head, body, tail, front, back, curl, line; internal V from; internal float length, reach; float meow;
     internal SideCat(SideStage s,Transform parent,V at,float long_)
     {
-        from=at; length=long_; root=s.Group("Cat",at,parent); body=s.Item("CatBody",V.zero,root); tail=s.Item("CatTail",V.zero,root); back=s.Item("CatPaw",V.zero,root); front=s.Item("CatPaw",V.zero,root); head=s.Item("CatHead",V.zero,root); curl=s.Item("CatCurl",new(-.9f,0,0),root);
+        from=at; length=long_; root=s.Group("Cat",at,parent); body=s.Item("CatBody",V.zero,root); tail=s.Item("CatTail",V.zero,root); back=s.Item("CatPaw",V.zero,root); front=s.Item("CatPaw",V.zero,root); head=s.Item("CatHead",V.zero,root); line=s.Card("Cat back",s.Square(1),s.Mark(new Color(1,.80f,.30f,1),null,1.6f),root).transform; curl=s.Item("CatCurl",new(-.9f,0,0),root);
     }
     internal void Set(V at,float long_) { from=at; length=long_; root.localPosition=at; }
     internal bool Tick(float dt,float clock,float fold,V who,bool always=false)
     {
         bool near=always || who.x>from.x-9 && who.x<from.x+length+7; float want=near?Mathf.SmoothStep(0,1,(fold-.15f)/.8f):0; reach=Mathf.MoveTowards(reach,want,dt*4.5f); bool on=reach>.02f; float l=Mathf.Max(.5f,length*reach), hop=.03f*Mathf.Sin(clock*5);
-        foreach(var t in new[]{body,tail,back,front,head}) t.gameObject.SetActive(on); curl.gameObject.SetActive(!on); curl.localScale=new V(1,1+.05f*Mathf.Sin(clock*2.2f),1);
+        line.localPosition=new(l/2,-.05f,-.14f); line.localScale=new(l,.10f,1); foreach(var t in new[]{body,tail,back,front,head,line}) t.gameObject.SetActive(on); curl.gameObject.SetActive(!on); curl.localScale=new V(1,1+.05f*Mathf.Sin(clock*2.2f),1);
         if(!on) return false; body.localPosition=new(0,0,0); body.localScale=new(l,1,1); tail.localPosition=new(.05f,-.12f,.02f); tail.localRotation=Quaternion.Euler(0,0,8*Mathf.Sin(clock*4)); back.localPosition=new(.28f,.02f,-.03f); front.localPosition=new(l-.75f,.02f,-.03f); head.localPosition=new(l-.25f,-1.02f+hop,-.12f); head.localRotation=Quaternion.Euler(0,0,3*Mathf.Sin(clock*3)); return true;
     }
 }
