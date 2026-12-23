@@ -1389,61 +1389,61 @@
 
 | 音效包 | 原始錄音 | 用在 |
 |---|---|---|
-| Casino Audio 1.1 | card-fan-2.ogg | deep_0、deep_1、deep_2、deep_3、deep_6、deep_7、flat_0、flat_1、flat_2、flat_5、flat_6 |
-| Casino Audio 1.1 | card-place-1.ogg | deep_0、deep_1、deep_2、deep_3、deep_4、deep_5、deep_6、deep_7、deep_8、flat_0、flat_2、flat_3、flat_4、flat_7、flat_8、step |
-| Casino Audio 1.1 | card-place-2.ogg | deep_0、deep_1、deep_2、deep_3、deep_4、deep_5、deep_6、deep_7、deep_8、flat_0、flat_1、flat_4、flat_5、flat_8、jump、star_0、star_1、star_2、star_3、star_4、star_5、step、stitch_0、stitch_1、stitch_2、stitch_3、stitch_4、stitch_5 |
-| Casino Audio 1.1 | card-place-4.ogg | deep_0、deep_1、deep_2、deep_3、deep_4、deep_5、deep_6、deep_7、deep_8、flat_0、flat_1、flat_2、flat_5、flat_6、step |
-| Casino Audio 1.1 | card-shove-1.ogg | flat_0、flat_2、flat_3、flat_4、flat_7、flat_8 |
-| Casino Audio 1.1 | card-shove-3.ogg | flat_0、flat_1、flat_2、flat_5、flat_6 |
-| Casino Audio 1.1 | card-slide-3.ogg | flat_0、flat_1、flat_2、flat_3、flat_6、flat_7 |
+| Casino Audio 1.1 | card-fan-2.ogg | deep_0、deep_1、deep_2、deep_3、deep_6、deep_7、flat_0、flat_1、flat_2、flat_5、flat_6、page、push |
+| Casino Audio 1.1 | card-place-1.ogg | deep_0、deep_1、deep_2、deep_3、deep_4、deep_5、deep_6、deep_7、deep_8、flat_0、flat_2、flat_3、flat_4、flat_7、flat_8、spring、step |
+| Casino Audio 1.1 | card-place-2.ogg | deep_0、deep_1、deep_2、deep_3、deep_4、deep_5、deep_6、deep_7、deep_8、flat_0、flat_1、flat_4、flat_5、flat_8、jump、pedal、spring、star_0、star_1、star_2、star_3、star_4、star_5、step、stitch_0、stitch_1、stitch_2、stitch_3、stitch_4、stitch_5 |
+| Casino Audio 1.1 | card-place-4.ogg | deep_0、deep_1、deep_2、deep_3、deep_4、deep_5、deep_6、deep_7、deep_8、flat_0、flat_1、flat_2、flat_5、flat_6、spring、step |
+| Casino Audio 1.1 | card-shove-1.ogg | flat_0、flat_2、flat_3、flat_4、flat_7、flat_8、roll、slide |
+| Casino Audio 1.1 | card-shove-3.ogg | flat_0、flat_1、flat_2、flat_5、flat_6、slide |
+| Casino Audio 1.1 | card-slide-3.ogg | flat_0、flat_1、flat_2、flat_3、flat_6、flat_7、slide |
 | Casino Audio 1.1 | card-slide-4.ogg | step |
-| Casino Audio 1.1 | card-slide-6.ogg | jump2 |
-| Casino Audio 1.1 | card-slide-7.ogg | flat_0、flat_1、flat_4、flat_5、flat_8、stitch_0、stitch_1、stitch_2、stitch_3、stitch_4、stitch_5 |
-| Casino Audio 1.1 | cards-pack-open-1.ogg | rip |
-| Casino Audio 1.1 | cards-pack-open-2.ogg | rip |
-| Casino Audio 1.1 | cards-pack-take-out-1.ogg | fall |
+| Casino Audio 1.1 | card-slide-6.ogg | jump2、pin_0、pin_1、pin_2 |
+| Casino Audio 1.1 | card-slide-7.ogg | flat_0、flat_1、flat_4、flat_5、flat_8、slide、stitch_0、stitch_1、stitch_2、stitch_3、stitch_4、stitch_5 |
+| Casino Audio 1.1 | cards-pack-open-1.ogg | caught、pin_0、pin_1、pin_2、rip |
+| Casino Audio 1.1 | cards-pack-open-2.ogg | hunt、rip、roll |
+| Casino Audio 1.1 | cards-pack-take-out-1.ogg | escape、fall |
 | Casino Audio 1.1 | cards-pack-take-out-2.ogg | deep_0、deep_1、deep_4、deep_5、deep_8、flat_0、flat_2、flat_3、flat_4、flat_7、flat_8 |
 | Impact Sounds 1.0 | impactGlass_medium_000.ogg | deep_6、deep_7、deep_8、flat_6、flat_7、flat_8、star_4、win |
 | Impact Sounds 1.0 | impactGlass_medium_002.ogg | crane、deep_6、deep_7、deep_8、flat_7、flat_8、star_5、stitch_5、win |
-| Impact Sounds 1.0 | impactGlass_medium_004.ogg | crane、deep_5、flat_5、flat_6、key、stitch_4、stitch_5 |
+| Impact Sounds 1.0 | impactGlass_medium_004.ogg | crane、deep_5、flat_5、flat_6、key、pedal、seal、spring、stitch_4、stitch_5 |
 | Impact Sounds 1.0 | impactMetal_medium_002.ogg | door |
-| Impact Sounds 1.0 | impactPlank_medium_000.ogg | flat_0、flat_2、flat_3、flat_4、flat_7、flat_8 |
-| Impact Sounds 1.0 | impactPlank_medium_001.ogg | flat_0、flat_1、flat_4、flat_5、flat_8 |
-| Impact Sounds 1.0 | impactPlank_medium_003.ogg | flat_0、flat_1、flat_2、flat_5、flat_6 |
+| Impact Sounds 1.0 | impactPlank_medium_000.ogg | flat_0、flat_2、flat_3、flat_4、flat_7、flat_8、push、slap |
+| Impact Sounds 1.0 | impactPlank_medium_001.ogg | flat_0、flat_1、flat_4、flat_5、flat_8、push |
+| Impact Sounds 1.0 | impactPlank_medium_003.ogg | flat_0、flat_1、flat_2、flat_5、flat_6、slap |
 | Impact Sounds 1.0 | impactPlank_medium_004.ogg | flat_0、flat_1、flat_2、flat_3、flat_6、flat_7 |
 | Impact Sounds 1.0 | impactPlate_light_001.ogg | door |
 | Impact Sounds 1.0 | impactPlate_light_003.ogg | door |
 | Impact Sounds 1.0 | impactPunch_heavy_000.ogg | bonk |
 | Impact Sounds 1.0 | impactPunch_heavy_001.ogg | bonk |
 | Impact Sounds 1.0 | impactPunch_heavy_003.ogg | bonk |
-| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | flat_0、flat_2、flat_3、flat_4、flat_7、flat_8 |
-| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | flat_0、flat_1、flat_4、flat_5、flat_8 |
-| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | flat_0、flat_1、flat_2、flat_5、flat_6 |
-| Impact Sounds 1.0 | impactSoft_heavy_004.ogg | flat_0、flat_1、flat_2、flat_3、flat_6、flat_7 |
+| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | flat_0、flat_2、flat_3、flat_4、flat_7、flat_8、slap、spring |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | flat_0、flat_1、flat_4、flat_5、flat_8、page、spring |
+| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | flat_0、flat_1、flat_2、flat_5、flat_6、slap |
+| Impact Sounds 1.0 | impactSoft_heavy_004.ogg | escape、flat_0、flat_1、flat_2、flat_3、flat_6、flat_7 |
 | Impact Sounds 1.0 | impactSoft_medium_000.ogg | land |
 | Impact Sounds 1.0 | impactSoft_medium_001.ogg | land |
 | Impact Sounds 1.0 | impactSoft_medium_003.ogg | land |
 | Impact Sounds 1.0 | impactSoft_medium_004.ogg | land |
-| Impact Sounds 1.0 | impactTin_medium_000.ogg | deep_3、deep_4、deep_7、deep_8、flat_3、flat_4、key、star_2、stitch_3、stitch_4、win |
-| Impact Sounds 1.0 | impactTin_medium_001.ogg | deep_0、deep_1、deep_2、deep_3、deep_4、fall、flat_0、flat_1、flat_2、win |
-| Impact Sounds 1.0 | impactTin_medium_002.ogg | crane、deep_0、deep_1、deep_2、deep_3、deep_4、deep_5、deep_6、fall、flag、flat_0、flat_1、flat_2、flat_3、star_0、star_1、stitch_0、stitch_1、stitch_2、win |
-| Impact Sounds 1.0 | impactTin_medium_003.ogg | deep_4、deep_7、deep_8、flat_5、star_3、stitch_3、win |
-| Impact Sounds 1.0 | impactTin_medium_004.ogg | deep_3、deep_6、flag、flat_4、stitch_1 |
-| Impact Sounds 1.0 | impactWood_light_000.ogg | bonk |
-| Impact Sounds 1.0 | impactWood_light_001.ogg | bonk、win |
-| Impact Sounds 1.0 | impactWood_light_002.ogg | win |
+| Impact Sounds 1.0 | impactTin_medium_000.ogg | deep_3、deep_4、deep_7、deep_8、escape、flat_3、flat_4、key、meow、pedal、star_2、stitch_3、stitch_4、win |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | caught、deep_0、deep_1、deep_2、deep_3、deep_4、fall、flat_0、flat_1、flat_2、pin_0、pin_1、seal、win |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | caught、crane、deep_0、deep_1、deep_2、deep_3、deep_4、deep_5、deep_6、fall、flag、flat_0、flat_1、flat_2、flat_3、meow、page、pin_0、pin_1、pin_2、seal、spring、star_0、star_1、stitch_0、stitch_1、stitch_2、win |
+| Impact Sounds 1.0 | impactTin_medium_003.ogg | deep_4、deep_7、deep_8、escape、flat_5、spring、star_3、stitch_3、win |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | caught、deep_3、deep_6、flag、flat_4、pedal、stitch_1 |
+| Impact Sounds 1.0 | impactWood_light_000.ogg | bonk、pedal、pin_0 |
+| Impact Sounds 1.0 | impactWood_light_001.ogg | bonk、pedal、pin_1、win |
+| Impact Sounds 1.0 | impactWood_light_002.ogg | pedal、pin_2、win |
 | Impact Sounds 1.0 | impactWood_light_003.ogg | bonk |
-| RPG Audio | bookFlip2.ogg | crane、deep_0、deep_2、deep_3、deep_4、deep_7、deep_8、flat_0、flat_1、flat_2、flat_3、flat_6、flat_7、jump2、win |
-| RPG Audio | bookFlip3.ogg | crane、deep_0、deep_1、deep_2、deep_3、deep_4、deep_5、deep_6、deep_7、deep_8、flat_0、flat_1、flat_2、flat_3、flat_4、flat_5、flat_6、flat_7、flat_8、jump2、rip、step |
-| RPG Audio | bookPlace1.ogg | flat_0、flat_1、flat_2、flat_3、flat_5、flat_6、flat_8、land |
-| RPG Audio | bookPlace2.ogg | bonk、flat_0、flat_1、flat_2、flat_3、flat_4、flat_6、flat_7、land |
-| RPG Audio | bookPlace3.ogg | flat_0、flat_1、flat_2、flat_4、flat_5、flat_7、flat_8、land |
-| RPG Audio | cloth1.ogg | deep_0、deep_2、deep_3、deep_4、deep_7、deep_8、fall、flag、jump |
-| RPG Audio | cloth2.ogg | crane、deep_0、deep_1、deep_4、deep_5、deep_8、flag、jump |
-| RPG Audio | cloth3.ogg | deep_0、deep_1、deep_2、deep_5、deep_6、flag、flat_0、flat_1、flat_2、flat_3、flat_4、flat_5、flat_6、flat_7、flat_8 |
-| RPG Audio | cloth4.ogg | deep_0、deep_1、deep_2、deep_3、deep_6、deep_7、flag、jump、jump2 |
+| RPG Audio | bookFlip2.ogg | crane、deep_0、deep_2、deep_3、deep_4、deep_7、deep_8、flat_0、flat_1、flat_2、flat_3、flat_6、flat_7、jump2、page、win |
+| RPG Audio | bookFlip3.ogg | crane、deep_0、deep_1、deep_2、deep_3、deep_4、deep_5、deep_6、deep_7、deep_8、flat_0、flat_1、flat_2、flat_3、flat_4、flat_5、flat_6、flat_7、flat_8、jump2、rip、spring、step |
+| RPG Audio | bookPlace1.ogg | flat_0、flat_1、flat_2、flat_3、flat_5、flat_6、flat_8、land、seal、slap |
+| RPG Audio | bookPlace2.ogg | bonk、flat_0、flat_1、flat_2、flat_3、flat_4、flat_6、flat_7、land、page |
+| RPG Audio | bookPlace3.ogg | flat_0、flat_1、flat_2、flat_4、flat_5、flat_7、flat_8、land、slap、slide |
+| RPG Audio | cloth1.ogg | deep_0、deep_2、deep_3、deep_4、deep_7、deep_8、fall、flag、hunt、jump、roll、slap |
+| RPG Audio | cloth2.ogg | crane、deep_0、deep_1、deep_4、deep_5、deep_8、flag、jump、meow、spring |
+| RPG Audio | cloth3.ogg | deep_0、deep_1、deep_2、deep_5、deep_6、escape、flag、flat_0、flat_1、flat_2、flat_3、flat_4、flat_5、flat_6、flat_7、flat_8、hunt、page、roll |
+| RPG Audio | cloth4.ogg | deep_0、deep_1、deep_2、deep_3、deep_6、deep_7、flag、jump、jump2、push |
 | RPG Audio | doorClose_4.ogg | door |
-| RPG Audio | dropLeather.ogg | fall、stitch_0、stitch_1、stitch_2、stitch_3、stitch_4、stitch_5 |
+| RPG Audio | dropLeather.ogg | fall、hunt、roll、stitch_0、stitch_1、stitch_2、stitch_3、stitch_4、stitch_5 |
 | RPG Audio | footstep00.ogg | step |
 | RPG Audio | footstep01.ogg | step |
 | RPG Audio | footstep02.ogg | step |
@@ -1451,8 +1451,8 @@
 | RPG Audio | footstep07.ogg | step |
 | RPG Audio | footstep08.ogg | step |
 | RPG Audio | handleCoins2.ogg | key |
-| RPG Audio | metalClick.ogg | key |
-| RPG Audio | metalLatch.ogg | door |
+| RPG Audio | metalClick.ogg | caught、key |
+| RPG Audio | metalLatch.ogg | door、pin_0、pin_1、pin_2、seal |
 
 ## 17《期中期末巨獸》（資料夾 Boss）
 

@@ -1,0 +1,2 @@
+<Project Sdk="Microsoft.NET.Sdk"><PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net10.0</TargetFramework><Nullable>disable</Nullable><Optimize>true</Optimize><ServerGarbageCollection>true</ServerGarbageCollection><NoWarn>CS0649;CS8981</NoWarn></PropertyGroup>
+<ItemGroup><Compile Include="../../Starter/Assets/Scripts/Levels/Level16_Side/FoldWorld.cs"/><Compile Include="../../Starter/Assets/Scripts/Levels/Level16_Side/FoldTrip.cs"/><Compile Include="../../Starter/Assets/Scripts/Levels/Level16_Side/FoldPilot.cs"/></ItemGroup></Project>

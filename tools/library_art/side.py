@@ -10,11 +10,14 @@ from side_map import BLOCKS, fog, WHEEL
 
 NAVY = (.125, .172, .36); WHITE = (1, .99, .96); CREAM_ = (1, .96, .87); CORAL = (.95, .41, .30); DCOR = (.78, .27, .20); MUST = (.98, .74, .22); TEAL_ = (.09, .63, .59); DTEAL = (.05, .44, .45); SKY = (.43, .77, .91); PINK = (.98, .64, .70); MINT = (.67, .90, .81); KRAFT = (.84, .67, .47); ONE = (1, 1, 1)
 rnd = random.Random(16)
+for n_ in ('FoldPrint2', 'FoldHint2', 'FoldRoom', 'FoldGlow', 'FoldLamp', 'FoldCloth'): MATS[n_] = bpy.data.materials.new('Lib' + n_); MI.append(n_)   # materials only level 16 needs
 
 
-def quad(m, pts, uvs, mat, col): m.add([Vector(p) for p in pts], [[0, 1, 2, 3]], [uvs], mat, col)
+def quad(m, pts, uvs, mat, col):
+    if getattr(uvs, 'two', False) and mat == 'FoldPrint': mat = 'FoldPrint2'
+    m.add([Vector(p) for p in pts], [[0, 1, 2, 3]], [uvs], mat, col)
 class Cut(list): pass                              # a rectangle of the printed atlas
-def cut(name, a=0, b=1, c=0, d=1): u, v, du, dv = uv(name); return Cut([(u + du * a, v + dv * c), (u + du * b, v + dv * c), (u + du * b, v + dv * d), (u + du * a, v + dv * d)])
+def cut(name, a=0, b=1, c=0, d=1): u, v, du, dv = uv(name); q = Cut([(u + du * a, v + dv * c), (u + du * b, v + dv * c), (u + du * b, v + dv * d), (u + du * a, v + dv * d)]); q.two = name[0] == '2'; return q
 def front(m, x0, x1, y0, y1, z, uvs, mat='FoldPrint', col=ONE): quad(m, [(x0, z, y0), (x1, z, y0), (x1, z, y1), (x0, z, y1)], uvs, mat, col)
 def back(m, x0, x1, y0, y1, z, uvs, mat='FoldBack', col=ONE): quad(m, [(x1, z, y0), (x0, z, y0), (x0, z, y1), (x1, z, y1)], uvs, mat, col)
 def top(m, x0, x1, z0, z1, y, uvs, mat='FoldPrint', col=ONE): quad(m, [(x0, z0, y), (x1, z0, y), (x1, z1, y), (x0, z1, y)], uvs, mat, col)
@@ -47,6 +50,7 @@ def plain(m, x0, x1, y0, y1, z0, z1, col, mat='FoldPaint', skip=''):
     if 'r' not in skip: right(m, z0, z1, y0, y1, x1, U, mat, tuple(c * .9 for c in col))
 
 
+MOVES = ('swing', 'shutter', 'shadow', 'cat', 'spring', 'push', 'plank', 'lock')   # these are pieces of their own, see bits() and side_pages.py
 PAGE = dict(Page1=((.05, .44, .45), 'page1'), Page2=((.09, .63, .59), 'page2'), Page3=(NAVY, 'page3'), Page4=((.20, .275, .51), 'page4'), Page5=(CORAL, 'page5'))
 def block(m, b, dx=0, dy=0, dz=0):
     x0, x1, y0, y1, z0, z1 = b['x0'] - dx, b['x1'] - dx, b['y0'] - dy, b['y1'] - dy, b['z0'] - dz, b['z1'] - dz; L_ = b['look']; W, H, D = x1 - x0, y1 - y0, z1 - z0; E = tile
@@ -60,6 +64,7 @@ def block(m, b, dx=0, dy=0, dz=0):
     left(m, z0, z1, y0, y1, x0, E(z0, z1, y0, y1, 1.2)); right(m, z0, z1, y0, y1, x1, E(z0, z1, y0, y1, 1.2)); back(m, x0, x1, y0, y1, z1, E(-x1, -x0, y0, y1, 8)); under(m, x0, x1, z0, z1, y0, E(x0, x1, z0, z1, 8))
     if L_ == 'ground':
         q = min(7, H); front(m, x0, x1, y1 - q, y1, z0, [(x0 / 8, 1 - q / 7), (x1 / 8, 1 - q / 7), (x1 / 8, 1), (x0 / 8, 1)], 'FoldEarth'); top(m, x0, x1, z0, z1, y1, E(x0, x1, z0, z1, 4), 'FoldTop')
+        if b['name'] == 'Yard': left(m, z0, z1, y1 - q, y1, x0 - .003, Cut([(z0 / 8, 1 - q / 7), (z1 / 8, 1 - q / 7), (z1 / 8, 1), (z0 / 8, 1)]), 'FoldEarth')   # this page is also read from the side
         for z in (z0 + .16, z1 - .16):
             if D > 3: top(m, x0, x1, z - .10, z + .10, y1 + .004, [(0, 0)] * 4, 'FoldPaint', CORAL)  # the red kerb line of a no-parking street
     elif L_ in ('ruler', 'pencil', 'eraser'):
@@ -68,7 +73,7 @@ def block(m, b, dx=0, dy=0, dz=0):
     elif L_ == 'card':
         n = b['name']
         if n in PAGE: c, p = PAGE[n]; front(m, x0, x1, -1 - dy, y1, z0, cut(p)); front(m, x0, x1, y0, -1 - dy, z0, [(0, 0)] * 4, 'FoldPaint', c)
-        else: front(m, x0, x1, y0, y1, z0, cut('shop' + n[-1]))
+        else: front(m, x0, x1, y0, y1, z0, cut({'StallA': '2stall', 'Ad1': '2adA', 'Ad2': '2adB', 'NookCard': '2nook'}.get(n) or 'shop' + n[-1]))
         top(m, x0, x1, z0, z1, y1, E(x0, x1, z0, z1, 1.2), 'FoldCorr', KRAFT)
     elif L_ == 'house':
         front(m, x0, x1, y0, y1, z0, cut('house', 0, 1, 0, 1)); top(m, x0, x1, z0, z1, y1, [(0, 0)] * 4, 'FoldPaint', CREAM_); left(m, z0, z1, y0, y1, x0 - .003, cut('stripe')); right(m, z0, z1, y0, y1, x1 + .003, cut('stripe'))
@@ -88,6 +93,25 @@ def block(m, b, dx=0, dy=0, dz=0):
         front(m, x0 + .05, x1 - .05, .9, 1.63, z0 - .012, cut('post1')); front(m, x0 + .05, x1 - .05, 1.85, 2.55, z0 - .012, cut('post2')); left(m, z0 + .05, z1 - .05, 1.2, 1.95, x0 - .012, cut('post2'), 'FoldPrint', ONE)
         for k in range(6): front(m, x0, x1, -.2 + k * .16, -.12 + k * .16, z0 - .01, [(0, 0)] * 4, 'FoldPaint', (NAVY, MUST)[k % 2]); left(m, z0, z1, -.2 + k * .16, -.12 + k * .16, x0 - .01, [(0, 0)] * 4, 'FoldPaint', (NAVY, MUST)[k % 2])
     elif L_ == 'signboard': front(m, x0, x1, y0, y1, z0, cut('sign')); top(m, x0, x1, z0, z1, y1, [(0, 0)] * 4, 'FoldPaint', MUST)
+    elif L_ == 'crate': front(m, x0, x1, y0, y1, z0, cut('2crate')); left(m, z0, z1, y0, y1, x0 - .003, cut('2crate')); right(m, z0, z1, y0, y1, x1 + .003, cut('2crate')); top(m, x0, x1, z0, z1, y1, cut('2crate'))
+    elif L_ == 'aircon':
+        n = max(1, round(D / 1.85)); front(m, x0, x1, y0, y1, z0, cut('2aircon')); top(m, x0, x1, z0, z1, y1, [(0, 0)] * 4, 'FoldPaint', WHITE)
+        for k in range(n): a, c = z0 + D * k / n, z0 + D * (k + 1) / n; left(m, a, c, y0, y1, x0 - .003, cut('2aircon')); right(m, a, c, y0, y1, x1 + .003, cut('2aircon')); lines(m, x0 - .004, x1 + .004, y0, y1, a, c)
+    elif L_ == 'deck': n = max(1, round(W / 4.8)); [front(m, x0 + W * k / n, x0 + W * (k + 1) / n, y0, y1, z0, cut('2deckf')) for k in range(n)]; top(m, x0, x1, z0, z1, y1, E(x0, x1, z0, z1, 4), 'FoldTop'); q = max(1, round(D / 4.8)); [left(m, z0 + D * k / q, z0 + D * (k + 1) / q, y0, y1, x0 - .003, cut('2deckf')) for k in range(q)]
+    elif L_ == 'track':
+        n = max(1, round(W / 7.7)); [front(m, x0 + W * k / n, x0 + W * (k + 1) / n, y0, y1, z0, cut('2trackf')) for k in range(n)]; left(m, z0, z1, y0, y1, x0 - .003, cut('2trackf', 0, .3)); wide = D > 3
+        if wide: top(m, x0, x1, z0, z1, y1, E(x0, x1, z0, z1, 4), 'FoldTop')
+        for a in ((z0 + .15, z1 - .15),) if not wide else ((-4.45, -3.15), (3.15, 4.45)): [top(m, x0 + W * k / n, x0 + W * (k + 1) / n, a[0], a[1], y1 + .003 * wide, cut('2trackt')) for k in range(n)]
+    elif L_ == 'rooftop':
+        name = b['name']; big = W > 9; pr = '2tank' if name == 'Tank' else '2facadeB' if big and int(x0) % 2 else '2facade'; w = 3 if name == 'Tank' else 5; h = 7.6 if name == 'Tank' else 8 if pr == '2facade' else 8; n = max(1, round(W / w)); d = max(1, round(D / w))
+        rows = [(max(y0, y1 - h * (j + 1)), y1 - h * j) for j in range(int(H / h) + 1) if y1 - h * j > y0 + .01]
+        for a, c in rows:
+            f = 1 - (c - a) / h
+            for k in range(n): front(m, x0 + W * k / n, x0 + W * (k + 1) / n, a, c, z0, cut(pr, 0, 1, f, 1)); back(m, x0 + W * k / n, x0 + W * (k + 1) / n, a, c, z1 + .003, cut(pr, 0, 1, f, 1), 'FoldPrint2')
+            for k in range(d): left(m, z0 + D * k / d, z0 + D * (k + 1) / d, a, c, x0 - .003, cut(pr, 0, 1, f, 1)); right(m, z0 + D * k / d, z0 + D * (k + 1) / d, a, c, x1 + .003, cut(pr, 0, 1, f, 1))
+        top(m, x0, x1, z0, z1, y1, E(x0, x1, z0, z1, 4), 'FoldTop')
+        for a, c, e, g in ((x0, x1, z0, z0 + .22), (x0, x1, z1 - .22, z1)): top(m, a, c, e, g, y1 + .004, [(0, 0)] * 4, 'FoldPaint', CORAL)
+    elif L_ == 'wash': n = max(1, round(W / (2.9 if b['name'] == 'WashA' else 2.4))); front(m, x0, x1, y0, y1, z0 - .002, cut('2' + 'wash' + b['name'][-1])); back(m, x0, x1, y0, y1, z1 + .002, cut('2' + 'wash' + b['name'][-1]), 'FoldPrint2')
     elif L_ == 'swing': front(m, x0, x1, y0, y1, z0, cut('swing', 0, 1, 0, 1)); top(m, x0, x1, z0, z1, y1, cut('swing', 0, 1, 0, .7)); left(m, z0, z1, y0, y1, x0 - .003, cut('swing', 0, .5))
     elif L_ == 'shutter': left(m, z0, z1, y0, y1, x0 - .003, cut('shutter')); front(m, x0, x1, y0, y1, z0, [(0, 0)] * 4, 'FoldPaint', (.77, .81, .85)); right(m, z0, z1, y0, y1, x1 + .003, cut('shutter'))
 
@@ -100,7 +124,7 @@ def threads(m, x0, x1, y, z, h=16, mat='FoldDecor'):
 PASTEL = [(.98, .80, .55), (.96, .66, .58), (.66, .86, .84), (.98, .90, .72), (.74, .84, .95), (.97, .76, .78), (.80, .90, .72)]
 def win(m, face, a, b, s, h, mat, lit):
     U = [(0, 0)] * 4; face(a - .10, a + s + .10, b - .10, b + h + .10, .02, NAVY); face(a, a + s, b, b + h, .035, lit); face(a, a + s, b + h * .46, b + h * .52, .045, WHITE); face(a + s * .46, a + s * .54, b, b + h, .045, WHITE)
-def carton(m, x, z, w, d, h, col, mat, seed, y0=-7, face=-1):
+def carton(m, x, z, w, d, h, col, mat, seed, y0=-7, face=-1, bare=False):
     """a house folded from one sheet; face -1 looks at the flat view, +1 looks the other way"""
     r = random.Random(seed); U = [(0, 0)] * 4; x1, z1 = x + w, z + d; dark = tuple(c * .86 for c in col); plain(m, x, x1, y0, h, z, z1, col, mat, 'u')
     f = (lambda a, b, c, e, o, k: front(m, a, b, c, e, z - o, U, mat, k)) if face < 0 else (lambda a, b, c, e, o, k: back(m, a, b, c, e, z1 + o, U, mat, k)); s = lambda a, b, c, e, o, k: left(m, a, b, c, e, x - o, U, mat, k)
@@ -113,6 +137,7 @@ def carton(m, x, z, w, d, h, col, mat, seed, y0=-7, face=-1):
         for i in range(k):
             if y + 1.4 < h: win(m, s, z + sd * (i + .5) - .5, y, 1.0, 1.25, mat, glass())
         f(x, x1, y - .62, y - .50, .03, dark); s(z, z1, y - .62, y - .50, .03, dark)
+    if bare: return                              # something stands on this roof
     kind = r.randrange(3)
     if kind == 0:  # stainless water tank on legs, the crown of every Taiwanese roof
         cx, cz = x + w * r.uniform(.3, .7), z + d * .5
@@ -154,7 +179,7 @@ def street():
     parts = {}
     def sec(x): return next((i for i, e in enumerate((27, 48, 71, 109, 145, 164)) if x < e), 6)
     for b in BLOCKS:
-        if b['look'] in ('swing', 'shutter'): continue
+        if b['look'] in MOVES: continue
         k = sec((b['x0'] + b['x1']) / 2); m = parts.setdefault(k, Mesh(f'Street{k}')); block(m, b)
         if b['look'] in ('shelf', 'roof', 'signboard') or b['name'] in ('High', 'Lid', 'Low', 'Islet'): threads(m, b['x0'] + .3, b['x1'] - .3, b['y1'], (b['z0'] + b['z1']) / 2)
     for m in parts.values(): m.build()['flat'] = True
@@ -253,10 +278,10 @@ def bits():
     m = piece('Confetti'); front(m, -.09, .09, -.06, .06, 0, [(0, 0)] * 4, 'FoldPaint', ONE); done(m)
 
 
-what = sys.argv[sys.argv.index('--') + 1]
-(street if what == 'street' else bits)()
-import numpy as np
-for o in sc.objects:  # the colours above are written the way a painter sees them; Unity wants them linear
-    at = o.data.color_attributes['Tint']; c = np.empty(len(at.data) * 4, 'f'); at.data.foreach_get('color', c); c = c.reshape(-1, 4); c[:, :3] **= 2.2; at.data.foreach_set('color', c.ravel())
-finish('Side' if what == 'street' else 'SideBits')
-print('objects', len(sc.objects), 'faces', sum(len(o.data.polygons) for o in sc.objects))
+def linear():
+    """the colours above are written the way a painter sees them; Unity wants them linear"""
+    import numpy as np
+    for o in sc.objects: at = o.data.color_attributes['Tint']; c = np.empty(len(at.data) * 4, 'f'); at.data.foreach_get('color', c); c = c.reshape(-1, 4); c[:, :3] **= 2.2; at.data.foreach_set('color', c.ravel())
+def close(name): linear(); finish(name); print('objects', len(sc.objects), 'faces', sum(len(o.data.polygons) for o in sc.objects))
+if __name__ == '__main__':
+    what = sys.argv[sys.argv.index('--') + 1]; (street if what == 'street' else bits)(); close('Side' if what == 'street' else 'SideBits')

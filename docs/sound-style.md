@@ -27,7 +27,7 @@
 | 13 爆倉大搬家 | 家當落進瓦楞紙箱：每次落箱都是「東西本身」加「底下的空紙箱」。膠帶、標籤、封箱章是獎勵 | cloth／metalPot／impactPlate_light／impactWood（家當）、bookPlace＋impactSoft（紙箱）、cards-pack-open 密集連撕（膠帶） |
 | 14 明園 | 很安靜的庭園，八種地面、四季各一條幾乎聽不到的空氣聲，溪水與紫霧的呼吸各一條循環。素材沒有水，水泡用真實氣泡那種短促上滑的音，底下墊布與雪。居民的叫聲是短滑音墊吱嘎聲，紫霧只用布料與低頻，不嚇人 | footstep_grass／snow（草、落葉、雪）、impactGlass_light（結冰）、impactMining（石磨）、creak（青蛙、竹子）、cloth（紫霧、大水） |
 | 15 末班車節拍 | 夜裡的站牌：喇叭是敲玻璃的餘音疊成的簧片聲，迷你車像鐵皮小喇叭，雙節車低沉帶一聲悶撞，門鈴是玻璃和鐵罐。玩家自己的動作用敲擊：招手是拍手，刷卡是開關「喀」 | impactGlass_medium（餘音）、impactTin、bookPlace、switch、metalLatch、cloth |
-| 16 紙片摺疊 | 整條紙街往下收，0.34 秒時啪一聲闔上；撐開是一張張紙往上彈 | card-shove／slide（往下收）、bookPlace＋impactPlank（闔上）、card-place（彈起） |
+| 16 紙片摺疊 | 整條紙街往下收，0.34 秒時啪一聲闔上；撐開是一張張紙往上彈。翻到下一頁是一大張紙慢慢掀過去再落定；彈頁是一疊紙連續彈開；捲紙的霧是低沉的布料滾動 | card-shove／slide（往下收）、bookPlace＋impactPlank（闔上、立牌倒地）、card-place（彈起、彈頁）、bookFlip＋card-fan（換頁）、cloth 放慢（捲紙的霧） |
 | 17 期中期末巨獸 | 考卷、課桌、校鐘堆成的巨獸，對上一枝紅筆。每一招的預警是不同材質：印泥、滾動的鉛筆、畫線、手搖鈴 | doorOpen／doorClose 每秒敲二十幾下（吼聲）、card-shuffle（考卷）、impactBell（鈴與鐘）、chop＋impactPlank（紅筆） |
 | 校園 | 最常聽到，所以最小聲。四種地面各六七個腳步，其餘只在玩家碰到東西時才響，沒有風聲鳥鳴的循環 | footstep_concrete、footstep0x、footstep_grass（腳步） |
 | 手帳選單 | 會疊在每一首曲子上，所以完全沒有音高，全部是紙、鉛筆與日期章 | bookFlip、card-slide、bookPlace |
