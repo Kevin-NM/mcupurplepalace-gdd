@@ -12,17 +12,19 @@ namespace MingChuan.Level01_Info
 /// 01 資訊大樓《語法改寫室》。紫霧把大樓的說明稿改亂了，小熊在稿紙上推字塊，把句子改對。
 /// 「主詞＋是＋屬性」排成一直線就成立，橫的直的都算；六頁題目，一頁教一件事，最後一頁連「我」是誰都換掉。
 /// Z 可以一直退，R 整頁重來（也能用 Z 退回去），沒有時間限制，也不會失敗。
-public sealed class GrammarGame : MonoBehaviour, ILevel
+public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Intro, Play, Clear, Outro }
     const float Walk=.150f, Shove=.185f, Rewind=.070f;
     static int reached;                              // 這次開遊戲以來做到第幾頁；中途離開再進來會接著做
+    static int alone, shortest, asking;              // 哪幾頁沒看提示、哪幾頁走最少步、哪幾頁問過，一個位元一頁
     Action<bool> done;
     internal WordRoom room; internal WordHud hud; internal SoundBoard sound; PalaceMusic music;
     internal WordRules rules; internal Mode mode; internal int number; internal bool finished;
     internal readonly List<WordActor> actors=new(); readonly Stack<byte[]> history=new(); byte[] first; internal Transform page;
     List<Sentence> before=new();
-    float busy, sayClock, undoWait, idle, age; int queued=-1, holding=-1; bool shoved, wasLost; string said="";
+    float busy, sayClock, undoWait, idle, age; int queued=-1, holding=-1; bool shoved, wasLost, fair;     // fair：步數是從頭算的，沒有退回重來之前
+    string said="";
     // 提示
     sealed class Clue { internal int way=-1, back; internal bool lost; }
     Task<Clue> thinking; int asked;
@@ -37,7 +39,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel
         hud=new GameObject("Grammar HUD",typeof(RectTransform)).AddComponent<WordHud>(); hud.transform.SetParent(transform,false);
         hud.Build("WASD／方向鍵 走路推字　Z 退一步　R 整頁重來　H 提示　Esc 暫停");
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.None; Cursor.visible=false;
-        if(reached>=WordPuzzles.All.Length) reached=0;
+        if(reached>=WordPuzzles.All.Length) reached=0; if(reached==0) alone=shortest=asking=0;
         room.SkipFog(reached); room.Face(Mood(reached),true); StartCoroutine(Intro());
     }
 
@@ -64,7 +66,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel
 
     IEnumerator Open(int n)
     {
-        mode=Mode.Intro; number=n; reached=n; var z=WordPuzzles.All[n]; Clear(); rules=z.Open(); first=(byte[])rules.at.Clone(); history.Clear(); before=new(); steps=0; asked=0; thinking=null; idle=0; queued=-1; wasLost=false;
+        mode=Mode.Intro; number=n; reached=n; var z=WordPuzzles.All[n]; Clear(); rules=z.Open(); first=(byte[])rules.at.Clone(); history.Clear(); before=new(); steps=0; fair=true; asked=0; thinking=null; idle=0; queued=-1; wasLost=false;
         page=room.Sheet(rules.w,rules.h); Desk(3.4f); sound.Play("page",1,.3f); hud.Title($"第 {n+1} 頁　{z.title}",z.lesson,WordHud.Teal,2.2f);
         room.bear.transform.localPosition=new V(0,-3,0);
         // 機櫃是稿紙的牆，跟著紙一起滑進來
@@ -105,7 +107,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel
     internal void Undo()
     {
         if(mode!=Mode.Play || history.Count==0) { if(mode==Mode.Play) { sound.Play("deny",.4f); busy=.12f; } return; }
-        idle=0; undos++; busy=Rewind; var at=history.Pop(); rules.Restore(at); steps=Mathf.Max(0,steps-1);
+        idle=0; undos++; fair&=steps>0; busy=Rewind; var at=history.Pop(); rules.Restore(at); steps=Mathf.Max(0,steps-1);
         for(int i=0;i<actors.Count;i++) { var home=WordRoom.At(at[i],rules.w,rules.h); if((actors[i].Home-home).sqrMagnitude>.01f) actors[i].Go(home,-1,Rewind,0,false); }
         sound.Play("undo",.8f,0,1+.012f*Mathf.Min(10,history.Count%11)); room.arrowTime=Mathf.Min(room.arrowTime,.01f); Refresh(true,false); Status();
     }
@@ -114,7 +116,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel
     {
         if(mode!=Mode.Play) return; idle=0; bool same=true; for(int i=0;i<first.Length;i++) same&=first[i]==rules.at[i];
         if(same) { sound.Play("deny",.4f); busy=.12f; return; }
-        resets++; history.Push((byte[])rules.at.Clone()); rules.Restore(first); steps=0; busy=.26f;
+        resets++; history.Push((byte[])rules.at.Clone()); rules.Restore(first); steps=0; fair=true; busy=.26f;
         for(int i=0;i<actors.Count;i++) actors[i].Go(WordRoom.At(first[i],rules.w,rules.h),-1,.24f,.35f,false);
         sound.Play("restart"); Refresh(true,false); Status(); Tell("整頁重來。按 Z 還可以退回剛才的樣子",2.4f);
     }
@@ -162,7 +164,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel
     // ---------------------------------------------------------------- 提示：背景用同一套規則找解
     internal void Hint()
     {
-        if(mode!=Mode.Play || thinking!=null) return; hints++; idle=0; sound.Play("hint"); room.friendTalk=1.2f;
+        if(mode!=Mode.Play || thinking!=null) return; hints++; asking|=1<<number; idle=0; sound.Play("hint"); room.friendTalk=1.2f;
         var now=rules.Copy(); var past=history.ToArray(); thinking=Task.Run(()=>Think(now,past)); hud.Bubble("我看看……",9);
     }
     static Clue Think(WordRules now,byte[][] past)
@@ -184,7 +186,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel
     // ---------------------------------------------------------------- 過關：蓋校正章，散一團霧，換下一頁
     IEnumerator Finish()
     {
-        mode=Mode.Clear; cleared++; int n=number; reached=n+1; hud.Hush(); hud.hud.Say(""); room.arrowTime=.01f;
+        mode=Mode.Clear; cleared++; int n=number; reached=n+1; if((asking>>n&1)==0) alone|=1<<n; if(fair && steps<=WordPuzzles.All[n].best) shortest|=1<<n; hud.Hush(); hud.hud.Say(""); room.arrowTime=.01f;
         foreach(var a in actors) if(!a.piece.Word && (a.power&(Power.Me|Power.Win))!=0) { a.cheering=true; a.Flash(1); PaintedStage.Burst(room.sparks,a.transform.position+V.up*.6f,16); }
         sound.Play("solved"); room.friendHop=2; hud.Page(n,WordPuzzles.All[n],steps); yield return Wait(.95f);
         // 大印章從上面蓋下來，墨印留在紙上
@@ -262,6 +264,8 @@ public sealed class GrammarGame : MonoBehaviour, ILevel
     string ILevel.LeaveNote => $"再進來會從第 {Mathf.Min(reached,5)+1} 頁接著做，關掉遊戲就要重來";
     void ILevel.Leave() { bool won=((ILevel)this).Cleared; finished=true; Cursor.visible=true; if(won) reached=0; done(won); }
     void ILevel.Resumed() { queued=holding=-1; }
+    static int Pages(int bits) { int n=0; for(int i=0;i<WordPuzzles.All.Length;i++) n+=bits>>i&1; return n; }
+    (int,int) IKeepsake.Gathered => (Pages(alone),WordPuzzles.All.Length); bool IKeepsake.Feat => Pages(shortest)>=3;
 
     void Update()
     {

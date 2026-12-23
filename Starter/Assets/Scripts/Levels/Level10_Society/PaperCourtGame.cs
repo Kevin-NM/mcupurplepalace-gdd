@@ -10,7 +10,7 @@ namespace MingChuan.Level10_Society
 /// 10 BB 社會科學大樓《紙片大法庭：異議阿里》。三章、八段詰問、兩次休庭調查，劇本在 CourtScript.txt。
 /// 這個檔案是流程：照劇本一步一步演、詰問、出示證物、選擇題、信賴度與接續點。
 /// 說話與鏡頭在 PaperCourtView.cs，走動調查在 CourtSearch.cs，指出吊燈與結尾在 CourtFinale.cs。
-public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
+public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake
 {
     enum Mode { Busy, Talk, Cross, Inspect, Choose, Walk, Spots, Aim, Fit, Gavel, Menu, Lost, Won }
     public event Action OnLevelCleared, OnLevelExited;
@@ -94,7 +94,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
         }
         Restart(start,"");
     }
-    bool straight;
+    bool straight, stained;     // stained：這一章扣過信賴度
     string TitleOf(int c) { foreach(var n in script.scenes[CourtScript.Chapters[c-1]]) if(n.cmd=="chapter") return n.args[1]; return ""; }
 
     void Clear()
@@ -119,7 +119,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
     /// 從某一章的某個接續點開始。前面的劇情不演，只把證物、人物與站位帶過來。
     void Restart(int from,string label,bool retry=false)
     {
-        Clear(); chapter=from; point=label; straight=retry && script.crosses.ContainsKey(label);
+        Clear(); if(label=="") stained=retry; chapter=from; point=label; straight=retry && script.crosses.ContainsKey(label);
         for(int i=1;i<from;i++) foreach(var n in script.scenes[CourtScript.Chapters[i-1]]) file.Absorb(n);
         var nodes=script.scenes[CourtScript.Chapters[from-1]]; int at=0; string tune="trial";
         if(from>=2) { Of(Who.Goose).gameObject.SetActive(true); Of(Who.Goose).Place(C.GooseSeat); }
@@ -197,7 +197,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
     {
         mode=Mode.Busy; hud.ShowBox(false); hud.Title(""); hud.Cross(false); hud.Trust(false);
         music.Play("stop"); Cut(C.Wide);
-        bool ok=CourtProgress.Save(n); hud.Chapter(ChapterNo[n]+"　完",ok?"進度已經記下來了":"進度沒有存成功"); sound.Play("chapter");
+        Trusted(n); bool ok=CourtProgress.Save(n); hud.Chapter(ChapterNo[n]+"　完",ok?"進度已經記下來了":"進度沒有存成功"); sound.Play("chapter");
         while(hud.ChapterShown) { if(Advance()) hud.SkipChapter(); yield return null; }
     }
 
@@ -371,7 +371,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
     IEnumerator Penalty()
     {
         hud.ShowBox(false); Cut(C.JudgeNear); Of(Who.Judge).Face(2); hud.Trust(true); StartCoroutine(Bang(1)); yield return Wait(.2f);
-        trust--; sound.Play("wrong"); hud.hud.Flash(new Color(.9f,.1f,.2f,.35f)); shake=.4f; bear.Hurt(); yield return Wait(.75f);
+        trust--; stained=true; sound.Play("wrong"); hud.hud.Flash(new Color(.9f,.1f,.2f,.35f)); shake=.4f; bear.Hurt(); yield return Wait(.75f);
         if(trust<=0) broke=true;
     }
 
@@ -442,6 +442,24 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
 
     public void RetryLevel() { if(mode==Mode.Lost) Restart(chapter,point,true); }
     public void ExitLevel() => Finish(settled);
+
+    /// 紀念冊：一章從頭到尾沒扣過信賴度就記一段，三章可以分開做到。
+    void Trusted(int n) { if(!stained) Album.Part(CampusCore.ZoneId.Society,1<<(n-1),7); }
+    /// 追問的話全部讀過，才算追問過那一句。跟已讀台詞一樣記在這台電腦上。
+    (int,int) IKeepsake.Gathered
+    {
+        get
+        {
+            int got=0, all=0;
+            foreach(var c in script.crosses.Values) foreach(var l in c.lines)
+            {
+                if(l.press.Count==0) continue;
+                all++; bool heard=true; foreach(var n in l.press) if(n.Line) heard&=CourtProgress.Read(n.text); if(heard) got++;
+            }
+            return (got,all);
+        }
+    }
+    bool IKeepsake.Feat => (Album.Of(CampusCore.ZoneId.Society).part&7)==7;
 
     void Finish(bool won)
     {

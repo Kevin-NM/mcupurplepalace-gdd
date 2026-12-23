@@ -8,7 +8,7 @@ namespace MingChuan.Level16_Side
 /// 16 側門《紙片摺疊：2D／3D 翻轉》。側門外的街道是一座紙板舞台，Tab 隨時把它壓成一張插畫，再按一次撐開。
 /// 2D 沒有遠近：看起來相連就是相連，看起來擋住就是擋住；3D 有遠近：牆只有一張紙厚，後面還藏著東西。
 /// 整關是一本立體書：紙板街、夜市、公寓剖面、屋頂與高架，最後翻回側門。規則都在 FoldTrip，這裡管操作、鏡頭與演出。
-public sealed class SideGateGame : MonoBehaviour, ILevel
+public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Intro, Play, Fall, Turn, Sew, Win }
     const float ToFlat=.42f, ToDeep=.40f;
@@ -59,6 +59,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel
     string ILevel.LeaveNote => "這次遊戲還沒關掉以前，回來會從同一頁接著走";
     void ILevel.Leave() { kept=finished || mode==Mode.Intro?null:new Bookmark{chapter=chapter,stars=starsBefore,cranes=cranesBefore,trip=trip}; Complete(finished); }
     float ILevel.Runway => .6f;
+    (int,int) IKeepsake.Gathered => (cranes,cranesAll); bool IKeepsake.Feat => stars>=starsAll;
 
     void Update()
     {

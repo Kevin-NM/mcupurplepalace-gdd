@@ -8,7 +8,7 @@ namespace MingChuan.Level07_Language
 {
 /// 07 觀光語文大樓《紙雕海關：地球蓋章台》。四個班次加一位貴賓：聽、轉地球儀、比對兩份證件，再「啪」一聲蓋章。
 /// 規則在 CustomsRules、CustomsPlan、CustomsSim（純 C#），這裡只負責演出。
-public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel
+public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel, IKeepsake
 {
     enum Mode { Intro, Walk, Inspect, Judge, Swap, Luggage, Lineup, Hunt, Chase, Crush, Rest, Lost, Won }
     static readonly V deskEye=new(0,3.15f,-2.75f), deskLook=new(0,2.33f,0), wideEye=new(0,4.3f,-7.0f), wideLook=new(0,2.35f,3), boardEye=new(2.62f,3.32f,.55f), boardLook=new(2.78f,3.24f,3.6f);

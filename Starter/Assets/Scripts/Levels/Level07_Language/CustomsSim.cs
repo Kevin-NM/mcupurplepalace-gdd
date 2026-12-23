@@ -22,6 +22,7 @@ internal sealed class CustomsSim
     internal float patience, patienceMax;
     internal float kind;                // 外面真的在下雨時，旅客多等幾秒
     internal readonly List<int> route=new();
+    internal int redone;                // 做到一半又從頭來的班次，中途離開也算
     internal int album;                 // 集郵冊，一個位元一張
     internal int fresh=-1;              // 剛拿到的那張，畫面演完就清掉
     internal readonly int[] hurt=new int[Enum.GetValues(typeof(Cast)).Length];
@@ -51,6 +52,7 @@ internal sealed class CustomsSim
     /// 從某一班的開頭開始。愛心補滿，集郵冊和旅客的記憶留著。
     internal void Open(int which)
     {
+        if(which==shift && at>=0) redone++;
         shift=which; at=-1; lives=Hearts; streak=0; served=0; lost=dark=false;
         slots=CustomsPlan.Shift(which);
         world=CustomsPlan.World(which,month);

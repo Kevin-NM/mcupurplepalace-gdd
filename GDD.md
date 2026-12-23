@@ -102,6 +102,12 @@ Main
 - **手帳**：`MenuPaper` 負責紙張、標籤、貼紙和文字框，`DisplaySettingsMenu` 管封面、漫畫、暫停與設定，`SaveMenu` 管存讀檔。圖示與標題字由 `tools/library_art/menu_tex.py` 產生。
 - **規則**：封面不停時間，暫停才停。覆蓋存檔、讀檔取代目前進度、開新遊戲、回封面都要按第二次確認。讀檔與回封面會先用 `PurificationDirector.Cancel()` 取消還沒演完的淨化演出。
 
+### 1.6c 校園紀念冊
+- **資料**：`Album` 每關一筆 `{cleared, best, total, challenge, part}`，存在 `SaveData.album`，存檔版本不變。成績只會變好；讀檔時過關章一律跟著 `mask`，舊存檔其他欄位從零開始，開新遊戲清空。
+- **回報**：關卡實作 `IKeepsake`（`Gathered` 收集數與總數、`Feat` 挑戰條件目前成立、`Patchy` 現在離開會不會把失誤洗掉），`CampusZoneRegistry.Enter` 在關卡結束時讀一次。中途離開只記收集；拼起來的一趟不給挑戰章。重玩時成績變好也會自動存檔。
+- **例外**：11 的圖鑑（`Exam.Album`）和 10 的已讀台詞記在這台電腦上，收集章直接讀它們的數量。10 的挑戰分三章記在 `part`，可以分幾次做到。
+- **畫面**：`AlbumBook` 用 `MenuPaper` 的零件，第一面是總覽，之後每頁三關。章的名稱、提示和門檻都在 `Album.pages`。圖由 `tools/library_art/album_tex.py` 產生。
+
 ### 1.7 展示順序
 由校門看感染狀態，展示資訊改字、設計滾球、餐飲出餐各一次，再展示足球場、明園、正門及結局。
 

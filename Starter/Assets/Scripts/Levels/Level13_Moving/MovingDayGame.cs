@@ -14,7 +14,7 @@ namespace MingChuan.Level13_Moving
 /// 滑鼠拿起與放下，Q/E、W/S、A/D 是三個軸各 90 度的翻轉；家當從箱口直直落下，停在碰到的第一個東西上。
 /// 五箱各有一個新點子：基本操作、壓扁、宿貓與送人、送貨順序、會躲的紫霧；中間開一小段車，最後壓住蓋子。
 /// 沒有時間限制，失敗只重來那一段，過場可以快轉。這個檔案是流程、裝箱與操作；開車與收場在 MovingActs.cs。
-public sealed partial class MovingDayGame : MonoBehaviour, ILevel
+public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Intro, Pack, Seal, Ride, Press, Outro }
     internal enum Act { Box, Ride, Press, End }
@@ -23,7 +23,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
     static readonly string[] Places={"宿舍前庭","貨車車廂","新家"};
     static readonly (string head,string body)[] Hours={("上午 10:00　宿舍前庭","退宿日。三位室友、一隻貓、四年的家當"),("傍晚 5:30　貨車","三個地方，一台貨車"),("晚上 7:00　新家","燈是新的，東西是舊的")};
     /// 同一次遊戲裡離開再進來，從這裡接著搬；不寫進存檔。
-    internal sealed class Kept { internal int step, given=-1, photos, leg; }
+    internal sealed class Kept { internal int step, given=-1, photos, leg, spills; }
     internal static Kept kept=new();
 
     const float K=PackItem.Cell;
@@ -63,7 +63,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
 
     public void Begin(Action<bool> finish)
     {
-        done=finish;
+        done=finish; day=kept;
         transform.position=new V(12000,150,0);
         yard=gameObject.AddComponent<MovingYard>(); yard.Build();
         home=yard.Group("Belongings",V.zero);
@@ -618,6 +618,8 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel
     string ILevel.LeaveNote => "這一次遊戲裡再進來，會從這一箱接著搬";
     void ILevel.Leave() { bool won=((ILevel)this).Cleared; if(won) kept=new(); finished=true; done(won); }
     float ILevel.Runway => mode==Mode.Ride?.9f:0;
+    /// 紀念冊：老照片幾張、送貨一次都沒掉。過關時 kept 會清掉，所以留住這一趟自己的那一份。
+    Kept day; (int,int) IKeepsake.Gathered { get { int n=0; for(int i=0;i<AllPhotos;i++) n+=day.photos>>i&1; return (n,AllPhotos); } } bool IKeepsake.Feat => day.spills==0;
     void ILevel.Paused() { steerKey=0; }
     void ILevel.Resumed() { pressed=dragging=false; steerKey=0; }
 

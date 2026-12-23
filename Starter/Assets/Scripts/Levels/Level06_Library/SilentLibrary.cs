@@ -8,7 +8,7 @@ using UnityEngine.Rendering.Universal;
 
 /// 06 應兆紀念圖書館《靜音金燈・無聲尋書》。一座夜間圖書館，六本走失的書，每一本的找法都不同。
 /// 規則全部在 LibrarySim；這裡只管按鍵、鏡頭、聲音、館長的戲和提示文字。
-public sealed class SilentLibrary : MonoBehaviour, ILevel
+public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake
 {
     static LibrarySim.Kept kept; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=null;
     /// 測試用：不是 null 就由它決定每一步的操作。
@@ -79,6 +79,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel
     bool ILevel.Ended => over; bool ILevel.Cleared => sim!=null && sim.finished; string ILevel.LeaveNote => "這次遊戲裡再進來，還回去的書都還在";
     void ILevel.Leave() { if(over) return; over=true; finish(sim.finished); }
     void ILevel.Paused() { use=back=toss=false; }
+    (int,int) IKeepsake.Gathered { get { int n=0; foreach(bool b in sim.plates) if(b) n++; return (n,sim.plates.Length); } } bool IKeepsake.Feat => sim.scolds==0;
     void OnDestroy() { if(sim!=null) kept=sim.finished?null:sim.Keep(seed); }
 
     // ---------------------------------------------------------------- 每一格

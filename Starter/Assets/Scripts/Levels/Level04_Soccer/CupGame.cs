@@ -9,7 +9,7 @@ namespace MingChuan.Level04_Soccer
 {
 /// 04 中央足球場《曲球破防》：一場從下午踢到晚上的校園曲球盃。七場比賽，每場換位置、鏡頭與弧線的用法，最後對上章魚王。
 /// 一場裡失誤用完只重來那一場；中途離開，同一次遊戲裡會從那一場接著踢。
-public sealed class CupGame : MonoBehaviour, ILevel
+public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode2 { Intro, Ready, Play, Over, Outro }
     static int keptPart, keptTries, keptScore, keptPhase, keptBest, keptCorners, keptBananas, keptAgain; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => keptPart=keptTries=keptScore=keptPhase=keptBest=keptCorners=keptBananas=keptAgain=0;
@@ -109,10 +109,12 @@ public sealed class CupGame : MonoBehaviour, ILevel
         // 正中：停一下，然後整座球門飛上天
         sound.Play("final_hit"); stage.kick=1.6f; hud.hud.Flash(new Color(1,.95f,.80f,.9f)); stage.king.Hit(1.6f); stage.king.mood=CupKing.Mood.Beaten; PaintedStage.Burst(stage.stars,stage.World(0,1.8f,15),30); stage.Shot(new V(-5.5f,2.2f,3.5f),new V(0,2.6f,15.5f),46,99); stage.Cut(); yield return Wait(.42f); Shout("破防！！",Win,2.0f); sound.Play("launch"); stage.Bulge(0,24); var gate=stage.goalN; var gateAt=gate.localPosition; for(float t=0;t<2.1f;t+=Time.deltaTime) { var fly=new V(1.2f*t,9*t+2.2f*t*t,7*t+1.5f*t*t); stage.king.offset=fly; stage.king.spin=t*210; gate.localPosition=gateAt+fly+V.back*.2f; gate.localRotation=Quaternion.Euler(t*-120,t*40,t*200); stage.ownAt=new V(0,1.7f,15.4f)+fly; stage.Shot(new V(-5.5f+t,2.2f,3.5f),new V(0,2.6f,15.5f)+fly*.8f,46-t*3,6); if(UnityEngine.Random.value<.5f) PaintedStage.Burst(stage.mist,stage.World(fly.x,2+fly.y,15+fly.z),2); yield return null; } gate.gameObject.SetActive(false); stage.ownBall=false; stage.king.mood=CupKing.Mood.Away; stage.king.bigGoal=.01f; sound.Play("twinkle"); PaintedStage.Burst(stage.sparks,stage.World(3,30,42),40);
         // 紫霧散了，天亮起來，全場衝下來
-        yield return Wait(.25f); hud.hud.Flash(new Color(1,.97f,.86f,1)); stage.Hour(7); sound.Play("purify"); stage.cheer=2.4f; stage.bearFree=true; stage.PlaceBear(new V(0,0,1.2f),180); stage.bearAt=new V(0,0,1.2f); stage.bearYaw=180; stage.bearRun=0; stage.bear.cheering=true; stage.Shot(new V(0,1.5f,-4.6f),new V(0,1.35f,3),44,99); stage.Cut(); yield return Wait(.5f); sound.Play("fanfare"); int total=keptScore+sim.score; string cup=keptAgain==0 && total>=6200?"金盃！":keptAgain<=2?"銀盃":"銅盃"; hud.Title($"淨化完成！　{cup}",$"{total:N0} 分　最長連進 {Mathf.Max(keptBest,sim.bestStreak)} 球　死角 {keptCorners+sim.corners}　香蕉球 {keptBananas+sim.bananas}",CupHud.Orange,6.2f);
+        yield return Wait(.25f); hud.hud.Flash(new Color(1,.97f,.86f,1)); stage.Hour(7); sound.Play("purify"); stage.cheer=2.4f; stage.bearFree=true; stage.PlaceBear(new V(0,0,1.2f),180); stage.bearAt=new V(0,0,1.2f); stage.bearYaw=180; stage.bearRun=0; stage.bear.cheering=true; stage.Shot(new V(0,1.5f,-4.6f),new V(0,1.35f,3),44,99); stage.Cut(); yield return Wait(.5f); sound.Play("fanfare"); int total=keptScore+sim.score; string cup=keptAgain==0 && total>=Gold?"金盃！":keptAgain<=2?"銀盃":"銅盃"; hud.Title($"淨化完成！　{cup}",$"{total:N0} 分　最長連進 {Mathf.Max(keptBest,sim.bestStreak)} 球　死角 {keptCorners+sim.corners}　香蕉球 {keptBananas+sim.bananas}",CupHud.Orange,6.2f);
         for(float t=0;t<5.8f;t+=Time.deltaTime) { stage.cheer=1.6f; stage.Shot(new V(1.2f*Mathf.Sin(t*.4f),1.5f+t*.30f,-4.6f-t*.9f),new V(0,1.35f+t*.35f,3),44+t,3); if(Mathf.Repeat(t,.36f)<Time.deltaTime) PaintedStage.Burst(stage.confetti,stage.World(UnityEngine.Random.Range(-7f,7f),6,UnityEngine.Random.Range(1f,9f)),18); if(t>4.9f) hud.hud.dark=true; yield return null; } yield return Wait(.4f); Close(true);
     }
-    void Close(bool won) { if(finished) return; finished=true; if(won) Forget(); done(won); }
+    void Close(bool won) { if(finished) return; finished=true; sum=keptScore+sim.score; steady=keptAgain==0; if(won) Forget(); done(won); }
+    int sum; bool steady;     // 忘掉進度之前先記下來給紀念冊
+    internal const int Gold=6200; (int,int) IKeepsake.Gathered => (sum,Gold); bool IKeepsake.Feat => steady; bool IKeepsake.Patchy => keptPart>0;
 
     // ---------------------------------------------------------------- 操作
     CupPad Read(Keyboard k,Mouse m,float dt)

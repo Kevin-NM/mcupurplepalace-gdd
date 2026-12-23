@@ -13,7 +13,7 @@ namespace MingChuan.Level17_FinalBoss
 /// 17 正門《期中期末巨獸：總決戰》。
 /// 一套規則疊三層：把牠的球打回去 → 用探照燈找出牠 → 指揮全校紙飛機齊射，最後騎上金色大飛機親手揮出最後一擊。
 /// 第三人稱，鏡頭永遠朝著巨獸：三個階段都用同一個準星，巨獸、落點和自己隨時都在畫面裡。
-public sealed partial class FinalExamGame : MonoBehaviour, ILevel
+public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Show, Fight, Lamp, Dead, Ride, End }
     internal enum Ball { None, Held, Coming, Going }
@@ -103,13 +103,14 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel
     string ILevel.LeaveNote => "離開的話，下次要從第一階段打起";
     void ILevel.Leave() => Finish(mode==Mode.End);
     float ILevel.Runway => .9f;
+    int redone; (int,int) IKeepsake.Gathered => (crew.zones,16); bool IKeepsake.Feat => redone==0;
     void ILevel.Paused() { press=click=false; moveIn=drag=Vector2.zero; }
     void ILevel.Resumed() { if(Mouse.current?.rightButton.isPressed!=true) paint=false; }     // 鎖定到一半放開，不算下令發射
 
     void Update()
     {
         if(over) return; kb=Keyboard.current; ms=Mouse.current;
-        if(kb?.rKey.wasPressedThisFrame==true && mode!=Mode.End) StartAct(act,false);
+        if(kb?.rKey.wasPressedThisFrame==true && mode!=Mode.End) { if(mode!=Mode.Show) redone++; StartAct(act,false); }
         if(skippable && mode==Mode.Show && kb?.spaceKey.wasPressedThisFrame==true) Ready();
         if(mode==Mode.End && ended && Seen(4) && kb?.spaceKey.wasPressedThisFrame==true) { Finish(true); return; }
         real=Mathf.Min(Time.deltaTime,.05f); clock+=real; freeze-=real; slow-=real; dt=freeze>0?0:slow>0?real*slowTo:real;

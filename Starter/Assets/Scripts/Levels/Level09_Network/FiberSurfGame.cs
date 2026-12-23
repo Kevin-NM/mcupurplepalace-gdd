@@ -9,7 +9,7 @@ namespace MingChuan.Level09_Network
 /// 09 CC 資訊網路大樓《光纖衝浪：三道突圍》。小熊踩著衝浪板沿三條光纖自動往前衝：
 /// A/D 切道、空白鍵跳過封包與斷軌、左鍵或 Shift 切換青／橘相位穿過同色閘門，最後在環道上和防火牆核心對決。
 /// 規則在 FiberSim，這裡只管按鍵、鏡頭、演出與聲音。
-public sealed class FiberSurfGame : MonoBehaviour, ILevel
+public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake
 {
     Action<bool> done;
     internal FiberSim sim;
@@ -116,6 +116,8 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel
     string ILevel.LeaveNote => FiberCourse.Calm?"離開的話，下次要從起點重新出發":"會暈的話，可以到設定關掉鏡頭翻轉\n離開的話，下次要從起點重新出發";
     void ILevel.Leave() { bool won=sim.state==Ride.Won; ended=true; done(won); }
     float ILevel.Runway => .9f;
+    /// 紀念冊：同一顆光點重來再撿，還是只算一顆。
+    readonly System.Collections.Generic.HashSet<Mark> lights=new(); (int,int) IKeepsake.Gathered => (lights.Count,170); bool IKeepsake.Feat => sim.hits<=3;
 
     // ---------------------------------------------------------------- 每一格
     void Update()
@@ -175,7 +177,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel
             case News.Pass: world.Pass(m); Kick(1); sound.Play(e.n==0?"pass_cyan":"pass_orange"); shake=Mathf.Max(shake,.12f); if(!m.live) ui.Pop("相位穿透！",FiberWorld.Phase(e.n)*.8f+Color.white*.2f,.6f); break;
             case News.Wrong: world.Smash(m,sim.speed); sound.Play("wrong"); break;
             case News.Hoop: world.Collect(m); sound.Play("hoop"); ui.Pop(e.n==1?"護盾 +1":"金環 +5",new Color(1,.85f,.4f)); break;
-            case News.Bit: world.Collect(m); sound.Play("bit"+(1+Mathf.Min(e.n-1,15)/2)); break;
+            case News.Bit: lights.Add(m); world.Collect(m); sound.Play("bit"+(1+Mathf.Min(e.n-1,15)/2)); break;
             case News.Tip: Say(e.text,3.8f); break;
             case News.Zone:
                 ui.hud.Shout(C.Names[e.n],zoneInk[e.n],1.3f); Kick(1); sound.Play("zone"); break;

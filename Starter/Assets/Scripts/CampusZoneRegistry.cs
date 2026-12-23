@@ -79,6 +79,16 @@ namespace MingChuan.CampusCore
             foreach(var z in zones) if (z.state==ZoneState.Purified) count++;
             return count;
         }
+        /// 淨化了哪幾區，一個位元一區，和存檔的 mask 同一種寫法。
+        public int Mask
+        {
+            get
+            {
+                int mask=0;
+                foreach(var z in zones) if (z.state==ZoneState.Purified) mask|=1<<(int)z.id;
+                return mask;
+            }
+        }
         public int Remaining=>Mathf.Max(0,requiredPurifiedForBoss-GetPurifiedCount());
         public string Reason(ZoneRuntimeData z)=>z.id==ZoneId.Gate ?
             $"正門尚需淨化 {Remaining} 區解鎖" : "紫霧濃度過高，暫時無法進入";
@@ -113,6 +123,7 @@ namespace MingChuan.CampusCore
             var campus=CampusStage.Instance;
             if (campus) campus.GetComponent<CampusZones>().Listen(this);
             map=gameObject.AddComponent<CampusMapUI>();
+            gameObject.AddComponent<AlbumBook>();
         }
 
         void OnDestroy()
@@ -135,6 +146,7 @@ namespace MingChuan.CampusCore
             var z=Get(id);
             if (z.state!=ZoneState.Infected) return;
             z.state=ZoneState.Purified;
+            Album.Clear(id);
             if (saveProgress) StartCoroutine(AutoSave());
             OnZoneStateChanged?.Invoke(z);
             if (Unlock()) map.Notify("正門已開啟　｜　按 M 前往最終決戰",true);
@@ -159,6 +171,14 @@ namespace MingChuan.CampusCore
                 z.state=z.construction || z.id==ZoneId.Gate ? ZoneState.Locked : ZoneState.Infected;
                 if (!z.construction && (data.mask & (1<<(int)z.id))!=0) z.state=ZoneState.Purified;
                 OnZoneStateChanged?.Invoke(z);
+            }
+            // 過關章跟著淨化走。11 的圖鑑記在這台電腦上，過關過的存檔直接接上
+            Album.Load(data.album,Mask);
+            if (Get(ZoneId.Teaching).state==ZoneState.Purified)
+            {
+                Album.Report(ZoneId.Teaching,ExamLoopGame.AlbumCount,ExamLoopGame.AlbumTotal,false);
+                Album.fresh.Clear();
+                Album.feasts.Clear();
             }
             Unlock();
             Restoring=false;
@@ -202,12 +222,15 @@ namespace MingChuan.CampusCore
             void Finish(bool won)
             {
                 if (!session) return;
+                bool better=session.GetComponent<IKeepsake>() is { } level && Album.Collect(z.id,level,won);
                 session.SetActive(false);
                 Destroy(session);
                 session=null;
                 if (music) music.SetChallenge(null);
                 view.enabled=true;
                 if (sight) sight.enabled=crosshair;
+                // 重玩拿到更好的成績也要存；第一次過關時 MarkPurified 自己會存
+                if (better && saveProgress && !(won && z.state==ZoneState.Infected)) StartCoroutine(AutoSave());
                 if (won)
                 {
                     MarkPurified(z.id);

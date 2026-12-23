@@ -11,7 +11,7 @@ namespace MingChuan.Level12_Dorm
 /// 12 N 第一宿舍《手電筒守夜：怪談防線》。坐在下舖床尾不能走，只能轉頭。
 /// 聽聲音判斷紙鬼從哪裡來（前面陽台窗、左邊木門、右邊衣櫃、背後上舖），轉過去用手電筒照住它，它會僵住、發抖、縮回去。
 /// 手電筒按住才亮、會耗電；強光閃一次嚇退但很耗電。分三段撐到早上六點，天亮紫霧就散了。
-public sealed class NightWatchGame : MonoBehaviour, ILevel
+public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Tutorial, Watch, Between, Fail, Dawn }
     internal sealed class Pace
@@ -113,7 +113,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
 
     IEnumerator Between()
     {
-        mode=Mode.Between;
+        mode=Mode.Between; nerve+=hearts;
         int end=Paces[segment].hour+2;
         sound.Play("chord",.9f);
         hud.Card($"撐過 {end:00}:00 了！",segment<3?"電量充飽，膽量回滿":"窗外的天空開始亮了",DormHud.Mint,2.6f);
@@ -412,7 +412,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         {
             float was=battery; battery=Mathf.Max(0,battery-Drain*dt); regenWait=RegenDelay; lightOnFor+=dt;
             if(was>=.2f && battery<.2f) sound.Play("beep",.6f,.3f);
-            if(battery<=0) { dead=true; on=false; sound.Play("fizzle",.8f,.3f); hud.Say("沒電了！放開手電筒，等它充回來"); sayClock=2.6f; }
+            if(battery<=0) { dead=true; if(mode==Mode.Watch) blackouts++; on=false; sound.Play("fizzle",.8f,.3f); hud.Say("沒電了！放開手電筒，等它充回來"); sayClock=2.6f; }
         }
         else
         {
@@ -440,6 +440,8 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
     bool ILevel.Cleared => mode==Mode.Dawn;
     string ILevel.LeaveNote => "離開的話，今晚要從頭守起";
     void ILevel.Leave() { bool won=((ILevel)this).Cleared; finished=true; done(won); }
+    internal int nerve, blackouts;     // 紀念冊：每段守完剩下的膽量加起來、手電筒用到沒電幾次
+    (int,int) IKeepsake.Gathered => (nerve,9); bool IKeepsake.Feat => blackouts==0;
 
     void Update()
     {
