@@ -427,6 +427,386 @@
    "voices": 1
   },
   {
+   "name": "stream",
+   "clips": [
+    "stream_01"
+   ],
+   "bus": "Ambience",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0,
+   "voices": 1
+  },
+  {
+   "name": "fog",
+   "clips": [
+    "fog_01"
+   ],
+   "bus": "Ambience",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0,
+   "voices": 1
+  },
+  {
+   "name": "flood",
+   "clips": [
+    "flood_01",
+    "flood_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 1,
+   "voices": 1
+  },
+  {
+   "name": "trickle",
+   "clips": [
+    "trickle_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "drift",
+   "clips": [
+    "drift_01",
+    "drift_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 1
+  },
+  {
+   "name": "fling",
+   "clips": [
+    "fling_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "bolt",
+   "clips": [
+    "bolt_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "locked",
+   "clips": [
+    "locked_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "gate",
+   "clips": [
+    "gate_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 2
+  },
+  {
+   "name": "lantern",
+   "clips": [
+    "lantern_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "lamp",
+   "clips": [
+    "lamp_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.15,
+   "voices": 1
+  },
+  {
+   "name": "recall",
+   "clips": [
+    "recall_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.15,
+   "voices": 1
+  },
+  {
+   "name": "plant",
+   "clips": [
+    "plant_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "grow",
+   "clips": [
+    "grow_01",
+    "grow_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 2
+  },
+  {
+   "name": "ripe",
+   "clips": [
+    "ripe_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 1
+  },
+  {
+   "name": "wither",
+   "clips": [
+    "wither_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 1
+  },
+  {
+   "name": "crack",
+   "clips": [
+    "crack_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "press",
+   "clips": [
+    "press_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 1
+  },
+  {
+   "name": "stamen",
+   "clips": [
+    "stamen_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "boing",
+   "clips": [
+    "boing_01",
+    "boing_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.15,
+   "voices": 1
+  },
+  {
+   "name": "ribbit",
+   "clips": [
+    "ribbit_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.06,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 2
+  },
+  {
+   "name": "bee",
+   "clips": [
+    "bee_01",
+    "bee_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "squeak",
+   "clips": [
+    "squeak_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "bonk",
+   "clips": [
+    "bonk_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "hop",
+   "clips": [
+    "hop_01",
+    "hop_02",
+    "hop_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.12,
+   "voices": 1
+  },
+  {
+   "name": "awake",
+   "clips": [
+    "awake_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 1,
+   "voices": 1
+  },
+  {
+   "name": "sneeze",
+   "clips": [
+    "sneeze_01",
+    "sneeze_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "hug",
+   "clips": [
+    "hug_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "boo",
+   "clips": [
+    "boo_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "frozen",
+   "clips": [
+    "frozen_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "coat",
+   "clips": [
+    "coat_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
    "name": "air_0",
    "clips": [
     "air_0_01"

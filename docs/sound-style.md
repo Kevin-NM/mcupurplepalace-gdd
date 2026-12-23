@@ -25,7 +25,7 @@
 | 11 考場第 8 號 | 很安靜的階梯教室，沒有東西比時鐘大聲。紙、鉛筆、椅子、冷氣，窗外跟著時間換：蟬、雨、蟲。異常的聲音都很輕，當線索不當答案 | metalClick／metalLatch（時鐘）、card-slide 切碎（寫字）、creak（椅子）、footstep_concrete（磨石子地）、impactBell_heavy_002（下課鐘） |
 | 12 手電筒守夜 | 半夜的寢室，聲音就是玩法：四個方向四種材質，別的地方不重複用。門是皮鞋與金屬門把，陽台是玻璃，衣櫃是悶的衣架互撞，上舖是床板與紙屑。校貓是唯一有清楚音高的聲音 | footstep_concrete／metalLatch（門）、impactGlass_medium（敲窗）、impactTin／metalPot（衣架）、creak 放慢（床板、鬼的低吼）、cards-pack-open（紙屑）、cloth（風、鬼的氣聲） |
 | 13 爆倉大搬家 | 家當落進瓦楞紙箱：每次落箱都是「東西本身」加「底下的空紙箱」。膠帶、標籤、封箱章是獎勵 | cloth／metalPot／impactPlate_light／impactWood（家當）、bookPlace＋impactSoft（紙箱）、cards-pack-open 密集連撕（膠帶） |
-| 14 明園 | 很安靜的庭園，八種地面、四季各一條幾乎聽不到的空氣聲。素材沒有水，水泡用真實氣泡那種短促上滑的音，底下墊布與雪 | footstep_grass／snow（草、落葉、雪）、impactGlass_light（結冰）、impactMining（石磨） |
+| 14 明園 | 很安靜的庭園，八種地面、四季各一條幾乎聽不到的空氣聲，溪水與紫霧的呼吸各一條循環。素材沒有水，水泡用真實氣泡那種短促上滑的音，底下墊布與雪。居民的叫聲是短滑音墊吱嘎聲，紫霧只用布料與低頻，不嚇人 | footstep_grass／snow（草、落葉、雪）、impactGlass_light（結冰）、impactMining（石磨）、creak（青蛙、竹子）、cloth（紫霧、大水） |
 | 15 末班車節拍 | 夜裡的站牌：喇叭是敲玻璃的餘音疊成的簧片聲，迷你車像鐵皮小喇叭，雙節車低沉帶一聲悶撞，門鈴是玻璃和鐵罐。玩家自己的動作用敲擊：招手是拍手，刷卡是開關「喀」 | impactGlass_medium（餘音）、impactTin、bookPlace、switch、metalLatch、cloth |
 | 16 紙片摺疊 | 整條紙街往下收，0.34 秒時啪一聲闔上；撐開是一張張紙往上彈 | card-shove／slide（往下收）、bookPlace＋impactPlank（闔上）、card-place（彈起） |
 | 17 期中期末巨獸 | 考卷、課桌、校鐘堆成的巨獸，對上一枝紅筆。每一招的預警是不同材質：印泥、滾動的鉛筆、畫線、手搖鈴 | doorOpen／doorClose 每秒敲二十幾下（吼聲）、card-shuffle（考卷）、impactBell（鈴與鐘）、chop＋impactPlank（紅筆） |

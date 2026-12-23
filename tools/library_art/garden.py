@@ -107,7 +107,7 @@ def field(m, loops, pts, keep, mat, col, height, den):
 
 
 X0, X1, Z0, Z1 = -21, 21, -17.6, 21
-TREE = (-5.2, -7.0); CLIFF = (14.6, -4.0, 3.0, 2.0, 3.0); ISLE = (-5.3, 4.4, 1.65); ROCKP = (-6.55, 4.4, .85, 2.0); LEAF1 = (-8.62, 4.4, 1.15, 2.06); LEAF2 = (-.92, 9.2, 1.38, 3.62)
+TREE = (-5.2, -7.0); CLIFF = (14.6, -4.0, 3.0, 2.0, 3.0); ISLE = (-5.3, 4.4, 1.65); ROCKP = (-6.55, 4.4, .85, 2.0); LEAF1 = (-8.62, 4.4, 1.15, 2.06); LEAF2 = (-.92, 9.2, 1.62, 3.62)
 PAV = (4.2, 9.2); COURT = (-19.5, -13.5, 3.0, 8.5); DOORX = -16.5; BOWL = (-11.9, -1.7)
 
 
@@ -223,7 +223,7 @@ def bamboo(m, x, y, n, seed, r=.8):
 # ================================================================ the garden itself
 def garden():
     random.seed(14); rnd = random.Random(14)
-    rect = [(X0 - 14, Z0 - 12), (X1 + 14, Z0 - 12), (X1 + 14, Z1 + 12), (X0 - 14, Z1 + 12)]; lip = POND
+    rect = [(X0, Z0 - 12), (X1, Z0 - 12), (X1, Z1), (X0, Z1)]; lip = POND
     pts = [(x * .9 + rnd.uniform(-.15, .15), y * .9 + rnd.uniform(-.15, .15)) for x in range(-38, 39) for y in range(-32, 37)]
     pts = [p for p in pts if not in_pond(*p) and edge_dist(*p) > .45 and rect[0][0] < p[0] < rect[2][0] and rect[0][1] < p[1] < rect[2][1]]
     hole = [(BOWL[0] + 1.0 * math.cos(2 * PI * i / 28), BOWL[1] + 1.0 * math.sin(2 * PI * i / 28)) for i in range(28)]; pts = [p for p in pts if math.dist(p, BOWL) > 1.25]
@@ -290,7 +290,9 @@ def garden():
             for q in S:
                 o_ = ce + nrm * q * .172; u = d * .62; e = Vector((o_.x, o_.y, 1.50)); h = .46; r = [e - Vector((*u, h)), e + Vector((*u, -h)), e + Vector((*u, h)), e + Vector((*-u, h))]; w.add(r, [[0, 1, 2, 3] if q > 0 else [3, 2, 1, 0]], [[(0, 0), (1, 0), (1, 1), (0, 1)] if q > 0 else [(0, 1), (1, 1), (1, 0), (0, 0)]], 'Louver', WHITE)
                 for sx, sz, l, vert in ((0, h, .66, 0), (0, -h, .66, 0), (.62, 0, .50, 1), (-.62, 0, .50, 1)): cc = e + Vector((*(d * sx), sz)); w.box(cc, (.09, .10, l * 2) if vert else (l * 2, .10, .09), 'Paint', NAVY, .015, (0, 0, ang))
-    wall((X0, Z0), (-3.2, Z0)); wall((3.2, Z0), (X1, Z0)); wall((X1, Z0), (X1, Z1)); wall((X1, Z1), (X0, Z1)); wall((X0, Z1), (X0, Z0))
+    wall((X0, Z0), (-3.2, Z0)); wall((3.2, Z0), (X1, Z0))
+    G = 2.05   # half of each side gate with its frame
+    for a, c in (((X1, Z0), (X1, -6.8 - G)), ((X1, -6.8 + G), (X1, Z1)), ((X1, Z1), (7.3 + G, Z1)), ((7.3 - G, Z1), (-13.5 + G, Z1)), ((-13.5 - G, Z1), (X0, Z1)), ((X0, Z1), (X0, -10.5 + G)), ((X0, -10.5 - G), (X0, Z0))): wall(a, c)
     # moon gate: square outline to round hole
     R_ = 1.45; cz = 1.62; N_ = 48
     def rim(a): c, s_ = math.cos(a), math.sin(a); return (R_ * c, cz + R_ * s_)
@@ -306,7 +308,7 @@ def garden():
     for q in S:
         w.box((0, Z0 + q * .29, 3.33), (1.62, .10, .56), 'Paint', GOLDC, .03); r = [(-.72 * -q, Z0 + q * .345, 3.12), (.72 * -q, Z0 + q * .345, 3.12), (.72 * -q, Z0 + q * .345, 3.54), (-.72 * -q, Z0 + q * .345, 3.54)]; w.add(r, [[0, 1, 2, 3]], [[(0, 0), (1, 0), (1, 1), (0, 1)]], 'Plaque', WHITE)
     w.build(True)
-    for nm, x, y, hx, hy in (('wall', (X0 - 3.2) / 2, Z0, (-3.2 - X0) / 2 + .1, .2), ('wall', (X1 + 3.2) / 2, Z0, (X1 - 3.2) / 2 + .1, .2), ('gate', -2.35, Z0, .95, .3), ('gate', 2.35, Z0, .95, .3), ('wall', X1, 1.7, .2, 19.4), ('wall', X0, 1.7, .2, 19.4), ('wall', 0, Z1, 21.2, .2)): block(nm, x, y, hx, hy, -1, 9)
+    for nm, x, y, hx, hy in (('wall', (X0 - 3.2) / 2, Z0, (-3.2 - X0) / 2 + .1, .2), ('wall', (X1 + 3.2) / 2, Z0, (X1 - 3.2) / 2 + .1, .2), ('gate', -2.35, Z0, .95, .3), ('gate', 2.35, Z0, .95, .3)): block(nm, x, y, hx, hy, -1, 9)
     block('gate', 0, Z0, 1.5, .1, -1, 9)
 
     # ---------------- 1: the vine cliff on the right
@@ -434,8 +436,8 @@ def garden():
     # ---------------- trees, benches, lanterns
     t = Mesh('Trunks'); branchy(t, *TREE, 7.4, 3, 0, 2.7, 8, .42, .25, 1.55, 330, True, (.46, .32, .32), .5)
     for x, y, h, s_ in ((17.6, 5.0, 5.0, 4), (17.8, 15.8, 5.6, 6), (-17.4, -6.8, 5.2, 8), (-9.6, 18.0, 5.4, 10), (6.6, -13.6, 5.0, 14)): branchy(t, x, y, h, s_, 1, 1.55, 6, .20, .25, 1.05, 190, col=(.44, .32, .30))
-    for x, y, h, s_ in ((17.6, -13.4, 4.6, 21), (-11.4, -13.6, 4.8, 23), (-18.4, 11.6, 4.8, 25), (10.0, 18.6, 4.6, 27)): branchy(t, x, y, h, s_, 2, 1.4, 6, .18, .24, 1.0, 180, col=(.56, .42, .34))
-    willow(t, 13.8, 13.0, 4.8, 31); willow(t, -13.4, 14.4, 5.0, 33); willow(t, 8.0, -3.4, 4.6, 35)
+    for x, y, h, s_ in ((17.6, -13.4, 4.6, 21), (-11.4, -13.6, 4.8, 23), (-11.6, 13.2, 4.6, 25), (10.0, 18.6, 4.6, 27)): branchy(t, x, y, h, s_, 2, 1.4, 6, .18, .24, 1.0, 180, col=(.56, .42, .34))
+    willow(t, 13.8, 13.0, 4.8, 31); willow(t, -18.6, 9.9, 4.8, 33); willow(t, 8.0, -3.4, 4.6, 35)
     pine(t, -18.6, -14.4, 6.2, 41); pine(t, 4.4, 18.8, 5.8, 43); pine(t, 19.0, 10.6, 6.0, 45); pine(t, -17.6, 17.6, 6.2, 47)
     bamboo(t, 19.2, -9.6, 11, 51); bamboo(t, 14.6, 19.0, 11, 53); bamboo(t, -19.3, -1.8, 10, 55); bamboo(t, -7.0, -16.0, 9, 57, .7); bamboo(t, 11.6, -15.8, 9, 59, .7)
     t.build(True)
@@ -448,19 +450,19 @@ def garden():
         pr.xf.pop(); block('bench', x, y, .85, .25, -1, .5, -a)
     for i in range(26):  # stones along the walls
         side = rnd.randrange(3); x, y = ((rnd.uniform(-19, 19), 20.0), (20.0, rnd.uniform(-15, 19)), (-20.1, rnd.uniform(-15, 19)))[side]; r = rnd.uniform(.3, .7); stack(pr, x, y, r * 1.2, r, -.1, r * rnd.uniform(.8, 1.4), 4, 200 + i, ROCK, .4, .14, pts=16)
-    # flower bed rims
+    stack(pr, -17.0, 13.6, 1.26, 1.26, -.1, 2.55, 7, 77, ROCK, .08, .06, 2.4, 26, jitter=.03)      # the rock behind the second frog
     pr.build(True)
 
     # ---------------- cut paper hills outside, then the sky
     h_ = Mesh('Hills')
-    for k, (R, base, amp, col) in enumerate(((36, 3.6, 4.4, (.80, .86, .84)), (50, 6.2, 7.4, (.88, .92, .93)), (68, 9.0, 11.5, (.95, .97, 1.0)))):
+    for k, (R, base, amp, col) in enumerate(((92, 11, 11, (.80, .86, .84)), (118, 18, 17, (.88, .92, .93)), (150, 26, 26, (.95, .97, 1.0)))):
         n_ = 220; hs = []
         for i in range(n_):
-            a = 2 * PI * i / n_; q = Vector((math.cos(a) * (2.2 + k), math.sin(a) * (2.2 + k), k * 9.1)); z = base + amp * (.5 + .9 * mnoise.noise(q)) + .55 * (3 - k) * .4 * abs(math.sin(a * (46 - 9 * k))); hs.append(max(1.5, z))
+            a = 2 * PI * i / n_; q = Vector((math.cos(a) * (2.2 + k), math.sin(a) * (2.2 + k), k * 9.1)); z = base + amp * (.5 + .9 * mnoise.noise(q)) + 1.5 * (3 - k) * .4 * abs(math.sin(a * (46 - 9 * k))); hs.append(max(4, z))
         for i in range(n_):
-            j = (i + 1) % n_; a, b2 = 2 * PI * i / n_, 2 * PI * j / n_; P_ = lambda a_, z, r=R: (r * math.cos(a_), 2 + r * math.sin(a_), z); q = [P_(b2, -1), P_(a, -1), P_(a, hs[i]), P_(b2, hs[j])]; lo = cl(col, .80)
+            j = (i + 1) % n_; a, b2 = 2 * PI * i / n_, 2 * PI * j / n_; P_ = lambda a_, z, r=R: (r * math.cos(a_), 16 + r * math.sin(a_), z); q = [P_(b2, -1), P_(a, -1), P_(a, hs[i]), P_(b2, hs[j])]; lo = cl(col, .80)
             h_.add(q, [[0, 1, 2, 3]], [[(j * .12, 0), (i * .12, 0), (i * .12, hs[i] * .06), (j * .12, hs[j] * .06)]], 'Hill', (1, 1, 1)); h_.c[-1] = [lo, lo, col, col]
-            q = [P_(b2, hs[j] - .02, R - .03), P_(a, hs[i] - .02, R - .03), P_(a, hs[i] + .22, R - .03), P_(b2, hs[j] + .22, R - .03)]; h_.add(q, [[0, 1, 2, 3]], [[(0, 0)] * 4], 'Hill', (1.0, 1.0, 1.0)); h_.c[-1] = [(1, 1, 1)] * 4
+            q = [P_(b2, hs[j] - .02, R - .03), P_(a, hs[i] - .02, R - .03), P_(a, hs[i] + .55, R - .03), P_(b2, hs[j] + .55, R - .03)]; h_.add(q, [[0, 1, 2, 3]], [[(0, 0)] * 4], 'Hill', (1.0, 1.0, 1.0)); h_.c[-1] = [(1, 1, 1)] * 4
     o = h_.build(False); o['flat'] = 1
     k_ = Mesh('Sky'); k_.ball((0, 0, 0), 1, 'SeasonSky', WHITE, 32, bot=-.35); o = k_.build(False); o['flat'] = 1
     json.dump(dict(pond=[dict(x=round(a, 3), z=round(b_, 3)) for a, b_ in POND], blocks=blocks, anchors=anchors, leaves=leaves), open('GardenLayout.json', 'w'), indent=0)

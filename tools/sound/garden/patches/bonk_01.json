@@ -1,0 +1,50 @@
+{
+ "name": "bonk_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_002.ogg",
+   "gain_db": 0,
+   "length": 0.12,
+   "freq": 1.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chip-lay-3.ogg",
+   "gain_db": -8,
+   "start": 0.0847,
+   "length": 0.06,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_003.ogg",
+   "gain_db": -5,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 500
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6
+ },
+ "description": "\u88ab\u6a61\u5be6\u6253\u5230"
+}

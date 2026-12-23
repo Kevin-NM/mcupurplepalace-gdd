@@ -1,0 +1,121 @@
+{
+ "name": "squeak_01",
+ "layers": [
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     1150
+    ],
+    [
+     0.05,
+     1500
+    ]
+   ],
+   "at": [
+    0
+   ],
+   "gain_db": -4,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.020000000000000004,
+    "release": 0.034999999999999996,
+    "curve": 1.5
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     1300
+    ],
+    [
+     0.05,
+     1700
+    ]
+   ],
+   "at": [
+    0.09
+   ],
+   "gain_db": -4,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.020000000000000004,
+    "release": 0.034999999999999996,
+    "curve": 1.5
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": [
+    [
+     0,
+     1200
+    ],
+    [
+     0.06,
+     1450
+    ]
+   ],
+   "at": [
+    0.19
+   ],
+   "gain_db": -6,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.024,
+    "release": 0.041999999999999996,
+    "curve": 1.5
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -12,
+   "start": 0.028,
+   "length": 0.12,
+   "freq": 1.6,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4000
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -34,
+  "peak_db": -1.5,
+  "highpass": 500,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.6
+  }
+ },
+ "description": "\u677e\u9f20"
+}

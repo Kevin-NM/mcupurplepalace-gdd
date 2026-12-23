@@ -1,0 +1,79 @@
+{
+ "name": "boing_02",
+ "layers": [
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     159.0
+    ],
+    [
+     0.1,
+     349.8
+    ],
+    [
+     0.3,
+     265.0
+    ]
+   ],
+   "at": [
+    0
+   ],
+   "gain_db": -2,
+   "env": {
+    "attack": 0.004,
+    "hold": 0.08,
+    "release": 0.26,
+    "curve": 1.6
+   },
+   "vibrato": {
+    "rate": 15,
+    "depth": 1.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_003.ogg",
+   "gain_db": -4,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 420
+    }
+   ],
+   "drive": 0.6
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dropLeather.ogg",
+   "gain_db": -5,
+   "start": 0.0493,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.5
+  }
+ },
+ "description": "\u9752\u86d9\u809a\u76ae"
+}
