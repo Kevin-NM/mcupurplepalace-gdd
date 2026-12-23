@@ -64,7 +64,8 @@ static class Proof
         long Id(FoldTrip t){ var b=t.body; long h=(b.flat?b.aside?2:1:0); h=h*70+b.owner+1; h=h*2000+(int)Math.Floor(b.x/xs)+500; h=h*200+(b.flat?0:(int)Math.Floor(b.z/zs)+100); for(int g=0;g<t.world.now.step.Length;g++) h=h*3+(done[g]>=0 && t.world.now.step[done[g]]==1?0:t.world.now.step[g]); h=h*2+(t.key?1:0); foreach(bool q in t.pulled) h=h*2+(q?1:0); return h*9+(timed?(int)Math.Floor(t.world.time%7f/.875f):0); }
         bool Won(FoldTrip t)=>t.mark>m || t.notes.Any(n=>n.note==FoldNote.Goal);
         var ids=new Dictionary<long,int>(); var nodes=new List<FoldTrip>(); var back=new List<List<int>>(); var goals=new List<int>(); float far=-99;
-        void Add(FoldTrip t,int parent){ bool won=Won(t); long id=won?-1:Id(t); if(!ids.TryGetValue(id,out int n)){ n=nodes.Count; ids[id]=n; t.notes.Clear(); nodes.Add(t); back.Add(new()); if(won) goals.Add(n); far=Math.Max(far,t.body.X); } if(parent>=0) back[n].Add(parent); }
+        var stars=new bool[plan.stars.Length]; var birds=new bool[plan.cranes.Length];   // everything anybody could pick up on the way
+        void Add(FoldTrip t,int parent){ for(int i=0;i<stars.Length;i++) stars[i]|=t.got[i]; for(int i=0;i<birds.Length;i++) birds[i]|=t.found[i]; bool won=Won(t); long id=won?-1:Id(t); if(!ids.TryGetValue(id,out int n)){ n=nodes.Count; ids[id]=n; t.notes.Clear(); nodes.Add(t); back.Add(new()); if(won) goals.Add(n); far=Math.Max(far,t.body.X); } if(parent>=0) back[n].Add(parent); }
         var first=new FoldTrip(plan){calm=true}; first.Stand(m); Past(first,m); if(mode=="2D") first.Flip(); Add(first,-1); bool trouble=false;
         for(int seenTo=0;seenTo<nodes.Count && nodes.Count<900000;)
         {
@@ -86,6 +87,7 @@ static class Proof
         var good=new bool[nodes.Count]; var q2=new Queue<int>(goals); foreach(int g in goals) good[g]=true; while(q2.Count>0) foreach(int p in back[q2.Dequeue()]) if(!good[p]){ good[p]=true; q2.Enqueue(p); }
         bool win=goals.Count>0; if(mode=="2D"){ Console.WriteLine($"info {tag} 2D alone: {(win?"solved":"no way")}, x {far:F1}"); return; }
         bool want=mode=="both" || Plain.Contains($"{c}.{m}"); Check(win==want && !trouble,$"{tag} {mode}: {(win?"solved":"no way")}, {nodes.Count} standing places, furthest x {far:F1}{(trouble?" INSIDE something":"")}");
+        if(mode=="both") lock(gate) Console.WriteLine($"loot {c} stars {string.Join(",",Enumerable.Range(0,stars.Length).Where(i=>stars[i]))} cranes {string.Join(",",Enumerable.Range(0,birds.Length).Where(i=>birds[i]))}");
         if(mode=="both"){ var trap=Enumerable.Range(0,nodes.Count).Where(i=>!good[i]).ToList(); Check(trap.Count==0,$"{tag}: {trap.Count} standing places without a way on {string.Join("; ",trap.GroupBy(i=>(nodes[i].body.owner>=0?nodes[i].body.world.blocks[nodes[i].body.owner].name:"-")+(nodes[i].body.flat?" 2D":" 3D")).Select(g=>g.Key+" x"+g.Count()+" "+g.Min(i=>nodes[i].body.X).ToString("F1")+".."+g.Max(i=>nodes[i].body.X).ToString("F1")).Take(6))}"); }
     }
     /// is the edge of the ground close enough to walk off within one step
