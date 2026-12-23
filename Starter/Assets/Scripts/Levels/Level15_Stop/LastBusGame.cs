@@ -10,7 +10,7 @@ namespace MingChuan.Level15_Stop
 /// 15 學生宿舍候車亭《末班車節拍：招手嗶卡》。左鍵招手攔車，右鍵嗶悠遊卡，全部靠耳朵。
 /// 提示都藏在歌裡：喇叭叫完就招手，門鈴怎麼唱、兩拍後就怎麼嗶。幽靈車來了要忍住。
 /// 時間只有一個來源：dspTime。畫面、判定、提示音都從同一條拍子算出來。
-public sealed class LastBusGame : MonoBehaviour, ILevel
+public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Load, Tune, Menu, Practice, Song, Result, End }
     const double Ahead=1.6; const int LeadBeats=4;
@@ -144,7 +144,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel
         Advance(); if(!(rated && won)) hud.Road((float)(beat/200)); if(beat>14 && tip!="" && !paused) tip="";
         var gold=song[^1]; if(beat>=gold.at) stage.LastCall();
         while(hey<3 && beat>=gold.at+8+hey) { hey++; stage.Board(gold.at+7+hey,false); }
-        if(!rated && beat>=gold.at+11.45) { rated=true; score=judge.Score(song); won=score>=StopJudge.Pass; if(!rode) { rode=true; stage.Ride(beat,won); } if(won) { stage.clearGoal=1; stage.Fireworks(); } }
+        if(!rated && beat>=gold.at+11.45) { rated=true; score=judge.Score(song); top=Mathf.Max(top,score); calm=judge.strays==0; won=score>=StopJudge.Pass; if(!rode) { rode=true; stage.Ride(beat,won); } if(won) { stage.clearGoal=1; stage.Fireworks(); } }
         if(rated && won) { stage.Follow(true); hud.Road(-1); }
         if(rated && !won && beat>=gold.at+12.8) band.Leave(1.7f);
         if(rated && beat>=gold.at+(won?19.5:17)) { mode=Mode.Result; quietFor=0; Report(); }
@@ -194,6 +194,8 @@ public sealed class LastBusGame : MonoBehaviour, ILevel
     bool ILevel.Cleared => won;
     string ILevel.LeaveNote => "校正和練習的紀錄會留著，歌要從頭開始";
     void ILevel.Leave() { if(won) { finished=true; band.Silence(); done(true); } else Leave(false); }
+    float top; bool calm;     // 紀念冊：這次進來最好的合拍度、上車那一趟有沒有亂按
+    (int,int) IKeepsake.Gathered => (Mathf.RoundToInt(top*100),95); bool IKeepsake.Feat => calm;
     void ILevel.Paused() { Suspend(); hud.hud.Say(""); }
     void ILevel.Resumed() { if(paused) { waking=true; clock.Clear(); } }     // 聲音時鐘重新量好，再從這班車前面數四拍接回去
 

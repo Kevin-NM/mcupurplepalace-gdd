@@ -101,6 +101,7 @@ public sealed partial class GlobeCustomsGame
     bool ILevel.Cleared => mode==Mode.Won;
     string ILevel.LeaveNote => sim!=null && sim.shift>0?$"離開後回來，會從{CustomsPlan.title[sim.shift]}開始":"離開後回來，會從早班開始";
     void ILevel.Leave() => ExitLevel();
+    (int,int) IKeepsake.Gathered => (sim.Collected,CustomsSim.Stamps); bool IKeepsake.Feat => sim.redone==0;
     void ILevel.Paused() { dt=0; }
     void ILevel.Resumed() { globeDrag=false; }     // 拖到一半放開，不算點選國家
 

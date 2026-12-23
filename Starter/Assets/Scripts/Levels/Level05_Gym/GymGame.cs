@@ -8,7 +8,7 @@ namespace MingChuan.Level05_Gym
 {
 /// 05 R 體育館《地板是紫霧》。整座體育館的地板變成紫霧，小熊踩著器材，從更衣室一路跳到看台，最後甩開大浪灌進大籃框。
 /// 七個區，每區一面旗子；掉下去回到最近的旗子，拿到的東西都留著。中途離開，同一次遊戲裡會從那面旗子接著玩。
-public sealed class GymGame : MonoBehaviour, ILevel
+public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Intro, Choose, Play, Sunk, Outro }
     /// 困難版：第一次淨化之後才選得到。地圖、器材、手感都是同一份，只差 GymSim.easy。
@@ -150,6 +150,7 @@ public sealed class GymGame : MonoBehaviour, ILevel
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished; bool ILevel.Cleared => mode==Mode.Outro || sim!=null && sim.move is Move.Won or Move.Dunk; string ILevel.LeaveNote => sim.flag==0?"離開後要從更衣室開始":$"再進來會從「{sim.map.flags[sim.flag].name}」接著玩，關掉遊戲就要重來";
     void ILevel.Leave() => Close(((ILevel)this).Cleared); float ILevel.Runway => mode==Mode.Play?.8f:0; void ILevel.Paused() { holding=false; } void ILevel.Resumed() { holding=false; }
+    (int,int) IKeepsake.Gathered => (sim.starCount,sim.stars.Length); bool IKeepsake.Feat => !sim.easy;
 
     void Update()
     {

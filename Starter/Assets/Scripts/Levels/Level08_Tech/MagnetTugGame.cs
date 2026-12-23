@@ -10,9 +10,13 @@ namespace MingChuan.Level08_Tech
 /// 08 AA 科技大樓《電磁拔河：核心大回收》。磁束鉤住機器人的紫電池，跟牠拔河把電池拔出來，餵給回收機吞吞換成好電池，再射回去裝上。
 /// 修好阿推後拿到換極的磁吸槍，繞科技大樓一圈：走廊、倉庫、線圈井、測試跑道，最後帶著五台機器人回主機室拔出紫霧巨核。
 /// 規則全在 TugSim（純 C#，證明程式與自動玩家用同一份），這裡負責輸入、鏡頭、提示、聲音與演出。
-public sealed class MagnetTugGame : MonoBehaviour, ILevel
+public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
 {
     static int kept; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=0;
+    /// 紀念冊：哪幾段一路平安、磁力線斷過幾次。跟著 kept 一起算，從頭開始就清掉。
+    static int smooth, snapped; static bool rough; Save part; int scuffs, redone;
+    int Scuffs => sim.hits+sim.bites+sim.falls+redone;
+    void Passed() { if(!rough && Scuffs==scuffs) smooth|=1<<(int)part; rough=false; scuffs=Scuffs; part=sim.save; }
     internal static Func<Pad> Driver;     // 測試用：不是 null 就由它決定每一步的輸入
     Action<bool> done; internal TugSim sim; internal TechLab lab; internal MagnetGun gun; internal TechHud ui; internal TechSounds sound; internal TechProps props; internal Gulp gulp; internal FogCore core; internal Camera eye;
     internal readonly LabBot[] bots=new LabBot[5];
@@ -33,7 +37,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         ui=new GameObject("Tech HUD",typeof(RectTransform)).AddComponent<TechHud>(); ui.transform.SetParent(transform,false); ui.Build();
         var w=WeatherRuleHub.Instance; sim.hot=w && w.Latest!=null && w.Latest.temperature>=w.hotThreshold; ui.Badge(sim.hot?"高溫：電池微過熱，拔除速度 +10%":"");
         Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false;
-        if(kept>0) { sim.Restart((Save)kept); sim.news.Clear(); }
+        if(kept>0) { sim.Restart((Save)kept); sim.news.Clear(); } else { smooth=snapped=0; rough=false; } part=sim.save;
         props.Build(lab,sim); lab.Warm(); Settle(); if(kept==0) { intro=3.4f; ui.hud.Shout("電磁拔河",new Color(1,.86f,.42f),2.0f); sound.Play("roar",.7f); Say("紫霧鑽進主機，機器人全都被紫電池弄壞了",3); } else Say("從剛才那一段接著玩",2.5f);
     }
 
@@ -50,7 +54,8 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
     bool ILevel.Ended => ended;
     bool ILevel.Cleared => finale;
     string ILevel.LeaveNote => sim.save==Save.Lab?"離開的話，要從頭開始":"這次遊戲裡再進來，會從這一段接著玩";
-    void ILevel.Leave() { ended=true; if(finale) kept=0; done(finale); }
+    void ILevel.Leave() { ended=true; if(finale) kept=0; done(finale); if(!finale) { rough|=Scuffs>scuffs; snapped+=sim.snaps; } }
+    (int,int) IKeepsake.Gathered { get { int n=0; for(int i=0;i<=(int)Save.Boss3;i++) n+=smooth>>i&1; return (n,(int)Save.Boss3+1); } } bool IKeepsake.Feat => snapped+sim.snaps==0;
     float ILevel.Runway => .9f;
     void ILevel.Paused() { frozen=true; }
     void ILevel.Resumed() { frozen=false; latchPress=latchSpace=latchFlip=latchAgain=false; look=Vector2.zero; }
@@ -73,7 +78,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
             while(owed>=TugSim.Dt && !finale)
             {
                 owed-=TugSim.Dt; if(Driver!=null) pad=Driver(); else { pad.press=latchPress; pad.space=latchSpace; pad.flip=latchFlip; pad.again=latchAgain; }
-                bool again=pad.again && sim.scene<0; sim.Tick(pad); latchPress=latchSpace=latchFlip=latchAgain=false; pad.lookX=pad.lookY=0; if(again) { Settle(); Say("重新開始這一段",2); } Hear();
+                bool again=pad.again && sim.scene<0; sim.Tick(pad); latchPress=latchSpace=latchFlip=latchAgain=false; pad.lookX=pad.lookY=0; if(sim.save!=part) Passed(); if(again) { redone++; Settle(); Say("重新開始這一段",2); } Hear();
             }
         }
         lab.Rooms(sim); lab.Tick(finale||intro>0?real:dt); props.Tick(dt,sim.slow);
@@ -235,7 +240,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
     void Shoot(Vector3 eyeAt,Vector3 to,float dt,float ease,float view=60) { var r=Quaternion.LookRotation(to-eyeAt); var t=eye.transform; float k=1-Mathf.Exp(-ease*dt); t.localPosition=Vector3.Lerp(t.localPosition,eyeAt,k); float j=shake*.12f; shake=Mathf.MoveTowards(shake,0,dt*.9f); aim=Quaternion.Slerp(aim,r,k); t.localRotation=aim*Quaternion.Euler(j*20*(Mathf.PerlinNoise(Time.time*22,1)-.5f),j*20*(Mathf.PerlinNoise(Time.time*22,2)-.5f),0); eye.fieldOfView=fov=Mathf.Lerp(fov,view,k); }
     IEnumerator Finale()
     {
-        finale=true; core.free=true; lab.blaze=1; ui.hud.Say(""); warn=""; pace=.35f; sound.Play("final"); sound.Play("pop"); Shout("啵！！",new Color(1,.92f,.6f),1.6f); ui.hud.Flash(new Color(1,1,1,.45f)); shake=1.6f; gulp.Go(Room.Lab);
+        finale=true; Passed(); core.free=true; lab.blaze=1; ui.hud.Say(""); warn=""; pace=.35f; sound.Play("final"); sound.Play("pop"); Shout("啵！！",new Color(1,.92f,.6f),1.6f); ui.hud.Flash(new Color(1,1,1,.45f)); shake=1.6f; gulp.Go(Room.Lab);
         gun.Away=true; aim=eye.transform.localRotation; Vector3 me=eye.transform.localPosition, start=core.root.localPosition; var crates=new System.Collections.Generic.List<TugCrate>(sim.crates); Spark(lab.smoke,core.root.position,60); Spark(lab.sparks,core.root.position,60);
         // 一、人和五台機器人一起往後飛，貨箱全部浮起來
         for(float t=0;t<1.25f;t+=Step)

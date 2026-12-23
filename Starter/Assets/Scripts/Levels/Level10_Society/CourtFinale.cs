@@ -125,7 +125,7 @@ public sealed partial class PaperCourtGame
             while(true) { wobble+=Time.deltaTime; Swing(-42-5*Mathf.Sin(wobble*5)); if(wobble>.35f && input.go) break; yield return null; }
             mode=Mode.Busy; hud.Tip(""); hud.Cry("");
             for(float t=0;t<1;t+=Time.deltaTime/.1f) { Swing(Mathf.Lerp(-52,3,t*t)); yield return null; }
-            Swing(3); fogHit=1; bool last=hit==2; if(last) { settled=true; clinging=false; CourtProgress.Save(3); }
+            Swing(3); fogHit=1; bool last=hit==2; if(last) { settled=true; clinging=false; Trusted(3); CourtProgress.Save(3); }
             sound.Play("boom",1,0,1-.06f*hit); sound.Play("gavel"); shake=last?1.5f:.9f; freeze=last?.12f:.07f; hud.hud.Flash(new Color(1,.95f,.8f,last?.95f:.6f)); hud.hud.shoutHeight=-60; hud.hud.Shout(last?"咚！！！":hit==0?"咚！":"咚！！",CourtHud.Gold,1);
             PaintedStage.Burst(stage.smoke,stage.thief.position+V.up*.4f,30+hit*25); PaintedStage.Burst(stage.stars,stage.thief.position+V.up*.6f,20+hit*15); PaintedStage.Burst(stage.ring,stage.thief.position+V.up*.4f,1);
             stage.thief.localScale=V.one*(1.25f-.28f*hit); stage.costume[Mathf.Min(hit,1)].gameObject.SetActive(false); stage.sway=2.4f; yield return Wait(.45f);

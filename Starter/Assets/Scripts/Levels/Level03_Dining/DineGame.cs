@@ -9,7 +9,7 @@ namespace MingChuan.Level03_Dining
 {
 /// 03 第二餐廳《滑盤特快車》。四條長吧台，學生從左邊走過來，把他要的餐滑過去；他吃完會把空碗滑回來，要在掉下桌之前接住。
 /// 五個時段，一段比一段忙，最後是中午尖峰與四位餓鬼學長。三顆心用完只重來這一段；中途離開，同一次遊戲裡會從這一段接著做。
-public sealed class DineGame : MonoBehaviour, ILevel
+public sealed class DineGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Intro, Ready, Play, Over, Outro }
     static int keptStage, keptTries, keptLost, keptBest; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => keptStage=keptTries=keptLost=keptBest=0;
@@ -151,6 +151,7 @@ public sealed class DineGame : MonoBehaviour, ILevel
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished; bool ILevel.Cleared => sim!=null && sim.done && sim.stage==4 || mode==Mode.Outro; string ILevel.LeaveNote => sim.stage==0?"離開後要從第一段開始":$"再進來會從第 {sim.stage+1} 段接著做，關掉遊戲就要重來";
     void ILevel.Leave() => Close(((ILevel)this).Cleared); float ILevel.Runway => mode==Mode.Play?.8f:0; void ILevel.Paused() { holdUp=holdDown=.26f; } void ILevel.Resumed() { holdUp=holdDown=.4f; }
+    (int,int) IKeepsake.Gathered => (sim.best,80); bool IKeepsake.Feat => sim.lost==0; bool IKeepsake.Patchy => keptStage>0;
 
     void Update()
     {

@@ -12,7 +12,7 @@ namespace MingChuan.Level11_Teaching
 /// 11 EE 綜合教學大樓《考場第 8 號：交卷輪迴》。第一人稱，被困在同一間考場，從午後考到深夜。
 /// 一切正常就到講台交卷，有怪東西就從後門翹課。七節課：第 4 節點名找冒充的同學，第 5 節停電只能等閃電；第 3、5 節後各有一次下課（走廊比對門、樓梯間比對鏡子）。
 /// 最後一節紫霧冒充教授，用前面學過的觀察拆穿三次，才發現他就是點名表上空著的第 8 號。規則都在 ExamRules.cs，這裡只負責演出。
-public sealed class ExamLoopGame : MonoBehaviour, ILevel
+public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
 {
     enum Mode { Play, Blink, Show, Walk, Stair, Won }
     Action<bool> done;
@@ -67,6 +67,9 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
     }
 
     // ---------------------------------------------------------------- 圖鑑
+    /// 圖鑑記了幾格。紀念冊讀舊存檔時也用它。
+    internal static int AlbumCount { get { ulong.TryParse(PlayerPrefs.GetString(Slot,"0"),out ulong bits); int n=0; for(int i=0;i<ExamRun.Stamps;i++) if((bits>>i&1)!=0) n++; return n; } }
+    internal const int AlbumTotal=ExamRun.Stamps;
     void LoadAlbum() { ulong.TryParse(PlayerPrefs.GetString(Slot,"0"),out ulong bits); for(int i=0;i<ExamRun.Stamps;i++) if((bits>>i&1)!=0) album.Add(i); hud.Count(album.Count); }
     void Collect()
     {
@@ -383,6 +386,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel
     bool ILevel.Cleared => mode==Mode.Won;
     string ILevel.LeaveNote => $"離開後再進來，會接著考「{ExamRun.Rule(run.step).head.Replace("　"," ")}」";
     void ILevel.Leave() { bool won=((ILevel)this).Cleared; if(won) kept=null; finished=true; done(won); }
+    (int,int) IKeepsake.Gathered => (AlbumCount,AlbumTotal); bool IKeepsake.Feat => run.misses==0;
 
     void Update()
     {

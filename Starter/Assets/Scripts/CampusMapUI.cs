@@ -139,7 +139,7 @@ namespace MingChuan.CampusCore
                 Text(rows[i],Short[i],new(8,0),new(134,32),17,ink,TextAlignmentOptions.Left);
                 marks[i]=Box(rows[i],new(84,0),new(22,22),Color.white,"LibCampBadge1");
             }
-            Text(page,"滑鼠或方向鍵選擇　　M／Esc 收起　　紅色箭頭是你",new(0,-318),new(626,28),16,new Color32(120,98,136,255));
+            Text(page,"滑鼠或方向鍵選擇　　M／Esc 收起　　B 校園紀念冊　　紅色箭頭是你",new(0,-318),new(626,28),16,new Color32(120,98,136,255));
             panel.gameObject.SetActive(false);
 
             toast=Box(root,new(0,212),new(620,64),cream);
@@ -235,6 +235,7 @@ namespace MingChuan.CampusCore
                 return;
             }
             if (!open) return;
+            if (k!=null && k.bKey.wasPressedThisFrame) { AlbumBook.Ask(); StartCoroutine(Close()); return; }
             var p=PlayerContext.Root;
             you.anchoredPosition=Map(p.position);
             var f=p.forward; you.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(f.z*atlas.sin,f.x)*Mathf.Rad2Deg-90);

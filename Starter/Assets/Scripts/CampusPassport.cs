@@ -87,8 +87,10 @@ public sealed class CampusPassport : MonoBehaviour
         Caption(new Rect(20,20,104,40), $"淨化 {count}/17", 18, Cream);
         Pill(new Rect(126,37,90,8), new Color(.42f,.34f,.5f));
         if (count > 0) Pill(new Rect(126,37,Mathf.Max(8,90*count/17f),8), Mint);
-        Pill(new Rect(20,72,164,34), Ink);
-        Caption(new Rect(20,72,164,34), "按 M　校園地圖", 16, Cream);
+        Pill(new Rect(242,20,128,44), Ink);
+        Caption(new Rect(242,20,128,44), $"紀念章 {Album.Stamps}/{Album.Most}", 17, Cream);
+        Pill(new Rect(20,72,212,34), Ink);
+        Caption(new Rect(20,72,212,34), "M　地圖　　B　紀念冊", 16, Cream);
         float t = Time.time - finishTime;
         if (t < 6) Finale(cx, t);
         if (selector.Hovered != null)
