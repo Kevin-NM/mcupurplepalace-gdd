@@ -16,7 +16,7 @@ internal sealed class TugPilot
 
     readonly TugSim s; readonly Hand h; readonly Random dice; internal string goal="", doing="";
     struct Seen { internal float t; internal Act act; internal float strain; internal int foe, bot, cart; }
-    readonly Queue<Seen> past=new(); Seen now; float wait, flipWait, jx, jy, jitter, stuck, dodge, dodgeFor; V lastPos; bool greedy, lazy; Act mood; Pad pad; float slipFor;
+    readonly Queue<Seen> past=new(); Seen now; float wait, flipWait, jx, jy, jitter, stuck, dodge, dodgeFor; V lastPos; float lastAge; bool greedy, lazy; Act mood; Pad pad; float slipFor;
 
     internal TugPilot(TugSim sim,Hand hand,int seed) { s=sim; h=hand; dice=new Random(seed*7919+13); }
     float R(float a,float b) => a+(b-a)*(float)dice.NextDouble();
@@ -53,7 +53,7 @@ internal sealed class TugPilot
     bool Walk(V to,float near=.35f)
     {
         var d=to-s.pos; d.Y=0; float l=d.Length(); if(l<near) { stuck=0; return true; }
-        d/=l; if((s.pos-lastPos).Length()<.006f) stuck+=TugSim.Dt; else stuck=MathF.Max(0,stuck-TugSim.Dt*2); lastPos=s.pos;
+        d/=l; if(s.age!=lastAge) { float dt=MathF.Min(.1f,s.age-lastAge); lastAge=s.age; if((s.pos-lastPos).Length()<dt*.7f) stuck+=dt; else stuck=MathF.Max(0,stuck-dt*2); lastPos=s.pos; }
         if(stuck>.35f) { stuck=0; dodge=R(0,1)<.5f?70:-70; if(R(0,1)<.3f) dodge*=1.7f; dodgeFor=R(.5f,1.2f); }
         Head(dodgeFor>0?M.Turn(dodge,d):d,MathF.Min(1,l*2+.3f)); return false;
     }

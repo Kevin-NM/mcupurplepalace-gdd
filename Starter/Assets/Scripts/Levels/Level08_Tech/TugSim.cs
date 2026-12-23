@@ -131,7 +131,7 @@ internal sealed class TugSim
         if(here==Room.Hall) At(Kind.Push,Room.Lab,new(-6.2f,0,5.5f),-90);
         else if(here==Room.Store) { At(Kind.Push,Room.Store,new(-18.6f,0,-1.6f),-90); At(Kind.Ram,Room.Store,new(-21.0f,0,-4.4f),-90); }
         else if(here==Room.Well) { At(Kind.Push,Room.Store,new(-35.4f,1.1f,0),-90); At(Kind.Ram,Room.Store,new(-31,0,0),-90); At(Kind.Crane,Room.Well,new(-41.6f,5,5.4f),-90); }
-        else if(here==Room.Track) { At(Kind.Push,Room.Track,new(-11.6f,0,13.5f),-90); At(Kind.Ram,Room.Track,new(-11.8f,0,9.8f),-90); At(Kind.Spin,Room.Track,new(-27.6f,0,11.6f),-90); At(Kind.Crane,Room.Well,new(-40.9f,6,9.4f),-90); }
+        else if(here==Room.Track) { At(Kind.Push,Room.Track,new(-11.0f,0,13.6f),-90); At(Kind.Ram,Room.Track,new(-11.2f,0,9.7f),-90); At(Kind.Spin,Room.Track,new(-27.6f,0,11.6f),-90); At(Kind.Crane,Room.Well,new(-40.9f,6,9.4f),-90); }
         else
         {
             float[] x={-6.4f,5.9f,-5.9f,0,6.2f}, z={9.0f,11.9f,11.6f,4.4f,8.6f}; if(save==Save.Boss3) { x=new[]{-2.6f,-4.6f,2.6f,0,4.6f}; z=new[]{6.8f,7.6f,6.8f,5.4f,7.6f}; }

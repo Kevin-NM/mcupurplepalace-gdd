@@ -27,7 +27,7 @@ internal sealed class TechSounds : MonoBehaviour
         spark=Mathf.Lerp(spark,on>.9f?Mathf.Clamp01(strain*1.5f-.1f):0,k);
         foot=Mathf.Lerp(foot,Mathf.Clamp01(drag),k);
         engine=Mathf.Lerp(engine,push,k);
-        // N 和 S 是兩種聲音：N 是一口鐘，S 低四度、比較空，換極時交叉淡過去。推的時候音往下走、加一層往外掃的風。
+        // N 和 S 是兩種聲音：N 是 C 音的鐘，S 是 G 音、少了八度比較空，換極時交叉淡過去。推的時候音往下走、加一層往外掃的風。
         side=Mathf.MoveTowards(side,pole,dt*7); away=Mathf.Lerp(away,shove,k); float pitch=Mathf.Pow(2,(-2+11*tight-3*away)/12);
         Bed("beam",beam*Mathf.Cos(side*Mathf.PI/2),pitch); Bed("beam_s",beam*Mathf.Sin(side*Mathf.PI/2),pitch); Bed("push",away*.9f,.95f+.25f*tight);
         Bed("beam_strain",rope*.9f,.88f+.35f*Mathf.Max(rope,strain));

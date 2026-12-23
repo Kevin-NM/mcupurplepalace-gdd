@@ -766,12 +766,12 @@
 
 ## 08《電磁拔河》（資料夾 Tech）
 
-同樣全部來自 Kenney 的 CC0 音效包，共 104 段錄音。
+同樣全部來自 Kenney 的 CC0 音效包，共 103 段錄音。
 
 | 音效包 | 原始錄音 | 用在 |
 |---|---|---|
 | Casino Audio 1.1 | card-slide-2.ogg | crate_slide、skid |
-| Casino Audio 1.1 | card-slide-8.ogg | belt、crate_slide、skid |
+| Casino Audio 1.1 | card-slide-8.ogg | belt、cart_roll、crate_slide、skid |
 | Casino Audio 1.1 | chip-lay-3.ogg | catch |
 | Casino Audio 1.1 | chips-collide-1.ogg | chomp、gulp |
 | Casino Audio 1.1 | chips-collide-2.ogg | crash、crate_land、gulp |
@@ -779,7 +779,7 @@
 | Casino Audio 1.1 | chips-collide-4.ogg | gulp |
 | Casino Audio 1.1 | chips-handle-3.ogg | beam_crackle、zap |
 | Casino Audio 1.1 | chips-stack-1.ogg | cell_drop |
-| Casino Audio 1.1 | chips-stack-2.ogg | cart_roll、cell_drop、motor、rev、surge、surge_warn、winch |
+| Casino Audio 1.1 | chips-stack-2.ogg | cell_drop、motor、rev、surge、surge_warn、winch |
 | Casino Audio 1.1 | chips-stack-3.ogg | cell_drop |
 | Casino Audio 1.1 | chips-stack-4.ogg | cell_drop |
 | Casino Audio 1.1 | dice-shake-2.ogg | bot_mad、inhale |
@@ -793,13 +793,12 @@
 | Impact Sounds 1.0 | footstep_concrete_000.ogg | dash、land、skid、step |
 | Impact Sounds 1.0 | footstep_concrete_001.ogg | cart_roll、step |
 | Impact Sounds 1.0 | footstep_concrete_002.ogg | crate_slide、dash、land、step |
-| Impact Sounds 1.0 | footstep_concrete_003.ogg | skid、step |
+| Impact Sounds 1.0 | footstep_concrete_003.ogg | cart_roll、skid、step |
 | Impact Sounds 1.0 | footstep_concrete_004.ogg | dash、land、step |
 | Impact Sounds 1.0 | footstep_wood_003.ogg | roar |
 | Impact Sounds 1.0 | impactBell_heavy_002.ogg | beam、beam_s |
-| Impact Sounds 1.0 | impactBell_heavy_004.ogg | beam_s |
 | Impact Sounds 1.0 | impactGeneric_light_000.ogg | cell_drop、throw |
-| Impact Sounds 1.0 | impactGeneric_light_001.ogg | cart_roll、cell_drop、motor、rev、surge、surge_warn、throw、winch |
+| Impact Sounds 1.0 | impactGeneric_light_001.ogg | cell_drop、motor、rev、surge、surge_warn、throw、winch |
 | Impact Sounds 1.0 | impactGeneric_light_002.ogg | belt、cell_drop |
 | Impact Sounds 1.0 | impactGeneric_light_003.ogg | cell_drop、throw |
 | Impact Sounds 1.0 | impactGlass_medium_004.ogg | fanfare、fixed、pop |
@@ -872,7 +871,7 @@
 | RPG Audio | metalPot1.ogg | choke、crash |
 | RPG Audio | metalPot2.ogg | bot_dizzy、final |
 | RPG Audio | metalPot3.ogg | claw、crash、pop、rev、spit、surge、surge_warn、winch |
-| UI Audio | switch12.ogg | beam_crackle、belt、cart_roll、motor、pole_warn、rev、surge、surge_warn、winch、zap |
+| UI Audio | switch12.ogg | beam_crackle、belt、motor、pole_warn、rev、surge、surge_warn、winch、zap |
 | UI Audio | switch24.ogg | beam_crackle、pole_n、pole_s、pop、zap |
 
 ## 09《光纖衝浪》（資料夾 Fiber）
@@ -1654,7 +1653,7 @@
 
 - 06 的 `owl_stir`、`owl_wake`、`owl_hoot`：素材裡沒有貓頭鷹，叫聲是自製的柔和哨音，底下墊真實布料當氣聲。`owl_sleep`、`owl_hush` 是布料與紙的摩擦切成小段疊成。`dizzy`、`portrait`、`book_home`、`finale`：鐵罐與玻璃敲擊調到 A 小調五聲。
 - 07 的 `yes_1` 到 `yes_3`、`no`、`rule`、`bell`、`win`、`pick`、`sparkle`：同樣做法，D 大調五聲。`talk`、`laugh`、`laugh_big`：自製音加紙片與悶擊。
-- 08 的 `beam`（N 極）：一段真實鐘聲切碎重疊並調到 C；`beam_s`（S 極）用同一種鋼鐘調到低四度的 G。`pole_n`、`pole_s`、`slot`、`final` 的音階用 `kit.py` 的木琴音疊在真實金屬聲上，`repel`、`fall` 的滑音是自製。`bot_mad`、`bot_tired`、`bot_dizzy` 是自製的機器人聲。`pop`、`spit`、`gulp` 的滑音是自製，其餘是錄音。`fixed`、`fanfare`、`notch` 的音高是 C 大調五聲。
+- 08 的 `beam`（N 極）：一段真實鐘聲切碎重疊並調到 C；`beam_s`（S 極）用同一種鋼鐘調到 G、不加八度。`pole_n`、`pole_s`、`slot`、`final` 的音階用 `kit.py` 的木琴音疊在真實金屬聲上，`repel`、`fall` 的滑音是自製。`bot_mad`、`bot_tired`、`bot_dizzy` 是自製的機器人聲。`pop`、`spit`、`gulp` 的滑音是自製，其餘是錄音。`fixed`、`fanfare`、`notch` 的音高是 C 大調五聲。
 - 12 的 `meow`、`birds`、`crickets`：素材沒有貓、鳥與蟲，是自製音（蟲聲的顆粒取自真實玻璃敲擊）。`hoot`、`eek`、`whimper` 是布料與揉紙切成小段疊成，`hoot` 底下有很輕的自製低音。`bell`、`hurt`、`chord`、`morning`：玻璃與鐵罐敲擊調到 D 小調，天亮時 F 大調。`fridge` 的低鳴有自製音。
 - 13 的 `meow`、`honk`：素材沒有貓叫與喇叭，是自製音；`purr`、`engine` 是真實敲擊與地毯腳步快速連打。音階與短句是鐵罐、玻璃敲擊調音。
 - 14 的水泡、`croak` 的低音是自製（素材沒有水與鳥），`splash` 底下是真實的雪、布與草。音階調到 G 小調五聲。

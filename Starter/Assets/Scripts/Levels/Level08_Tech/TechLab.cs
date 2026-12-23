@@ -269,6 +269,13 @@ internal sealed class TechLab : PaintedStage
         Show(labRoot,lab); Show(labParts,lab); for(int i=0;i<2;i++) { Show(shutters[i],i==0?lab||hall:lab||track); for(int p=0;p<2;p++) Show(signs[i,p],s.phase==2&&!s.won&&s.core.pole==p); } Show(halls[0],hall||store); Show(halls[1],well); Show(halls[2],track); if(wellFog) Show(wellFog,well);
     }
     static void Show(Transform t,bool on) { if(t && t.gameObject.activeSelf!=on) t.gameObject.SetActive(on); }
+    /// 開場還黑著的時候先把每個房間畫一次，之後開門才不會頓一下。
+    internal void Warm()
+    {
+        var keep=(view.transform.localPosition,view.transform.localRotation,view.targetTexture); var rt=RenderTexture.GetTemporary(320,180,24); view.targetTexture=rt; Show(labRoot,true); Show(labParts,true); for(int i=0;i<3;i++) Show(halls[i],true); foreach(var l in lamps.Values) foreach(var x in l) x.enabled=true;
+        foreach(var (p,yaw) in new[]{(new Vector3(0,1.6f,1),0f),(new Vector3(-9.8f,1.6f,5.5f),-90f),(new Vector3(-18,1.8f,5),-115f),(new Vector3(-33,1.8f,-5),60f),(new Vector3(-39,2.8f,-4),-50f),(new Vector3(-50,4.6f,6),75f),(new Vector3(-37.5f,1.6f,11.6f),90f)}) { view.transform.localPosition=p; view.transform.localRotation=Quaternion.Euler(4,yaw,0); view.Render(); }
+        (view.transform.localPosition,view.transform.localRotation,view.targetTexture)=keep; RenderTexture.ReleaseTemporary(rt); for(int i=0;i<5;i++) seen[i]=true; age=0;
+    }
     internal bool Seen(Room r) => seen[(int)r]; internal Transform wellFog;
 
     internal void Tick(float dt)

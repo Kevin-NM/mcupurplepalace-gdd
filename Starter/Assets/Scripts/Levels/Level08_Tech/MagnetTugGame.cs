@@ -34,7 +34,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         var w=WeatherRuleHub.Instance; sim.hot=w && w.Latest!=null && w.Latest.temperature>=w.hotThreshold; ui.Badge(sim.hot?"高溫：電池微過熱，拔除速度 +10%":"");
         Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false;
         if(kept>0) { sim.Restart((Save)kept); sim.news.Clear(); }
-        props.Build(lab,sim); Settle(); if(kept==0) { intro=3.4f; ui.hud.Shout("電磁拔河",new Color(1,.86f,.42f),2.0f); sound.Play("roar",.7f); Say("紫霧鑽進主機，機器人全都被紫電池弄壞了",3); } else Say("從剛才那一段接著玩",2.5f);
+        props.Build(lab,sim); lab.Warm(); Settle(); if(kept==0) { intro=3.4f; ui.hud.Shout("電磁拔河",new Color(1,.86f,.42f),2.0f); sound.Play("roar",.7f); Say("紫霧鑽進主機，機器人全都被紫電池弄壞了",3); } else Say("從剛才那一段接著玩",2.5f);
     }
 
     /// 重來或接著玩之後，把畫面對到規則現在的樣子。
@@ -231,11 +231,12 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
     // ---------------------------------------------------------------- 最後一拽：整間實驗室都被扯動
     IEnumerator Wait(float s) { for(float t=0;t<s;t+=Step) yield return null; }
     float Step => frozen||LevelPause.Frozen?0:Mathf.Min(Time.deltaTime,.05f)*pace;
-    void Shoot(Vector3 eyeAt,Vector3 to,float dt,float ease,float view=60) { var r=Quaternion.LookRotation(to-eyeAt); var t=eye.transform; float k=1-Mathf.Exp(-ease*dt); t.localPosition=Vector3.Lerp(t.localPosition,eyeAt,k); float j=shake*.12f; shake=Mathf.MoveTowards(shake,0,dt*.9f); t.localRotation=Quaternion.Slerp(t.localRotation,r,k)*Quaternion.Euler(j*20*(Mathf.PerlinNoise(Time.time*22,1)-.5f),j*20*(Mathf.PerlinNoise(Time.time*22,2)-.5f),0); eye.fieldOfView=fov=Mathf.Lerp(fov,view,k); }
+    Quaternion aim=Quaternion.identity;
+    void Shoot(Vector3 eyeAt,Vector3 to,float dt,float ease,float view=60) { var r=Quaternion.LookRotation(to-eyeAt); var t=eye.transform; float k=1-Mathf.Exp(-ease*dt); t.localPosition=Vector3.Lerp(t.localPosition,eyeAt,k); float j=shake*.12f; shake=Mathf.MoveTowards(shake,0,dt*.9f); aim=Quaternion.Slerp(aim,r,k); t.localRotation=aim*Quaternion.Euler(j*20*(Mathf.PerlinNoise(Time.time*22,1)-.5f),j*20*(Mathf.PerlinNoise(Time.time*22,2)-.5f),0); eye.fieldOfView=fov=Mathf.Lerp(fov,view,k); }
     IEnumerator Finale()
     {
-        finale=true; core.free=true; lab.blaze=1; ui.hud.Say(""); warn=""; pace=.35f; sound.Play("final"); sound.Play("pop"); Shout("啵！！",new Color(1,.92f,.6f),1.6f); ui.hud.Flash(new Color(1,1,1,.7f)); shake=1.6f; gulp.Go(Room.Lab);
-        gun.Away=true; Vector3 me=eye.transform.localPosition, start=core.root.localPosition; var crates=new System.Collections.Generic.List<TugCrate>(sim.crates); Spark(lab.smoke,core.root.position,60); Spark(lab.sparks,core.root.position,60);
+        finale=true; core.free=true; lab.blaze=1; ui.hud.Say(""); warn=""; pace=.35f; sound.Play("final"); sound.Play("pop"); Shout("啵！！",new Color(1,.92f,.6f),1.6f); ui.hud.Flash(new Color(1,1,1,.45f)); shake=1.6f; gulp.Go(Room.Lab);
+        gun.Away=true; aim=eye.transform.localRotation; Vector3 me=eye.transform.localPosition, start=core.root.localPosition; var crates=new System.Collections.Generic.List<TugCrate>(sim.crates); Spark(lab.smoke,core.root.position,60); Spark(lab.sparks,core.root.position,60);
         // 一、人和五台機器人一起往後飛，貨箱全部浮起來
         for(float t=0;t<1.25f;t+=Step)
         {
@@ -255,7 +256,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
         Vector3 a=core.root.localPosition, end=gulp.Mouth-lab.transform.position, ctl=(a+end)*.5f+Vector3.up*2.4f; gulp.Open(1);
         for(float t=0;t<1;t+=Step/.95f) { float k=t*t; core.root.localPosition=(1-k)*(1-k)*a+2*(1-k)*k*ctl+k*k*end; core.root.localRotation*=Quaternion.Euler(Step*700,Step*300,0); core.root.localScale=Vector3.one*Mathf.Lerp(.62f,.30f,k); Lift(crates); Shoot(new Vector3(1.6f,1.6f,3.0f),Vector3.Lerp(core.root.localPosition,end,.4f),Step,5,58); yield return null; }
         core.root.gameObject.SetActive(false); gulp.Chew(1.9f); sound.At(gulp.Mouth,"gulp",1.7f,.8f); Spark(lab.smoke,gulp.Mouth,50); shake=.7f;
-        for(float t=0;t<1.9f;t+=Step) { gulp.swell=.34f*Mathf.SmoothStep(0,1,t)*(1+.12f*Mathf.Sin(t*24)); foreach(var c in crates) c.pos.Y=Mathf.Max(0,c.pos.Y-Step*4); Shoot(new Vector3(4.7f,1.6f,2.9f),end+Vector3.down*.2f,Step,4,54); yield return null; }
+        for(float t=0;t<1.9f;t+=Step) { gulp.swell=.34f*Mathf.SmoothStep(0,1,t)*(1+.12f*Mathf.Sin(t*24)); foreach(var c in crates) c.pos.Y=Mathf.Max(0,c.pos.Y-Step*4); Shoot(new Vector3(5.9f,1.7f,2.7f),end+Vector3.down*.2f,Step,4,54); yield return null; }
         // 四、吐出一顆大金電池，飛進主機嘴裡，整棟樓亮起來
         var star=lab.Copy("CellGood",lab.transform); star.localScale=Vector3.one*2.4f; sound.At(gulp.Mouth,"spit",1.7f,.8f); gulp.Open(1); a=end; end=TechLab.Mouth+Vector3.forward*.4f; ctl=(a+end)*.5f+Vector3.up*4;
         for(float t=0;t<1;t+=Step/1.2f) { float k=Mathf.SmoothStep(0,1,t); gulp.swell=Mathf.MoveTowards(gulp.swell,0,Step*2); star.localPosition=(1-k)*(1-k)*a+2*(1-k)*k*ctl+k*k*end; star.localRotation=Quaternion.Euler(90+t*360,90,0); if(Random.value<Step*30) lab.Puff(lab.stars,star.position,1); Shoot(new Vector3(0,1.7f,5.4f),Vector3.Lerp(star.localPosition,new Vector3(0,3.2f,16.5f),k),Step,4,62); yield return null; }
@@ -325,7 +326,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel
             Foe.Puff or Foe.Volley => "躲到貨箱或柱子後面",
             Foe.Open => "用不同色把兩片護板拔掉",
             Foe.Bare or Foe.Choke => "對準巨核的臉按住左鍵，拔！",
-            Foe.Duel => "用和光環不同的顏色，鉤住巨核",
+            Foe.Duel => "看主機兩側的牌子，用另一個顏色鉤住巨核",
             Foe.Breath or Foe.Inhale => s.moored>=0?"抓緊！":"用不同色的磁束抓住線圈柱",
             _ => ""
         };
