@@ -28,3 +28,4 @@ UserSettings/
 !/tools/sound/library/
 # 05 體育館證明程式的專案檔，不是 Unity 產生的
 !/tools/gym_proof/*.csproj
+!/tools/court_proof/*.csproj
