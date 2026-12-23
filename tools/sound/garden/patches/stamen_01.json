@@ -35,14 +35,14 @@
     }
    ],
    "at": [
-    0.02
+    0.0
    ]
   },
   {
    "wave": "sine",
    "freq": "G4",
    "at": [
-    0.02
+    0.0
    ],
    "gain_db": -11,
    "partials": [
@@ -79,7 +79,7 @@
    "wave": "triangle",
    "freq": "G4",
    "at": [
-    0.02
+    0.0
    ],
    "gain_db": -24,
    "env": {
@@ -111,14 +111,14 @@
     }
    ],
    "at": [
-    0.12
+    0.1
    ]
   },
   {
    "wave": "sine",
    "freq": "C5",
    "at": [
-    0.12
+    0.1
    ],
    "gain_db": -11,
    "partials": [
@@ -155,7 +155,7 @@
    "wave": "triangle",
    "freq": "C5",
    "at": [
-    0.12
+    0.1
    ],
    "gain_db": -24,
    "env": {
@@ -187,14 +187,14 @@
     }
    ],
    "at": [
-    0.22
+    0.2
    ]
   },
   {
    "wave": "sine",
    "freq": "D5",
    "at": [
-    0.22
+    0.2
    ],
    "gain_db": -11,
    "partials": [
@@ -231,7 +231,7 @@
    "wave": "triangle",
    "freq": "D5",
    "at": [
-    0.22
+    0.2
    ],
    "gain_db": -24,
    "env": {
@@ -263,14 +263,14 @@
     }
    ],
    "at": [
-    0.32
+    0.3
    ]
   },
   {
    "wave": "sine",
    "freq": "G5",
    "at": [
-    0.32
+    0.3
    ],
    "gain_db": -11,
    "partials": [
@@ -307,7 +307,7 @@
    "wave": "triangle",
    "freq": "G5",
    "at": [
-    0.32
+    0.3
    ],
    "gain_db": -24,
    "env": {
@@ -339,14 +339,14 @@
     }
    ],
    "at": [
-    0.42
+    0.4
    ]
   },
   {
    "wave": "sine",
    "freq": "Bb5",
    "at": [
-    0.42
+    0.4
    ],
    "gain_db": -11,
    "partials": [
@@ -384,7 +384,7 @@
    "wave": "triangle",
    "freq": "Bb5",
    "at": [
-    0.42
+    0.4
    ],
    "gain_db": -24,
    "env": {
