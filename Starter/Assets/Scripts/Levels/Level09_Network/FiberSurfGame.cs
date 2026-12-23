@@ -117,7 +117,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake
     void ILevel.Leave() { bool won=sim.state==Ride.Won; ended=true; done(won); }
     float ILevel.Runway => .9f;
     /// 紀念冊：同一顆光點重來再撿，還是只算一顆。
-    readonly System.Collections.Generic.HashSet<Mark> lights=new(); (int,int) IKeepsake.Gathered => (lights.Count,200); bool IKeepsake.Feat => sim.downs==0 && sim.restarts==0;
+    readonly System.Collections.Generic.HashSet<Mark> lights=new(); (int,int) IKeepsake.Gathered => (lights.Count,170); bool IKeepsake.Feat => sim.hits<=3;
 
     // ---------------------------------------------------------------- 每一格
     void Update()

@@ -13,7 +13,7 @@ namespace MingChuan.Level08_Tech
 public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
 {
     static int kept; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=0;
-    /// 紀念冊：哪幾段一路平安、磁力線斷過幾次。跟著 kept 一起算，從頭開始就清掉。
+    /// 紀念冊：十一段裡哪幾段一路平安（九段就算收齊）、磁力線斷過幾次。跟著 kept 一起算，從頭開始就清掉。
     static int smooth, snapped; static bool rough; Save part; int scuffs, redone;
     int Scuffs => sim.hits+sim.bites+sim.falls+redone;
     void Passed() { if(!rough && Scuffs==scuffs) smooth|=1<<(int)part; rough=false; scuffs=Scuffs; part=sim.save; }
@@ -55,7 +55,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
     bool ILevel.Cleared => finale;
     string ILevel.LeaveNote => sim.save==Save.Lab?"離開的話，要從頭開始":"這次遊戲裡再進來，會從這一段接著玩";
     void ILevel.Leave() { ended=true; if(finale) kept=0; done(finale); if(!finale) { rough|=Scuffs>scuffs; snapped+=sim.snaps; } }
-    (int,int) IKeepsake.Gathered { get { int n=0; for(int i=0;i<=(int)Save.Boss3;i++) n+=smooth>>i&1; return (n,(int)Save.Boss3+1); } } bool IKeepsake.Feat => snapped+sim.snaps==0;
+    (int,int) IKeepsake.Gathered { get { int n=0; for(int i=0;i<=(int)Save.Boss3;i++) n+=smooth>>i&1; return (n,9); } } bool IKeepsake.Feat => snapped+sim.snaps==0;
     float ILevel.Runway => .9f;
     void ILevel.Paused() { frozen=true; }
     void ILevel.Resumed() { frozen=false; latchPress=latchSpace=latchFlip=latchAgain=false; look=Vector2.zero; }

@@ -151,7 +151,7 @@ public sealed class DineGame : MonoBehaviour, ILevel, IKeepsake
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished; bool ILevel.Cleared => sim!=null && sim.done && sim.stage==4 || mode==Mode.Outro; string ILevel.LeaveNote => sim.stage==0?"離開後要從第一段開始":$"再進來會從第 {sim.stage+1} 段接著做，關掉遊戲就要重來";
     void ILevel.Leave() => Close(((ILevel)this).Cleared); float ILevel.Runway => mode==Mode.Play?.8f:0; void ILevel.Paused() { holdUp=holdDown=.26f; } void ILevel.Resumed() { holdUp=holdDown=.4f; }
-    (int,int) IKeepsake.Gathered => (sim.best,80); bool IKeepsake.Feat => sim.lost==0; bool IKeepsake.Patchy => keptStage>0;
+    (int,int) IKeepsake.Gathered => (sim.best,60); bool IKeepsake.Feat => sim.lost==0; bool IKeepsake.Patchy => keptStage>0;
 
     void Update()
     {
