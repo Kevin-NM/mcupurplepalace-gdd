@@ -198,4 +198,74 @@ def key(d, s):
     d.ellipse((54 * s, 104 * s, 98 * s, 148 * s), fill=(*NAVY, 255))
 def crane(d, s): poly(d, s, [(128, 150), (18, 60), (100, 176)], (250, 164, 178, 255), 9); poly(d, s, [(128, 150), (158, 26), (184, 150)], (255, 206, 212, 255), 9); poly(d, s, [(100, 176), (128, 120), (184, 150), (150, 206)], (242, 104, 130, 255), 9); poly(d, s, [(176, 158), (232, 96), (246, 116), (216, 118), (184, 176)], (250, 164, 178, 255), 9)
 icon('LibFoldFlat', flat); icon('LibFoldDeep', deep); icon('LibFoldKey', key); icon('LibFoldCrane', crane)
+
+
+# ================================================================ the second sheet: pages two to four
+from side_print import REG2
+atlas2 = Image.new('RGB', (SIZE, SIZE), CREAM)
+class Q(P):
+    def __init__(s, name, bg): REG[name] = REG2[name]; super().__init__(name, bg); del REG[name]
+    def done(s): atlas2.paste(s.out(), (s.x, s.y))
+DEEPN = (30, 32, 84); INDIGO = (52, 52, 124); NEON = (255, 122, 150)
+def face(p, x, y, r, c=INK, look=(0, 0), smile=True):
+    for q in (-1, 1): p.oval(x + q * r * .42, y, r * .22, r * .28, WHITE, c, 3); p.oval(x + q * r * .42 + look[0], y + 2 + look[1], r * .10, r * .15, c)
+    p.arc(x, y + r * .34, r * .24, r * .20, 20 if smile else 200, 160 if smile else 340, c, 5)
+p = Q('stall', INDIGO); [p.oval(24 + k * 44, 26 + 10 * math.sin(k * 1.1), 13, 17, (CORAL, MUST, NEON)[k % 3], INK, 3) for k in range(9)]; p.rect(16, 66, 384, 200, INK, 14); p.rect(26, 76, 374, 190, CORAL, 10); p.text(200, 132, '蚵仔煎', 104, CREAM, 330)
+p.rect(40, 216, 180, 330, MUST, 8, INK, 6); p.text(110, 272, '夜市', 54, INK, 126); p.rect(200, 216, 360, 330, TEAL, 8, INK, 6); p.text(280, 254, '加蛋', 42, CREAM, 140); p.text(280, 302, '不加價', 34, MUST, 140); awning(p, 10, 390, 352, 50, NEON, CREAM, 8)
+p.rect(24, 436, 376, 733, INK); p.rect(34, 440, 366, 580, (255, 224, 150)); [p.oval(90 + k * 74, 548, 30, 13, INK) for k in range(4)]; [p.oval(90 + k * 74, 543, 26, 11, (250, 206, 96)) for k in range(4)]; [p.arc(90 + k * 74 + j * 14, 500, 6, 14, 90, 270, WHITE, 4) for k in range(4) for j in (0, 1)]
+p.rect(34, 590, 366, 729, CORAL); [p.rect(34 + k * 42, 590, 55 + k * 42, 729, DCOR) for k in range(8)]; p.rect(110, 624, 290, 696, CREAM, 10, INK, 5); p.text(200, 660, '現點現煎', 36, DCOR, 160); p.done()
+p = Q('idol', SKY); rays(p, 165, 300, (150, 214, 240), 16); p.text(165, 60, '大明星', 76, CREAM, 300, stroke=5, sc=NAVY); p.poly([(60, 748), (76, 470), (110, 400), (220, 400), (254, 470), (270, 748)], CORAL, NAVY, 7); p.oval(165, 270, 104, 112, (196, 150, 240), NAVY, 7)
+[p.oval(165 + q * 78, 176, 30, 34, (196, 150, 240), NAVY, 7) for q in (-1, 1)]; p.rect(72, 232, 158, 288, INK, 16); p.rect(172, 232, 258, 288, INK, 16); p.line([(150, 250), (180, 250)], INK, 9); [p.line([(x, 244), (x + 22, 276)], WHITE, 6) for x in (88, 188)]; p.arc(165, 312, 34, 30, 15, 165, INK, 7); p.star(165, 520, 52, MUST); p.text(165, 660, '其實很薄', 50, CREAM, 180)
+for k in range(5): p.star(40 + k * 62, 122 + 14 * (k % 2), 12, MUST)
+p.done()
+def advert(name, bg, big, small, pic): p = Q(name, bg); W, H = p.w, p.h; p.rect(8, 8, W - 8, H - 8, bg, 8, CREAM, 6); pic(p, W, H); p.text(W / 2, 70, big, 62, CREAM, W - 30, stroke=3, sc=NAVY); p.text(W / 2, H - 44, small, 30, CREAM, W - 30); p.done()
+advert('adA', DTEAL, '搭車', '請往背面走', lambda p, W, H: (p.rect(40, 150, W - 40, 350, MUST, 22, NAVY, 7), p.rect(58, 176, W - 58, 250, SKY, 8, NAVY, 5), [p.oval(x, 356, 20, 20, NAVY) for x in (74, W - 74)], p.rect(58, 276, 90, 300, CREAM, 4), p.rect(W - 90, 276, W - 58, 300, CREAM, 4)))
+advert('adB', PURP, '月臺', '前面沒路了嗎', lambda p, W, H: (p.oval(W / 2, 230, 74, 74, MUST, NAVY, 7), p.oval(W / 2 + 32, 208, 62, 62, PURP), [p.star(40 + k * 34, 330 + 22 * (k % 2), 11, MUST) for k in range(5)]))
+p = Q('adC', CORAL); p.rect(8, 8, 432, 272, CORAL, 10, CREAM, 6); p.text(220, 96, '紙上捷運', 92, CREAM, 390); p.rect(40, 164, 400, 232, NAVY, 30); [p.oval(76 + k * 72, 198, 17, 17, (MUST, CREAM)[k % 2]) for k in range(5)]; p.done()
+p = Q('tank', (208, 218, 226)); [p.rect(k * 50, 0, k * 50 + 20, 760, (226, 234, 240)) for k in range(6)]; [p.rect(0, 60 + k * 110, 300, 70 + k * 110, (150, 162, 180)) for k in range(7)]; p.rect(40, 200, 260, 330, SKY, 12, NAVY, 7); p.text(150, 264, '水塔', 78, CREAM, 200); p.rect(110, 380, 190, 740, (170, 180, 196), 4, NAVY, 5); [p.line([(110, 410 + k * 40), (190, 410 + k * 40)], NAVY, 6) for k in range(9)]; p.done()
+def wallp(name, bg, dk, cols, rows, seed):
+    p = Q(name, bg); r = random.Random(seed); W, H = p.w, p.h; w, h = W / cols, H / rows; [p.rect(i * 40, 0, i * 40 + 2, H, dk) for i in range(W // 40 + 1)]; [p.rect(0, j * 32, W, j * 32 + 2, dk) for j in range(H // 32 + 1)]
+    for j in range(rows):
+        for i in range(cols):
+            x, y = i * w + w * .16, j * h + h * .18; k = r.random()
+            (grille if k < .45 else window)(p, x, y, w * .68, h * .5); 
+            if k > .75: aircon(p, x + 8, y + h * .56)
+            elif k > .4: p.rect(x, y + h * .56, x + w * .68, y + h * .62, (CORAL, TEAL, MUST)[(i + j) % 3], 3, NAVY, 3)
+    p.done()
+wallp('facade', (250, 214, 160), (240, 198, 140), 2, 4, 3); wallp('facadeB', (188, 214, 222), (172, 200, 210), 2, 3, 8)
+# four rooms of the doll's house, cut open
+def room(name, wall, stripe, draw): p = Q(name, wall); [p.rect(k * 40, 0, k * 40 + 14, 330, stripe) for k in range(10)]; p.rect(0, 330, 400, 380, (214, 150, 92)); p.rect(0, 322, 400, 336, WHITE); draw(p); p.done()
+room('roomA', (250, 206, 170), (252, 216, 186), lambda p: (p.rect(40, 210, 230, 330, TEAL, 22, NAVY, 6), p.rect(26, 246, 60, 330, DTEAL, 12, NAVY, 5), p.rect(210, 246, 244, 330, DTEAL, 12, NAVY, 5), window(p, 70, 60, 130, 100), p.rect(286, 190, 376, 262, NAVY, 8), p.rect(294, 198, 368, 254, MINT, 4), p.rect(276, 270, 386, 330, KRAFT, 4, NAVY, 5), p.oval(330, 90, 34, 34, CREAM, NAVY, 5), p.line([(330, 90), (330, 68)], NAVY, 5), p.line([(330, 90), (346, 96)], NAVY, 5)))
+room('roomB', (180, 226, 216), (196, 234, 226), lambda p: (p.rect(30, 220, 370, 330, CREAM, 4, NAVY, 6), [p.rect(40 + k * 82, 236, 114 + k * 82, 322, MUST, 4, NAVY, 4) for k in range(4)], p.rect(60, 206, 160, 222, NAVY), p.oval(110, 186, 38, 22, CORAL, NAVY, 5), [p.arc(94 + k * 18, 146, 6, 14, 90, 270, WHITE, 5) for k in range(3)], window(p, 220, 60, 120, 96, (255, 224, 140)), [p.line([(40 + k * 34, 40), (40 + k * 34, 76)], NAVY, 5) for k in range(4)], [p.oval(40 + k * 34, 92, 13, 17, (CORAL, SKY, MUST, PINK)[k], NAVY, 4) for k in range(4)]))
+room('roomC', (196, 190, 236), (208, 202, 242), lambda p: (p.rect(30, 236, 270, 330, CORAL, 14, NAVY, 6), p.rect(30, 196, 60, 330, KRAFT, 6, NAVY, 5), p.rect(64, 214, 134, 250, WHITE, 14, NAVY, 5), p.rect(300, 180, 380, 330, KRAFT, 4, NAVY, 5), [p.rect(308 + k * 17, 190, 320 + k * 17, 246, (TEAL, MUST, CORAL, SKY)[k], 2) for k in range(4)], p.oval(120, 100, 46, 46, NAVY), p.oval(138, 88, 40, 40, (196, 190, 236)), [p.star(200 + k * 44, 70 + 24 * (k % 2), 11, MUST) for k in range(4)]))
+room('roomD', (252, 226, 150), (253, 232, 172), lambda p: (p.rect(40, 180, 220, 200, (226, 160, 92), 3, NAVY, 5), p.rect(52, 200, 66, 330, NAVY), p.rect(194, 200, 208, 330, NAVY), p.rect(80, 120, 160, 180, NAVY, 6), p.rect(88, 128, 152, 170, SKY, 3), p.rect(250, 230, 370, 330, TEAL, 6, NAVY, 5), p.oval(310, 196, 30, 34, (120, 190, 120), NAVY, 5), p.poly([(280, 230), (340, 230), (330, 206), (290, 206)], CORAL, NAVY, 4), p.rect(60, 40, 180, 90, CREAM, 4, NAVY, 5), p.text(120, 64, '期中考', 34, DCOR, 110), window(p, 250, 50, 110, 90)))
+p = Q('lock', DTEAL); p.rect(8, 8, 432, 412, TEAL, 12, NAVY, 8); [p.rect(30 + k * 98, 30, 114 + k * 98, 390, DTEAL, 8) for k in range(4)]; p.oval(220, 200, 118, 118, CREAM, NAVY, 9); p.oval(160, 200, 40, 40, CREAM, NAVY, 7); p.poly([(196, 190), (300, 190), (300, 236), (284, 236), (284, 212), (268, 212), (268, 230), (252, 230), (252, 212), (196, 212)], CREAM, NAVY, 6); p.rect(90, 334, 350, 392, WHITE, 8, NAVY, 5); p.text(220, 363, '把鑰匙疊出來', 36, DCOR, 240); p.done()
+def warn(name, t, sub):
+    p = Q(name, MUST); W, H = p.w, p.h
+    for k in range(-2, int(W / 60) + 3): p.poly([(k * 80, 0), (k * 80 + 40, 0), (k * 80 + 40 - H * .4, H), (k * 80 - H * .4, H)], NAVY)
+    p.rect(26, 40, W - 26, H - 40, CREAM, 14, NAVY, 8); p.text(W * .56, H * .40, t, 108, DCOR, W * .6); p.text(W * .56, H * .72, sub, 40, NAVY, W * .6); x = W * .15; p.poly([(x, 66), (x + 88, H - 66), (x - 88, H - 66)], MUST, NAVY, 8); face(p, x, H * .62, 46, INK, (0, 0), False); p.done()
+warn('barrier', '軌道封閉', '紙做的，撞一下就倒'); warn('bouncer', '不准縫門', '紫霧立牌，背後什麼都沒有')
+p = Q('washA', CREAM)
+def shirt(p, x, w, h, c, t): p.poly([(x, 18), (x + w * .28, 6), (x + w * .72, 6), (x + w, 18), (x + w * .92, h * .42), (x + w * .78, h * .36), (x + w * .78, h), (x + w * .22, h), (x + w * .22, h * .36), (x + w * .08, h * .42)], c, NAVY, 5); p.text(x + w / 2, h * .58, t, 46, CREAM, w * .5)
+p.rect(0, 0, 290, 170, (255, 244, 214)); p.rect(0, 0, 290, 9, NAVY); shirt(p, 8, 134, 160, CORAL, '銘'); shirt(p, 150, 134, 160, TEAL, '傳'); p.done()
+p = Q('washB', (255, 244, 214)); p.rect(0, 0, 240, 9, NAVY); p.rect(14, 8, 112, 176, SKY, 4, NAVY, 5); [p.rect(17, 30 + k * 36, 109, 44 + k * 36, WHITE) for k in range(4)]; p.rect(128, 8, 226, 176, PINK, 4, NAVY, 5); [p.oval(150 + (k % 2) * 48, 44 + (k // 2) * 46, 13, 13, WHITE) for k in range(6)]; p.done()
+p = Q('aircon', WHITE); p.rect(4, 4, 136, 96, WHITE, 8, NAVY, 5); p.oval(48, 50, 33, 33, MINT, NAVY, 5); [p.line([(48, 50), (48 + 30 * math.cos(k * 1.57), 50 + 30 * math.sin(k * 1.57))], NAVY, 5) for k in range(4)]; [p.line([(94, 26 + k * 13), (126, 26 + k * 13)], NAVY, 4) for k in range(5)]; p.done()
+p = Q('crate', (226, 160, 92)); [p.rect(6, 8 + k * 41, 124, 40 + k * 41, (242, 184, 112), 3, NAVY, 4) for k in range(3)]; p.poly([(10, 108), (108, 10), (122, 22), (24, 120)], (214, 144, 78), NAVY, 4); p.done()
+p = Q('nook', PINK); p.rect(6, 6, 234, 214, PINK, 6, NAVY, 7); p.dots(20, 20, 222, 200, (255, 190, 202), 24, 5); p.text(120, 84, '背面有人', 48, NAVY, 200); p.text(120, 146, '從旁邊看', 44, DCOR, 200); p.done()
+p = Q('trackf', (150, 158, 176)); p.rect(0, 0, 800, 14, (206, 212, 222)); [p.rect(k * 80 + 10, 20, k * 80 + 70, 42, (120, 128, 150), 4) for k in range(10)]; p.done()
+p = Q('trackt', (196, 200, 208)); [p.rect(k * 40 + 6, 22, k * 40 + 26, 128, (170, 118, 80), 2, NAVY, 2) for k in range(20)]; [p.rect(0, y, 800, y + 12, (96, 104, 130)) for y in (40, 98)]; [p.rect(0, y, 800, y + 3, WHITE) for y in (41, 99)]; p.rect(0, 0, 800, 8, MUST); p.rect(0, 142, 800, 150, MUST); p.done()
+p = Q('deckf', (236, 170, 96)); p.rect(0, 0, 480, 12, (252, 214, 150)); [p.rect(k * 48 + 6, 18, k * 48 + 40, 36, (214, 144, 78), 3) for k in range(10)]; p.done()
+# the paper guard, front and back; the lantern that only sees flat things; the roll of fog
+p = Q('foe', LILAC); p.oval(95, 120, 76, 92, PURP, INK, 6); p.poly([(18, 316), (30, 196), (160, 196), (172, 316)], PURP, INK, 6); p.rect(34, 26, 156, 64, NAVY, 10, INK, 5); p.rect(22, 58, 168, 74, NAVY, 5, INK, 4); p.star(95, 46, 14, MUST); face(p, 95, 124, 70, INK, (4, 0), False); p.rect(40, 214, 150, 262, CREAM, 6, INK, 5); p.text(95, 238, '巡邏', 36, DCOR, 100); p.done()
+p = Q('foeb', KRAFT); p.rect(8, 8, 182, 312, (226, 186, 134), 4, (160, 120, 80), 4); p.poly([(95, 90), (150, 300), (40, 300)], (196, 152, 102), (150, 110, 74), 4); p.text(95, 50, '背面', 44, (120, 92, 74), 150); p.done()
+p = Q('eye', DCOR); [p.arc(150, 170, 40 + k * 34, 168, 90, 270, (242, 122, 92), 5) for k in range(4)]; [p.arc(150, 170, 40 + k * 34, 168, 270, 450, (242, 122, 92), 5) for k in range(4)]; p.rect(0, 0, 300, 30, MUST); p.rect(0, 310, 300, 340, MUST); p.oval(150, 170, 104, 84, CREAM, INK, 8); p.oval(150, 172, 52, 58, PURP, INK, 6); p.oval(150, 174, 22, 40, INK); p.oval(132, 148, 13, 13, WHITE); p.done()
+p = Q('roll', PURP); [p.arc(170, 170, 164 - k * 22, 164 - k * 22, k * 60, k * 60 + 320, LILAC, 8) for k in range(3)]; p.oval(170, 170, 100, 100, (92, 46, 150), INK, 6); face(p, 170, 150, 92, INK, (6, 0), False); p.oval(170, 214, 30, 22, INK); p.done()
+p = Q('cat', NAVY); p.oval(160, 150, 104, 88, NAVY); p.poly([(70, 110), (74, 14), (140, 70)], NAVY); p.poly([(250, 110), (246, 14), (180, 70)], NAVY); p.poly([(84, 88), (86, 40), (120, 70)], PINK); p.poly([(236, 88), (234, 40), (200, 70)], PINK)
+for q in (-1, 1): p.oval(160 + q * 44, 138, 25, 27, MUST); p.oval(160 + q * 44, 140, 8, 21, INK); p.oval(160 + q * 44 - 7, 128, 6, 6, WHITE); [p.line([(160 + q * 50, 178 + 11 * k), (160 + q * 116, 170 + 20 * k)], WHITE, 4) for k in range(2)]
+p.poly([(149, 168), (171, 168), (160, 181)], NEON); p.arc(150, 184, 11, 10, 0, 180, WHITE, 4); p.arc(170, 184, 11, 10, 0, 180, WHITE, 4); p.done()
+p = Q('stalls', INDIGO); awning(p, 0, 480, 0, 40, CORAL, CREAM, 12); p.rect(10, 84, 470, 236, INK, 8); [p.rect(18 + k * 151, 92, 162 + k * 151, 228, c, 6) for k, c in enumerate((MUST, TEAL, NEON))]; [p.text(90 + k * 151, 160, t, 58, INK if k == 0 else CREAM, 130) for k, t in enumerate(('珍奶', '雞排', '撈魚'))]; p.done()
+p = Q('menu', CREAM); p.rect(6, 6, 234, 234, CREAM, 10, NAVY, 7); p.text(120, 50, '影子戲', 60, DCOR, 200); p.text(120, 120, '燈靠近，影子變大', 26, NAVY, 210); p.text(120, 160, '踩踏板，換位置', 26, NAVY, 210); p.star(120, 204, 20, MUST); p.done()
+p = Q('spring', MUST); p.rect(8, 8, 242, 242, MUST, 14, NAVY, 8); [p.poly([(125, 34 + k * 62), (190, 86 + k * 62), (125, 66 + k * 62), (60, 86 + k * 62)], CORAL, NAVY, 5) for k in range(3)]; p.done()
+p = Q('dark', DEEPN); p.done()
+a = arr(atlas2); save('LibFoldPrint2', a * (.965 + .05 * noise(SIZE, SIZE, 90, 90, 3))[..., None])
 print('side textures done')
