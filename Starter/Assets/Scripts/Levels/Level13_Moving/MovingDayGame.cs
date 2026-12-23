@@ -93,7 +93,7 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
         carton=new GameObject("Carton "+(n+1)).AddComponent<Carton>(); carton.transform.SetParent(transform,false); carton.spot=MovingYard.TableTop;
         carton.Build(yard,b,n);
         guide.transform.SetParent(carton.transform,false);
-        sound.Play("hop",.8f); sound.Play("Card",.7f);
+        sound.Play("hop",.8f); sound.Drop(Feel.Card,.7f,0,1);
         hud.Title($"第 {n+1} 箱　{b.title}",b.rule,PackHud.Orange,3.2f);
         yield return Wait(.45f);
         for(int i=0;i<b.things.Length;i++)
@@ -108,7 +108,7 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
 
     V HomeOf(PackItem it) => new(it.thing.home.x,.022f,it.thing.home.y);
     float Pan(V world) => Mathf.Clamp(transform.InverseTransformPoint(world).x*.22f,-.8f,.8f);
-    void Settle(PackItem it,float volume) { sound.Play(it.thing.feel.ToString(),volume,Pan(it.transform.position),Random.Range(.96f,1.05f)); PaintedStage.Burst(yard.dust,it.transform.position,4); }
+    void Settle(PackItem it,float volume) { sound.Drop(it.thing.feel,volume,Pan(it.transform.position),Random.Range(.96f,1.05f)); PaintedStage.Burst(yard.dust,it.transform.position,4); }
 
     // ---------------------------------------------------------------- 拿、轉、放
     internal void Pick(PackItem it)
@@ -215,7 +215,7 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
     {
         float w=it.thing.weight;
         carton.Jolt(.55f+.9f*w,it.transform.localPosition.x*(.4f+w)); yard.kick=.12f+.25f*w;
-        sound.Play(it.thing.feel.ToString(),.9f,Pan(it.transform.position),1.08f-.18f*w); sound.Note(nth);
+        sound.Drop(it.thing.feel,.9f,Pan(it.transform.position),1.08f-.18f*w); sound.Note(nth);
         PaintedStage.Burst(yard.dust,it.transform.position,8+(int)(8*w));
         foreach(var o in items) if(o!=it && o.where==PackItem.Where.Packed) o.Bounce(.10f+.12f*w);
         if(snug>=.8f)
@@ -305,7 +305,7 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
         {
             var p=yard.Copy("Crumple",c.transform); p.localScale=V.one*1.1f; stuffing.Add(p); sound.Play("crumple",.8f);
             var to=Carton.At(g,b.w,b.d); for(float t=0;t<1;t+=Time.deltaTime/.26f) { p.localPosition=to+V.up*(1.3f*(1-t*t)); p.localRotation=Quaternion.Euler(200*t,90*t,0); yield return null; }
-            p.localPosition=to; c.Jolt(.3f); sound.Play("Soft",.6f);
+            p.localPosition=to; c.Jolt(.3f); sound.Drop(Feel.Soft,.6f,0,1);
         }
         if(c.cat)
         {
@@ -352,11 +352,11 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
         foreach(var (from,to,s) in new[]{(a,b,.45f),(b,d,.85f),(d,e,.35f)}) for(float t=0;t<1;t+=Time.deltaTime/s) { c.spot=V.Lerp(from,to,t)+V.up*(.006f*Mathf.Sin(age*60)); yield return null; }
         sound.rolling=0;
         for(float t=0;t<1;t+=Time.deltaTime/.38f) { c.spot=V.Lerp(e,f,Mathf.SmoothStep(0,1,t)); yield return null; }
-        c.spot=f; c.Jolt(.7f); sound.Play("Card",1,Pan(c.transform.position)); PaintedStage.Burst(yard.dust,c.transform.position,14);
+        c.spot=f; c.Jolt(.7f); sound.Drop(Feel.Card,1,Pan(c.transform.position),1); PaintedStage.Burst(yard.dust,c.transform.position,14);
         yield return null;
         // 紫霧跟著散掉三分之一
         Wide(2.2f); yield return Wait(.45f);
-        yard.ClearFog(i); sound.Play("sweep",1); sound.Play("hooray",.7f); yard.Cheer(true);
+        yard.ClearFog(i); sound.Play("sweep",1); yard.Cheer(true);
         hud.Title(i<2?$"紫霧散掉 {i+1}/3 了":"最後一箱上車！",i==0?"一鵝學長：「呱，宵夜就拜託你們了」":i==1?"狐小紅：「到家我彈一首給你聽！」":"T 宿和 O 宿的紫霧都散了",PackHud.Leaf,2.3f);
         for(int k=0;k<4;k++) { PaintedStage.Burst(yard.stars,transform.TransformPoint(new V(Random.Range(-5f,5f),Random.Range(1.5f,4f),Random.Range(6f,9f))),10); yield return Wait(.45f); }
         yield return Wait(.5f);

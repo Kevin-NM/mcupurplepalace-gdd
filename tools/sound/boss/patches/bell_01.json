@@ -1,0 +1,62 @@
+{
+ "name": "bell_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactBell_heavy_001.ogg",
+   "gain_db": 0,
+   "length": 1.7,
+   "freq": 0.74,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactBell_heavy_000.ogg",
+   "gain_db": -10,
+   "length": 1.4,
+   "freq": 0.62,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1800
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": -5,
+   "length": 0.5,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 240
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.15,
+    "release": 0.34,
+    "curve": 1.8
+   },
+   "drive": 1.4
+  }
+ ],
+ "master": {
+  "lufs": -20,
+  "peak_db": -4.5,
+  "highpass": 60,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.24,
+   "decay": 1.8
+  }
+ },
+ "description": "\u6821\u9418"
+}

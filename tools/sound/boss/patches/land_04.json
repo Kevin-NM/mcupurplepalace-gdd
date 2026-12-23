@@ -1,0 +1,49 @@
+{
+ "name": "land_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep02.ogg",
+   "gain_db": 0,
+   "start": 0.0139,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_003.ogg",
+   "gain_db": -3,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 300
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_003.ogg",
+   "gain_db": -4,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -29,
+  "peak_db": -4.5,
+  "highpass": 70,
+  "limit_db": 9
+ },
+ "description": "\u5c0f\u718a\u843d\u5730"
+}

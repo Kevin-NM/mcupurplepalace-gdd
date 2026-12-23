@@ -1,0 +1,68 @@
+{
+ "name": "leaf_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": 0,
+   "start": 0.028,
+   "length": 0.16,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/dropLeather.ogg",
+   "gain_db": -5,
+   "start": 0.0493,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1200
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     290
+    ],
+    [
+     0.05,
+     551.0
+    ]
+   ],
+   "at": [
+    0.05
+   ],
+   "gain_db": -9,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.020000000000000004,
+    "release": 0.034999999999999996,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -34,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6
+ },
+ "description": "\u8d70\u5728\u8377\u8449"
+}

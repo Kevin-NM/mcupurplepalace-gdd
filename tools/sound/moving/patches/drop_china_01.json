@@ -1,0 +1,65 @@
+{
+ "name": "drop_china_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_000.ogg",
+   "gain_db": 0,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_000.ogg",
+   "gain_db": -10,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_000.ogg",
+   "gain_db": -2,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 320
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": -7,
+   "start": 0.0681,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -26,
+  "peak_db": -1.5,
+  "highpass": 100,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.25
+  }
+ },
+ "description": "\u5bb6\u7576\u653e\u9032\u7d19\u7bb1"
+}

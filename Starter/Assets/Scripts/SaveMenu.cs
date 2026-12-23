@@ -30,7 +30,7 @@ public sealed partial class DisplaySettingsMenu
         saving = save;
         feedback = save ? "選一格存檔" : "選一張照片回到那時候";
         Album(save ? 1 : 0);
-        Sound(turn);
+        Sound("turn");
     }
 
     void Album(int at)
@@ -78,15 +78,15 @@ public sealed partial class DisplaySettingsMenu
     {
         if (confirm >= 0) { confirm = -1; Tell("已取消"); return; }
         ReleaseSlots();
-        Sound(turn);
+        Sound("turn");
         if (title) ShowTitle(latest != null ? 2 : 1);
         else ShowPause(saving ? 1 : 2);
     }
 
     void Choose(int slot)
     {
-        if (saving && slot == 0) { Tell("這格只給自動存檔用"); return; }
-        if (!saving && slots[slot] == null) { Tell("這格沒有可以讀的紀錄"); return; }
+        if (saving && slot == 0) { Sound("no"); Tell("這格只給自動存檔用"); return; }
+        if (!saving && slots[slot] == null) { Sound("no"); Tell("這格沒有可以讀的紀錄"); return; }
         if (confirm != slot && (saving ? File.Exists(SaveData.FileName(slot)) : !title))
         {
             confirm = slot;
@@ -96,7 +96,8 @@ public sealed partial class DisplaySettingsMenu
         confirm = -1;
         if (saving)
         {
-            if (!SaveData.Write(slot, CampusZoneRegistry.Instance)) { Tell("存檔失敗，請檢查磁碟空間"); return; }
+            if (!SaveData.Write(slot, CampusZoneRegistry.Instance)) { Sound("no"); Tell("存檔失敗，請檢查磁碟空間"); return; }
+            Sound("save");
             ReleaseSlots();
             for (int i = 0; i < slots.Length; i++) slots[i] = SaveData.Read(i);
             feedback = $"已經存進 {slot:00}";

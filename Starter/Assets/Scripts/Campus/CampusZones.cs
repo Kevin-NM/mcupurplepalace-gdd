@@ -27,9 +27,7 @@ namespace MingChuan.CampusCore
         CampusGadgets gadgets;
         CampusCast cast;
         ParticleSystem confetti,dust;
-        AudioSource voice;
         Renderer film;
-        AudioClip chime;
 
         internal void Begin(CampusStage owner)
         {
@@ -55,8 +53,6 @@ namespace MingChuan.CampusCore
             dust=stage.Puffs("Fog dust",new Color(.62f,.30f,1f),1.6f,.9f,4,-.05f);
             gadgets=gameObject.AddComponent<CampusGadgets>(); gadgets.Begin(stage,this);
             cast=gameObject.AddComponent<CampusCast>(); cast.Begin(stage,this);
-            voice=gameObject.AddComponent<AudioSource>(); voice.playOnAwake=false; voice.volume=.5f;
-            chime=StageSound.Make("campus wakes",2.4f,(t,n)=>.16f*(StageSound.Pluck(t,0,523,3)+StageSound.Pluck(t,.12f,659,3)+StageSound.Pluck(t,.24f,784,3)+StageSound.Pluck(t,.40f,1047,2.2f))+.10f*n*Mathf.Exp(-t*3));
         }
 
         internal void Listen(CampusZoneRegistry r)
@@ -80,7 +76,7 @@ namespace MingChuan.CampusCore
             foreach(var z in registry.zones) { Apply(z.id,z.state==ZoneState.Purified,true); fronts[(int)z.id-1].open=z.state!=ZoneState.Locked; }
         }
 
-        void OnDestroy() { if(registry) registry.OnZoneStateChanged-=Changed; if(chime) Destroy(chime); }
+        void OnDestroy() { if(registry) registry.OnZoneStateChanged-=Changed; }
 
         void Changed(ZoneRuntimeData z)
         {
@@ -100,7 +96,7 @@ namespace MingChuan.CampusCore
             var f=fronts[(int)id-1];
             PaintedStage.Burst(dust,f.at+V.up*1.8f+f.outward*.6f,60);
             PaintedStage.Burst(confetti,f.at+V.up*3.2f+f.outward*1.6f,70);
-            if(!Application.isBatchMode) voice.PlayOneShot(chime);
+            stage.sound.Play("wake");
             cast.Cheer(id);
         }
 

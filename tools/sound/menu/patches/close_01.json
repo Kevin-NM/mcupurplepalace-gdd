@@ -1,0 +1,29 @@
+{
+ "name": "close_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/bookClose.ogg",
+   "gain_db": 0,
+   "start": 0.0702,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.25
+  }
+ },
+ "description": "\u95d4\u4e0a\u624b\u5e33\uff0c\u7e7c\u7e8c\u73a9"
+}

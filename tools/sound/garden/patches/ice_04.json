@@ -1,0 +1,61 @@
+{
+ "name": "ice_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep08.ogg",
+   "gain_db": -2,
+   "start": 0.0071,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_004.ogg",
+   "gain_db": -13,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_snow_003.ogg",
+   "gain_db": -7,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -35,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.5
+  }
+ },
+ "description": "\u8d70\u5728\u51b0\u4e0a"
+}

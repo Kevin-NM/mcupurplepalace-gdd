@@ -1,0 +1,507 @@
+{
+ "sounds": [
+  {
+   "name": "drop_soft",
+   "clips": [
+    "drop_soft_01",
+    "drop_soft_02",
+    "drop_soft_03",
+    "drop_soft_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.05,
+   "voices": 3
+  },
+  {
+   "name": "drop_card",
+   "clips": [
+    "drop_card_01",
+    "drop_card_02",
+    "drop_card_03",
+    "drop_card_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.05,
+   "voices": 3
+  },
+  {
+   "name": "drop_wood",
+   "clips": [
+    "drop_wood_01",
+    "drop_wood_02",
+    "drop_wood_03",
+    "drop_wood_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.05,
+   "voices": 3
+  },
+  {
+   "name": "drop_metal",
+   "clips": [
+    "drop_metal_01",
+    "drop_metal_02",
+    "drop_metal_03",
+    "drop_metal_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.05,
+   "voices": 3
+  },
+  {
+   "name": "drop_china",
+   "clips": [
+    "drop_china_01",
+    "drop_china_02",
+    "drop_china_03",
+    "drop_china_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.05,
+   "voices": 3
+  },
+  {
+   "name": "drop_ball",
+   "clips": [
+    "drop_ball_01",
+    "drop_ball_02",
+    "drop_ball_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.05,
+   "voices": 3
+  },
+  {
+   "name": "pick",
+   "clips": [
+    "pick_01",
+    "pick_02",
+    "pick_03",
+    "pick_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.06,
+   "voices": 2
+  },
+  {
+   "name": "back",
+   "clips": [
+    "back_01",
+    "back_02",
+    "back_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 1
+  },
+  {
+   "name": "turn",
+   "clips": [
+    "turn_01",
+    "turn_02",
+    "turn_03",
+    "turn_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "tick",
+   "clips": [
+    "tick_01",
+    "tick_02",
+    "tick_03",
+    "tick_04",
+    "tick_05"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.04,
+   "voices": 2
+  },
+  {
+   "name": "no",
+   "clips": [
+    "no_01",
+    "no_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.15,
+   "voices": 1
+  },
+  {
+   "name": "spin",
+   "clips": [
+    "spin_01",
+    "spin_02",
+    "spin_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 1
+  },
+  {
+   "name": "note_0",
+   "clips": [
+    "note_0_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "note_1",
+   "clips": [
+    "note_1_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "note_2",
+   "clips": [
+    "note_2_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "note_3",
+   "clips": [
+    "note_3_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "note_4",
+   "clips": [
+    "note_4_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "note_5",
+   "clips": [
+    "note_5_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "note_6",
+   "clips": [
+    "note_6_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "note_7",
+   "clips": [
+    "note_7_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "snug",
+   "clips": [
+    "snug_01",
+    "snug_02",
+    "snug_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.15,
+   "voices": 2
+  },
+  {
+   "name": "layer",
+   "clips": [
+    "layer_01",
+    "layer_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "crumple",
+   "clips": [
+    "crumple_01",
+    "crumple_02",
+    "crumple_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 0,
+   "gap": 0.1,
+   "voices": 2
+  },
+  {
+   "name": "flap",
+   "clips": [
+    "flap_01",
+    "flap_02",
+    "flap_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 2
+  },
+  {
+   "name": "tape",
+   "clips": [
+    "tape_01",
+    "tape_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "slap",
+   "clips": [
+    "slap_01",
+    "slap_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 1
+  },
+  {
+   "name": "stamp",
+   "clips": [
+    "stamp_01",
+    "stamp_02",
+    "stamp_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 1
+  },
+  {
+   "name": "sweep",
+   "clips": [
+    "sweep_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 1
+  },
+  {
+   "name": "meow",
+   "clips": [
+    "meow_01",
+    "meow_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 1
+  },
+  {
+   "name": "purr",
+   "clips": [
+    "purr_01",
+    "purr_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "hop",
+   "clips": [
+    "hop_01",
+    "hop_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 1
+  },
+  {
+   "name": "honk",
+   "clips": [
+    "honk_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "wing",
+   "clips": [
+    "wing_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "engine",
+   "clips": [
+    "engine_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 1,
+   "voices": 1
+  },
+  {
+   "name": "hint",
+   "clips": [
+    "hint_01"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "hooray",
+   "clips": [
+    "hooray_01",
+    "hooray_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 1
+  },
+  {
+   "name": "fanfare",
+   "clips": [
+    "fanfare_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 1,
+   "voices": 1
+  },
+  {
+   "name": "rollers",
+   "clips": [
+    "rollers_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0,
+   "voices": 1
+  }
+ ]
+}

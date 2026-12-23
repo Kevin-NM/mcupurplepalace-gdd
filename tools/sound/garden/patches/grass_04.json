@@ -1,0 +1,57 @@
+{
+ "name": "grass_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_grass_003.ogg",
+   "gain_db": 0,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 170
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 11000
+    }
+   ],
+   "env": {
+    "attack": 0.006,
+    "hold": 0.14,
+    "release": 0.19,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": -6,
+   "start": 0.1018,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.07,
+    "release": 0.12,
+    "curve": 1.6
+   }
+  }
+ ],
+ "master": {
+  "lufs": -36,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6
+ },
+ "description": "\u8d70\u5728\u8349\u5730"
+}

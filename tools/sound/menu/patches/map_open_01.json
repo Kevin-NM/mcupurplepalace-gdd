@@ -1,0 +1,91 @@
+{
+ "name": "map_open_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cards-pack-take-out-1.ogg",
+   "gain_db": 0,
+   "start": 0.0613,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.14,
+    "release": 0.15,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip2.ogg",
+   "gain_db": -2,
+   "start": 0.0346,
+   "length": 0.32,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.12
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": -7,
+   "start": 0.1018,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": -8,
+   "start": 0.0235,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.34
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -1.5,
+  "highpass": 110,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.06,
+   "decay": 0.3
+  }
+ },
+ "description": "\u6524\u958b\u6821\u5712\u5730\u5716"
+}

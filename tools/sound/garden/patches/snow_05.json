@@ -1,0 +1,71 @@
+{
+ "name": "snow_05",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_snow_004.ogg",
+   "gain_db": 0,
+   "length": 0.36,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 130
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 11000
+    }
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.15,
+    "release": 0.2,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": -5,
+   "start": 0.0747,
+   "length": 0.24,
+   "freq": 0.85,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7000
+    }
+   ],
+   "env": {
+    "attack": 0.008,
+    "hold": 0.09,
+    "release": 0.14,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep01.ogg",
+   "gain_db": -9,
+   "start": 0.0336,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -35,
+  "peak_db": -1.5,
+  "highpass": 60,
+  "limit_db": 6
+ },
+ "description": "\u8d70\u5728\u96ea\u5730"
+}

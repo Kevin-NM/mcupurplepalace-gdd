@@ -1,0 +1,49 @@
+{
+ "name": "jump_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": 0,
+   "start": 0.1018,
+   "length": 0.18,
+   "freq": 1.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "env": {
+    "attack": 0.006,
+    "hold": 0.06,
+    "release": 0.1,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep02.ogg",
+   "gain_db": -4,
+   "start": 0.0139,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -29,
+  "peak_db": -4.5,
+  "highpass": 120,
+  "limit_db": 9
+ },
+ "description": "\u5c0f\u718a\u8df3"
+}

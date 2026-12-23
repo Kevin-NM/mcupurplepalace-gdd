@@ -43,7 +43,7 @@ public sealed partial class FinalExamGame
         beast.mood=Mood.Strain; Shot(new V(0,3.2f,-3),new V(0,8.8f,18),52,4); sound.Play("turn",1); Speak("「最後一題——佔一百分！」",2.4f); for(int i=0;i<8;i++) { beast.grow=1+.03f*(i+1); shake=.4f+.05f*i; stage.Burst(stage.scraps,new V(0,3,13),12,4); stage.Burst(stage.embers,new V(0,7,13),10,4); yield return .17f; } beast.mood=Mood.Angry; beast.open=1; sound.Play("roar",1.1f,.75f); stage.Lightning(); yield return 1.0f;
         // 所有紙飛機飛到小熊身邊，摺成一架金色大飛機
         duel.hero.Place(0,-6); bear.transform.localPosition=new V(0,0,-6); bearYaw=0; bear.transform.localRotation=Q.identity; crew.cheer=1.2f; Shot(new V(5.4f,3.4f,-14.5f),new V(0,2.4f,-4),50,5); sound.Play("volley",1); music?.Duck(1); hud.Title("全校的紙飛機，摺成一架！","最後一題，你來交卷",2.8f);
-        V at=new(0,2.2f,-4); for(int i=0;i<64;i++) { int k=i; V from=i%3==2?new V(R.Range(-14f,14f),R.Range(4f,10f),-20):crew.Muzzle(i); crew.Launch(crew.Owner(i),from,()=>at,i*.018f,.85f,()=>{ if(k%6==0) { stage.Burst(stage.sparks,at,8,1); sound.Play("lock",.5f,1+k*.012f); } }); } yield return 1.75f;
+        V at=new(0,2.2f,-4); for(int i=0;i<64;i++) { int k=i; V from=i%3==2?new V(R.Range(-14f,14f),R.Range(4f,10f),-20):crew.Muzzle(i); crew.Launch(crew.Owner(i),from,()=>at,i*.018f,.85f,()=>{ if(k%6==0) { stage.Burst(stage.sparks,at,8,1); sound.Step("lock",1+k/6,7,.7f); } }); } yield return 1.75f;
         big.gameObject.SetActive(true); big.localPosition=at; big.localRotation=Q.identity; big.localScale=V.one; hud.hud.Flash(new Color(1,.92f,.65f,.38f)); sound.Play("fanfare",1); stage.Burst(stage.stars,at,40,2); stage.Burst(stage.sparks,at,60,2); shake=.6f;
         for(float t=0;t<.5f;t+=dt) { float k=t/.5f; bear.transform.localPosition=V.Lerp(new V(0,0,-6),at+new V(0,.35f,-1.2f),k)+V.up*3*k*(1-k); yield return null; } bear.transform.localPosition=at+new V(0,.35f,-1.2f); yield return .55f;
     }
@@ -88,7 +88,7 @@ public sealed partial class FinalExamGame
     }
     void Repelled()
     {
-        arms.cue.gameObject.SetActive(false); loops++; beast.Swat(1); Hurt("晚了一點！再繞一圈，圈圈縮到剛好再揮"); if(mode==Mode.Dead) return; sound.Play("bat",1,.6f); shake=1; rideT=8.0f; nextWave=Waves.Length-1; rideAt=Path(rideT); music?.Duck(1); Speak("「哈！補考還有機會……才怪！」",2.2f); eyeAt=Path(7.4f)+V.up*3;
+        arms.cue.gameObject.SetActive(false); loops++; beast.Swat(1); Hurt("晚了一點！再繞一圈，圈圈縮到剛好再揮"); if(mode==Mode.Dead) return; sound.Play("swat",1,.9f); shake=1; rideT=8.0f; nextWave=Waves.Length-1; rideAt=Path(rideT); music?.Duck(1); Speak("「哈！補考還有機會……才怪！」",2.2f); eyeAt=Path(7.4f)+V.up*3;
     }
     void RideEye(out V p,out V look,out float fov)
     {
@@ -98,7 +98,7 @@ public sealed partial class FinalExamGame
     // ---------------- 結局 ----------------
     void FinalBlow(Grade g)
     {
-        grade=g; struck=true; arms.cue.gameObject.SetActive(false); mode=Mode.End; ClearShots(); swing=.3f; bear.surf=0; hp=0; freeze=.42f; slow=2.2f; slowTo=.30f; shake=1.1f; punch=1; sound.Hush(); sound.Play("facehit",1.2f,.8f); sound.Play("batgreat",1.2f,.8f); hud.hud.Flash(new Color(1,.97f,.86f,.55f)); hud.hud.Shout(g==Grade.Perfect?"100 分！！":"交卷！！",GateHud.Gold,1.4f); beast.Struck(2.2f); beast.mood=Mood.Shock; V p=beast.HeartPoint; stage.Burst(stage.sparks,p,160,1.5f); stage.Burst(stage.stars,p,60,1.5f); stage.Burst(stage.scraps,p,90,2);
+        grade=g; struck=true; arms.cue.gameObject.SetActive(false); mode=Mode.End; ClearShots(); swing=.3f; bear.surf=0; hp=0; freeze=.42f; slow=2.2f; slowTo=.30f; shake=1.1f; punch=1; sound.Hush(); sound.Play("facehit",1.2f,.8f); sound.Play("batgreat"); hud.hud.Flash(new Color(1,.97f,.86f,.55f)); hud.hud.Shout(g==Grade.Perfect?"100 分！！":"交卷！！",GateHud.Gold,1.4f); beast.Struck(2.2f); beast.mood=Mood.Shock; V p=beast.HeartPoint; stage.Burst(stage.sparks,p,160,1.5f); stage.Burst(stage.stars,p,60,1.5f); stage.Burst(stage.scraps,p,90,2);
     }
     bool ended; internal int cheers;
     IEnumerator End()
@@ -110,9 +110,9 @@ public sealed partial class FinalExamGame
         // 一整隻巨獸散成滿天的紙
         stage.Weather(3,3.4f); stage.mistGoal=0; beast.breakUp=1; beast.rage=0; sound.Play("break",1.1f,.7f); sound.Play("rain",1,.8f); hud.hud.Flash(new Color(1,.94f,.78f,.5f)); shake=.8f; V heart=new(0,6,15); for(int i=0;i<10;i++) { stage.Burst(stage.birds,heart+R.insideUnitSphere*3,26,3); stage.Burst(stage.scraps,heart+R.insideUnitSphere*3,22,3); if(i==3) Shot(new V(3.4f,2.4f,-9.5f),new V(-1.8f,6.2f,12),54,1.3f); yield return .16f; } yield return .9f; beast.gameObject.SetActive(false); foreach(var w in beast.paws) w.palm.gameObject.SetActive(false); beast.Arms(false); music?.Duck(1);
         // 校名一個字一個字亮起來，大鐘走到三點二十五分（校慶）
-        stage.clock=27.4167f; Shot(new V(-7.6f,2.9f,4.6f),new V(-11.0f,3.5f,13.2f),48,2.0f); yield return .9f; for(int i=1;i<=4;i++) { stage.lettersOn=i; sound.Play("letter",1,new[]{1f,1.125f,1.26f,1.5f}[i-1]); stage.Burst(stage.stars,new V(-11.1f+(i-2.5f)*2.42f,3.4f,12.8f),12,.6f); yield return .42f; } stage.lettersOn=5; sound.Play("clear",1); crew.cheer=9; bear.cheering=true; yield return .8f;
+        stage.clock=27.4167f; Shot(new V(-7.6f,2.9f,4.6f),new V(-11.0f,3.5f,13.2f),48,2.0f); yield return .9f; for(int i=1;i<=4;i++) { stage.lettersOn=i; sound.Step("letter",i,4); stage.Burst(stage.stars,new V(-11.1f+(i-2.5f)*2.42f,3.4f,12.8f),12,.6f); yield return .42f; } stage.lettersOn=5; sound.Play("clear",1); crew.cheer=9; bear.cheering=true; yield return .8f;
         // 全校歡呼
-        Shot(new V(0,4.6f,-13.5f),new V(0,4.4f,8),56,1.9f); for(int i=0;i<9;i++) { stage.Burst(stage.confetti,new V(R.Range(-11f,11f),R.Range(5f,9f),R.Range(2f,12f)),20,1.5f); if(i%3==0) sound.Play("arrive",.8f,1+.1f*i); yield return .22f; }
+        Shot(new V(0,4.6f,-13.5f),new V(0,4.4f,8),56,1.9f); for(int i=0;i<9;i++) { stage.Burst(stage.confetti,new V(R.Range(-11f,11f),R.Range(5f,9f),R.Range(2f,12f)),20,1.5f); if(i%3==0) sound.Step("arrive",1+i/3,4); yield return .22f; }
         // 剩下的，其實是一隻很小的小考
         beast.gameObject.SetActive(true); foreach(var w in beast.paws) w.palm.gameObject.SetActive(true); beast.Arms(true); beast.Calm(); beast.Damage(0); beast.rage=0; beast.grow=.088f; beast.place=new V(2.5f,0,3.0f); beast.Snap(); beast.mood=Mood.Cry; bear.cheering=false; beast.look=new V(0,1.4f,0); sound.Play("pop",1,1.6f); stage.Burst(stage.scraps,beast.place+V.up,16,.5f); Shot(new V(2.1f,1.45f,-4.4f),new V(.55f,1.0f,.9f),40,3); bearYaw=35; bear.transform.localRotation=Q.Euler(0,28,0); bear.transform.localPosition=new V(0,0,0);
         for(int i=0;i<3;i++) { V a=beast.place, b=a+new V(-.38f,0,-.62f); for(float t=0;t<.3f;t+=dt) { float k=t/.3f; beast.place=V.Lerp(a,b,k); beast.bob=.55f*4*k*(1-k)*.5f; yield return null; } beast.place=b; sound.Play("land",.6f,1.7f); }
