@@ -50,6 +50,7 @@ namespace MingChuan.CampusCore
             card.sizeDelta=new(Mathf.Min(430,size.x)+52,size.y+34);
             who=speaker; height=up; until=Time.time+seconds; pop=0;
             card.gameObject.SetActive(true);
+            CampusStage.Instance?.sound.Play("chat");
         }
 
         internal void Hush() { until=0; if(card) card.gameObject.SetActive(false); }

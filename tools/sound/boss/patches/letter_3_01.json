@@ -1,0 +1,163 @@
+{
+ "name": "letter_3_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_002.ogg",
+   "gain_db": 0,
+   "freq": 0.77066,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "A4",
+   "at": [
+    0
+   ],
+   "gain_db": -4,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 1.0,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "A4",
+   "at": [
+    0
+   ],
+   "gain_db": -17,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.7,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1560.0
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "C5",
+   "at": [
+    0.01
+   ],
+   "gain_db": -10,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.9,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": "C5",
+   "at": [
+    0.01
+   ],
+   "gain_db": -23,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.63,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1320.0
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": -7,
+   "start": 0.0681,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -22,
+  "peak_db": -4.5,
+  "highpass": 110,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.18,
+   "decay": 1.0
+  }
+ },
+ "description": "\u6821\u540d\u4e00\u500b\u5b57\u4eae\u8d77\u4f86"
+}

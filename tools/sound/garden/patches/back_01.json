@@ -1,0 +1,145 @@
+{
+ "name": "back_01",
+ "layers": [
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     330
+    ],
+    [
+     0.04,
+     627.0
+    ]
+   ],
+   "at": [
+    0
+   ],
+   "gain_db": -2.0,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.016,
+    "release": 0.027999999999999997,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     450
+    ],
+    [
+     0.052000000000000005,
+     855.0
+    ]
+   ],
+   "at": [
+    0.1
+   ],
+   "gain_db": -3.5,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.020800000000000003,
+    "release": 0.0364,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     600
+    ],
+    [
+     0.064,
+     1140.0
+    ]
+   ],
+   "at": [
+    0.2
+   ],
+   "gain_db": -5.0,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.0256,
+    "release": 0.0448,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     720
+    ],
+    [
+     0.04,
+     1368.0
+    ]
+   ],
+   "at": [
+    0.28
+   ],
+   "gain_db": -2.0,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.016,
+    "release": 0.027999999999999997,
+    "curve": 1.8
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": -4,
+   "start": 0.0747,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 110,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.7
+  }
+ },
+ "description": "\u88ab\u6488\u56de\u5cb8\u908a"
+}

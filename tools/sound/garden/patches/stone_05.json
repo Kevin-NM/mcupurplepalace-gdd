@@ -1,0 +1,41 @@
+{
+ "name": "stone_05",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep01.ogg",
+   "gain_db": 0,
+   "start": 0.0336,
+   "length": 0.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_004.ogg",
+   "gain_db": -3,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -35,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6
+ },
+ "description": "\u8d70\u5728\u77f3\u982d"
+}

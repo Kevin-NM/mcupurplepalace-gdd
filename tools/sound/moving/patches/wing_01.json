@@ -1,0 +1,98 @@
+{
+ "name": "wing_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak2.ogg",
+   "gain_db": -5,
+   "start": 0.0273,
+   "length": 0.7,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1800
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.4,
+    "release": 0.25,
+    "curve": 1.4
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/doorOpen_1.ogg",
+   "gain_db": -6,
+   "start": 0.0483,
+   "length": 0.7,
+   "freq": 0.75,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1800
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/doorClose_4.ogg",
+   "gain_db": 0,
+   "start": 0.2003,
+   "length": 0.4,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.86
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_heavy_001.ogg",
+   "gain_db": -4,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.86
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": -2,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 260
+    }
+   ],
+   "at": [
+    0.86
+   ],
+   "drive": 1
+  }
+ ],
+ "master": {
+  "lufs": -22,
+  "peak_db": -1.5,
+  "highpass": 48,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.7
+  }
+ },
+ "description": "\u5361\u8eca\u5074\u677f\u95dc\u4e0a"
+}

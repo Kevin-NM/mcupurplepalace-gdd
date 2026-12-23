@@ -1,0 +1,59 @@
+{
+ "name": "turn_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cards-pack-take-out-2.ogg",
+   "gain_db": -4,
+   "start": 0.061,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.14,
+    "release": 0.19,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip2.ogg",
+   "gain_db": -4,
+   "start": 0.0346,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4800
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 110,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.25
+  }
+ },
+ "description": "\u7ffb\u9801"
+}

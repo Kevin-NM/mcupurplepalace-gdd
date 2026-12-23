@@ -1,0 +1,55 @@
+{
+ "name": "turn_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": 0,
+   "start": 0.028,
+   "length": 0.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.06,
+    "release": 0.07,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-4.ogg",
+   "gain_db": -5,
+   "start": 0.3342,
+   "length": 0.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 400
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.08
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 180,
+  "limit_db": 6
+ },
+ "description": "\u8f49\u52d5\u5bb6\u7576"
+}

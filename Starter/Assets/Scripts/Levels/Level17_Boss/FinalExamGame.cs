@@ -172,7 +172,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel
         if(ball==Ball.Coming)
         {
             V to=Chest+V.back*0; ballAt=V.LerpUnclamped(ballFrom,to+V.forward*.55f,1-ballLeft/ballTime)+V.up*(ballArc*4*t*(1-t)); arms.GoldAt(ballAt,dt,ballLeft<.4f);
-            if(!ballSeen && ballLeft<.62f) { ballSeen=true; sound.Play("coming",.8f,1.15f); }
+            if(!ballSeen && ballLeft<.62f) { ballSeen=true; sound.Play("coming"); }
             arms.Cue(Chest,view,ballLeft,Duel.Judge(ballLeft));
             if(ballLeft<-Duel.Late) { ball=Ball.None; grade=Grade.Miss; arms.GoldAway(); stage.Burst(stage.sparks,Chest,30,.4f); Hurt("來不及打回去！"); }
             return;
@@ -191,7 +191,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel
         }
         if(dt>0) press=false; if(jumped) { sound.Play("jump",.7f); bear.Bounce(.5f); } if(landed) { sound.Play("land",.7f); bear.Bounce(-.7f); stage.Burst(stage.dust,HeroAt+V.up*.1f,3,.3f); }
         if(hit!=null && can) Hurt(hit.look switch { Look.Ball=>"注意地上的紅圈", Look.Stamp=>"印章鎖定後再離開紅圈", Look.Wave=>"紙浪來時按空白鍵跳過", Look.Bell=>"跟著鈴聲跳過去", Look.Pencil=>"跳過鉛筆，或站到旁邊", Look.Line=>"死線很低，跳過去", _=>"站到紅圈之間的空位" });
-        float speed=new Vector2(duel.hero.vx,duel.hero.vz).magnitude; steps+=speed*dt; if(duel.hero.grounded && steps>1.9f) { steps=0; sound.Play("land",.22f,1.5f); }
+        float speed=new Vector2(duel.hero.vx,duel.hero.vz).magnitude; steps+=speed*dt; if(duel.hero.grounded && steps>1.9f) { steps=0; sound.Play("foot"); }
     }
     /// 巨獸趴下來時，不能走進牠的臉裡。
     void Blocked()

@@ -1,0 +1,60 @@
+{
+ "name": "toss_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": 0,
+   "start": 0.028,
+   "length": 0.3,
+   "freq": 0.85,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 140
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.1,
+    "release": 0.16,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cards-pack-take-out-1.ogg",
+   "gain_db": -8,
+   "start": 0.0613,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.03
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -4.5,
+  "highpass": 100,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.5
+  }
+ },
+ "description": "\u4e1f\u51fa\u7d19\u7403"
+}

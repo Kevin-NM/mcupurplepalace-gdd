@@ -1,0 +1,134 @@
+{
+ "name": "drop_ball_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_003.ogg",
+   "gain_db": 0,
+   "start": 0.0163,
+   "length": 0.15,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_001.ogg",
+   "gain_db": -12,
+   "length": 0.12,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_003.ogg",
+   "gain_db": -6,
+   "start": 0.0163,
+   "length": 0.15,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "at": [
+    0.17
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_001.ogg",
+   "gain_db": -18,
+   "length": 0.12,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.17
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_003.ogg",
+   "gain_db": -12,
+   "start": 0.0163,
+   "length": 0.15,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "at": [
+    0.29
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_001.ogg",
+   "gain_db": -24,
+   "length": 0.12,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.29
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_003.ogg",
+   "gain_db": -3,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 320
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": -8,
+   "start": 0.0681,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.05,
+   "decay": 0.25
+  }
+ },
+ "description": "\u5bb6\u7576\u653e\u9032\u7d19\u7bb1"
+}

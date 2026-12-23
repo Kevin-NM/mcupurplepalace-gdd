@@ -1,0 +1,58 @@
+{
+ "name": "slap_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace3.ogg",
+   "gain_db": 0,
+   "start": 0.04,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_003.ogg",
+   "gain_db": -6,
+   "start": 0.0124,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_003.ogg",
+   "gain_db": -5,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 300
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -24,
+  "peak_db": -4.5,
+  "highpass": 90,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.07,
+   "decay": 0.4
+  }
+ },
+ "description": "\u62cd\u6253"
+}

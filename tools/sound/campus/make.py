@@ -1,0 +1,23 @@
+# The campus. You walk here for an hour in total, so feet come first: four grounds, six different steps each, quieter than the music. Everything else only sounds when you do
+# something (kick a ball, scare the pigeons, knock on a door). No wind, no birdsong loop. The one big sound is a place coming back to colour, in G major pentatonic, the key of the campus music.
+#   python tools/sound/campus/make.py [name ...]
+import os, sys
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from weave import *
+S = 'impactSoft_'; W = 'impactWood_'; G = 'G major pentatonic'
+E = dict(pitch=.05, gain=1.3, gap=.12, voices=2)
+add('step_road', [[cut(f'footstep_concrete_00{k}', 0, .10, hi=3600), cut(f'footstep0{f}', -4, .14, lo=150, hi=3400, env=(.002, .05, .09, 1.8))] for k, f in ((0, 0), (1, 2), (2, 6), (3, 7), (4, 8), (1, 1), (3, 9))], -35, hp=80, **E)
+add('step_pave', [[cut(f'footstep0{f}', 0, .15, lo=130, hi=4600, env=(.002, .05, .10, 1.8)), cut(f'footstep_concrete_00{k}', -4, .10, hi=2600), cut(f'impactGeneric_light_00{k}', -14, .08, lo=300, hi=3600)] for k, f in ((0, 3), (1, 0), (2, 1), (3, 5), (4, 7), (0, 8), (2, 2))], -35, hp=100, **E)
+add('step_grass', [[cut(f'footstep_grass_00{k}', 0, .34, skip=s, lo=170, hi=11000, env=(.006, .14, .19, 1.5)), cut(('cloth1', 'cloth2', 'cloth4')[(k + c) % 3], -6, .20, lo=200, hi=6500, env=(.004, .07, .12, 1.6)), cut(f'footstep_carpet_00{c}', -8, .12, hi=900)] for k, s, c in ((0, 0, 0), (1, 0, 1), (2, 0, 3), (3, 0, 0), (4, 0, 1), (1, .10, 3), (3, .10, 1))], -35, hp=70, **E)
+add('step_slab', [[cut(f'footstep0{f}', 0, .16, lo=110, hi=3800, env=(.002, .06, .10, 1.8)), cut(f'{W}light_00{k}', -11, .10, hi=1500), cut(f'footstep_concrete_00{k}', -3, .10, hi=2200)] for k, f in ((0, 7), (1, 8), (2, 0), (3, 2), (4, 4), (2, 6))], -35, room=(.05, .3), hp=80, **E)
+add('door', [[cut(a, 0, .55, hi=2800), cut('metalLatch', -7, .11, hi=4200)] for a in ('doorOpen_1', 'doorOpen_2')], -28, room=(.12, .6), hp=80, pitch=.02, gap=.5, voices=1)
+add('locked', [[cut('metalLatch', -2, .12, hi=4200), cut('handleCoins2', -7, .24, lo=250, hi=3200, at=.04), cut(f'{W}medium_00{k}', -3, .18, hi=1500), cut(f'{W}medium_00{k + 1}', -5, .18, hi=1400, at=.17)] for k in (0, 2)], -29, room=(.10, .5), hp=90, pitch=.03, gap=.4, voices=1)
+add('kick', [[cut(f'impactPunch_medium_00{k}', 0, .18, rate=r, hi=2200, env=(.001, .05, .13, 2)), cut(f'{S}medium_00{k}', -4, .12, hi=360), cut(f'footstep_grass_00{k}', -13, .16, lo=300, hi=4600)] for k, r in ((0, 1.1), (1, 1.05), (3, 1.15), (4, 1.0))], -29, room=(.05, .3), hp=70, pitch=.05, gap=.12, voices=2)
+add('goal', [[cut('cloth1', -2, .40, rate=.9, hi=3200, env=(.01, .16, .22, 1.5))] + [x for i, n in enumerate(('G4', 'B4', 'D5', 'G5')) for x in chime(n, round(.05 + i * .10, 2), -4, -8, .5 if i < 3 else 1.0, 2400, i == 3, 4000)]], -28, room=(.14, .7), hp=120, key=G, pitch=0, gap=1, voices=1)
+WING = [('cloth1', 0), ('cloth2', 0), ('cloth4', 0), ('bookFlip2', -9)]
+woven('flock', [shot(WING, 1.3, [(0, 24), (.3, 40), (1.3, 16)], 220, 3600, -33, [(0, .3), (.15, 1), (.6, .55), (1.3, 0)], seed=q, size=(.035, .07), pitch=(1.0, 1.4), even=.7) for q in (3, 9, 14)], gap=1.2, pitch=.05)
+add('chat', [[cut(c, 0, .06, lo=300, hi=3200, env=(.004, .02, .035, 1.6)), cut(d, -2, .07, lo=300, hi=3000, env=(.004, .02, .04, 1.6), at=.09), cut(e, -4, .08, lo=250, hi=2800, env=(.004, .02, .05, 1.6), at=.19)] for c, d, e in (('card-place-1', 'card-slide-4', 'bookFlip3'), ('card-place-4', 'bookFlip2', 'card-place-2'), ('bookFlip3', 'card-place-1', 'card-slide-6'), ('card-slide-7', 'card-place-2', 'card-place-1'))], -36, hp=220, pitch=.06, gap=.4, voices=1)               # paper classmates open their mouths
+add('wake', [[cut('cloth1', 0, .5, rate=.55, hi=2400, env=(.02, .42, .42, 1.4)), cut('impactGlass_light_001', -9, .22, hi=4200, at=.05), cut('impactGlass_light_003', -11, .22, hi=4200, at=.16), cut('impactGlass_light_000', -13, .22, hi=4000, at=.31), cut('card-shuffle', -12, .6, lo=500, hi=4600, at=.12, env=(.05, .30, .25, 1.4)), cut(f'{S}heavy_002', -4, .5, rate=.8, hi=240)] + [x for i, n in enumerate(ns) for x in chime(n, round(.12 + i * .11, 2), -4, -7, .9 if i < 4 else 1.7, 2600, i == 4, 4400)] + chord(('G3', 'D4', 'B4'), .12, -9) + chord(('G2', 'G3', 'D4'), .56, -9) for ns in (('G4', 'B4', 'D5', 'E5', 'G5'), ('D4', 'G4', 'B4', 'D5', 'B5'))], -21, room=(.22, 1.4), hp=60, pitch=0, gap=1, voices=1)
+
+SAYS = dict(step_road='走在柏油路', step_pave='走在磚道', step_grass='走在草地', step_slab='走在石板與台階', door='開門進關卡', locked='門還鎖著', kick='踢到球', goal='踢進球門', flock='鴿子飛起來', chat='同學說話', wake='一區淨化')
+if __name__ == '__main__': finish(__file__, 'Campus', SAYS)

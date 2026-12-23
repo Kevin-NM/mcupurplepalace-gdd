@@ -44,10 +44,10 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel
 
     void Hooks()
     {
-        who.Stepped=f=>sound.Play(StepSound(f),.34f,0,Random.Range(.92f,1.08f)); who.Landed=f=>{ sound.Play("land",.5f); if(f is Floor.Land or Floor.Ice) PaintedStage.Burst(stage.dust,World(who.pos),5); }; who.Jumped=()=>sound.Play("jump",.6f);
+        who.Stepped=f=>sound.Play(StepSound(f)); who.Landed=f=>{ sound.Play("land"); if(f is Floor.Land or Floor.Ice) PaintedStage.Burst(stage.dust,World(who.pos),5); }; who.Jumped=()=>sound.Play("jump");
         who.Splashed=()=>{ falls++; sound.Play("splash",1); PaintedStage.Burst(stage.splash,World(new V(who.pos.x,-.2f,who.pos.z)),36); };
         who.Returned=()=>{ sound.Play("back",.8f); Tell("掉進池塘了，阿鷺把你撈回岸邊",2.4f); PaintedStage.Burst(stage.splash,World(who.pos+V.up*.3f),12); };
-        Action<V> sprout=p=>{ PaintedStage.Burst(stage.bits[0],World(p),6); if(time-sproutAt>.05f) { sproutAt=time; sound.Play("sprout",Mathf.Clamp(5/(2+(p-who.pos).magnitude),.12f,.9f),Pan(p),1+p.y*.07f); } }; cliff.Popped=sprout; tower.Popped=sprout;
+        Action<V> sprout=p=>{ PaintedStage.Burst(stage.bits[0],World(p),6); if(time-sproutAt>.05f) { sproutAt=time; sound.Play("sprout_"+Mathf.Clamp((int)(p.y*.9f),0,5),Mathf.Clamp(5/(2+(p-who.pos).magnitude),.12f,1),Pan(p)); } }; cliff.Popped=sprout; tower.Popped=sprout;
         for(int i=0;i<2;i++) { var l=lotuses[i]; l.Lifted=()=>{ sound.Play("lift",who.on==l.pad?1:.25f,Pan(l.at)); PaintedStage.Burst(stage.splash,World(l.at),20); }; }
         balance.Blown=()=>{ sound.Play("whoosh",.9f,Pan(new V(-11.9f,0,-1.7f))); PaintedStage.Burst(stage.bits[2],World(new V(-11.9f,.4f,-1.7f)),60); }; balance.Rumble=()=>sound.Play("rumble",.8f,Pan(new V(-16.5f,0,3))); balance.Thud=()=>{ sound.Play("thud",.7f,Pan(new V(-16.5f,0,3))); PaintedStage.Burst(stage.dust,World(new V(-16.5f,balance.opening,2.8f)),14); };
     }
@@ -77,7 +77,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel
         {
             float s=Mathf.SmoothStep(0,1,Mathf.Clamp01(t/2.7f)); eye.transform.localPosition=V.Lerp(from,to,s)+new V(Mathf.Sin(t*.35f)*.8f*s,2.2f*Mathf.Sin(Mathf.PI*Mathf.Clamp01(t/2.7f)),0); eye.transform.localRotation=Quaternion.Slerp(turn,look,Mathf.SmoothStep(0,1,Mathf.Clamp01(t/2.2f)));
             eye.fieldOfView=Mathf.Lerp(66,60,s); stage.haze=Mathf.MoveTowards(stage.haze,0,Time.deltaTime); stage.shine=s;
-            if(t>1.7f && !turned) { turned=true; clock.Begin(SeasonClock.All,Tree+V.up); turns++; season=4; sound.Play("turn0",.5f); for(int k=0;k<4;k++) PaintedStage.Burst(stage.bits[k],World(Tree+V.up*(3+k)),70); hud.Title("四季同綻","櫻花開了，明園的紫霧散了",5.0f); }
+            if(t>1.7f && !turned) { turned=true; clock.Begin(SeasonClock.All,Tree+V.up); turns++; season=4; sound.Play("turn_0",.6f); for(int k=0;k<4;k++) PaintedStage.Burst(stage.bits[k],World(Tree+V.up*(3+k)),70); hud.Title("四季同綻","櫻花開了，明園的紫霧散了",5.0f); }
             if(t>1.9f) { pink=Mathf.MoveTowards(pink,1.7f,Time.deltaTime*1.3f); if(Random.value<Time.deltaTime*7) PaintedStage.Burst(stage.bits[0],World(Tree+new V(Random.Range(-3f,3f),Random.Range(4f,7f),Random.Range(-3f,3f))),14); if(Random.value<Time.deltaTime*4) PaintedStage.Burst(stage.sparkle,World(new V(Random.Range(-14f,14f),Random.Range(.5f,5f),Random.Range(-10f,14f))),8); }
             yield return null;
         }
@@ -95,7 +95,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel
     }
     void Turn(int s)
     {
-        season=s; queued=-1; wait=Cooldown; turns++; stage.Sweep(s); clock.Begin(s,who.pos+V.up*.5f); dial.Turn(s); sound.Play("turn"+s,1); punch=1; PaintedStage.Burst(stage.bits[s],World(who.pos+Quaternion.Euler(0,who.yaw,0)*V.forward*1.6f),26);
+        season=s; queued=-1; wait=Cooldown; turns++; stage.Sweep(s); clock.Begin(s,who.pos+V.up*.5f); dial.Turn(s); sound.Play("turn_"+s,1); punch=1; PaintedStage.Burst(stage.bits[s],World(who.pos+Quaternion.Euler(0,who.yaw,0)*V.forward*1.6f),26);
         if(lesson==0) { lesson=1; Tell("一轉就換季！1 春　2 夏　3 秋　4 冬，滾輪也能轉",5.5f); }
     }
 
@@ -107,7 +107,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel
     }
     void Grab(Petal p) { p.Grab(); hud.Petal(p.season,1); sound.Play("petal",1); PaintedStage.Burst(stage.sparkle,World(p.At),26); dial.Bump(); Tell(Held()==4-placed?"四片到齊了！帶回櫻花樹":$"找到{SeasonClock.Names[p.season]}之花瓣！帶回櫻花樹旁的石座",3.2f); }
     internal int Held() { int n=0; foreach(var p in petals) if(p.state==Petal.State.Held) n++; return n; }
-    IEnumerator Offer() { foreach(var p in petals) if(p.state==Petal.State.Held) { p.Return(Hand()); sound.Play("petal",.4f,0,1.2f); yield return Wait(.28f); } }
+    IEnumerator Offer() { foreach(var p in petals) if(p.state==Petal.State.Held) { p.Return(Hand()); sound.Play("petal_back"); yield return Wait(.28f); } }
     void Slotted(Petal p)
     {
         placed++; hud.Petal(p.season,2); sound.Play("slot",1); punch=.7f; stage.haze=1-placed*.25f; PaintedStage.Burst(stage.sparkle,World(p.At),30); PaintedStage.Burst(stage.bits[p.season],World(Tree+V.up*4.6f),60);

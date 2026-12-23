@@ -117,7 +117,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel
     {
         if(body.jumped) { sound.Play(body.flat?"jump2":"jump",.6f); stage.bear.Bounce(.5f); PaintedStage.Burst(stage.dust,World(At),4); stride=0; }
         if(body.landed) { float hard=Mathf.Clamp01(body.fell/3); sound.Play("land",.35f+.4f*hard); stage.bear.Bounce(-.22f-.35f*hard); PaintedStage.Burst(stage.dust,World(At),4+(int)(8*hard)); }
-        if(body.bumped) sound.Play("step",.8f,0,.7f);
+        if(body.bumped) sound.Play("land",.5f);
         if(!body.grounded) return;
         stride+=new Vector2(body.vx,body.vz).magnitude*FoldWorld.Tick; if(stride>1.25f) { stride=0; sound.Play("step",.42f,0,UnityEngine.Random.Range(.9f,1.12f)); }
     }
@@ -157,7 +157,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel
     }
     void Collect(float dt)
     {
-        for(int i=0;i<stage.stars.Length;i++) if(!got[i] && Mathf.Abs(world.plan.stars[i].x-body.x)<2 && body.Touch(world.plan.stars[i],.45f)) { got[i]=true; stage.stars[i].gameObject.SetActive(false); hud.Stars(++stars); sound.Play("star",.55f,0,1+.04f*(stars%6)); PaintedStage.Burst(stage.shine,World(Seen(world.plan.stars[i])),7); }
+        for(int i=0;i<stage.stars.Length;i++) if(!got[i] && Mathf.Abs(world.plan.stars[i].x-body.x)<2 && body.Touch(world.plan.stars[i],.45f)) { got[i]=true; stage.stars[i].gameObject.SetActive(false); hud.Stars(++stars); sound.Play("star_"+(stars-1)%6); PaintedStage.Burst(stage.shine,World(Seen(world.plan.stars[i])),7); }
         for(int i=0;i<3;i++) if(!found[i] && body.Touch(world.plan.cranes[i],.45f)) { found[i]=true; cranes++; stage.cranes[i].gameObject.SetActive(false); hud.Crane(i); sound.Play("crane",.9f); hud.Title("",$"找到紙鶴　{cranes}／3",1.8f); PaintedStage.Burst(stage.shine,World(Seen(world.plan.cranes[i])),22); }
         if(!hasKey && body.Touch(world.plan.key,.45f)) { hasKey=true; stage.key.gameObject.SetActive(false); hud.Key(true); sound.Play("key",1); PaintedStage.Burst(stage.shine,World(Seen(world.plan.key)),26); stay=0; }
         if(hasKey && door<=0 && body.AtShutter) { door=.001f; sound.Play("door",.9f); hud.Key(false); }
@@ -212,7 +212,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel
         wantTurn=turn && modeClock>.7f || wantTurn;
         if(wantTurn && sewn<6 && Mathf.Abs(raw-goal)<.35f)
         {
-            wantTurn=false; goal=1-goal; body.flat=goal>0; sinceFlip=0; flips++; if(body.flat) punch=-1; sound.Turn(body.flat,sewn); sound.Play("stitch"+sewn,1.1f); sewn++; stage.bear.Bounce(.4f); modeClock=1;
+            wantTurn=false; goal=1-goal; body.flat=goal>0; sinceFlip=0; flips++; if(body.flat) punch=-1; sound.Turn(body.flat,sewn); sound.Play("stitch_"+sewn); sewn++; stage.bear.Bounce(.4f); modeClock=1;
             PaintedStage.Burst(stage.shine,World(Gate+new V(0,.55f+(sewn-1)*.78f,-1)),16);
         }
         if(sewn==6 && raw==goal && modeClock>1.75f) { mode=Mode.Win; modeClock=0; skipped=false; finished=true; hud.hud.Say(""); hud.hud.Flash(new Color(1,.97f,.85f,.9f)); sound.Play("win",1.1f); if(music) music.Narrow(0); stage.bear.cheering=true; for(int i=0;i<5;i++) PaintedStage.Burst(stage.confetti,World(Gate+new V(-5+i*2.5f,5.6f,-2)),26); }

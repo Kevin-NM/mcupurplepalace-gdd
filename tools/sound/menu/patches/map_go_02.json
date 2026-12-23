@@ -1,0 +1,99 @@
+{
+ "name": "map_go_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-slide-7.ogg",
+   "gain_db": -2,
+   "start": 0.1767,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 600
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.1,
+    "release": 0.09,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep08.ogg",
+   "gain_db": -3.0,
+   "start": 0.0071,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 140
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.2
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep01.ogg",
+   "gain_db": -5.5,
+   "start": 0.0336,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 140
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.35
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep03.ogg",
+   "gain_db": -8.0,
+   "start": 0.0172,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 140
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.5
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 110,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.06,
+   "decay": 0.3
+  }
+ },
+ "description": "\u8d70\u5230\u90a3\u4e00\u5340\u9580\u53e3"
+}

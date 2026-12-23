@@ -1,0 +1,49 @@
+{
+ "name": "pick_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": 0,
+   "start": 0.0235,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-1.ogg",
+   "gain_db": -5,
+   "start": 0.1554,
+   "length": 0.09,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 400
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "at": [
+    0.005
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -32,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.04,
+   "decay": 0.2
+  }
+ },
+ "description": "\u6309\u4e0b\u53bb\uff1a\u7d19\u7c64\u58d3\u5e73"
+}

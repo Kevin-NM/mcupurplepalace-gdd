@@ -1,0 +1,47 @@
+{
+ "name": "pop_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace2.ogg",
+   "gain_db": 0,
+   "start": 0.0802,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 250
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_004.ogg",
+   "gain_db": -2,
+   "start": 0.0201,
+   "length": 0.12,
+   "freq": 1.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -4.5,
+  "highpass": 110,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.06,
+   "decay": 0.3
+  }
+ },
+ "description": "\u7d19\u98db\u6a5f\u547d\u4e2d"
+}

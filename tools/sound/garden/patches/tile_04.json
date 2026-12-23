@@ -1,0 +1,45 @@
+{
+ "name": "tile_04",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_003.ogg",
+   "gain_db": -4,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep08.ogg",
+   "gain_db": 0,
+   "start": 0.0071,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -34,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.06,
+   "decay": 0.35
+  }
+ },
+ "description": "\u8d70\u5728\u74e6\u7247"
+}

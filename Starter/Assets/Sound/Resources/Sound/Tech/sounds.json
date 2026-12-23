@@ -467,12 +467,13 @@
    "name": "roar",
    "clips": [
     "roar_01",
-    "roar_02"
+    "roar_02",
+    "roar_03"
    ],
    "bus": "Effects",
    "volume": 1,
    "pitch": 0.02,
-   "gain": 1.0,
+   "gain": 0,
    "gap": 0.6,
    "voices": 1
   },
