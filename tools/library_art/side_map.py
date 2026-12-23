@@ -99,7 +99,7 @@ HOUSE = [
     deck('Landing', 14, 18, 1, 3.2, UP), deck('Attic', 14, 32, -6, 1, UP), b('Lock', 'lock', 31, 31.6, UP, 15, -6, 1, gear='lock', at=1), deck('Porch', 32, 44, -6, 1, UP), b('Stair', 'plank', 43.8, 50.6, UP - .3, UP, -4, -1, gear='stair', at=2), deck('Exit', 50.4, 62, -6, 1, UP),
     deck('Nook', 9, 13.4, 9, 13.4, 8.2), card('NookCard', 9.4, 12.3, 11.4, 8.2, 10.8),
 ]
-house = dict(model='SideHouse', side=1, blocks=HOUSE, goal=54, flags=[dict(x=0, y=0, z=-1.5, name='天井'), dict(x=-4.5, y=4.9, z=-2, near=1.7, name='三樓陽台'), dict(x=16.4, y=UP, z=1.6, near=2.2, name='閣樓'), dict(x=34, y=UP, z=-2.5, near=3.6, name='露台')],
+house = dict(model='SideHouse', side=1, blocks=HOUSE, goal=54, flags=[dict(x=0, y=0, z=2.2, name='天井'), dict(x=-4.5, y=4.9, z=-2, near=1.7, name='三樓陽台'), dict(x=16.4, y=UP, z=1.6, near=2.2, name='閣樓'), dict(x=34, y=UP, z=-2.5, near=3.6, name='露台')],
     gears=[gear('ring', 3, 1), gear('stem', 3, 2), gear('teeth', 3, 0), gear('lock'), gear('roofline', 3, 2), gear('sun', 3, 2), gear('stair')], pedals=[pedal(20.5, UP, -4, 'ring', 'stem'), pedal(23.5, UP, -4, 'stem', 'teeth'), pedal(26.5, UP, -4, 'teeth'), pedal(36.5, UP, -4.2, 'roofline', 'sun'), pedal(39.5, UP, -4.2, 'roofline', 'sun', 'sun')],
     seals=[dict(gears=['ring', 'stem', 'teeth'], want=[0, 0, 0], opens='lock', x=24, y=11.6, z=7), dict(gears=['roofline', 'sun'], want=[0, 0], opens='stair', x=56, y=11.6, z=-2.5, side=1)],
     stars=spots([(6.5, 2.7, 6.5), (8.7, 3.9, 0), (11, 4.3, -6.5), (-4.5, 6.8, -2), (0, 7.7, 6), (-2.2, 6.9, 0), (16, 9.4, 2.4), (22, 9.4, -1), (25, 9.4, -1), (28.6, 9.4, -1), (34.4, 9.4, -2.5), (41.6, 9.4, -2.5), (47.2, 9.6, -2.5)]), cranes=spots([(10.8, 9.2, 12.6)]))
@@ -123,7 +123,7 @@ roofs = dict(model='SideRoof', blocks=ROOF, goal=179, flags=[dict(x=-3, y=0, z=0
 
 NEAR = [s for s in STARS if s['x'] < 111]; LATE = [s for s in STARS if s['x'] >= 111]
 CHAPTERS = [dict(STREET, title='紙板街', goal=111.4, flags=FLAGS[:4] + [dict(x=96.4, y=0, z=3.9, name='紙輪')], stars=NEAR, cranes=CRANES[:2]), dict(night, title='夜市'), dict(house, title='公寓剖面'), dict(roofs, title='屋頂與高架'),
-            dict(STREET, title='回到側門', goal=999, flags=FLAGS[4:] + [dict(x=187, y=-3.4, z=-2, name='側門')], stars=LATE + spots([(187.5, -.9, 14), (190.4, .7, 14), (201, 0, -3)]), cranes=CRANES[2:], pins=PINS)]
+            dict(STREET, title='回到側門', goal=999, flags=FLAGS[4:] + [dict(x=185.5, y=-3.4, z=-2, name='側門')], stars=LATE + spots([(187.5, -.9, 14), (190.4, .7, 14), (201, 0, -3)]), cranes=CRANES[2:], pins=PINS)]
 def layout(): return dict(chapters=CHAPTERS)
 if __name__ == '__main__':
     json.dump(layout(), open('SideLayout.json', 'w', encoding='utf8'), ensure_ascii=False); print('chapters', [(c['title'], len(c['blocks']), 'stars', len(c['stars'])) for c in CHAPTERS])

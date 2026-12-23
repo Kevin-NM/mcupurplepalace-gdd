@@ -49,6 +49,13 @@ void FoldPeek(float3 p, float3 N, float2 pixel)
     float r = _Fold.y * 1.55 * (t / l) + .02, d = length(p - c - a * t);
     if (d < r) clip(smoothstep(r * .78, r, d) - FoldDither(pixel) - .001);
 }
+/// something big between the camera and the player turns into a see-through screen, so it still looms but never hides the way
+void FoldVeil(float3 p, float2 pixel, float veil, float flatness)
+{
+    if (veil <= 0 || flatness > .5) return;
+    float3 a = _FoldEye.xyz - _WorldSpaceCameraPos; float l = length(a), t = dot(p - _WorldSpaceCameraPos, a / l);
+    clip(lerp(1, .24, saturate((l + 1.2 - t) / 1.5) * veil) - FoldDither(pixel) * .998 - .001);
+}
 /// a wall across the street that the player has already passed steps aside while the camera is still behind it
 void FoldPassed(float3 p, float2 pixel)
 {

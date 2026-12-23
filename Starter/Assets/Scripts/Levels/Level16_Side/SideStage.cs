@@ -94,7 +94,7 @@ internal sealed class SideStage : PaintedStage
         foreach(string n in new[]{"Side","SideNight","SideHouse","SideRoof"}) { var t=Bring(n); if(n=="SideHouse") Loose(t); else Widen(t); scenes[n]=t; }
         var bits=new[]{Bring("SideBits"),Bring("SideBits2")};
         foreach(string n in new[]{"Star","Key","Pin"}) Dress(Find(n),1.5f,.03f); Dress(Find("Crane"),0,.03f);   // 紙鶴躲在紙牆後面，2D 看不到
-        foreach(string n in new[]{"PaneA","PaneB","PaneC","PaneRoof","PaneSun"}) Dress(Find(n),.8f,.03f); foreach(string n in new[]{"Foe","Eye","CatHead","CatBody","CatTail","CatPaw","CatCurl","Roll"}) Dress(Find(n),n=="Roll"?2.6f:1.2f,.045f);
+        foreach(string n in new[]{"PaneA","PaneB","PaneC","PaneRoof","PaneSun"}) Dress(Find(n),.8f,.03f); foreach(string n in new[]{"Foe","Eye","CatHead","CatBody","CatTail","CatPaw","CatCurl","Roll"}) Dress(Find(n),n=="Roll"?2.6f:1.2f,n=="Roll"?.046f:.045f); foreach(var r in Find("Roll").GetComponentsInChildren<Renderer>(true)) foreach(var m in r.sharedMaterials) m.SetFloat("_Veil",1);
         Dress(Find("Flag"),0,.03f); Dress(Find("Pennant"),0,.03f); Dress(Find("Wheel"),.6f,.05f);
         foreach(var b in bits) foreach(var r in b.GetComponentsInChildren<Renderer>(true)) if(!r.name.StartsWith("Gate")) r.gameObject.SetActive(false);
         for(int i=0;i<6;i++) { gate[i]=Take("Gate"+i); gate[i].localPosition=V.zero; Widen(gate[i]); }

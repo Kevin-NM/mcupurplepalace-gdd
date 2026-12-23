@@ -94,7 +94,7 @@ def house():
     rooms(m, lambda a, b, c, d, q: left(m, a, b, c, d, 70, q, 'FoldRoom', ONE), -15.6, -3.2, 6, 4, 2); plain(m, 70.05, 70.6, -7, 17.2, -16, 16, CREAM_, 'FoldDecor')
     # the neighbour's house carries the attic, pale and without a frame
     carton(m, 14.6, -5.4, 16.8, 5.8, 7.6, (.98, .86, .66), 'FoldDecor', 3, bare=True); carton(m, 33, -5.4, 10, 5.8, 7.6, (.72, .86, .86), 'FoldDecor', 5, bare=True); carton(m, 51.4, -5.4, 9.8, 5.8, 7.6, (.97, .76, .72), 'FoldDecor', 9, bare=True); flat(m)
-    m = Mesh('Home'); lamps = ((-4.5, 3.6, -2, CORAL), (6.5, 4.6, 6.5, MUST), (24, 13.6, -2.5, CORAL), (38, 13.6, -2.5, TEAL_))
+    m = Mesh('Home'); lamps = ((-6.6, 5.2, 5.6, CORAL), (6.5, 4.6, 6.5, MUST), (24, 13.6, -2.5, CORAL), (38, 13.6, -2.5, TEAL_))
     for x, y, z, c in lamps: m.tube([(x, z, y + .5), (x, z, y + 9)], .02, 'FoldDecor', NAVY, 4, False); m.lathe((x, z, y), [(.62, 0), (.24, .5), (.10, .56)], 'FoldDecor', c, 14); m.ball((x, z, y + .06), .2, 'FoldGlow', (1, .88, .55), 10)
     for x, z in ((-6.6, 7.4), (15.6, 7.2), (-6.4, -7.6), (15.8, -7.4)): m.lathe((x, z, 0), [(.34, 0), (.46, .6), (.40, .6)], 'FoldDecor', CORAL, 12); tree(m, x, z, .4, .5, .62, GREEN[int(abs(x)) % 3], 'FoldDecor')
     # easels: which picture the pedals make, one for the front view and one for the side view

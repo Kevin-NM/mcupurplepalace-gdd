@@ -63,7 +63,7 @@ public sealed class FoldPilot
 
             case 40: To(113,3.9f); To(119.2f,3.9f); Flat(); Jump(120.2f,123); Deep(); To(128,-3.9f); Flat(); Jump(128.8f,131); Deep(); To(136,3.9f); Flat(); Jump(136.6f,139.4f); Deep(); To(147,-3.9f); break;
             case 41: To(149,-3.9f); To(152,-3.9f); Jump(154.7f,159.2f,.6f,157.1f); Deep(); To(164.4f,3.9f); break;
-            case 42: Flat(); Jump(165.2f,167.4f,.4f); Jump(168.2f,171,.4f); Deep(); To(172.4f,-3.9f); acts.Add(new Leap{at=99999,to=180,hold=0,flipAt=173.4f,below=.7f,what="drop"}); Deep(); To(186.4f,9.6f,.5f); To(187.5f,-1); break;
+            case 42: Flat(); Jump(165.2f,167.4f,.4f); Jump(168.2f,171,.4f); Deep(); To(172.4f,-3.9f); acts.Add(new Leap{at=99999,to=180,hold=0,flipAt=173.4f,below=.7f,what="drop"}); Deep(); To(186.4f,9.6f,.5f); To(185.6f,-1); break;
             case 43: To(185.4f,-2); Flat(); Jump(185.5f,187.5f,.4f); Jump(188,190.4f,.45f); Jump(191,192.6f,.45f); Deep(); To(198.6f,-3); Flat(); To(201,-3,.15f); Deep(); Wait(t=>t.body.grounded); To(204,2); To(212.6f,2); break;
         }
         void Panes(int seal) { for(int k=0;k<8;k++) acts.Add(new Hold{until=null,mx=seal,limit=k,what="pedal "+k}); }
