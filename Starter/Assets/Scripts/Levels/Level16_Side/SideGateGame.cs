@@ -40,7 +40,9 @@ public sealed class SideGateGame : MonoBehaviour, ILevel
         hud.Total(starsAll,cranesAll);
         if(kept!=null)
         {
-            chapter=kept.chapter; starsBefore=kept.stars; cranesBefore=kept.cranes; Open(kept.trip); Stand(trip.mark); torn=true; skipped=true; mode=Mode.Play; hud.Show(true); hud.Stars(stars); hud.Cranes(cranes); Aim(0,true); hud.Title($"第 {chapter+1} 頁　{trip.plan.title}","接著上次的地方",2.4f); Draw(0); return;
+            chapter=kept.chapter; starsBefore=kept.stars; cranesBefore=kept.cranes; Open(kept.trip); Stand(trip.mark); torn=true; skipped=true; mode=Mode.Play; hud.Show(true); hud.Stars(stars); hud.Cranes(cranes); Aim(0,true); hud.Title($"第 {chapter+1} 頁　{trip.plan.title}","接著上次的地方",2.4f);
+            if(trip.pins>0 && trip.pins==trip.pulled.Length) Next();   // 三根霧釘都拔了才離開的，直接回到縫門
+            Draw(0); return;
         }
         chapter=4; Open(new FoldTrip(book.chapters[4])); Stand(0); raw=goal=1; mode=Mode.Intro; sewn=6; hud.Stars(0); hud.Cranes(0); hud.Page(false,false); Aim(0,true); hud.Title("側門","紙片摺疊：2D／3D 翻轉",1.6f); Draw(0);
     }
@@ -141,6 +143,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel
                 case FoldNote.Land: float hard=Mathf.Clamp01(body.fell/3); sound.Play("land",.35f+.4f*hard); stage.bear.Bounce(-.22f-.35f*hard); PaintedStage.Burst(stage.dust,World(At),4+(int)(8*hard)); break;
                 case FoldNote.Bump: sound.Play("land",.5f); break;
                 case FoldNote.Fold when body.late: Swoosh(k,was); stop=true; break;
+                case FoldNote.Seal: Match(i); break;
                 case FoldNote.Star: stage.stars[i].gameObject.SetActive(false); hud.Stars(stars); sound.Play("star_"+(stars-1)%6); PaintedStage.Burst(stage.shine,World(Seen(plan.stars[i])),7); break;
                 case FoldNote.Crane: stage.cranes[i].gameObject.SetActive(false); hud.Cranes(cranes); sound.Play("crane",.9f); hud.Title("",$"找到紙鶴　{cranes}／{cranesAll}",1.8f); PaintedStage.Burst(stage.shine,World(Seen(plan.cranes[i])),22); break;
                 case FoldNote.Key: stage.key.gameObject.SetActive(false); hud.Lock(true,true); sound.Play("key",1); PaintedStage.Burst(stage.shine,World(Seen(plan.key)),26); stay=0; break;
@@ -185,10 +188,11 @@ public sealed class SideGateGame : MonoBehaviour, ILevel
         var from=At; trip.notes.Clear(); var r=trip.Flip(side); bool danger=trip.notes.Exists(n=>n.note==FoldNote.Danger);
         if(r==FoldReply.NoFloor) { blocked++; noFloor=2.2f; warnClock=0; bonk=0; sound.Play("bonk",.8f); return; }
         if(r==FoldReply.Blocked) { blocked++; bonk=0; dangerous=danger; if(!danger) stage.Warn(body.blocker,side && trip.plan.side==1); sound.Play("bonk",.8f); warnClock=2.2f; noFloor=0; return; }
-        foreach(var (n,i) in trip.notes) if(n==FoldNote.Spring) { sound.Play("spring",1); stage.props.Popped(body.X); PaintedStage.Burst(stage.dust,World(At),12); springing=true; } else if(n==FoldNote.Seal) { stage.props.seal=0; stage.props.sealed_=i; matched=.45f; }
+        foreach(var (n,i) in trip.notes) if(n==FoldNote.Spring) { sound.Play("spring",1); stage.props.Popped(body.X); PaintedStage.Burst(stage.dust,World(At),12); } else if(n==FoldNote.Seal) Match(i);
         Swoosh(k,from);
     }
-    bool dangerous, springing; float matched;
+    bool dangerous; float matched;
+    void Match(int i) { stage.props.seal=0; stage.props.sealed_=i; matched=.45f; }
     void Swoosh(Keyboard k,V from)
     {
         // 推開的那半步和深度的變化都畫成滑過去；完全攤平時深度沒有意義，直接換。
@@ -300,7 +304,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel
         bool still=raw<=0 && !end; lens.look2=new(stage.aside?b.x:Mathf.Lerp(lens.look2.x,b.x,still?1:grip(end?2.6f:5.5f)),Mathf.Lerp(lens.look2.y,b.y,still?1:grip(end?2.6f:5)),end?Mathf.Lerp(lens.look2.z,b.z,grip(4)):stage.aside?Mathf.Lerp(lens.look2.z,b.z,still?1:grip(5.5f)):b.z);
         // 2D 看著的點永遠跟得上人：再快也不會跑出畫面。
         if(!end) { lens.look2.x=Mathf.Clamp(lens.look2.x,shown.x-3.2f,shown.x+3.2f); lens.look2.z=Mathf.Clamp(lens.look2.z,shown.z-3.2f,shown.z+3.2f); lens.look2.y=Mathf.Clamp(lens.look2.y,shown.y-2.2f,shown.y+2.6f); }
-        float wide=end && mode==Mode.Intro?1.38f:mode==Mode.Sew?1.46f:mode==Mode.Win?1.44f:trip.hunting?1.12f:1; float unused=mode==Mode.Sew?0:mode==Mode.Win?1.44f:1; lens.wide=Mathf.Lerp(lens.wide,wide,snap?1:grip(end?2.2f:9));
+        float wide=end && mode==Mode.Intro?1.38f:mode==Mode.Sew?1.46f:mode==Mode.Win?1.44f:trip.hunting?1.12f:1; lens.wide=Mathf.Lerp(lens.wide,wide,snap?1:grip(end?2.2f:9));
         lens.skew=Mathf.Lerp(lens.skew,end?-56:FoldLens.Skew,snap?1:grip(end?2.0f:6)); if(end) { lens.turn=Mathf.Lerp(lens.turn,0,grip(3)); lens.tilt=Mathf.Lerp(lens.tilt,15,grip(2)); }
         if(punch>0) punch=Mathf.Max(0,punch-dt*3.4f); lens.punch=punch>0?-.030f*punch*Mathf.Cos((1-punch)*9):0;
         lens.shake=bonk<1?1-bonk:mode==Mode.Intro?Mathf.Clamp01(2.2f-modeClock)*(modeClock>1.5f?1:0):0; float press=raw<=0 && bonk<1?.17f*Mathf.Sin(Mathf.PI*bonk):0; lens.fold=stage.fold=Mathf.Max(raw,press);

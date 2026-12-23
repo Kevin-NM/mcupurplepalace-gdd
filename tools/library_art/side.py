@@ -123,7 +123,7 @@ def threads(m, x0, x1, y, z, h=16, mat='FoldDecor'):
 PASTEL = [(.98, .80, .55), (.96, .66, .58), (.66, .86, .84), (.98, .90, .72), (.74, .84, .95), (.97, .76, .78), (.80, .90, .72)]
 def win(m, face, a, b, s, h, mat, lit):
     U = [(0, 0)] * 4; face(a - .10, a + s + .10, b - .10, b + h + .10, .02, NAVY); face(a, a + s, b, b + h, .035, lit); face(a, a + s, b + h * .46, b + h * .52, .045, WHITE); face(a + s * .46, a + s * .54, b, b + h, .045, WHITE)
-def carton(m, x, z, w, d, h, col, mat, seed, y0=-7, face=-1):
+def carton(m, x, z, w, d, h, col, mat, seed, y0=-7, face=-1, bare=False):
     """a house folded from one sheet; face -1 looks at the flat view, +1 looks the other way"""
     r = random.Random(seed); U = [(0, 0)] * 4; x1, z1 = x + w, z + d; dark = tuple(c * .86 for c in col); plain(m, x, x1, y0, h, z, z1, col, mat, 'u')
     f = (lambda a, b, c, e, o, k: front(m, a, b, c, e, z - o, U, mat, k)) if face < 0 else (lambda a, b, c, e, o, k: back(m, a, b, c, e, z1 + o, U, mat, k)); s = lambda a, b, c, e, o, k: left(m, a, b, c, e, x - o, U, mat, k)
@@ -136,6 +136,7 @@ def carton(m, x, z, w, d, h, col, mat, seed, y0=-7, face=-1):
         for i in range(k):
             if y + 1.4 < h: win(m, s, z + sd * (i + .5) - .5, y, 1.0, 1.25, mat, glass())
         f(x, x1, y - .62, y - .50, .03, dark); s(z, z1, y - .62, y - .50, .03, dark)
+    if bare: return                              # something stands on this roof
     kind = r.randrange(3)
     if kind == 0:  # stainless water tank on legs, the crown of every Taiwanese roof
         cx, cz = x + w * r.uniform(.3, .7), z + d * .5

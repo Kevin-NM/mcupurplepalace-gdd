@@ -49,7 +49,7 @@ internal sealed class SideHud : MonoBehaviour
     static void Pop(Graphic g,ref float k,float dt) { k=Mathf.Max(0,k-dt*2.4f); g.rectTransform.localScale=Vector3.one*(1+.55f*k*Mathf.Abs(Mathf.Sin(k*7))); }
     internal void Tick(float dt)
     {
-        hud.Tick(dt); titleAge+=dt; float a=Mathf.Clamp01(titleAge*4)*Mathf.Clamp01((titleLife-titleAge)*3); big.alpha=small.alpha=a; plate.color=new Color(.11f,.15f,.33f,.93f*a); plate.rectTransform.localScale=new Vector3(1,1+.35f*Mathf.Exp(-titleAge*9)*Mathf.Cos(titleAge*16),1);
+        hud.Tick(dt); titleAge+=dt; { var p=plate.rectTransform; p.anchoredPosition=new(0,(big.text.Length==0?-104:-92)-(chase.gameObject.activeSelf?56:0)); } float a=Mathf.Clamp01(titleAge*4)*Mathf.Clamp01((titleLife-titleAge)*3); big.alpha=small.alpha=a; plate.color=new Color(.11f,.15f,.33f,.93f*a); plate.rectTransform.localScale=new Vector3(1,1+.35f*Mathf.Exp(-titleAge*9)*Mathf.Cos(titleAge*16),1);
         Pop(star,ref starPop,dt); Pop(key,ref keyPop,dt); Pop(crane,ref cranePop,dt); badgePop=Mathf.Max(0,badgePop-dt*4); badge.rectTransform.localScale=new Vector3(1-.10f*Mathf.Sin(badgePop*Mathf.PI),1+.08f*Mathf.Sin(badgePop*Mathf.PI),1);
     }
     /// 測試用：文字有沒有超出自己的框。
