@@ -130,7 +130,7 @@ internal sealed class GlobeDesk : MonoBehaviour
         {
             var d=(pins[i].position-transform.position).normalized;
             bool on=Facing(i,view);
-            float size=on?(i==selected?1.62f:i==hover?1.5f:1.28f):0;
+            float size=on?(i==selected?1.45f:i==hover?1.42f:1.28f):0;
             grown[i]=Mathf.Lerp(grown[i],size,1-Mathf.Exp(-14*dt));
             var up=(d*.62f+Vector3.up*.95f).normalized;
             var away=Vector3.ProjectOnPlane(pins[i].position-eye,up);

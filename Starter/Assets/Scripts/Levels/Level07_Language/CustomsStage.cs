@@ -135,7 +135,7 @@ internal sealed partial class CustomsStage : PaintedStage
     void Signs()
     {
         board=Text3(boardRoot=Group("Board",Vector3.zero),new(4.40f,3.22f,7.88f),new(4.9f,1.50f),2.5f,new Color(1,.86f,.46f),Quaternion.identity,TextAlignmentOptions.Left);
-        board.lineSpacing=13;
+        board.lineSpacing=9;
         Text3(boardRoot,new(4.40f,4.14f,7.86f),new(5,.3f),2.5f,new Color(.16f,.14f,.24f),Quaternion.identity).text="今日規定　TODAY";
         Find("Departures").SetParent(boardRoot,true); rods=Find("BoardRods"); rods.SetParent(boardRoot,true); balloons=Find("BoardBalloons"); balloons.SetParent(boardRoot,true);
         flags=Group("Flags",Vector3.zero);
