@@ -34,6 +34,7 @@ static class Proof
         if(all || c=="fuzz") { int m=n>0?n:120, done=0; var fails=new List<string>(); Parallel.For(0,m,i=>{ try { var s=New(); var d=new Random(900+i); int stop=d.Next(3); if(i%4==1) s.Load(Mid(d,Zone.Peak)); if(i%4==2) s.Load(Mid(d,Zone.Chase)); if(i%4==3) s.Load(Mid(d,Zone.Finale)); GardenInput hold=default; int left=0; int steps=d.Next(20,200)*120; for(int q=0;q<steps && !s.finished;q++) { s.who.yaw+=(float)(d.NextDouble()-.5)*6; s.Tick(Rand(d,ref hold,ref left)); Sane(s); } if(!s.finished) { var r=Play(0,i,1,s,900); if(!r.won) lock(fails) fails.Add($"{i}: {Line(r)} at {s.who.pos} {s.zone} fog {s.fog.stage}"); } System.Threading.Interlocked.Increment(ref done); } catch(Exception e) { lock(fails) fails.Add($"{i}: {e.Message}"); } }); foreach(var f in fails.Take(12)) Console.WriteLine("    "+f); Check(fails.Count==0,$"亂按 20–200 秒後仍能打完：{m-fails.Count}/{m}"); }
         if(all || c=="save") Save();
         if(all || c=="cause") Cause();
+        if(all || c=="press") Press();
         if(c=="path") Path_(a);
         Console.WriteLine(bad==0?"PROOF ok":"PROOF "+bad+" failed"); return bad;
     }
@@ -57,6 +58,25 @@ static class Proof
         var g=New(); g.Load(new GardenSim.Memory{season=1,zone=Zone.Home,bolted=true}); g.who.Place(new V(46,0,-7),0); g.plot.Plant(); Go(g,1,3); Check(g.plot.stage==Plot.Sprout,"燈籠還在溫室：外面夏天，裡面永遠是春天"); 
         var c=At("home3",Zone.Peak); c.who.Place(new V(16.5f,2,37.4f),0); Go(c,3,6); Check(c.snowman.onPlate && c.stone.open>.9f,"冬天雪人站上石板，山門打開"); Go(c,0,4); Check(!c.snowman.onPlate && c.stone.open<.1f,"沒有燈籠：一換季雪人就融化，門關上"); Go(c,3,6); c.who.yaw=Mathf.Atan2(c.plate.x-c.who.pos.x,c.plate.z-c.who.pos.z)*Mathf.Rad2Deg; c.Tick(new GardenInput{season=-1,lamp=true}); Go(c,-1,.6f); Go(c,0,4); Check(c.snowman.onPlate && c.stone.open>.9f && c.crag.pads.All(p=>p.live),"留一盞冬天的燈籠：雪人不化，春天的藤階也長出來");
         var e=At("home3",Zone.Peak); e.who.Place(new V(3,5.2f,49),0); Go(e,2,2.5f); Go(e,3,4); Check(e.heapP.Firm && e.slit.open<.1f,"冬天有雪坡，但圓頂的齒輪凍住"); Go(e,0,3); Check(!e.heapP.Firm && e.slit.open>.9f,"春天圓頂打開，但雪坡融了"); Go(e,2,2.5f); Go(e,3,4); e.Tick(new GardenInput{season=-1,lamp=true}); Go(e,-1,.6f); Go(e,0,3); Check(e.heapP.Firm && e.slit.open>.9f,"燈籠留住冬天的雪坡，融冰同時打開圓頂");
+    }
+    /// 八朵押花都拿得到：六朵用走的，兩朵要靠青蛙的肚皮彈上岩石。
+    static void Press()
+    {
+        var from=new[]{(0f,0f,0f),(-46.5f,2.4f,-8f),(22.8f,0f,-6.8f),(44.4f,0f,.4f),(7f,2f,45.8f),(8.6f,5.2f,50f),(-12.6f,5.2f,56f),(0f,0f,0f)};
+        for(int i=0;i<GardenSim.Presses;i++)
+        {
+            int season=GardenSim.PressSeason[i]; GardenSim At() { var s=New(); s.Load(Mid(new Random(1),Zone.Home)); s.clock.from=s.clock.to=s.season=i==7 || i==0?1:season; return s; } bool got=false; string how="走過去";
+            if(i is 0 or 7)
+            {
+                int ok=0, all=0; how="青蛙彈床"; for(float back=1.6f;back<3.4f;back+=.3f) for(int j=0;j<18;j+=3)
+                {
+                    var s=At(); var f=s.frogs[i==0?0:1]; var rock=s.pressAt[i]; var d=new V(rock.x-f.x,0,rock.z-f.z).normalized; s.who.Place(new V(f.x,0,f.z)-d*back,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg); for(int k=0;k<240;k++) s.Tick(new GardenInput{season=-1}); all++; bool up=false;
+                    for(int k=0;k<700 && !s.press[i];k++) { float left=GardenSim.Flat(new V(f.x,0,f.z)-s.who.pos); bool top=s.who.grounded && s.who.pos.y>2.3f; up|=top; s.Tick(new GardenInput{season=top && s.season!=season?season:-1,move=new Vector2(0,V.Dot(new V(rock.x-s.who.pos.x,0,rock.z-s.who.pos.z),d)>(s.who.grounded?.1f:.75f)?top?.5f:1:0),jump=!up && s.who.grounded && left<1.2f+j*.05f && s.who.pos.y<.5f}); } if(s.press[i]) ok++;
+                } got=ok*3>all; how+=$" {ok}/{all}";
+            }
+            else { var s=At(); s.who.Place(new V(from[i].Item1,from[i].Item2,from[i].Item3),0); for(int k=0;k<400;k++) s.Tick(new GardenInput{season=-1}); var p=new GardenPilot(s); var t=s.pressAt[i]-V.up; got=p.Route(s.who.pos,t,.9f,.4f)!=null; }
+            Check(got,$"押花 {i}（{SeasonClock.Names[season]}）拿得到：{how}");
+        }
     }
     /// path season x y z x y z ... : is there a walk between each pair in that season (all gates open)
     static void Path_(string[] a) { var s=New(); s.Load(Mid(new Random(1),Zone.Home)); int season=int.Parse(a[1]); var f=a.Skip(2).Select(float.Parse).ToArray(); s.clock.from=s.clock.to=s.season=season; for(int i=0;i<360;i++) s.Tick(new GardenInput{season=-1}); var p=new GardenPilot(s);

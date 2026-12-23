@@ -2,7 +2,7 @@
  "name": "bee_01",
  "layers": [
   {
-   "wave": "sawtooth",
+   "wave": "saw",
    "freq": [
     [
      0,

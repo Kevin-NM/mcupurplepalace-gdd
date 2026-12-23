@@ -11,7 +11,7 @@ internal sealed class GardenYard
     readonly GardenStage s; readonly GardenSim sim; readonly SeasonClock clock; internal readonly List<VineView> vines=new(); internal readonly List<Lotus> lotuses=new(); internal readonly BalanceView balance; internal readonly TreasureView[] items=new TreasureView[7];
     readonly Transform wheel, ice, iceTop, mill, bolt, stone, slit, back, plate, gear, basket, lantern, lampGlow, ring; readonly Transform[] gates=new Transform[4], press=new Transform[GardenSim.Presses], spans; readonly Bouncy[] shown=new Bouncy[GardenSim.Presses];
     readonly (Transform leaves,Transform snow,Drift sim)[] banks; readonly (Transform seed,Transform vine,Transform fruit,Plot sim,Bouncy a,Bouncy b,Bouncy c)[] plots; readonly Transform wall; readonly Material wallPaper; float wallBlow; readonly Transform veil; float veilGone; readonly Transform[] spanStalk;
-    readonly Transform bough; Mesh boughMesh; float boughAt=-1; readonly V root=new(39.0f,0,3.2f); float whip, whipSpeed, plateDip; internal float iceSound;
+    readonly Transform bough; Mesh boughMesh; float boughAt=-1; readonly V root=new(39.0f,0,3.2f); float whip, whipSpeed, plateDip; readonly List<Transform> puffs=new();
 
     internal GardenYard(GardenStage stage,GardenSim sim)
     {
@@ -29,14 +29,15 @@ internal sealed class GardenYard
         banks=new[]{Bank(sim.heapV,-90),Bank(sim.heapP,0)}; plots=new[]{Plant(sim.plot),Plant(sim.bed)};
         // 竹林：被雪壓彎的竹子用幾個控制點拉出來
         bolt=s.Take("BoltDoor"); basket=s.Take("FlingBasket"); bough=s.Rope("Bent bamboo",Bough(1),.085f,new Color(.62f,.76f,.40f),s.Paper("LibPaint",.6f,0)); boughMesh=bough.GetComponent<MeshFilter>().sharedMesh; boughMesh.MarkDynamic();
-        lantern=s.Take("Lantern"); s.Flat(lantern); lampGlow=s.Halo(lantern,new Color(1,.72f,.36f)*.5f); lampGlow.localPosition=V.up*.4f; lampGlow.localScale=V.one*1.5f;
+        lantern=s.Take("Lantern"); s.Flat(lantern,1.52f); lampGlow=s.Halo(lantern,new Color(1,.72f,.36f)*.5f); lampGlow.localPosition=V.up*.4f; lampGlow.localScale=V.one*1.5f;
         // 山頂
         stone=s.Take("StoneDoor"); slit=s.Take("SlitDoor"); back=s.Take("BackDoor"); plate=s.Take("Plate"); gear=s.Take("Gear"); gear.localPosition=new V(10.2f,6.5f,57.05f);
         // 後山
         int n=sim.span.pads.Length; spans=new Transform[n]; spanStalk=new Transform[n]; for(int i=0;i<n;i++) { spans[i]=s.Copy("LotusLeaf",s.transform); spanStalk[i]=s.Copy("LotusStalk",s.transform); spanStalk[i].localPosition=new V(sim.span.pads[i].x,sim.span.pads[i].top-.05f,sim.span.pads[i].z); }
         wallPaper=s.Own(s.LeafPaper); wall=s.Group("Leaf wall",new V(sim.leafwall.x,5.2f,sim.leafwall.z)); for(int i=0;i<3;i++) { var h=s.Card("Heap",s.Own(GardenFoliage.Heap(1.5f+.2f*(i%2),2.3f+.4f*(i%2),900,20+i)),wallPaper,wall); h.transform.localPosition=new V(0,0,(i-1)*1.7f); var r=h.GetComponent<MeshRenderer>(); r.shadowCastingMode=ShadowCastingMode.On; r.receiveShadows=true; }
-        veil=s.Group("Veil",new V(-2.3f,5.2f,56.7f)); var goo=s.Own(s.Paper("LibGoo",0,0)); goo.SetFloat("_Level",.9f); s.Card("Veil fog",s.Sheet(new(0,-.4f,-5.4f),new(0,-.4f,5.4f),new(-.9f,6.4f,5.4f),new(-.9f,6.4f,-5.4f)),goo,veil);
-        for(int i=0;i<press.Length;i++) { press[i]=s.Copy("Press"+GardenSim.PressSeason[i],s.transform); s.Flat(press[i]); press[i].localPosition=sim.pressAt[i]; shown[i]=new Bouncy(); s.Halo(press[i],new Color(1,.92f,.62f)*.35f).localScale=V.one*1.5f; }
+        veil=s.Group("Veil",new V(-3.2f,5.2f,56.7f)); var goo=s.Own(s.Paper("LibGoo",0,0)); goo.SetFloat("_Level",.95f); goo.SetFloat("_Scale",.7f);
+        var dice=new System.Random(4); for(int i=0;i<26;i++) { var b=s.Copy("Fog_Body",veil); int row=i/9; b.localPosition=new V(-.5f*row+(float)dice.NextDouble()*.5f,.7f+row*1.75f+(float)dice.NextDouble()*.5f,-5+(i%9)*1.28f+(row%2)*.5f); b.localRotation=Quaternion.Euler(0,90+dice.Next(-40,40),dice.Next(-20,20)); b.localScale=V.one*(1.5f+.5f*(float)dice.NextDouble()-.12f*row); foreach(var r in b.GetComponentsInChildren<MeshRenderer>()) r.sharedMaterial=goo; puffs.Add(b); }
+        for(int i=0;i<press.Length;i++) { press[i]=s.Copy("Press"+GardenSim.PressSeason[i],s.transform); s.Flat(press[i],1.52f); press[i].localPosition=sim.pressAt[i]; shown[i]=new Bouncy(); s.Halo(press[i],new Color(1,.92f,.62f)*.35f).localScale=V.one*1.5f; }
     }
 
     (Transform,Transform,Drift) Bank(Drift d,float yaw)
@@ -68,9 +69,9 @@ internal sealed class GardenYard
         // 竹子彈回去會來回晃幾下
         float want=sim.fling.bend; whipSpeed+=((want-whip)*(want>.5f?40:260)-whipSpeed*(want>.5f?11:7))*dt; whip+=whipSpeed*dt; if(Mathf.Abs(whip-boughAt)>.002f) { boughAt=whip; var path=Bough(Mathf.Clamp(whip,-.18f,1.05f)); GardenStage.Tube(boughMesh,path,.085f,new Color(.62f,.76f,.40f),.4f); basket.localPosition=path[^1]+V.down*.08f; var d=path[^1]-path[^2]; basket.localRotation=Quaternion.Slerp(Quaternion.FromToRotation(V.up,d),Quaternion.identity,Mathf.Clamp01(whip)); basket.localScale=V.one*Mathf.Lerp(.75f,1,whip); }
         // 燈籠：溫室架上、手上（不顯示）、地上
-        bool held=sim.owned && !sim.placed; lantern.gameObject.SetActive(!held); if(!held) { lantern.localPosition=sim.placed?clock.lamp.at+V.up*(.02f):sim.lanternAt+V.down*.42f; lantern.localScale=V.one*(sim.placed?1.15f*Mathf.Clamp01(clock.lamp.r/2):1); lampGlow.GetComponent<MeshRenderer>().enabled=true; lantern.localRotation=Quaternion.Euler(0,time*14,0); }
+        bool held=sim.owned && !sim.placed; lantern.gameObject.SetActive(!held); if(!held) { lantern.localPosition=sim.placed?clock.lamp.at+V.up*(.02f):sim.lanternAt+V.down*.42f; lantern.localScale=V.one*(sim.placed?1.0f*Mathf.Clamp01(clock.lamp.r/2):1); lampGlow.GetComponent<MeshRenderer>().enabled=true; lantern.localRotation=Quaternion.Euler(0,time*14,0); }
         for(int i=0;i<spans.Length;i++) { var p=sim.span.pads[i]; float k=Mathf.Max(.14f,sim.span.open[i].x); spans[i].localPosition=new V(p.x,p.top-(1-Mathf.Min(k,1))*1.6f,p.z); spans[i].localRotation=Quaternion.Euler(0,i*70,2*Mathf.Sin(time*1.3f+i)); spans[i].localScale=new V(k*p.r*1.05f,1.2f,k*p.r*1.05f); spanStalk[i].localPosition=spans[i].localPosition+V.down*.05f; spanStalk[i].localScale=new V(2,6,2); }
-        if(sim.swept && wallBlow<4) { wallBlow+=dt; wallPaper.SetFloat("_Blow",Mathf.Max(.001f,wallBlow*1.2f)); } wall.gameObject.SetActive(wallBlow<4 && (sim.zone==Zone.Chase || sim.zone==Zone.Peak)); veilGone=Mathf.MoveTowards(veilGone,sim.veil.off?1:0,dt*.8f); veil.gameObject.SetActive(veilGone<1); veil.localScale=new V(1,1-veilGone,1);
+        if(sim.swept && wallBlow<4) { wallBlow+=dt; wallPaper.SetFloat("_Blow",Mathf.Max(.001f,wallBlow*1.2f)); } wall.gameObject.SetActive(wallBlow<4 && (sim.zone==Zone.Chase || sim.zone==Zone.Peak)); veilGone=Mathf.MoveTowards(veilGone,sim.veil.off?1:0,dt*.8f); veil.gameObject.SetActive(veilGone<1); if(veil.gameObject.activeSelf) for(int i=0;i<puffs.Count;i++) { float k=Mathf.Clamp01((1-veilGone)*1.6f-(i%5)*.15f), b=1.7f+.10f*Mathf.Sin(time*1.4f+i*1.9f); puffs[i].localScale=new V(b,b*(1+.06f*Mathf.Sin(time*1.9f+i)),b)*k; }
         for(int i=0;i<press.Length;i++) { bool on=!sim.press[i] && clock.At(sim.pressAt[i])==GardenSim.PressSeason[i]; float k=Mathf.Max(0,shown[i].Tick(on?1:0,dt,120,10)); press[i].gameObject.SetActive(k>.03f); press[i].localScale=V.one*k*1.15f; press[i].localRotation=Quaternion.Euler(0,time*50+i*40,0); press[i].localPosition=sim.pressAt[i]+V.up*(.06f*Mathf.Sin(time*2+i)); }
     }
     static void Lift(Transform t,Hatch h,float height,float time) { t.localPosition=h.At+V.up*(h.open*height+(h.moving && h.goal>0?.01f*Mathf.Sin(time*47):0)); t.gameObject.SetActive(h.open<.995f); }

@@ -237,7 +237,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel
 
     void Speak(float dt)
     {
-        sayClock-=dt; if(sayClock<=0 && lines.Count>0) { var (t,s)=lines.Dequeue(); said=t; sayClock=s; }
+        if(mode!=Mode.Play) return; sayClock-=dt; if(sayClock<=0 && lines.Count>0) { var (t,s)=lines.Dequeue(); said=t; sayClock=s; }
         string tip=sim.prompt switch{Prompt.Offer=>"按 E 放上櫻花樹",Prompt.Plant=>"按 E 種下南瓜籽",Prompt.Lantern=>"按 E 拿起燈籠",Prompt.Bolt=>"按 E 拉開門閂",Prompt.BoltShut=>"門閂在另一邊",_=>""}; bool act=tip!="" && sim.prompt!=Prompt.BoltShut; if(tip=="" && NearHeron && sim.zone<Zone.Chase) tip="按 E 問阿鷺";
         if(lesson==0) tip="按 1，把冬天轉成春天"; else if(tip=="" && sayClock<=0 && lesson==1) { lesson=2; Tell("找回四片花瓣，放回左前方的櫻花樹",5); } else if(tip=="" && sayClock<=0 && idle>22) tip="卡住了嗎？按 H 問阿鷺";
         hud.hud.Say(sayClock>0 && lesson>0 && !act?said:tip);

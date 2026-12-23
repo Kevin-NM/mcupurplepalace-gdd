@@ -436,8 +436,8 @@ def garden():
     # ---------------- trees, benches, lanterns
     t = Mesh('Trunks'); branchy(t, *TREE, 7.4, 3, 0, 2.7, 8, .42, .25, 1.55, 330, True, (.46, .32, .32), .5)
     for x, y, h, s_ in ((17.6, 5.0, 5.0, 4), (17.8, 15.8, 5.6, 6), (-17.4, -6.8, 5.2, 8), (-9.6, 18.0, 5.4, 10), (6.6, -13.6, 5.0, 14)): branchy(t, x, y, h, s_, 1, 1.55, 6, .20, .25, 1.05, 190, col=(.44, .32, .30))
-    for x, y, h, s_ in ((17.6, -13.4, 4.6, 21), (-11.4, -13.6, 4.8, 23), (-18.4, 11.6, 4.8, 25), (10.0, 18.6, 4.6, 27)): branchy(t, x, y, h, s_, 2, 1.4, 6, .18, .24, 1.0, 180, col=(.56, .42, .34))
-    willow(t, 13.8, 13.0, 4.8, 31); willow(t, -13.4, 14.4, 5.0, 33); willow(t, 8.0, -3.4, 4.6, 35)
+    for x, y, h, s_ in ((17.6, -13.4, 4.6, 21), (-11.4, -13.6, 4.8, 23), (-11.6, 13.2, 4.6, 25), (10.0, 18.6, 4.6, 27)): branchy(t, x, y, h, s_, 2, 1.4, 6, .18, .24, 1.0, 180, col=(.56, .42, .34))
+    willow(t, 13.8, 13.0, 4.8, 31); willow(t, -18.6, 9.9, 4.8, 33); willow(t, 8.0, -3.4, 4.6, 35)
     pine(t, -18.6, -14.4, 6.2, 41); pine(t, 4.4, 18.8, 5.8, 43); pine(t, 19.0, 10.6, 6.0, 45); pine(t, -17.6, 17.6, 6.2, 47)
     bamboo(t, 19.2, -9.6, 11, 51); bamboo(t, 14.6, 19.0, 11, 53); bamboo(t, -19.3, -1.8, 10, 55); bamboo(t, -7.0, -16.0, 9, 57, .7); bamboo(t, 11.6, -15.8, 9, 59, .7)
     t.build(True)
@@ -450,7 +450,7 @@ def garden():
         pr.xf.pop(); block('bench', x, y, .85, .25, -1, .5, -a)
     for i in range(26):  # stones along the walls
         side = rnd.randrange(3); x, y = ((rnd.uniform(-19, 19), 20.0), (20.0, rnd.uniform(-15, 19)), (-20.1, rnd.uniform(-15, 19)))[side]; r = rnd.uniform(.3, .7); stack(pr, x, y, r * 1.2, r, -.1, r * rnd.uniform(.8, 1.4), 4, 200 + i, ROCK, .4, .14, pts=16)
-    # flower bed rims
+    stack(pr, -17.0, 13.6, 1.26, 1.26, -.1, 2.55, 7, 77, ROCK, .08, .06, 2.4, 26, jitter=.03)      # the rock behind the second frog
     pr.build(True)
 
     # ---------------- cut paper hills outside, then the sky

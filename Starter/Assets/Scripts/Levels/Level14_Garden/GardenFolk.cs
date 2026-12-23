@@ -32,7 +32,7 @@ internal sealed class GardenFolk
         for(int i=0;i<2;i++) { frogs[i]=s.Copy("Frog",s.transform); var p=sim.frogs[i]; frogs[i].localPosition=new V(p.x,0,p.z); }
         squirrel=s.Copy("Squirrel",s.transform); tail=s.Copy("Squirrel_Tail",squirrel); tail.localPosition=new V(0,.12f,.14f); acorn=s.Group("Acorn",V.zero); { var k=s.Copy("LotusPod",acorn); k.localPosition=V.zero; k.localScale=V.one*.9f; } at=den=goal=sim.ground.Spot("burrow").At; acorn.gameObject.SetActive(false);
         snowman=s.Take("Snowman"); kit=s.Take("Snowman_Kit");
-        fog=s.Group("Purple fog king",V.zero); body=s.Take("Fog_Body",fog); eyes=s.Take("Fog_Eyes",fog); lid=s.Take("Fog_Lid",fog); mouth=s.Take("Fog_Mouth",fog); for(int i=0;i<4;i++) { wear[i]=s.Take("Fog_Wear"+i,fog); wear[i].localPosition=new V(0,i==3?.62f:i==2?-.10f:.62f,i==2?-.05f:0); if(i==2) wear[i].localRotation=Quaternion.Euler(0,0,0); s.Flat(wear[i]); } s.Flat(eyes); s.Flat(mouth);
+        fog=s.Group("Purple fog king",V.zero); body=s.Take("Fog_Body",fog); eyes=s.Take("Fog_Eyes",fog); lid=s.Take("Fog_Lid",fog); mouth=s.Take("Fog_Mouth",fog); for(int i=0;i<4;i++) { wear[i]=s.Take("Fog_Wear"+i,fog); wear[i].localPosition=new V(0,i==3?.62f:i==2?-.10f:.62f,i==2?-.05f:0); if(i==2) wear[i].localRotation=Quaternion.Euler(0,0,0); s.Flat(wear[i],1.52f); } s.Flat(eyes,1.52f); s.Flat(mouth,1.52f);
         body.localPosition=V.zero; eyes.localPosition=new V(0,.16f,-.80f); lid.localPosition=new V(0,.16f,-.84f); mouth.localPosition=new V(0,-.22f,-.92f); goo=s.Mine(body); goo.SetFloat("_Scale",1.1f); goo.SetFloat("_Level",1.25f); iceBlock=s.Copy("IceHeap",fog); iceBlock.localPosition=V.down*.75f; GardenStage.Shadows(body,true);
         trailFog=s.Puffs("Fog trail",new Color(.62f,.34f,.86f),1.6f,1.3f,.7f,-.06f); var m=trailFog.main; m.maxParticles=300; trailFog.GetComponent<ParticleSystemRenderer>().sharedMaterial=s.Soft(new Color(.50f,.26f,.72f,.55f)); fog.gameObject.SetActive(false);
     }
@@ -47,12 +47,12 @@ internal sealed class GardenFolk
     /// 蜜蜂先繞著玩家，附近有春天的押花就飛過去打轉。
     void Bees(float dt,float time,V eye)
     {
-        V hive=sim.ground.Spot("hive").At, focus=eye+new V(0,.4f,0); float wide=2.4f; if(sim.zone==Zone.Grove && eye.x>40) { focus=hive+V.up*.4f; wide=1.5f; } float best=16; for(int i=0;i<GardenSim.Presses;i++) if(!sim.press[i] && GardenSim.PressSeason[i]==0 && (sim.pressAt[i]-eye).magnitude<best) { best=(sim.pressAt[i]-eye).magnitude; focus=sim.pressAt[i]; wide=.8f; }
+        V hive=sim.ground.Spot("hive").At, focus=eye+new V(0,.7f,0); float wide=3.2f; if(sim.zone==Zone.Grove && eye.x>40) { focus=hive+V.up*.4f; wide=1.5f; } float best=16; for(int i=0;i<GardenSim.Presses;i++) if(!sim.press[i] && GardenSim.PressSeason[i]==0 && (sim.pressAt[i]-eye).magnitude<best) { best=(sim.pressAt[i]-eye).magnitude; focus=sim.pressAt[i]; wide=.8f; }
         if(sim.fog.stage==4) focus=sim.fog.pos; int awake=0;
         foreach(var b in bees)
         {
             bool spring=clock.At(b.at)==SeasonClock.Spring; float k=Mathf.Max(0,b.size.Tick(spring?1:0,dt,100,12)); b.t.gameObject.SetActive(k>.03f); float u=time*.9f+b.seed*2; var want=focus+new V(Mathf.Sin(u)*wide,.35f*Mathf.Sin(u*2.1f+b.seed),Mathf.Cos(u*.83f+b.seed)*wide); if(!spring) want.y=Mathf.Max(.2f,want.y-2); if((want-b.at).magnitude>26) b.at=want;
-            var d=want-b.at; b.at+=d*(1-Mathf.Exp(-2.2f*dt)); if(k<.03f) continue; awake++; b.t.localPosition=b.at; b.t.localScale=V.one*(1.25f*k); if(d.sqrMagnitude>1e-5f) b.t.localRotation=Quaternion.Slerp(b.t.localRotation,Quaternion.Euler(Mathf.Clamp(d.y*20,-25,25),Face(d),0),1-Mathf.Exp(-7*dt)); float f=40*Mathf.Sin(time*70+b.seed); b.l.localRotation=Quaternion.Euler(0,0,-f); b.r.localRotation=Quaternion.Euler(0,0,f);
+            var d=want-b.at; b.at+=d*(1-Mathf.Exp(-2.2f*dt)); if(k<.03f) continue; awake++; b.t.localPosition=b.at; b.t.localScale=V.one*(.85f*k*Mathf.Clamp01(((b.at-eye).magnitude-.8f)/1.2f)); if(d.sqrMagnitude>1e-5f) b.t.localRotation=Quaternion.Slerp(b.t.localRotation,Quaternion.Euler(Mathf.Clamp(d.y*20,-25,25),Face(d),0),1-Mathf.Exp(-7*dt)); float f=40*Mathf.Sin(time*70+b.seed); b.l.localRotation=Quaternion.Euler(0,0,-f); b.r.localRotation=Quaternion.Euler(0,0,f);
         }
         if((buzz-=dt)<0 && awake>0) { buzz=Random.Range(2.4f,5); var b=bees[Random.Range(0,bees.Length)]; if((b.at-eye).magnitude<7) Sound("bee",b.at,.7f); }
     }

@@ -230,7 +230,7 @@ def grove():
         for i in range(8):
             x = 48.9 + i * .52; yy = y + r.uniform(-.22, .22); s_ = r.uniform(.8, 1.2); g.lathe((x, yy, .88), [(0, 0), (.10 * s_, 0), (.14 * s_, .20 * s_), (.16 * s_, .20 * s_), (.16 * s_, .24 * s_), (0, .22 * s_)], 'Strata', cl((.86, .50, .34), r.uniform(.85, 1.1)), 12); bush(11 if i % 3 else 8, x, .88 + .42 * s_, yy, .20 * s_, 26, .13)
     px, py, pr = gm.PLOT; g.lathe((px, py, 0), [(pr + .22, -.02), (pr + .22, .20), (pr + .16, .24), (pr + .04, .24), (pr, .18), (pr, .02)], 'Slab', (.88, .84, .78), 30); g.lathe((px, py, 0), [(pr + .02, .13), (pr * .6, .18), (0, .20)], 'Strata', (.46, .33, .26), 24)
-    l_ = A['lantern']; g.lathe((l_['x'], l_['z'], 0), [(.34, 0), (.34, .06), (.12, .12), (.09, .46), (.30, .54), (.32, .60), (0, .62)], 'Brass', GOLD, 20); g.build(True)
+    l_ = A['lantern']; g.lathe((l_['x'], l_['z'], 0), [(.34, 0), (.34, .06), (.12, .12), (.09, .46), (.30, .54), (.32, .60), (0, .62)], 'Brass', GOLD, 20); g.build(False)
     gl = Mesh('Panes')                                                 # glass: a thin sheen over the frame
     for i in range(11):
         xa, xb = hx0 + (hx1 - hx0) * i / 11, hx0 + (hx1 - hx0) * (i + 1) / 11
@@ -374,7 +374,7 @@ def folk():
     for k in range(4): a = k * PI / 2; m.xf.append(place((0, 0, 0), a)); m.box((0, -.165, .34), (.24, .02, .36), 'Glow', TN[k], .01); m.xf.pop()
     for qx in S:
         for qy in S: m.box((qx * .17, qy * .17, .34), (.045, .045, .50), 'Paint', NAVY, .01)
-    m.lathe((0, 0, .56), [(.36, 0), (.38, .03), (.22, .14), (.10, .22), (.06, .24)], 'RoofTile', NAVY, 4); m.lathe((0, 0, .78), [(.06, 0), (.08, .03), (.04, .08), (0, .09)], 'Brass', GOLD, 12); m.tube([(.10 * math.cos(a), 0, .90 + .10 * math.sin(a)) for a in np.linspace(-.6, PI + .6, 14)], .018, 'Brass', GOLD, 6); d()
+    m.lathe((0, 0, .56), [(.36, 0), (.38, .03), (.22, .14), (.10, .22), (.06, .24)], 'Paint', NAVY, 4); m.lathe((0, 0, .78), [(.06, 0), (.08, .03), (.04, .08), (0, .09)], 'Brass', GOLD, 12); m.tube([(.10 * math.cos(a), 0, .90 + .10 * math.sin(a)) for a in np.linspace(-.6, PI + .6, 14)], .018, 'Brass', GOLD, 6); d()
     # ---- the plant
     m, d = loose('Seedling')
     for q in S: m.add([(0, 0, .16), (q * .10, -.06, .24), (q * .30, 0, .30), (q * .10, .06, .24)], [[0, 1, 2, 3] if q > 0 else [3, 2, 1, 0]], [[(0, 0)] * 4], 'Plain', (.62, .86, .38))

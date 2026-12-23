@@ -172,7 +172,7 @@ def back():
 
 # ---------------------------------------------------------------- in the old garden: the pumpkin bed beside the cherry, one more frog and the last pressed flower
 def home():
-    anchor('bed', .7, 0, -5.4, .95); anchor('frog1', -13.4, .55, 11.2, .85); anchor('press7', -16.0, 3.6, 13.2); post('rock', -16.0, 13.2, 1.15, 2.55)
+    anchor('bed', .7, 0, -5.4, .95); anchor('frog1', -14.6, .55, 11.5, .85); anchor('press7', -17.0, 3.6, 13.6); post('rock', -17.0, 13.6, 1.15, 2.55)
     anchor('home0', -2.2, 0, -10.4); anchor('burrow', -10.4, 0, -11.2)
     for n, (x, z, a) in GATES.items(): anchor('gate_' + n, x, 0, z, GATE_W, a)
     w = GATE_W
