@@ -1,0 +1,64 @@
+// Proof for level 14: plays the real rules without Unity.
+//   dotnet run -c Release --project tools/garden_proof -- play | table | fps | fuzz N | order | save | mask | cause | all
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text.Json; using System.Threading.Tasks; using MingChuan.Level14_Garden; using UnityEngine; using V=UnityEngine.Vector3;
+static class Proof
+{
+    static readonly string Res=Path.Combine(Root(),"Starter/Assets/LibraryHall/Resources"); static string Root() { var d=AppContext.BaseDirectory; while(!Directory.Exists(Path.Combine(d,"Starter"))) d=Path.GetDirectoryName(d); return d; }
+    static readonly JsonSerializerOptions Opt=new(){IncludeFields=true}; static readonly string A=File.ReadAllText(Path.Combine(Res,"GardenLayout.json")), B=File.ReadAllText(Path.Combine(Res,"GardenWilds.json"));
+    static GardenSim New() => new(JsonSerializer.Deserialize<GardenLayout>(A,Opt),JsonSerializer.Deserialize<GardenWilds>(B,Opt));
+    sealed class Run { internal GardenSim sim; internal bool won; internal float time; internal int caught,falls,resets,turns,stuck,tries; internal List<string> log=new(); internal SortedDictionary<string,float> marks=new(); }
+    static readonly (string name,float pause,int wrong,float lag,bool batch,float turn)[] Skill={("熟手",.05f,0,0,true,700),("一般",2.2f,0,.5f,false,300),("新手",6f,2,1.4f,false,180)};
+    static Run Play(int skill,int seed=1,int hold=1,GardenSim s=null,float limit=2400,bool talk=false)
+    {
+        s??=New(); var r=new Run{sim=s}; var k=Skill[skill]; var p=new GardenPilot(s,seed){pause=k.pause,wrong=k.wrong,lag=k.lag,batch=k.batch}; if(talk) p.Say=t=>Console.WriteLine("   "+t); float zoneAt=0; Zone z=s.zone;
+        s.Cue+=(n,at)=>{ if(n is "step" or "land" or "jump" or "tick") return; r.log.Add($"{s.time,6:F1} {n} {at}"); if(talk && !n.StartsWith("turn")) Console.WriteLine($"{s.time,7:F1} {n} zone {s.zone}"); };
+        float start=s.time; int plans=0; string lastSay=""; p.Say+=t=>{ if(!t.StartsWith("goal")) return; t=t[..6]; plans=t==lastSay?plans+1:0; lastSay=t; }; GardenInput input=default; int i=0; while(!s.finished && s.time-start<limit && p.stuck<25 && plans<14)
+        {
+            if(i++%hold==0) input=p.Think(); else { input.jump=input.use=input.lamp=input.restart=false; input.season=-1; }
+            float d=Mathf.DeltaAngle(s.who.yaw,p.yaw); s.who.yaw+=Mathf.Clamp(d,-k.turn*GardenSim.Step,k.turn*GardenSim.Step); s.Tick(input); Sane(s);
+            if(s.zone!=z) { r.marks[z.ToString()]=r.marks.GetValueOrDefault(z.ToString())+s.time-zoneAt; zoneAt=s.time; z=s.zone; }
+        }
+        r.marks[z.ToString()]=r.marks.GetValueOrDefault(z.ToString())+s.time-zoneAt; r.won=s.finished; r.time=s.time-start; r.caught=s.caught; r.falls=s.falls; r.resets=s.resets; r.turns=s.turns; r.stuck=p.stuck; r.tries=p.tries; return r;
+    }
+    static void Sane(GardenSim s) { var p=s.who.pos; if(float.IsNaN(p.x+p.y+p.z) || p.y<-3 || p.y>30 || p.x<-61 || p.x>63 || p.z<-27 || p.z>63) throw new Exception($"body out of the world {p} zone {s.zone} t {s.time:F1}"); }
+    static string Line(Run r) => $"{(r.won?"過關":"沒過")} {(int)r.time/60}:{(int)r.time%60:00}  換季 {r.turns} 落水 {r.falls} 被抱 {r.caught} R {r.resets} 卡住 {r.stuck}/{r.tries}  "+string.Join(" ",r.marks.Select(m=>$"{m.Key} {m.Value:F0}s"));
+    static GardenInput Rand(Random d,ref GardenInput hold,ref int left) { if(left--<=0) { left=d.Next(6,120); hold.move=new Vector2(d.Next(-1,2),d.Next(3)==0?-1:1); } var k=hold; k.season=d.Next(70)==0?d.Next(4):-1; k.jump=d.Next(60)==0; k.use=d.Next(40)==0; k.lamp=d.Next(240)==0; k.restart=d.Next(6000)==0; return k; }
+    static int bad; static void Check(bool ok,string what) { Console.WriteLine((ok?"  ok   ":"  FAIL ")+what); if(!ok) bad++; }
+
+    static int Main(string[] a)
+    {
+        Console.OutputEncoding=System.Text.Encoding.UTF8; Console.SetOut(new StreamWriter(Console.OpenStandardOutput(),new System.Text.UTF8Encoding(false)){AutoFlush=true}); string c=a.Length>0?a[0]:"all"; int n=a.Length>1?int.Parse(a[1]):0; bool all=c=="all";
+        if(c=="play") { var r=Play(n,1,1,null,n==0?700:1500,true); Console.WriteLine(Line(r)); if(!r.won) Console.WriteLine($"stopped at {r.sim.who.pos} zone {r.sim.zone} season {r.sim.season} items {string.Join(",",r.sim.items.Select(t=>t.state))} fog {r.sim.fog.stage}"); }
+        if(all || c=="table") for(int k=0;k<3;k++) { var rs=new Run[24]; int q=k; Parallel.For(0,rs.Length,i=>rs[i]=Play(q,i+1)); var t=rs.Select(r=>r.time).OrderBy(x=>x).ToArray(); Check(rs.All(r=>r.won),$"{Skill[k].name}：{rs.Count(r=>r.won)}/{rs.Length} 過關，時間 {t[0]/60:F1}–{t[^1]/60:F1} 分，中位 {t[t.Length/2]/60:F1} 分；被抱平均 {rs.Average(r=>r.caught):F1} 最多 {rs.Max(r=>r.caught)}，落水 {rs.Average(r=>r.falls):F1}，R {rs.Average(r=>r.resets):F1}"); Console.WriteLine("         "+string.Join(" ",rs[0].marks.Select(m=>$"{m.Key} {m.Value:F0}s"))); }
+        if(all || c=="fps") foreach(int h in new[]{1,2,4,8}) { var r=Play(0,1,h); Check(r.won,$"每 {h} 步才想一次（約 {120/h} 幀）："+Line(r)); }
+        if(all || c=="fuzz") { int m=n>0?n:120, done=0; var fails=new List<string>(); Parallel.For(0,m,i=>{ try { var s=New(); var d=new Random(900+i); int stop=d.Next(3); if(i%4==1) s.Load(Mid(d,Zone.Peak)); if(i%4==2) s.Load(Mid(d,Zone.Chase)); if(i%4==3) s.Load(Mid(d,Zone.Finale)); GardenInput hold=default; int left=0; int steps=d.Next(20,200)*120; for(int q=0;q<steps && !s.finished;q++) { s.who.yaw+=(float)(d.NextDouble()-.5)*6; s.Tick(Rand(d,ref hold,ref left)); Sane(s); } if(!s.finished) { var r=Play(0,i,1,s,900); if(!r.won) lock(fails) fails.Add($"{i}: {Line(r)} at {s.who.pos} {s.zone} fog {s.fog.stage}"); } System.Threading.Interlocked.Increment(ref done); } catch(Exception e) { lock(fails) fails.Add($"{i}: {e.Message}"); } }); foreach(var f in fails.Take(12)) Console.WriteLine("    "+f); Check(fails.Count==0,$"亂按 20–200 秒後仍能打完：{m-fails.Count}/{m}"); }
+        if(all || c=="save") Save();
+        if(all || c=="cause") Cause();
+        if(c=="path") Path_(a);
+        Console.WriteLine(bad==0?"PROOF ok":"PROOF "+bad+" failed"); return bad;
+    }
+    static GardenSim.Memory Mid(Random d,Zone z) { var m=new GardenSim.Memory{blown=true,milled=true,bolted=false,owned=true,plot=Plot.Open,season=d.Next(4),zone=z,swept=false,safe=0,stage=z==Zone.Finale?d.Next(1,4):0}; for(int i=0;i<6;i++) m.items[i]=Treasure.State.Set; m.items[6]=z>=Zone.Chase?Treasure.State.Held:Treasure.State.Waiting; return m; }
+
+    static void Save()
+    {
+        int ok=0, count=0; string worst=""; var spots=new List<(float,GardenSim.Memory)>(); var s0=New(); var p=new GardenPilot(s0){pause=.05f}; float next=15;
+        while(!s0.finished && s0.time<900) { var k=p.Think(); s0.who.yaw+=Mathf.Clamp(Mathf.DeltaAngle(s0.who.yaw,p.yaw),-6,6); s0.Tick(k); if(s0.time>next) { next+=9; spots.Add((s0.time,s0.Save())); } }
+        Parallel.ForEach(spots,x=>{ var s=New(); s.Load(x.Item2); var r=Play(0,3,1,s,900); lock(spots) { count++; if(r.won) ok++; else worst+=$" {x.Item1:F0}s/{x.Item2.zone}"; } }); Check(ok==count,$"每 9 秒離開再進來都能接著打完：{ok}/{count}{worst}");
+    }
+
+    /// 因果必須真的成立：少了前一季就沒有結果。
+    static void Cause()
+    {
+        GardenSim At(string spot,Zone z) { var s=New(); s.Load(Mid(new Random(1),Zone.Home)); s.items[4].state=s.items[5].state=Treasure.State.Waiting; s.who.Place(s.ground.Spot(spot).At,0); return s; }
+        void Go(GardenSim s,int season,float t) { bool first=true; for(int i=0;i<t*120;i++) { s.Tick(new GardenInput{season=first?season:-1}); first=false; } }
+        var a=At("home1",Zone.Valley); a.milled=false; a.mill.Snap(0); Go(a,1,3); Go(a,0,7); Check(!a.milled,"夏→春：沒有冰就沒有大水，磨坊門不開"); Go(a,3,4); Go(a,1,4); Check(!a.milled,"冬→夏：冰慢慢滴光，磨坊門不開"); Go(a,3,4); Go(a,0,7); Check(a.milled,"冬→春：大水推動水車，磨坊門打開");
+        Go(a,3,3); Check(!a.heapV.Firm,"只有冬天：沒有落葉，雪坡不成形"); Go(a,2,2); Check(!a.heapV.Firm && a.heapV.leaves>=1,"只有秋天：落葉太軟，踩不上去"); Go(a,3,2); Check(a.heapV.Firm,"秋→冬：落葉蓋雪變成坡"); Go(a,2,2); Go(a,0,2); Go(a,3,2); Check(!a.heapV.Firm,"秋→春→冬：落葉散了，沒有坡");
+        var b=At("flung",Zone.Grove); b.plot.stage=Plot.Empty; b.plot.Plant(); Go(b,1,3); Check(b.plot.stage==Plot.Seed,"夏天不會發芽"); Go(b,0,2.5f); Go(b,2,2.5f); Check(b.plot.stage==Plot.Sprout,"春→秋：只有芽，結不了瓜"); Go(b,1,2.5f); Go(b,3,2); Check(b.plot.stage==Plot.Seed,"入冬前沒結瓜：枯回種子"); Go(b,0,2.5f); Go(b,1,2.5f); Go(b,2,2.5f); Check(b.plot.stage>=Plot.Ripe,"春→夏→秋：結出大南瓜");
+        var g=New(); g.Load(new GardenSim.Memory{season=1,zone=Zone.Home,bolted=true}); g.who.Place(new V(46,0,-7),0); g.plot.Plant(); Go(g,1,3); Check(g.plot.stage==Plot.Sprout,"燈籠還在溫室：外面夏天，裡面永遠是春天"); 
+        var c=At("home3",Zone.Peak); c.who.Place(new V(16.5f,2,37.4f),0); Go(c,3,6); Check(c.snowman.onPlate && c.stone.open>.9f,"冬天雪人站上石板，山門打開"); Go(c,0,4); Check(!c.snowman.onPlate && c.stone.open<.1f,"沒有燈籠：一換季雪人就融化，門關上"); Go(c,3,6); c.who.yaw=Mathf.Atan2(c.plate.x-c.who.pos.x,c.plate.z-c.who.pos.z)*Mathf.Rad2Deg; c.Tick(new GardenInput{season=-1,lamp=true}); Go(c,-1,.6f); Go(c,0,4); Check(c.snowman.onPlate && c.stone.open>.9f && c.crag.pads.All(p=>p.live),"留一盞冬天的燈籠：雪人不化，春天的藤階也長出來");
+        var e=At("home3",Zone.Peak); e.who.Place(new V(3,5.2f,49),0); Go(e,2,2.5f); Go(e,3,4); Check(e.heapP.Firm && e.slit.open<.1f,"冬天有雪坡，但圓頂的齒輪凍住"); Go(e,0,3); Check(!e.heapP.Firm && e.slit.open>.9f,"春天圓頂打開，但雪坡融了"); Go(e,2,2.5f); Go(e,3,4); e.Tick(new GardenInput{season=-1,lamp=true}); Go(e,-1,.6f); Go(e,0,3); Check(e.heapP.Firm && e.slit.open>.9f,"燈籠留住冬天的雪坡，融冰同時打開圓頂");
+    }
+    /// path season x y z x y z ... : is there a walk between each pair in that season (all gates open)
+    static void Path_(string[] a) { var s=New(); s.Load(Mid(new Random(1),Zone.Home)); int season=int.Parse(a[1]); var f=a.Skip(2).Select(float.Parse).ToArray(); s.clock.from=s.clock.to=s.season=season; for(int i=0;i<360;i++) s.Tick(new GardenInput{season=-1}); var p=new GardenPilot(s);
+        for(int i=0;i+5<f.Length;i+=3) { var r=p.Route(new V(f[i],f[i+1],f[i+2]),new V(f[i+3],f[i+4],f[i+5]),.4f,.4f); Console.WriteLine($"({f[i]},{f[i+1]},{f[i+2]}) -> ({f[i+3]},{f[i+4]},{f[i+5]}) "+(r==null?"NO":r.Count+" cells")); } }
+}

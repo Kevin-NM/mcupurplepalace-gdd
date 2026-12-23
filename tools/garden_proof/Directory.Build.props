@@ -1,0 +1,1 @@
+<Project><PropertyGroup><BaseIntermediateOutputPath>$(MSBuildThisFileDirectory)../../local_test/GardenProofRun/obj/</BaseIntermediateOutputPath><BaseOutputPath>$(MSBuildThisFileDirectory)../../local_test/GardenProofRun/bin/</BaseOutputPath></PropertyGroup></Project>

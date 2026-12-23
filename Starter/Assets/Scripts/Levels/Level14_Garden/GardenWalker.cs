@@ -18,13 +18,17 @@ internal sealed class GardenWalker
     internal V safe; internal float safeYaw;     // 最後站穩的地方
     float press, coyote, calm;
     internal Action<Floor> Stepped, Landed;
-    internal Action Jumped, Splashed, Returned;
+    internal Action Jumped, Splashed, Returned, Bounced;
+    internal readonly System.Collections.Generic.List<Hatch> doors=new();
+    V leap, target; float air, flight, arch; internal bool Flying => air<flight;
+    /// 被竹子彈出去：固定的弧線，落點一定是空地。
+    internal void Fling(V to,float seconds,float height) { leap=pos; target=to; air=0; flight=seconds; arch=height; grounded=false; on=null; velocity=V.zero; }
 
     internal GardenWalker(GardenGround g) => ground=g;
 
     internal void Place(V p,float facing)
     {
-        pos=p; velocity=V.zero; yaw=facing; pitch=0; grounded=true; on=null; sink=0; dip=0; floor=Floor.Land; safe=p; safeYaw=facing; calm=0;
+        pos=p; velocity=V.zero; yaw=facing; pitch=0; grounded=true; on=null; sink=0; dip=0; floor=Floor.Land; safe=p; safeYaw=facing; calm=0; air=flight=0;
     }
 
     internal V Head => pos+V.up*(Eye-dip+(grounded?Mathf.Sin(stride*2)*.020f:0));
@@ -36,6 +40,12 @@ internal sealed class GardenWalker
         {
             sink-=dt; pos.y-=dt*1.5f;
             if(sink<=0) { sink=0; pos=safe; velocity=V.zero; grounded=true; on=null; floor=Floor.Land; Returned?.Invoke(); }
+            return;
+        }
+        if(Flying)
+        {
+            air=Mathf.Min(flight,air+dt); float k=air/flight; pos=V.Lerp(leap,target,k)+V.up*(4*arch*k*(1-k));
+            if(!Flying) { grounded=true; floor=Floor.Land; dip=.22f; ground.sprung.Clear(); Landed?.Invoke(floor); }
             return;
         }
         // 新長出來的葉子長在身上：低的把人托上去，高的照一般推擠
@@ -61,7 +71,8 @@ internal sealed class GardenWalker
         var f=ground.Under(pos,pos.y+allow,out float top,out var pad,out bool steady);
         if(grounded)
         {
-            if(f!=Floor.None && top>pos.y-.36f)
+            if(pad!=null && pad.bounce>0 && top>pos.y-.36f) Spring(pad);
+            else if(f!=Floor.None && top>pos.y-.36f)
             {
                 floor=f; on=pad; pos.y=pad!=null && pad==on && Mathf.Abs(top-pos.y)<.12f?top:Mathf.MoveTowards(pos.y,top,dt*5.5f);
                 velocity.y=0;
@@ -71,22 +82,22 @@ internal sealed class GardenWalker
         else
         {
             velocity.y=Mathf.Max(velocity.y-Gravity*dt,-16); float y=pos.y+velocity.y*dt;
-            if(velocity.y<=0 && f!=Floor.None && y<=top)
+            if(velocity.y<=0 && pad!=null && pad.bounce>0 && y<=top) Spring(pad);
+            else if(velocity.y<=0 && f!=Floor.None && y<=top)
             {
                 pos.y=top; grounded=true; on=pad; floor=f; dip=Mathf.Clamp(-velocity.y*.022f,0,.22f); velocity.y=0; Landed?.Invoke(f);
             }
             else pos.y=y;
-            if(!grounded && pos.y<GardenGround.Water-.06f) { sink=.55f; velocity=V.zero; Splashed?.Invoke(); return; }
+            if(!grounded && pos.y<ground.Drown(pos)) { sink=.55f; velocity=V.zero; Splashed?.Invoke(); return; }
         }
         // 走路的節拍
         V moved=pos-before; moved.y=0; float was=stride;
         if(grounded && moved.magnitude>dt*.4f) { stride+=moved.magnitude*1.75f; if((int)(was/Mathf.PI)!=(int)(stride/Mathf.PI)) Stepped?.Invoke(floor); }
-        // 站穩了才記成安全點：離池邊半公尺以上，且不在石門底下
-        bool good=grounded && on==null && steady && !(floor==Floor.Land && ground.InPond(pos)) && ground.EdgeDistance(pos)>.5f && !DoorWay(pos);
+        // 站穩了才記成安全點：離水邊半公尺以上，且不在會關上的門底下
+        bool good=grounded && on==null && steady && ground.EdgeDistance(pos)>.5f; if(good) foreach(var d in doors) if(d.Holds(pos)) { good=false; break; }
         calm=good?calm+dt:0;
         if(calm>.15f) { safe=new V(pos.x,top,pos.z); safeYaw=yaw; }
     }
-
-    internal bool DoorWay(V p) { var d=ground.Spot("door"); return Mathf.Abs(p.x-d.x)<d.r+.1f && Mathf.Abs(p.z-d.z)<.62f; }
+    void Spring(Pad p) { pos.y=p.top; velocity.y=p.bounce; grounded=false; on=null; Bounced?.Invoke(); }
 }
 }
