@@ -1,0 +1,171 @@
+{
+ "name": "bubble_03",
+ "layers": [
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     300
+    ],
+    [
+     0.05,
+     450.0
+    ],
+    [
+     0.075,
+     570.0
+    ]
+   ],
+   "at": [
+    0
+   ],
+   "gain_db": 0,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.05,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     370
+    ],
+    [
+     0.05,
+     555.0
+    ],
+    [
+     0.075,
+     703.0
+    ]
+   ],
+   "at": [
+    0.11
+   ],
+   "gain_db": -2,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.05,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     450
+    ],
+    [
+     0.05,
+     675.0
+    ],
+    [
+     0.075,
+     855.0
+    ]
+   ],
+   "at": [
+    0.17
+   ],
+   "gain_db": -4,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.05,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     410
+    ],
+    [
+     0.05,
+     615.0
+    ],
+    [
+     0.075,
+     779.0
+    ]
+   ],
+   "at": [
+    0.22
+   ],
+   "gain_db": 0,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.05,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     560
+    ],
+    [
+     0.05,
+     840.0
+    ],
+    [
+     0.075,
+     1064.0
+    ]
+   ],
+   "at": [
+    0.34
+   ],
+   "gain_db": -2,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.05,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -9,
+   "start": 0.028,
+   "length": 0.4,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.15,
+    "release": 0.2,
+    "curve": 1.5
+   }
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 140,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.22,
+   "decay": 1
+  }
+ },
+ "description": "\u7a97\u5916\u5192\u6ce1"
+}

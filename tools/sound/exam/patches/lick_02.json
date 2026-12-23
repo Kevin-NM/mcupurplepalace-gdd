@@ -1,0 +1,57 @@
+{
+ "name": "lick_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": 0,
+   "start": 0.1018,
+   "length": 0.28,
+   "freq": 0.75,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 150
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ],
+   "env": {
+    "attack": 0.04,
+    "hold": 0.11,
+    "release": 0.12,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/handleSmallLeather.ogg",
+   "gain_db": -9,
+   "start": 0.0796,
+   "length": 0.14,
+   "freq": 1.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.2
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -33,
+  "peak_db": -1.5,
+  "highpass": 110,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.6
+  }
+ },
+ "description": "\u51b7\u6c23\u8214\u820c\u982d"
+}

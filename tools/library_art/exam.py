@@ -1,18 +1,32 @@
-# Bright afternoon lecture hall for level 11, its props, the anomaly parts and the paper class.
-# blender -b -P exam.py -- hall|class      writes Exam.fbx or Class.fbx into the current folder
+# The lecture hall for level 11 from afternoon to night, its props, the anomaly parts, the paper class and the corridor outside.
+# blender -b -P exam.py -- hall|class|walk      writes Exam.fbx, Class.fbx or ExamWalk.fbx into the current folder
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import kit
 S = (-1, 1)
 CREAM = (.96, .94, .87); MINT = (.55, .77, .69); MINT2 = (.40, .60, .54); DESK = (.93, .82, .62); CHAIR = (.33, .50, .66); STEEL = (.74, .76, .78)
 ALU = (.86, .88, .89); WOODT = (.70, .48, .28); INK = (.05, .035, .07); KRAFT = (.76, .55, .35); WHITE = (.97, .96, .93); CUT = (.97, .95, .89)
-YEL = (.99, .80, .16); RED = (.86, .16, .14); BLUSH = (1.0, .52, .52); TERRA = (1, 1, 1); TIER = (.86, .88, .86)
+YEL = (.99, .80, .16); RED = (.86, .16, .14); BLUSH = (1.0, .52, .52); TERRA = (.92, .90, .87); TIER = (.80, .82, .80)
 W = 6.2; FRONT = 14.6; CEIL = 5.8; PLAT = 2.1
 WINS = (5.6, 8.1, 10.6, 13.1); WW = 1.0; SILL = 2.4; WTOP = 5.2
 SEATS = (1.8, 3.3, 4.8)
 
 
 def tier(r): return 2.4 + 2 * r, 2.1 - .45 * (r + 1)
+
+
+# Occlusion is stored per corner. A wall with four corners turns into one black smear as soon as a corner sits inside another box, so the big surfaces are cut into
+# small squares (fine() below) and the darkest value is lifted: corners of the room stay soft instead of dirty.
+_bake = kit.bake
+LIFT = dict(Walls=.66, Floor=.62, Walk=.62, Windows=.45, Board=.40)
+def bake(o):
+    _bake(o); a = o.data.color_attributes['Tint'].data; c = np.empty(len(a) * 4, 'f'); a.foreach_get('color', c); k = LIFT.get(o.name, .30); c[3::4] = k + (1 - k) * c[3::4]; a.foreach_set('color', c)
+kit.bake = bake
+def fine(m, o, u, v, mat, col, uvs, cell=.32, **k): m.grid(o, u, v, max(1, round(Vector(u).length / cell)), max(1, round(Vector(v).length / cell)), mat, col, uvs, **k)
+def printed(m, o, u, v, cx, cy, w=1, h=1, y0=0., y1=1.):
+    """one picture of the 4 x 4 print sheet. y0, y1: part of the cell, from the bottom"""
+    m.grid(o, u, v, 1, 1, 'ExamPrint', (1, 1, 1), (w / 4, h / 4 * (y1 - y0)), uvo=(cx / 4, 1 - (cy + h) / 4 + h / 4 * y0))
 
 
 # ---------- cut card helpers (as in court.py) ----------
@@ -120,16 +134,23 @@ def onx(x0):
 # ---------------------------------------------------------------- the hall (Blender x right, y forward, z up)
 def floors():
     m = Mesh('Floor')
-    m.box((0, 1.2, PLAT / 2), (2 * W, 2.4, PLAT), 'Terrazzo', TERRA, .015, den=.30)
+    def top(x0, y0, x1, y1, z, col): fine(m, (x0, y0, z), (x1 - x0, 0, 0), (0, y1 - y0, 0), 'Terrazzo', col, ((x1 - x0) * .5, (y1 - y0) * .5), uvo=(x0 * .5, y0 * .5))
+    m.box((0, 1.2, PLAT / 2), (2 * W, 2.4, PLAT), 'Terrazzo', TERRA, .015, den=.50); top(-W, 0, W, 2.38, PLAT + .004, TERRA)
     for r in range(4):
         y0, h = tier(r)
-        for q in S: m.box((q * (W + .75) / 2, y0 + 1, h / 2), (W - .75, 2, h), 'Terrazzo', TIER, .015, den=.30)
+        for q in S: m.box((q * (W + .75) / 2, y0 + 1, h / 2), (W - .75, 2, h), 'Terrazzo', TIER, .015, den=.50); top(min(q * .77, q * W), y0 + .02, max(q * .77, q * W), y0 + 1.98, h + .004, TIER)
         for half in (0, 1):
             hh = h + .225 * (1 - half)
-            m.box((0, y0 + .5 + half, hh / 2), (1.5, 1, hh), 'Terrazzo', TERRA, .012, den=.30)
-            m.box((0, y0 + half + .96, hh + .003), (1.5, .07, .012), 'Steel', YEL, .004)
-    m.box((0, 10.65, .075), (1.5, .5, .15), 'Terrazzo', TERRA, .01, den=.30); m.box((0, 10.86, .153), (1.5, .07, .012), 'Steel', YEL, .004)
-    m.box((0, 12.5, -.05), (2 * W, 4.2, .1), 'Terrazzo', TERRA, .01, den=.30)
+            m.box((0, y0 + .5 + half, hh / 2), (1.5, 1, hh), 'Terrazzo', TERRA, .012, den=.50); top(-.74, y0 + half + .02, .74, y0 + half + .93, hh + .004, TERRA)
+    m.box((0, 10.65, .075), (1.5, .5, .15), 'Terrazzo', TERRA, .01, den=.50)
+    top(-W, 10.4, W, FRONT, 0, TERRA)
+    # the yellow edges of the steps, and the same edges gone wrong
+    for name, col in (('Strips', YEL), ('Strips_Odd', (.66, .20, .92))):
+        e = Mesh(name)
+        for r in range(4):
+            y0, h = tier(r)
+            for half in (0, 1): e.box((0, y0 + half + .96, h + .225 * (1 - half) + .006), (1.5, .07, .014), 'Steel', col, .004)
+        e.box((0, 10.86, .156), (1.5, .07, .014), 'Steel', col, .004); done(e)
     # parapet at the platform edge, a handrail along the aisle
     for q in S:
         m.box((q * (W + .8) / 2, 2.36, PLAT + .34), (W - .8, .10, .68), 'Paint', MINT2, .02)
@@ -142,7 +163,7 @@ def walls():
     w = Mesh('Walls')
     def quad(o, u, v, nu, nv, col, mat='Paint', uvs=None):
         L = Vector(u).length; H = Vector(v).length
-        w.grid(o, u, v, nu, nv, mat, col, uvs or (L / 2.5, H / 2.5))
+        w.grid(o, u, v, max(nu, round(L / .32)), max(nv, round(H / .32)), mat, col, uvs or (L / 2.5, H / 2.5))
     secs = [(0, 2.4, PLAT)] + [(tier(r)[0], tier(r)[0] + 2, tier(r)[1]) for r in range(4)] + [(10.4, FRONT, 0)]
     # right wall: wainscot, trim, cream above
     for y0, y1, f in secs:
@@ -163,11 +184,11 @@ def walls():
     for x0, x1 in ((-W, -.62), (.62, W)):
         quad((x0, 0, PLAT), (x1 - x0, 0, 0), (0, 0, 1.1), 3, 1, MINT); quad((x0, 0, PLAT + 1.1), (x1 - x0, 0, 0), (0, 0, CEIL - PLAT - 1.1), 3, 2, CREAM)
     quad((-.62, 0, PLAT + 2.25), (1.24, 0, 0), (0, 0, CEIL - PLAT - 2.25), 1, 1, CREAM)
-    w.box((0, .01, PLAT + 1.12), (2 * W, .03, .05), 'Paint', MINT2, .01)
+    for x in S: w.box((x * (W + .62) / 2, .01, PLAT + 1.12), (W - .62, .03, .05), 'Paint', MINT2, .01)   # the rail stops at the door frame
     quad((W, FRONT, 0), (-2 * W, 0, 0), (0, 0, 1.0), 6, 1, MINT); quad((W, FRONT, 1.0), (-2 * W, 0, 0), (0, 0, CEIL - 1.0), 6, 3, CREAM)
     w.box((0, FRONT - .01, 1.02), (2 * W, .03, .05), 'Paint', MINT2, .01)
     # ceiling of acoustic tiles with a cornice
-    w.grid((-W, 0, CEIL), (2 * W, 0, 0), (0, FRONT, 0), 10, 12, 'Ceiling', (1, 1, 1), (2 * W / 1.2, FRONT / 1.2))
+    w.grid((-W, 0, CEIL), (2 * W, 0, 0), (0, FRONT, 0), 36, 42, 'Ceiling', (1, 1, 1), (2 * W / 1.2, FRONT / 1.2))
     for x in S: w.box((x * (W - .05), FRONT / 2, CEIL - .05), (.10, FRONT, .10), 'Paint', CREAM, .02)
     w.box((0, .05, CEIL - .05), (2 * W, .10, .10), 'Paint', CREAM, .02); w.box((0, FRONT - .05, CEIL - .05), (2 * W, .10, .10), 'Paint', CREAM, .02)
     w.build()
@@ -204,16 +225,13 @@ def board():
     m.box((0, FRONT - .12, 5.45), (7.6, .16, .16), 'Plain', (.90, .90, .88), .04)
     m.box((-5.0, FRONT - .06, 3.6), (1.3, .08, .76), 'Plain', (.08, .09, .10), .02); m.box((-5.0, FRONT - .015, 3.6), (.16, .03, .3), 'Steel', STEEL, .01)
     for x in S: m.box((x * 5.9, FRONT - .18, 5.25), (.32, .28, .44), 'Plain', (.20, .21, .23), .04)
-    m.grid((-5.6, FRONT - .02, 1.6), (1.2, 0, 0), (0, 0, 1.5), 1, 1, 'Poster', (1, 1, 1), (.5, .5), uvo=(0, .5))
     # right wall: bulletin board with posters, air conditioner, the front door, a broom and a bin
     m.xf.append(lambda p: (W - .03 + p[1], -p[0], p[2]))  # u runs to the viewer's right on the right wall
     m.grid((-9.6, 0, 2.15), (3.6, 0, 0), (0, 0, 1.45), 2, 1, 'Cork', (1, 1, 1), (2, 1))
-    for k, (y0, z0, u, v) in enumerate(((6.15, 2.3, 0, 0), (7.15, 2.35, .5, 0), (8.2, 2.25, .5, .5))):
+    for k, (y0, z0, u, v) in enumerate(((7.15, 2.35, .5, 0), (8.2, 2.25, .5, .5))):
         m.grid((-(y0 + .85), -.012, z0), (.85, 0, 0), (0, 0, 1.15), 1, 1, 'Poster', (1, 1, 1), (.5, .5), uvo=(u, v))
     m.xf.pop()
     m.box((W - .012, 7.8, 2.15 + 1.45 / 2), (.02, 3.8, 1.6), 'Wood', WOODT, .006)
-    m.box((W - .14, 8.0, 4.85), (.26, 1.05, .32), 'Plain', (.97, .97, .96), .05)
-    for k in range(5): m.box((W - .27, 8.0, 4.72 + k * .012), (.01, .95, .006), 'Plain', (.80, .82, .84), .002)
     m.box((W - .04, 13.0, 1.12), (.08, 1.3, 2.26), 'Wood', (.62, .42, .26), .02); m.box((W - .05, 13.0, 1.72), (.06, .42, .5), 'Plain', (.18, .24, .30), .01)
     m.box((W - .10, 12.5, 1.05), (.06, .04, .22), 'Steel', STEEL, .01)
     m.lathe((5.6, 14.2, 0), [(0, 0), (.18, 0), (.21, .55), (.18, .56), (0, .52)], 'Plain', (.30, .55, .70), 16)
@@ -221,10 +239,42 @@ def board():
     # back wall: door frame, exit sign, fire extinguisher, the room plate
     for x in S: m.box((x * .66, .04, PLAT + 1.12), (.08, .10, 2.26), 'Steel', ALU, .01)
     m.box((0, .04, PLAT + 2.27), (1.4, .10, .08), 'Steel', ALU, .01)
-    m.lathe((2.0, .25, PLAT), [(0, 0), (.10, 0), (.10, .46), (.07, .52), (.03, .56), (0, .56)], 'Shiny', RED, 16); m.tube([(2.0, .25, PLAT + .56), (2.0, .25, PLAT + .62), (2.08, .25, PLAT + .62)], .012, 'Steel', STEEL, 6)
     m.box((-1.7, .04, PLAT + 1.55), (.62, .04, .30), 'Plain', (.98, .97, .94), .01)
+    # umbrella stand by the back door, the rules on the back wall and on the parapet in front of you
+    m.lathe((-1.18, .30, PLAT), [(0, 0), (.15, 0), (.16, .40), (.145, .41), (.13, .02), (0, .02)], 'Plain', (.36, .42, .50), 18)
+    m.box((-3.0, .02, PLAT + 1.62), (.98, .03, .98), 'Wood', WOODT, .008); printed(m, (-2.54, .045, PLAT + 1.16), (-.92, 0, 0), (0, 0, .92), 0, 0)
+    m.box((1.55, 2.295, PLAT + .36), (.60, .02, .60), 'Wood', WOODT, .006); printed(m, (1.83, 2.28, PLAT + .08), (-.56, 0, 0), (0, 0, .56), 0, 0)
     m.build()
-    e = Mesh('Exit'); e.box((0, .07, PLAT + 2.55), (.56, .10, .22), 'Plain', WHITE, .01); e.grid((.25, .015, PLAT + 2.46), (-.5, 0, 0), (0, 0, .18), 1, 1, 'ExitSign', (1, 1, 1), (1, 1)); done(e, False, False)
+    # things that have a second, wrong version: exit sign, timetable, good luck poster, fire extinguisher
+    for name, n in (('Exit', 0), ('Exit_Nap', 1)):
+        e = Mesh(name); e.box((0, .07, PLAT + 2.56), (.86, .06, .33), 'Plain', WHITE, .01)
+        if n: printed(e, (.41, .105, PLAT + 2.412), (-.82, 0, 0), (0, 0, .295), 0, 1, y0=.32, y1=.68)
+        else: e.grid((.41, .105, PLAT + 2.412), (-.82, 0, 0), (0, 0, .295), 1, 1, 'ExitSign', (1, 1, 1), (1, 1))
+        done(e, False, False)
+    t = Mesh('Table'); t.grid((-5.6, FRONT - .02, 1.6), (1.2, 0, 0), (0, 0, 1.5), 1, 1, 'Poster', (1, 1, 1), (.5, .5), uvo=(0, .5)); done(t)
+    t = Mesh('Table_Odd'); printed(t, (-5.6, FRONT - .02, 1.6), (1.2, 0, 0), (0, 0, 1.5), 2, 0); done(t)
+    for name in ('Luck', 'Luck_Odd'):
+        t = Mesh(name); t.xf.append(lambda p: (W - .042 + p[1], -p[0], p[2])); o, u, v = (-7.0, 0, 2.3), (.85, 0, 0), (0, 0, 1.15)
+        t.grid(o, u, v, 1, 1, 'Poster', (1, 1, 1), (.5, .5), uvo=(0, 0)) if name == 'Luck' else printed(t, o, u, v, 1, 0); done(t)
+    x = Mesh('Extinguisher', (2.0, .30, PLAT)); x.lathe((2.0, .30, PLAT), [(0, 0), (.10, 0), (.10, .46), (.07, .52), (.03, .56), (0, .56)], 'Shiny', RED, 16); x.tube([(2.0, .30, PLAT + .56), (2.0, .30, PLAT + .62), (2.08, .30, PLAT + .62)], .012, 'Steel', STEEL, 6)
+    x.box((2.0, .395, PLAT + .28), (.12, .012, .14), 'Plain', WHITE, .003); x.tube([(2.03, .30, PLAT + .58), (2.12, .30, PLAT + .48), (2.12, .34, PLAT + .20)], .014, 'Rubber', INK, 8); done(x)
+    b = Mesh('Boba', (2.0, .30, PLAT)); H_ = .66; n = 28; pr = [(.13, 0), (.17, H_)]
+    for (r0, z0), (r1, z1) in zip(pr, pr[1:]):                                     # the label wraps the cup twice, one picture faces the room
+        vs = [(2.0 + r * math.cos(2 * PI * i / n), .30 + r * math.sin(2 * PI * i / n), PLAT + z) for r, z in ((r0, z0), (r1, z1)) for i in range(n + 1)]
+        for i in range(n):
+            a = (i / n * 2 + .5) % 1; b_ = a + 2 / n; q = [i, i + 1, i + n + 2, i + n + 1]; b.add([vs[k] for k in q], [[0, 1, 2, 3]], [[(.25 + .25 * a, .50), (.25 + .25 * min(1, b_), .50), (.25 + .25 * min(1, b_), .75), (.25 + .25 * a, .75)]], 'ExamPrint', (1, 1, 1))
+    b.lathe((2.0, .30, PLAT + H_), [(.172, -.01), (.182, 0), (.182, .02), (0, .03)], 'Shiny', (.95, .95, .97), 24); b.tube([(2.03, .30, PLAT + .4), (2.08, .30, PLAT + H_ + .34)], .022, 'Plain', (.92, .34, .50), 10); done(b)
+    a = Mesh('Air', (W, 8.0, 4.85)); a.box((W - .14, 8.0, 4.89), (.26, 1.30, .30), 'Plain', (.80, .85, .88), .05); a.box((W - .16, 8.0, 4.70), (.24, 1.26, .08), 'Plain', (.42, .48, .54), .02)
+    for k in range(4): a.box((W - .275, 8.0, 4.76 + k * .022), (.012, 1.16, .008), 'Plain', (.50, .56, .62), .002)
+    a.box((W - .272, 8.42, 4.95), (.010, .14, .06), 'Plain', (.16, .34, .28), .002); a.box((W - .278, 8.44, 4.95), (.008, .03, .03), 'Glow', (.4, 1, .6), .002); a.tube([(W - .06, 7.42, 4.86), (W - .05, 7.30, 4.86), (W - .05, 7.30, 5.78)], .03, 'Plain', (.80, .85, .88), 8); a.build(False)
+    f = Mesh('Air_Face', (W - .28, 8.0, 4.70)); f.xf.append(lambda p: (W - .285 + p[1], 8.0 - p[0], 4.85 + p[2]))
+    for q in S: ink(f, ell(q * .27, .06, .085, .095, 24), 0, WHITE, t=.004, rim=.01, grad=0); dot(f, ell(q * .27 + .02, .05, .035, .045, 16), -.012, INK)
+    ink(f, soft([(-.22, -.11), (.22, -.11), (.19, -.62), (.10, -.72), (-.10, -.72), (-.19, -.62)], 2), -.004, (.98, .42, .50), rim=.012); line(f, [(0, -.16), (0, -.52)], .008, -.018, (.74, .20, .32)); f.xf.pop(); done(f)
+    u = Mesh('Umbrellas')
+    for k, (dx, dy, c) in enumerate(((-.06, .03, (.86, .30, .34)), (.05, -.03, (.28, .46, .80)), (.0, .07, (.96, .78, .26)))):
+        x, y = -1.18 + dx, .30 + dy; u.lathe((x, y, PLAT + .06), [(0, 0), (.012, .02), (.045, .42), (.030, .60), (0, .62)], 'Cloth', c, 10); u.tube([(x, y, PLAT + .66), (x, y, PLAT + .80), (x + .03, y, PLAT + .84), (x + .06, y, PLAT + .80)], .010, 'Wood', WOODT, 8)
+    for x, y, r in ((-1.0, .55, .16), (-1.32, .62, .10)): u.add([(x + r * math.cos(a) * (1 + .2 * math.sin(a * 3)), y + r * .7 * math.sin(a), PLAT + .010) for a in np.linspace(0, 2 * PI, 18, endpoint=False)], [list(range(18))], [[(0, 0)] * 18], 'Shiny', (.62, .70, .76))
+    done(u)
 
 
 def lamps():
@@ -276,6 +326,7 @@ def props():
     c = Mesh('Clock_Body'); c.lathe(C, [(0, -.02), (.47, -.02), (.48, .0), (.47, .05), (.44, .06), (.43, .02), (0, .02)], 'Plain', (.12, .12, .14), 40, axis=(0, -1, 0))
     n = 40; f = [(.43 * math.cos(2 * PI * i / n), -.025, .43 * math.sin(2 * PI * i / n)) for i in range(n)]
     c.add(f, [list(range(n))], [[(.5 + .5 * math.cos(2 * PI * i / n), .5 + .5 * math.sin(2 * PI * i / n)) for i in range(n)]], 'ClockFace', (1, 1, 1)); c.build(False)
+    c = Mesh('Clock_13', C); c.add([(x, -.031, z) for x, _, z in f], [list(range(n))], [[(.75 + .25 * (.5 + .5 * math.cos(2 * PI * i / n)), .75 + .25 * (.5 + .5 * math.sin(2 * PI * i / n))) for i in range(n)]], 'ExamPrint', (1, 1, 1)); done(c)
     for name, L, wd, col, y in (('Clock_Hour', .23, .050, INK, -.04), ('Clock_Minute', .35, .034, INK, -.05), ('Clock_Second', .38, .010, RED, -.06)):
         h = Mesh(name, C); h.box((0, y, L / 2 - .05), (wd, .008, L + .1), 'Plain', col, .003)
         if name == 'Clock_Second': h.ball((0, y, 0), .025, 'Plain', RED, 10)
@@ -335,6 +386,35 @@ def props():
     # school bell over the right of the board
     b = Mesh('Bell', (5.0, FRONT - .08, 4.75)); b.box((5.0, FRONT - .04, 4.75), (.22, .06, .22), 'Steel', (.30, .30, .32), .02)
     b.lathe((5.0, FRONT - .07, 4.75), [(0, 0), (.16, 0), (.16, .03), (.10, .10), (0, .12)], 'Shiny', RED, 20, axis=(0, -1, 0)); b.ball((5.0, FRONT - .20, 4.75), .025, 'Steel', STEEL, 10); b.build(False)
+    # the cat of the campus asleep on the window sill, a chalk, a stack of handed in papers
+    c = Mesh('Cat_Nap', (0, 0, 0)); O = (.98, .62, .28); O2 = (.86, .44, .18)
+    c.ball((0, 0, .10), (.15, .25, .11), 'Plain', O, 20); c.ball((.02, .22, .11), (.10, .095, .085), 'Plain', O, 18)
+    for q in S: c.lathe((.02 + q * .055, .23, .17), [(.034, 0), (.02, .035), (0, .065)], 'Plain', O2, 8); c.tube([(.115, .22 + q * .035 - .012, .125), (.12, .22 + q * .035, .119), (.115, .22 + q * .035 + .012, .125)], .005, 'Plain', INK, 5)
+    for k in range(4): c.tube([(-.13 + .02 * abs(k - 1.5), -.16 + k * .08, .165), (0, -.16 + k * .08, .213), (.13 - .02 * abs(k - 1.5), -.16 + k * .08, .165)], .011, 'Plain', O2, 6)
+    c.tube([(-.02, -.23, .06), (.13, -.18, .05), (.17, .0, .045), (.15, .12, .045)], [.035, .034, .03, .024], 'Plain', O2, 10); c.ball((.115, .22, .098), (.012, .014, .010), 'Plain', (.90, .46, .50), 8); c.build(False)
+    c = Mesh('Chalk'); c.tube([(0, 0, 0), (.02, -.01, .11)], .014, 'Plain', WHITE, 8); c.build(False)
+    c = Mesh('Paper_Pile'); rnd = random.Random(4)
+    for k in range(6): c.box((rnd.uniform(-.012, .012), rnd.uniform(-.012, .012), .006 + k * .011), (.23, .31, .009), 'Plain', WHITE if k % 2 else (.93, .92, .87), .002, rot=(0, 0, rnd.uniform(-.09, .09)))
+    c.grid((-.10, -.14, .0685), (.20, 0, 0), (0, .28, 0), 1, 1, 'Exam', (1, 1, 1), (.5, .5), uvo=(.5, .5)); c.build(False)
+    # what may swim or walk by outside: paper cut fish, a whale and the cat at the size of a building. drawn facing the viewer, turned to the windows in Unity
+    f = Mesh('Whale'); body = spline([(-1.5, .05), (-1.0, .55), (0, .72), (.9, .55), (1.45, .12), (1.9, .05), (2.25, .42), (2.42, .36), (2.2, -.02), (2.4, -.34), (2.2, -.40), (1.8, -.12), (1.1, -.38), (0, -.52), (-1.0, -.42)], 4)
+    standee(f, body); ink(f, body, 0, (.30, .46, .72)); dot(f, spline([(-1.42, .0), (-.6, -.12), (.4, -.16), (1.0, -.24), (.2, -.42), (-.9, -.34)], 4), -.010, (.88, .92, .96)); ink(f, ell(-1.0, .14, .07, .08, 16), -.012, WHITE, t=.004, rim=.01, grad=0); dot(f, ell(-1.02, .14, .035, .042, 12), -.022, INK)
+    line(f, [(-1.44, -.02), (-1.15, -.10), (-.85, -.06)], .016, -.014); ink(f, soft([(-.3, -.22), (.1, -.24), (-.05, -.72), (-.35, -.66)], 2), -.016, (.24, .38, .62)); done(f)
+    for k, (c1, c2) in enumerate((((.98, .62, .22), (1, .92, .80)), ((.94, .36, .46), (1, .80, .60)), ((.98, .86, .30), (.30, .50, .86)))):
+        f = Mesh(f'Fish{k}'); b_ = spline([(-.42, 0), (-.18, .20), (.14, .16), (.32, .04), (.50, .18), (.46, 0), (.50, -.18), (.32, -.04), (.14, -.16), (-.18, -.20)], 4); standee(f, b_); ink(f, b_, 0, c1); dot(f, soft([(-.10, .15), (.02, .15), (.02, -.15), (-.10, -.15)], 1), -.010, c2); ink(f, ell(-.27, .05, .035, .04, 12), -.012, WHITE, t=.003, rim=.007, grad=0); dot(f, ell(-.28, .05, .016, .02, 10), -.020, INK); done(f)
+    g = Mesh('Big_Cat'); body = spline([(-1.9, 1.35), (-1.2, 1.85), (.2, 1.95), (1.5, 1.80), (1.95, 1.3), (1.8, .75), (.2, .62), (-1.6, .72)], 5); standee(g, body); ink(g, body, 0, O)
+    for k in range(5): line(g, [(-.7 + k * .52, 1.90), (-.62 + k * .52, 1.45)], .055, -.012, O2)
+    g_ = spline([(1.75, 1.45), (2.5, 1.7), (2.75, 2.5), (2.5, 3.1), (2.75, 3.2), (3.05, 2.5), (2.85, 1.5), (1.9, 1.05)], 4); standee(g, g_, .03); ink(g, g_, .012, O2); done(g)
+    g = Mesh('Big_Cat_Head', (-1.9, 0, 1.75)); hd = spline(sym([(0, 1.12), (.42, 1.16), (.78, 1.42), (.86, 1.82), (.70, 2.24), (.36, 2.42), (0, 2.44)]), 5); hd = [(x - 1.9, z) for x, z in hd]
+    for q in S:
+        e = soft([(q * .30 - 1.9, 2.30), (q * .80 - 1.9, 2.00), (q * .82 - 1.9, 2.86)], 2); standee(g, e, .02); ink(g, e, .006, O); dot(g, soft([(q * .42 - 1.9, 2.32), (q * .72 - 1.9, 2.12), (q * .74 - 1.9, 2.62)], 2), -.004, (1, .72, .70))
+    standee(g, hd); ink(g, hd, -.008, O)
+    for k in (-1, 0, 1): line(g, [(k * .20 - 1.9, 2.40), (k * .16 - 1.9, 2.12)], .045, -.020, O2)
+    for q in S: ink(g, ell(q * .34 - 1.9, 1.80, .19, .21, 26), -.020, (.98, .95, .60), t=.006, rim=.02, grad=0); dot(g, ell(q * .34 - 1.87, 1.80, .07, .16, 18), -.034, INK); dot(g, ell(q * .34 - 1.84, 1.88, .03, .04, 12), -.038, WHITE)
+    dot(g, soft([(-2.0, 1.58), (-1.8, 1.58), (-1.9, 1.48)], 1), -.030, (.92, .46, .52)); line(g, [(-2.06, 1.40), (-1.98, 1.34), (-1.9, 1.44), (-1.82, 1.34), (-1.74, 1.40)], .018, -.030)
+    for q in S: [line(g, [(q * .52 - 1.9, 1.52 + d_ * .08), (q * 1.05 - 1.9, 1.54 + d_ * .22)], .010, -.030, (.40, .28, .20)) for d_ in (-1, 0, 1)]
+    done(g)
+    for k, x in enumerate((-1.35, -.75, 1.0, 1.55)): g = Mesh(f'Big_Cat_Leg{k}', (x, 0, .95)); l = soft([(x - .22, 1.0), (x + .22, 1.0), (x + .20, -.60), (x - .28, -.60)], 2); standee(g, l, .02 + .01 * (k % 2)); ink(g, l, .004 + .012 * (k % 2), O if k % 2 == 0 else O2); done(g)
     # paper plane for the ending
     p = Mesh('Plane'); v = [(0, .22, 0), (-.13, -.10, .02), (0, -.10, -.04), (.13, -.10, .02)]
     p.add(v, [[0, 1, 2], [0, 2, 3]], [[(.5, 1), (0, 0), (.5, 0)], [(.5, 1), (.5, 0), (1, 0)]], 'Paper', WHITE); p.build(False)
@@ -425,12 +505,14 @@ def professor():
     horns = [stroke([(q * .08, H + .16), (q * .16, H + .30), (q * .26, H + .32), (q * .30, H + .24)], [.04, .035, .025, .012]) for q in S]
     earsp = [turn(ell(q * .26, H + .04, .10, .04, 18), q * -.3, q * .26, H + .04) for q in S]
     beard = spline(sym([(0, H - .44), (.05, H - .36), (.08, H - .24), (0, H - .22)]))
-    for e in horns + earsp + [beard]: standee(h, e, .012)
+    for e in earsp + [beard]: standee(h, e, .012)
     standee(h, head, .012)
-    for e in horns: ink(h, e, -.008, HORN); back(h, e, HORN, .034)
     for e in earsp: ink(h, e, -.008, FUR); back(h, e, FUR, .034)
     ink(h, beard, -.010, FUR); ink(h, head, -.014, FUR); back(h, head, FUR, .036); back(h, beard, FUR, .036)
     dot(h, ell(0, H - .15, .07, .05, 18), -.020, (1, .86, .84))
+    done(h)
+    h = Mesh('Prof_Horns', (0, 0, 1.40))
+    for e in horns: standee(h, e, .012); ink(h, e, -.008, HORN); back(h, e, HORN, .034)
     done(h)
     def glasses(m):
         for q in S: line(m, [(q * .075 + .052 * math.cos(a), H + .01 + .045 * math.sin(a)) for a in np.linspace(0, 2 * PI, 22)], .007, -.036, (.15, .12, .10))
@@ -446,9 +528,87 @@ def professor():
     line(a, [(.31, .88), (.40, 1.04)], .010, -.020, RED); back(a, arm, COAT, .030); done(a)
 
 
+def guest():
+    """the student nobody enrolled: a paper kid of fog. He sits, stands and grades with the same three parts as everyone else"""
+    FOG = (.36, .20, .52); DARK = (.13, .07, .22); EYE = (1.0, .84, .36)
+    b = Mesh('Guest_Body'); body = spline(sym([(0, 0), (.27, 0), (.30, .26), (.28, .50), (.18, .62), (0, .66)])); standee(b, body); ink(b, body, 0, FOG); ink(b, rect(0, .18, .30, .12, .03), -.006, tuple(c * .8 for c in FOG))
+    for q in S: line(b, [(q * .05, .62), (q * .06, .42)], .006, -.008, (.80, .70, .95))
+    ink(b, rect(-.12, .40, .13, .09, .01), -.012, WHITE); line(b, [(-.16, .42), (-.08, .42)], .005, -.022, (.40, .40, .50)); line(b, [(-.16, .39), (-.10, .39)], .005, -.022, (.40, .40, .50)); back(b, body, FOG); done(b)
+    h = Mesh('Guest_Head', (0, 0, .62)); hood = spline(sym([(0, .58), (.18, .62), (.25, .80), (.21, 1.00), (.09, 1.12), (.03, 1.24)]), 5); curl = [(.05, 1.20), (.13, 1.30), (.24, 1.28)]
+    c = stroke(curl, [.045, .032, .014]); standee(h, c, .012); ink(h, c, -.004, FOG); back(h, c, FOG, .034); standee(h, hood, .012); ink(h, hood, -.008, FOG); back(h, hood, FOG, .036); ink(h, ell(0, .84, .165, .155, 28), -.016, DARK, t=.004, rim=.010); done(h)
+    ey = lambda m, k: [dot(m, ell(q * .068, .86, .034, .042 if k else .034, 18), -.036, EYE) for q in S]
+    f = Mesh('Guest_Face0', (0, 0, .62)); ey(f, 0); line(f, [(-.03, .775), (.03, .775)], .007, -.036, EYE); done(f)
+    f = Mesh('Guest_Face1', (0, 0, .62)); ey(f, 1); line(f, [(-.075, .79), (-.04, .755), (0, .745), (.04, .755), (.075, .79)], .010, -.036, EYE); done(f)
+    f = Mesh('Guest_Face2', (0, 0, .62)); happy(f, .068, .855, .034, -.036)
+    for q in S: line(f, [(q * .068 + .034 * math.cos(a), .855 + .024 * math.sin(a)) for a in np.linspace(.15, PI - .15, 10)], .011, -.040, EYE)
+    dot(f, ell(0, .765, .036, .026, 16), -.036, EYE); blush(f, .115, .80, .022, -.036); done(f)
+    a = Mesh('Guest_Arm', (.22, 0, .46)); arm = stroke([(.22, .46), (.36, .62), (.38, .84)], [.055, .05, .045]); standee(a, arm, .010); ink(a, arm, -.012, FOG); ink(a, ell(.385, .88, .055, .055), -.016, DARK); back(a, arm, FOG, .030); done(a)
+
+
+# ---------------------------------------------------------------- the corridor between the third and the fourth lesson: x -1.7 windows .. 1.7 doors, y 0 .. 18
+DOORS = (3.6, 7.2, 10.8, 14.4)
+
+
+def walkway():
+    A = 1.7; L_ = 18.0; HC = 3.2; m = Mesh('Walk'); uv = lambda a, b: (a / 2.5, b / 2.5)
+    fine(m, (-A, 0, 0), (2 * A, 0, 0), (0, L_, 0), 'Terrazzo', TERRA, (2 * A * .5, L_ * .5)); fine(m, (-A, 0, HC), (2 * A, 0, 0), (0, L_, 0), 'Ceiling', (1, 1, 1), (2 * A / 1.2, L_ / 1.2), .6)
+    def wall(o, u, z0, z1, col, cell=.32): fine(m, (o[0], o[1], z0), u, (0, 0, z1 - z0), 'Paint', col, uv(Vector(u).length, z1 - z0), cell)
+    # window side: wainscot, a long band of windows with posts
+    wall((-A, 0), (0, L_, 0), 0, 1.0, MINT); wall((-A, 0), (0, L_, 0), 2.75, HC, CREAM); m.box((-A + .02, L_ / 2, 1.02), (.22, L_, .05), 'Plain', WHITE, .012)
+    for k in range(10): y = k * 2.0; m.box((-A, min(L_ - .05, max(.05, y)), 1.88), (.14, .16 if k % 3 else .5, 1.74), 'Paint', CREAM, .01)
+    for z in (1.08, 2.72, 2.30): m.box((-A, L_ / 2, z), (.08, L_, .05), 'Steel', ALU, .01)
+    for k in range(9): m.box((-A, 1.0 + k * 2, 1.7), (.07, .04, 1.2), 'Steel', ALU, .008)
+    # door side
+    edges = [0] + [v for d in DOORS for v in (d - .55, d + .55)] + [L_]
+    for a, b in zip(edges[::2], edges[1::2]): wall((A, b), (0, a - b, 0), 0, 1.0, MINT); wall((A, b), (0, a - b, 0), 1.0, HC, CREAM); m.box((A - .01, (a + b) / 2, 1.02), (.03, b - a, .05), 'Paint', MINT2, .008)
+    for d in DOORS:
+        wall((A, d + .55), (0, -1.1, 0), 2.15, HC, CREAM)
+        for q in S: m.box((A, d + q * .58, 1.09), (.14, .08, 2.18), 'Steel', ALU, .01)
+        m.box((A, d, 2.19), (.14, 1.24, .07), 'Steel', ALU, .01); m.box((A - .02, d, 2.42), (.03, .92, .28), 'Plain', (.98, .97, .94), .008)
+        # what is behind the door: a shallow room, decorated below
+        for o, u, z in (((A + 1.5, d + .8), (0, -1.6, 0), HC),): wall(o, u, 0, 2.6, (.90, .86, .76))
+        for q in S: wall((A + (1.5 if q < 0 else .07), d + q * .8), ((-1.43 if q < 0 else 1.43), 0, 0), 0, 2.6, (.84, .80, .70)); wall((A + .07, d + (.8 if q > 0 else -.55)), (0, -.25, 0), 0, 2.6, (.84, .80, .70))
+        fine(m, (A - .02, d - .8, .002), (1.54, 0, 0), (0, 1.6, 0), 'Terrazzo', (.9, .9, .9), (.75, .8)); fine(m, (A, d - .8, 2.6), (1.5, 0, 0), (0, 1.6, 0), 'Paint', CREAM, (.6, .6))
+    # both ends
+    for y, s_ in ((0, 1), (L_, -1)): wall((-A * s_, y), (2 * A * s_, 0, 0), 0, 1.0, MINT); wall((-A * s_, y), (2 * A * s_, 0, 0), 1.0, HC, CREAM)
+    # right wall between the doors: notices, hydrant, a bench; left: umbrellas and a bin
+    def onwall(y, z, s_, cx, cy, h=None):
+        h = h or s_; m.box((A - .012, y, z + h / 2), (.02, s_ + .05, h + .05), 'Wood', WOODT, .005); printed(m, (A - .028, y + s_ / 2, z), (0, -s_, 0), (0, 0, h), cx, cy)
+    onwall(5.05, 1.32, .86, 3, 2); onwall(5.95, 1.32, .70, 2, 3); onwall(8.65, 1.32, .80, 3, 1); onwall(9.45, 1.32, .66, 1, 2); onwall(12.2, 1.32, .80, 0, 2); m.box((A - .06, 13.1, .72), (.14, .66, .86), 'Plain', RED, .02); printed(m, (A - .135, 13.40, .32), (0, -.60, 0), (0, 0, .80), 0, 3)
+    # vending machine at the far end, stairs behind a gate
+    m.box((-.95, L_ - .36, .98), (.98, .68, 1.96), 'Plain', (.80, .17, .20), .03); printed(m, (-1.42, L_ - .705, .06), (.94, 0, 0), (0, 0, 1.86), 2, 1, 1, 2)
+    m.box((.75, L_ - .04, 1.25), (1.5, .06, 2.4), 'Plain', (.16, .18, .24), .01)
+    for k in range(13): m.box((.06 + k * .115, L_ - .12, 1.22), (.018, .03, 2.3), 'Steel', STEEL, .004)
+    for z in (.12, 1.2, 2.34): m.box((.75, L_ - .12, z), (1.5, .04, .05), 'Steel', STEEL, .006)
+    printed(m, (.40, L_ - .16, 1.25), (.70, 0, 0), (0, 0, .70), 2, 3)
+    m.box((-1.35, 5.6, .44), (.42, 1.6, .05), 'Wood', WOODT, .012); [m.box((-1.35, 5.6 + q * .65, .21), (.36, .05, .42), 'Steel', STEEL, .008) for q in S]
+    m.lathe((-1.40, 9.0, 0), [(0, 0), (.17, 0), (.20, .55), (.17, .56), (0, .50)], 'Plain', (.30, .55, .70), 16); m.lathe((-1.40, 9.5, 0), [(0, 0), (.17, 0), (.20, .55), (.17, .56), (0, .50)], 'Plain', (.42, .68, .36), 16)
+    m.build()
+    l = Mesh('Walk_Lamps')
+    for y in (1.8, 5.4, 9.0, 12.6, 16.2): l.box((0, y, HC - .03), (.30, 1.3, .05), 'Steel', ALU, .01); [l.tube([(q * .07, y - .58, HC - .07), (q * .07, y + .58, HC - .07)], .022, 'Glow', (1, 1, 1), 10) for q in S]
+    done(l, False)
+    s_ = Mesh('Walk_Sky'); s_.grid((-6.5, -14, -3), (0, 46, 0), (0, 0, 13.5), 8, 4, 'DaySky', (1, 1, 1), (1.4, 1)); done(s_)
+    for k, d in enumerate(DOORS):                                                  # hinged on the far side, opening into the room
+        e = Mesh(f'Walk_Door{k}', (A + .02, d + .53, 0)); e.box((A + .02, d, 1.08), (.05, 1.06, 2.14), 'Wood', (.66, .46, .30), .012); e.box((A - .010, d - .14, 1.55), (.02, .46, .62), 'Steel', ALU, .006); e.box((A - .022, d - .14, 1.55), (.008, .36, .52), 'Shiny', (.20, .30, .38), .004); e.box((A - .010, d, .16), (.02, .98, .22), 'Steel', STEEL, .006); e.box((A - .012, d, .80), (.012, .80, .50), 'Wood', (.56, .38, .24), .006); e.box((A - .03, d - .42, 1.02), (.05, .04, .20), 'Steel', STEEL, .008); e.build(False)
+    # three wrong rooms, modelled at the origin of a door (x = into the room, y = along the wall)
+    b = Mesh('Room_Wall'); b.box((.30, 0, 1.1), (.10, 1.5, 2.2), 'Plain', (.55, .52, .48), .01); printed(b, (.24, .55, 0), (0, -1.1, 0), (0, 0, 1.1), 1, 3); printed(b, (.24, .55, 1.1), (0, -1.1, 0), (0, 0, 1.1), 1, 3, y0=0, y1=.999); done(b)
+    b = Mesh('Room_Broom')
+    for k in range(5):
+        y = -.46 + k * .23; c = ((.86, .70, .30), (.40, .66, .86), (.90, .46, .42), (.56, .78, .44), (.80, .62, .86))[k]; b.tube([(.62, y, .34), (.72 + .02 * k, y, 1.42)], .017, 'Wood', WOODT, 8); b.box((.62, y, .24), (.12, .20, .30), 'Plain', c, .03)
+        for q in S: b.tube([(.555, y + q * .04 - .016, .27), (.552, y + q * .04, .26), (.555, y + q * .04 + .016, .27)], .006, 'Plain', INK, 5)   # asleep
+    b.lathe((.36, .42, 0), [(0, 0), (.14, 0), (.18, .30), (.16, .30), (.13, .03), (0, .03)], 'Plain', (.30, .56, .82), 18); printed(b, (1.44, .40, 1.35), (0, -.80, 0), (0, 0, .80), 3, 3); done(b)
+    b = Mesh('Room_Papers'); b.box((.80, 0, .74), (.70, 1.36, .05), 'Desk', DESK, .012, den=.6); [b.box((.80, q * .62, .36), (.6, .05, .72), 'Steel', STEEL, .008) for q in S]; rnd = random.Random(8)
+    for k, (x, y, n) in enumerate(((.70, -.42, 62), (.78, -.06, 84), (.68, .30, 50), (.95, .52, 90), (1.02, -.30, 100), (.30, -.50, 34), (.32, .48, 26))):
+        z = .77 if k < 5 else 0
+        for j in range(n // 2): b.box((x + rnd.uniform(-.018, .018), y + rnd.uniform(-.018, .018), z + .008 + j * .016), (.23, .31, .014), 'Plain', WHITE if j % 3 else (.90, .88, .82), .003, rot=(0, 0, rnd.uniform(-.12, .12)))
+    done(b)
+
+
 if sys.argv[-1] == 'class':
     for k in KIDS: kid(k)
-    professor(); finish('Class')
+    professor(); guest(); finish('Class')
+elif sys.argv[-1] == 'walk':
+    walkway(); finish('ExamWalk')
 else:
     floors(); walls(); windows(); board(); lamps(); desks(); lectern(); props(); finish('Exam')
 print('EXAM DONE', sys.argv[-1])

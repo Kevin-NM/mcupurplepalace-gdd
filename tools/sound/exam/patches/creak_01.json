@@ -1,0 +1,40 @@
+{
+ "name": "creak_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak1.ogg",
+   "gain_db": 0,
+   "start": 0.1727,
+   "length": 0.5,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 170
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2100
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.2,
+    "release": 0.24,
+    "curve": 1.5
+   }
+  }
+ ],
+ "master": {
+  "lufs": -33,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.18,
+   "decay": 1
+  }
+ },
+ "description": "\u8ab2\u684c\u98c4\u8457"
+}

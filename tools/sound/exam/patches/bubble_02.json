@@ -1,0 +1,117 @@
+{
+ "name": "bubble_02",
+ "layers": [
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     260
+    ],
+    [
+     0.05,
+     390.0
+    ],
+    [
+     0.075,
+     494.0
+    ]
+   ],
+   "at": [
+    0
+   ],
+   "gain_db": 0,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.05,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     340
+    ],
+    [
+     0.05,
+     510.0
+    ],
+    [
+     0.075,
+     646.0
+    ]
+   ],
+   "at": [
+    0.06
+   ],
+   "gain_db": -2,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.05,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     460
+    ],
+    [
+     0.05,
+     690.0
+    ],
+    [
+     0.075,
+     874.0
+    ]
+   ],
+   "at": [
+    0.19
+   ],
+   "gain_db": -4,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.05,
+    "curve": 2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": -9,
+   "start": 0.0747,
+   "length": 0.4,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 900
+    }
+   ],
+   "env": {
+    "attack": 0.05,
+    "hold": 0.15,
+    "release": 0.2,
+    "curve": 1.5
+   }
+  }
+ ],
+ "master": {
+  "lufs": -31,
+  "peak_db": -1.5,
+  "highpass": 140,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.22,
+   "decay": 1
+  }
+ },
+ "description": "\u7a97\u5916\u5192\u6ce1"
+}

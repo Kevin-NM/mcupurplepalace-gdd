@@ -1,0 +1,59 @@
+{
+ "name": "chalk_05",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_004.ogg",
+   "gain_db": -5,
+   "length": 0.07,
+   "freq": 1.4,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 8600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-slide-8.ogg",
+   "gain_db": 0,
+   "start": 0.2541,
+   "length": 0.19,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 450
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 9000
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.08,
+    "release": 0.1,
+    "curve": 1.4
+   },
+   "at": [
+    0.02
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -1.5,
+  "highpass": 300,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.5
+  }
+ },
+ "description": "\u7c89\u7b46\u81ea\u5df1\u5beb\u5b57"
+}

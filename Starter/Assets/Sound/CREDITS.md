@@ -972,6 +972,104 @@
 | UI Audio | switch12.ogg | count、flip、launch、phase_orange、slide |
 | UI Audio | switch24.ogg | down、flip、hurt、phase_orange |
 
+## 11《考場第 8 號》（資料夾 Exam）
+
+同樣全部來自 Kenney 的 CC0 音效包，共 89 段錄音。
+
+| 音效包 | 原始錄音 | 用在 |
+|---|---|---|
+| Casino Audio 1.1 | card-fan-1.ogg | flutter、pages |
+| Casino Audio 1.1 | card-fan-2.ogg | flutter |
+| Casino Audio 1.1 | card-place-1.ogg | cheer、snicker、submit |
+| Casino Audio 1.1 | card-place-2.ogg | cheer、rain、snicker、submit |
+| Casino Audio 1.1 | card-place-3.ogg | cheer、snicker |
+| Casino Audio 1.1 | card-place-4.ogg | cheer、rain、snicker |
+| Casino Audio 1.1 | card-shove-1.ogg | circle |
+| Casino Audio 1.1 | card-shove-2.ogg | scratch |
+| Casino Audio 1.1 | card-shove-3.ogg | circle |
+| Casino Audio 1.1 | card-shuffle.ogg | rewind |
+| Casino Audio 1.1 | card-slide-1.ogg | chalk、scratch |
+| Casino Audio 1.1 | card-slide-2.ogg | chalk、page、plane |
+| Casino Audio 1.1 | card-slide-3.ogg | submit |
+| Casino Audio 1.1 | card-slide-4.ogg | flutter、plane、scratch |
+| Casino Audio 1.1 | card-slide-5.ogg | chalk、page、pages |
+| Casino Audio 1.1 | card-slide-6.ogg | chalk、page、plane |
+| Casino Audio 1.1 | card-slide-7.ogg | page、submit |
+| Casino Audio 1.1 | card-slide-8.ogg | chalk、circle |
+| Casino Audio 1.1 | cards-pack-take-out-2.ogg | page |
+| Casino Audio 1.1 | chip-lay-1.ogg | rain |
+| Casino Audio 1.1 | chip-lay-2.ogg | rain |
+| Casino Audio 1.1 | die-throw-1.ogg | rain |
+| Casino Audio 1.1 | die-throw-3.ogg | rain |
+| Impact Sounds 1.0 | footstep_concrete_000.ogg | flicker、prof、step |
+| Impact Sounds 1.0 | footstep_concrete_001.ogg | flicker、prof、step |
+| Impact Sounds 1.0 | footstep_concrete_002.ogg | flicker、prof、step |
+| Impact Sounds 1.0 | footstep_concrete_003.ogg | flicker、prof、step |
+| Impact Sounds 1.0 | footstep_concrete_004.ogg | brick、step |
+| Impact Sounds 1.0 | footstep_grass_000.ogg | paw |
+| Impact Sounds 1.0 | footstep_grass_001.ogg | paw |
+| Impact Sounds 1.0 | footstep_grass_003.ogg | paw |
+| Impact Sounds 1.0 | impactBell_heavy_002.ogg | bell |
+| Impact Sounds 1.0 | impactGlass_light_000.ogg | cricket |
+| Impact Sounds 1.0 | impactGlass_light_002.ogg | cricket |
+| Impact Sounds 1.0 | impactGlass_light_003.ogg | cricket |
+| Impact Sounds 1.0 | impactGlass_medium_001.ogg | cricket |
+| Impact Sounds 1.0 | impactMining_001.ogg | brick |
+| Impact Sounds 1.0 | impactPlate_heavy_002.ogg | thunder |
+| Impact Sounds 1.0 | impactPlate_light_001.ogg | flicker |
+| Impact Sounds 1.0 | impactPlate_light_002.ogg | zap |
+| Impact Sounds 1.0 | impactPlate_light_004.ogg | zap |
+| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | paw |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | paw、thunder |
+| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | brick、under |
+| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | paw、thunder |
+| Impact Sounds 1.0 | impactSoft_medium_000.ogg | cheer、step |
+| Impact Sounds 1.0 | impactSoft_medium_001.ogg | step、submit |
+| Impact Sounds 1.0 | impactSoft_medium_002.ogg | cheer、step、submit |
+| Impact Sounds 1.0 | impactSoft_medium_003.ogg | step |
+| Impact Sounds 1.0 | impactSoft_medium_004.ogg | cheer、step |
+| Impact Sounds 1.0 | impactTin_medium_000.ogg | right、wrong |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | wrong |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | right、wrong |
+| Impact Sounds 1.0 | impactTin_medium_003.ogg | right |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | right |
+| Impact Sounds 1.0 | impactWood_light_000.ogg | chalk、prof、scratch、tick |
+| Impact Sounds 1.0 | impactWood_light_001.ogg | chalk、circle、prof、scratch、tick |
+| Impact Sounds 1.0 | impactWood_light_002.ogg | chalk、scratch、tick |
+| Impact Sounds 1.0 | impactWood_light_003.ogg | chalk、prof、scratch、tick |
+| Impact Sounds 1.0 | impactWood_light_004.ogg | chalk、scratch |
+| Impact Sounds 1.0 | impactWood_medium_000.ogg | broom、seat |
+| Impact Sounds 1.0 | impactWood_medium_001.ogg | broom |
+| Impact Sounds 1.0 | impactWood_medium_002.ogg | broom、seat、wrong |
+| Impact Sounds 1.0 | impactWood_medium_003.ogg | broom |
+| Impact Sounds 1.0 | impactWood_medium_004.ogg | broom、seat |
+| RPG Audio | beltHandle1.ogg | air |
+| RPG Audio | bookClose.ogg | wrong |
+| RPG Audio | bookFlip1.ogg | cheer、flutter、page、pages、rewind |
+| RPG Audio | bookFlip2.ogg | flutter、page、pages、rewind |
+| RPG Audio | bookFlip3.ogg | cheer、flutter、page、rewind |
+| RPG Audio | bookPlace1.ogg | right、submit |
+| RPG Audio | bookPlace2.ogg | pages、submit |
+| RPG Audio | cloth1.ogg | air、blink、bubble、lick、prof、snore、under |
+| RPG Audio | cloth2.ogg | blink、bubble、flicker、plane、prof、snicker、snore、under |
+| RPG Audio | cloth3.ogg | air、lick、snore |
+| RPG Audio | cloth4.ogg | blink、broom、bubble、prof、scratch、snore |
+| RPG Audio | creak1.ogg | creak、door、seat、snore |
+| RPG Audio | creak2.ogg | cheer、creak、door、seat、snore |
+| RPG Audio | creak3.ogg | creak、seat |
+| RPG Audio | doorClose_2.ogg | thunder |
+| RPG Audio | doorOpen_1.ogg | door |
+| RPG Audio | doorOpen_2.ogg | door |
+| RPG Audio | dropLeather.ogg | lick |
+| RPG Audio | handleSmallLeather.ogg | lick |
+| RPG Audio | metalClick.ogg | cicada、zap |
+| RPG Audio | metalLatch.ogg | cicada、door、tick |
+| RPG Audio | metalPot2.ogg | broom |
+| UI Audio | switch12.ogg | cicada、flicker、zap |
+| UI Audio | switch7.ogg | cicada、zap |
+
+- 素材裡沒有昆蟲和雨聲：蟬（`cicada`）是金屬小喀聲每秒兩百多下，蟲（`cricket`）是敲玻璃的短聲加同音高的正弦，雨（`rain`）是幾千個輕敲疊布料。冷氣（`air`）墊了兩個很小的低頻正弦。冒泡（`bubble`）是短促上滑的合成音。
+
 ## 13《爆倉大搬家》（資料夾 Moving）
 
 同樣全部來自 Kenney 的 CC0 音效包，共 90 段錄音。

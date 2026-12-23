@@ -9,10 +9,10 @@ internal sealed class ExamHud : MonoBehaviour
 {
     internal static readonly Color Board=new(.10f,.22f,.18f,.96f), ChalkC=new(.96f,.96f,.90f), Yellow=new(1,.88f,.42f), Green=new(.56f,1,.66f), Red=new(1,.52f,.50f);
     internal StageHud hud;
-    TMP_Text period, room, revealTitle, revealBody, title, sub;
-    Image dot, card, revealPlate, revealEdge, titlePlate, top, bottom;
+    TMP_Text period, room, ringTag, revealTitle, revealBody, title, sub;
+    Image chalk, dot, card, revealPlate, revealEdge, titlePlate, top, bottom;
     readonly Image[] pips=new Image[5];
-    float revealAge=9, revealLife=1, titleAge=9, titleLife=1, lids, aimPulse;
+    float revealAge=9, revealLife=1, titleAge=9, titleLife=1, lids, aimPulse, ringAge;
 
     internal void Build(string controls)
     {
@@ -21,12 +21,13 @@ internal sealed class ExamHud : MonoBehaviour
         hud.shoutHeight=150;
         var R=transform;
         card=hud.Picture("LibCard",R,new(0,1),new(128,-50),new(224,74),Board);
-        room=hud.Text("EE-008　考場第 8 號",card.transform,new(.5f,1),new(0,-16),new(210,20),13,new Color(.80f,.88f,.80f));
+        room=hud.Text("EE-008　考場第 8 號",card.transform,new(.5f,1),new(0,-16),new(214,20),12.5f,new Color(.80f,.88f,.80f));
         period=hud.Text("",card.transform,new(.5f,.5f),new(-38,-8),new(120,30),22,ChalkC);
         period.fontStyle=FontStyles.Bold;
         for(int i=0;i<5;i++) pips[i]=hud.Picture("LibCard",card.transform,new(.5f,.5f),new(24+i*16,-8),new(12,12),new Color(1,1,1,.25f));
         dot=hud.Picture("LibCard",R,Vector2.one*.5f,Vector2.zero,new(8,8),new Color(1,1,1,.8f));
         StageHud.Drop(dot,1);
+        chalk=hud.Picture("LibRing",R,Vector2.one*.5f,Vector2.zero,new(330,330),new Color(1,.55f,.50f,0)); ringTag=hud.Text("",R,Vector2.one*.5f,new(0,-196),new(300,40),26,ChalkC); ringTag.fontStyle=FontStyles.Bold; StageHud.Drop(ringTag,2);
         revealEdge=hud.Picture("LibCard",R,new(.5f,1),new(0,-74),new(652,92),Yellow);
         revealPlate=hud.Picture("LibCard",R,new(.5f,1),new(0,-74),new(640,80),new Color(.07f,.16f,.13f,1));
         revealTitle=hud.Text("",revealPlate.transform,new(.5f,1),new(0,-22),new(600,30),22,Yellow); revealTitle.fontStyle=FontStyles.Bold;
@@ -35,7 +36,7 @@ internal sealed class ExamHud : MonoBehaviour
         title=hud.Text("",titlePlate.transform,new(.5f,1),new(0,-34),new(500,40),30,ChalkC); title.fontStyle=FontStyles.Bold;
         sub=hud.Text("",titlePlate.transform,new(.5f,0),new(0,24),new(500,26),17,new Color(.86f,.92f,.84f));
         top=Lid(true); bottom=Lid(false);
-        Show(revealPlate,false); Show(titlePlate,false);
+        Show(revealPlate,false); Circle(null,false); Show(titlePlate,false);
     }
 
     Image Lid(bool upper)
@@ -49,9 +50,10 @@ internal sealed class ExamHud : MonoBehaviour
 
     void Show(Image plate,bool on) { plate.gameObject.SetActive(on); if(plate==revealPlate) revealEdge.gameObject.SetActive(on); }
 
-    internal void Period(int n,int passed)
+    internal void Period(int n,int passed,string hour)
     {
-        period.text=$"第 {n} 節";
+        period.text=n>0?$"第 {n} 節":"下課";
+        room.text=n>0?$"EE-008　考場第 8 號　{hour}":"走廊　找 EE-008";
         for(int i=0;i<5;i++) pips[i].color=i<passed?Green:i==passed?new Color(1,1,1,.85f):new Color(1,1,1,.22f);
     }
 
@@ -70,6 +72,15 @@ internal sealed class ExamHud : MonoBehaviour
 
     internal void Title(string big,string small,float seconds) { title.text=big; sub.text=small; titleAge=0; titleLife=seconds; Show(titlePlate,true); }
 
+    /// 回放漏看的異常時，用粉筆圈起來；tag 是「剛才」或「原本」。null 收起來。
+    internal void Circle(string tag,bool wrong)
+    {
+        chalk.gameObject.SetActive(tag!=null); ringTag.gameObject.SetActive(tag!=null); dot.gameObject.SetActive(tag==null);
+        if(tag==null) return;
+        if(ringTag.text!=tag || chalk.color.a<=0) ringAge=0;
+        ringTag.text=tag; var c=wrong?Red:Green; chalk.color=c; ringTag.color=c;
+    }
+
     /// 0 張開，1 闔上。
     internal void Lids(float close) => lids=Mathf.Clamp01(close);
     internal void Say(string text) => hud.Say(text);
@@ -78,6 +89,7 @@ internal sealed class ExamHud : MonoBehaviour
     internal void Tick(float dt)
     {
         hud.Tick(dt);
+        ringAge+=dt; chalk.rectTransform.localScale=Vector3.one*(1+.25f*Mathf.Exp(-ringAge*9)+.015f*Mathf.Sin(ringAge*5)); chalk.rectTransform.localRotation=Quaternion.Euler(0,0,-12+ringAge*5);
         revealAge+=dt; titleAge+=dt;
         float a=Mathf.Clamp01(Mathf.Min(revealAge*8,(revealLife-revealAge)*3));
         if(revealAge>revealLife) Show(revealPlate,false);
