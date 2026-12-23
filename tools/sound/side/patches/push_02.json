@@ -1,0 +1,77 @@
+{
+ "name": "push_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_001.ogg",
+   "gain_db": -3,
+   "start": 0.022,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": 0,
+   "start": 0.028,
+   "length": 0.5,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 150
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "env": {
+    "attack": 0.1,
+    "hold": 0.16,
+    "release": 0.22,
+    "curve": 1.4
+   },
+   "at": [
+    0.03
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-fan-2.ogg",
+   "gain_db": -7,
+   "start": 0.6816,
+   "length": 0.3,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5000
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -1.5,
+  "highpass": 100,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.4
+  }
+ },
+ "description": "\u63a8\u5012\u7acb\u724c\u6216\u7d19\u4eba"
+}

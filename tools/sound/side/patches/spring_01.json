@@ -1,0 +1,367 @@
+{
+ "name": "spring_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-4.ogg",
+   "gain_db": -2,
+   "start": 0.3342,
+   "length": 0.08,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-1.ogg",
+   "gain_db": -5.0,
+   "start": 0.1572,
+   "length": 0.07,
+   "freq": 0.8,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 350
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ],
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-2.ogg",
+   "gain_db": -4.5,
+   "start": 0.1963,
+   "length": 0.07,
+   "freq": 0.89,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 350
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ],
+   "at": [
+    0.055999999999999994
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-4.ogg",
+   "gain_db": -4.0,
+   "start": 0.3342,
+   "length": 0.07,
+   "freq": 0.98,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 350
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ],
+   "at": [
+    0.092
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookFlip3.ogg",
+   "gain_db": -3.5,
+   "start": 0.0309,
+   "length": 0.07,
+   "freq": 1.07,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 350
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ],
+   "at": [
+    0.12799999999999997
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-1.ogg",
+   "gain_db": -3.0,
+   "start": 0.1572,
+   "length": 0.07,
+   "freq": 1.1600000000000001,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 350
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ],
+   "at": [
+    0.16399999999999998
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-2.ogg",
+   "gain_db": -2.5,
+   "start": 0.1963,
+   "length": 0.07,
+   "freq": 1.25,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 350
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ],
+   "at": [
+    0.19999999999999998
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-place-4.ogg",
+   "gain_db": -2.0,
+   "start": 0.3342,
+   "length": 0.07,
+   "freq": 1.34,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 350
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6000
+    }
+   ],
+   "at": [
+    0.23599999999999996
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": -3,
+   "start": 0.0747,
+   "length": 0.4,
+   "freq": 1.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_000.ogg",
+   "gain_db": -2,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 280
+    }
+   ],
+   "drive": 1
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_002.ogg",
+   "gain_db": -8,
+   "freq": 0.68658,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "G4",
+   "at": [
+    0.05
+   ],
+   "gain_db": -16,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.35,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "triangle",
+   "freq": "G4",
+   "at": [
+    0.05
+   ],
+   "gain_db": -29,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.24499999999999997,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1560.0
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_003.ogg",
+   "gain_db": -7,
+   "freq": 1.09051,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ],
+   "at": [
+    0.26
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "G5",
+   "at": [
+    0.26
+   ],
+   "gain_db": -16,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.6,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "G5",
+   "at": [
+    0.26
+   ],
+   "gain_db": -29,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.42,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1680.0
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -23,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 8,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.4
+  }
+ },
+ "description": "\u5f48\u9801\u628a\u4eba\u5f48\u8d77\u4f86"
+}

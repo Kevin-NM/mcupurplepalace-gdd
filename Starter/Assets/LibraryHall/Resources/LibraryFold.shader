@@ -1,4 +1,4 @@
-// Printed paper of level 16. _Kind 0 solid, 1 scenery, 2 far scenery, 3 near row that folds down, 4 printed hint, 5 purple sea, 6 the tear, 7 a wall across the street
+// Printed paper of level 16. _Kind 0 solid, 1 scenery, 2 far scenery, 3 near row that folds down, 4 printed hint, 5 purple sea, 6 the tear, 7 a wall across the street, 8 paper with a lamp behind it, 9 the same with a print, 10 the cloth shadows fall on
 Shader "Library/Fold"
 {
     Properties
@@ -51,7 +51,7 @@ Shader "Library/Fold"
             {
                 Varyings o; float far, k; o.world = Pose(TransformObjectToWorld(v.position), far, k);
                 // on the page every solid thing lies over every piece of scenery, however far away it really hangs
-                o.position = FoldLift(TransformWorldToHClip(o.world), o.world, (_Kind == 1 || _Kind == 2 ? -5 : _Kind == 4 ? -2.5 : 0) * k); o.normal = TransformObjectToWorldNormal(v.normal); o.uv = v.uv; o.color = v.color; o.page = float3(far, k, o.world.y - _FoldBase.y); return o;
+                o.position = FoldLift(TransformWorldToHClip(o.world), o.world, (_Kind == 1 || _Kind == 2 || _Kind >= 8 ? -5 : _Kind == 4 ? -2.5 : 0) * k); o.normal = TransformObjectToWorldNormal(v.normal); o.uv = v.uv; o.color = v.color; o.page = float3(far, k, o.world.y - _FoldBase.y); return o;
             }
             half4 Frag(Varyings i, bool face : SV_IsFrontFace) : SV_Target
             {
@@ -72,8 +72,9 @@ Shader "Library/Fold"
                     c = lerp(half3(.16, .05, .34), half3(.62, .22, .98), smoothstep(.3, .8, n + e * .35)); c = lerp(c, half3(1.5, 1.2, 1.7), smoothstep(.80, .97, e)); return half4(c, 1);
                 }
                 c = FoldLit(a, N, i.world, _Kind == 2 ? 0 : 1);
+                if (_Kind == 8 || _Kind == 9) { c = a * 1.18; fog *= .5; } else if (_Kind == 10) c = max(c, a * .78);
                 // in the flat picture scenery steps back into pale ink, so everything with full colour and a navy line is real
-                half wash = _Kind == 1 ? .60 : _Kind == 2 ? .42 + .30 * saturate((far - 30) / 30) : _Kind == 4 ? .16 : 0;
+                half wash = _Kind == 1 ? .60 : _Kind == 8 || _Kind == 9 ? .30 : _Kind == 10 ? .10 : _Kind == 2 ? .42 + .30 * saturate((far - 30) / 30) : _Kind == 4 ? .16 : 0;
                 c = lerp(c, FoldPage, wash * k);
                 if (_Kind == 2) fog *= .45;
                 c = lerp(c, _LibFog.rgb, fog);

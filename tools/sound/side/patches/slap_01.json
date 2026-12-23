@@ -1,0 +1,75 @@
+{
+ "name": "slap_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": 0,
+   "start": 0.0681,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlank_medium_000.ogg",
+   "gain_db": -1,
+   "start": 0.0067,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_000.ogg",
+   "gain_db": 0,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 260
+    }
+   ],
+   "drive": 1
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth1.ogg",
+   "gain_db": -8,
+   "start": 0.1018,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.05
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -22,
+  "peak_db": -1.5,
+  "highpass": 55,
+  "limit_db": 8,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u7acb\u724c\u5012\u5728\u5730\u4e0a"
+}

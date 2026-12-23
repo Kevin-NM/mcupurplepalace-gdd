@@ -9,7 +9,8 @@ float4 _FoldDepth;    // xyz the depth direction, w depth of the page
 float4 _FoldBase;     // xyz world position of the level's origin
 float4 _Fold;         // x 0 deep .. 1 flat, y peek hole on, z how loud the graph paper is, w thickness left in the page
 float4 _FoldEye;      // xyz world position of the player's chest
-static const half3 FoldPage = half3(.80, .93, .86);
+float4 _FoldInk;      // rgb the pale ink scenery fades into on the flat page, each page of the book has its own
+#define FoldPage _FoldInk.rgb
 
 float FoldAt(float along) { float d = saturate(abs(along - _FoldStreet.w) / 46); return smoothstep(0, 1, saturate(_Fold.x * 1.45 - d * .45)); }
 float FoldLong(float3 p) { return dot(p - _FoldBase.xyz, _FoldStreet.xyz); }

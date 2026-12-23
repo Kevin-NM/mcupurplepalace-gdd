@@ -1,0 +1,75 @@
+{
+ "name": "slide_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-shove-3.ogg",
+   "gain_db": 0,
+   "start": 0.1197,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4800
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.18,
+    "release": 0.15,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/card-slide-3.ogg",
+   "gain_db": -5,
+   "start": 0.0719,
+   "length": 0.3,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ],
+   "at": [
+    0.12
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace3.ogg",
+   "gain_db": -4,
+   "start": 0.04,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "at": [
+    0.38
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.07,
+   "decay": 0.4
+  }
+ },
+ "description": "\u71c8\u8eca\u6216\u756b\u7247\u63db\u4f4d\u7f6e"
+}

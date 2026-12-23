@@ -12,6 +12,7 @@ internal sealed class FoldLens
     internal V look3, look2;                          // 兩種畫面各自看著哪裡
     internal float wide=1, punch, shake;              // 結尾拉遠、壓扁瞬間的一頓、拒絕翻頁的抖動
     internal float fold;                              // 0 是 3D，1 是 2D
+    internal bool aside;                              // 這一頁從側面壓：正投影的鏡頭轉去看街道的方向
     internal const float Skew=-13;                    // 平常略微斜看，店面才看得到正面
     internal float skew=Skew;
 
@@ -22,7 +23,7 @@ internal sealed class FoldLens
     {
         float s=fold, turnK=Smooth(0,.92f,s), ortho=s>=1?1:Smooth(.18f,1,s);
         float half3=Deep3*Mathf.Tan(Fov3*.5f*Mathf.Deg2Rad)*wide, half=Mathf.Lerp(half3,Half2*wide,Smooth(0,1,s))*(1+punch), far=Mathf.Lerp(Deep3*wide,Reach2,Smooth(0,1,s));
-        var q=Quaternion.Slerp(Quaternion.Euler(tilt,90+turn+skew,0),Quaternion.identity,turnK);
+        var q=Quaternion.Slerp(Quaternion.Euler(tilt,90+turn+skew,0),Quaternion.Euler(0,aside?90:0,0),turnK);
         var at=V.Lerp(look3,look2,Smooth(0,1,s)); if(shake>0) at+=q*new V(.10f*Mathf.Sin(shake*60)*shake,.05f*Mathf.Sin(shake*47)*shake,0);
         eye.transform.localRotation=q; eye.transform.localPosition=at-q*V.forward*far;
         float near=s>=1?.3f:Mathf.Lerp(.15f,1,s), back=Mathf.Lerp(330,120,s);

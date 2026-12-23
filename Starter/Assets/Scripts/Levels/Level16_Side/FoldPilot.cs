@@ -15,7 +15,7 @@ public sealed class FoldPilot
     sealed class Hold : Act { internal Func<FoldTrip,bool> until; internal float mx, limit; }
 
     readonly FoldTrip trip; readonly int chapter; readonly double skill; readonly Random dice; List<Act> acts=new(); int at=-1, mark=-1; float clock, wait, off, flipWait; bool airborne, flipped, started, off2;
-    public float idle; public string Now => at>=0 && at<acts.Count?acts[at].what:"done";
+    int turned=-1, stepOn; public float idle; public string Now => at>=0 && at<acts.Count?acts[at].what:"done";
     public FoldPilot(FoldTrip t,int c,double s,int seed) { trip=t; chapter=c; skill=s; dice=new Random(seed); }
     /// 跌倒以後叫一次。
     public void Again() { mark=-1; }
@@ -113,10 +113,10 @@ public sealed class FoldPilot
     Keys Pane(Hold h,float dt)
     {
         int go=Next(trip,(int)h.mx); var k=new Keys();
-        if(go<0 || trip.body.flat) { Next(); return k; }
-        var p=trip.plan.pedals[go]; bool away=started; float tx=p.x, tz=away?p.z+1.6f:p.z, dx=tx-trip.body.x, dz=tz-trip.body.z;
-        if(trip.notes.Count>0) foreach(var (n,_) in trip.notes) if(n==FoldNote.Pedal) { started=true; }
-        if(away && Math.Abs(dz)<.3f) { Next(); wait+=(float)(skill*3*dice.NextDouble()); return k; }
+        if(go<0 && !started || trip.body.flat) { turned=-1; Next(); return k; }
+        int sum=0; foreach(int g in trip.world.now.step) sum=sum*3+g; if(clock<=dt*1.5f || turned<0) turned=sum; else if(turned!=sum) started=true;
+        if(!started) stepOn=go; var p=trip.plan.pedals[started?stepOn:go]; bool away=started; float tx=p.x, tz=away?p.z+1.6f:p.z, dx=tx-trip.body.x, dz=tz-trip.body.z;
+        if(away && Math.Abs(dz)<.3f) { turned=-1; Next(); wait+=(float)(skill*3*dice.NextDouble()); return k; }
         // 先沿著後面走到踏板正後方，再往前踩。
         if(!away && Math.Abs(dx)>.3f) { k.mx=Math.Sign(dx)*(Math.Abs(dx)<.6f?.45f:1); float back=p.z+1.7f-trip.body.z; k.mz=Math.Abs(back)<.2f?0:Math.Sign(back); if(back>.5f) k.mx=0; } else k.mz=Math.Abs(dz)<.1f?0:Math.Sign(dz);
         return k;
