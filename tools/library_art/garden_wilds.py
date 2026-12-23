@@ -84,10 +84,10 @@ def water(name, P, z):
 
 def fall(name, x, y, w_, z0, z1, d=(0, -1)):
     """a sheet of falling water, uv like the one in the old garden"""
-    fa = Mesh(name); d = Vector(d); s_ = Vector((-d.y, d.x)); prof = [(-.9, z1), (-.35, z1 - .03), (-.1, z1 - .4), (0, (z0 + z1) / 2), (.08, z0 + .6), (.22, z0)]; V_ = []; U_ = []; run = 0
+    fa = Mesh(name); d = Vector(d); s_ = Vector((-d.y, d.x)); prof = [(-.9, z1), (-.35, z1 - .03), (-.1, z1 - .4), (0, (z0 + z1) / 2), (.08, z0 + .6), (.22, z0)]; V_ = []; U_ = []; run = 0; full = sum(math.dist(p, q) for p, q in zip(prof, prof[1:]))
     for i, (o, z) in enumerate(prof):
         run += math.dist(prof[i - 1], prof[i]) if i else 0
-        for j in range(9): q = Vector((x, y)) + d * o + s_ * ((j / 8 - .5) * w_ * (1 + .08 * i)); V_.append((q.x, q.y, z)); U_.append((j / 8, run / 4.6))
+        for j in range(9): q = Vector((x, y)) + d * o + s_ * ((j / 8 - .5) * w_ * (1 + .08 * i)); V_.append((q.x, q.y, z)); U_.append((j / 8, run / full * .97))
     F_ = [[i * 9 + j, i * 9 + j + 1, (i + 1) * 9 + j + 1, (i + 1) * 9 + j] for i in range(5) for j in range(8)]; fa.add(V_, F_, [[U_[k] for k in q] for q in F_], 'Water', WHITE); flat(fa)
 
 
