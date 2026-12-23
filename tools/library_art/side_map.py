@@ -86,7 +86,7 @@ NIGHT = [
     ground('N2', 49, 58), shade('ShadeC', 59, 62.9, 0), ground('IsleA', 64.2, 67.2, (-4.6, -1.8), .4), shade('ShadeD', 68.3, 72.2, .9), ground('IsleB', 73.4, 76.4, (1.8, 4.6), .4), shade('ShadeE', 77.5, 81.4, .2),
     ground('N3', 82.6, 96), shade('CatA', 95.6, 104.8, 0, 6, look='cat'), ground('N4', 104.4, 120),
 ]
-night = dict(model='SideNight', blocks=NIGHT, goal=111, flags=[dict(x=-3, y=0, z=0, name='夜市口'), dict(x=27.6, y=0, z=0, name='皮影戲台'), dict(x=51, y=0, z=0, name='探照燈籠'), dict(x=84.4, y=0, z=-2, name='長長的貓')],
+night = dict(model='SideNight', blocks=NIGHT, goal=111, flags=[dict(x=-3, y=0, z=0, name='夜市口'), dict(x=27.6, y=0, z=0, name='皮影戲台'), dict(x=51, y=0, z=0, name='探照燈籠'), dict(x=74.7, y=.4, z=3.2, name='燈下小島'), dict(x=84.4, y=0, z=-2, name='長長的貓')],
     gears=[gear('lamp', 3, 2), gear('guard')], pedals=[pedal(34.4, 0, -2.6, 'lamp')], eyes=[dict(x0=55, x1=85, y=8.6, z=5, w=2.4, period=13, phase=0)], foes=[dict(x0=88.6, x1=94.2, y=0, z=0, w=.62, h=2.1, period=6, gear='guard')],
     stars=spots([(9.2, 1, 2.6)] + [(x, 1, 12) for x in (16.6, 18.6)] + [(x, 1.6, 12) for x in (22, 24)] + [(35.3, 2.1, 15), (39.2, 2.6, 13), (43.8, 4.1, 13), (47.8, 5.4, 0)] + [(61, 1, 12), (65.7, 1.4, -3.2), (70.3, 2, 12), (74.9, 1.4, 3.2), (79.5, 1.3, 12)] + [(97.5, 1.1, 6), (100, 1.4, 6), (102.5, 1.1, 6)]),
     cranes=spots([(31, 1, 15.6)]))

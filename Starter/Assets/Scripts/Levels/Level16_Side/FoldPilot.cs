@@ -45,8 +45,9 @@ public sealed class FoldPilot
 
             case 10: To(5.5f); To(6.4f,2.4f); To(13.6f,2.4f); Flat(); Jump(14.6f,17.4f,.2f); Jump(19.2f,22,.35f); Jump(24.3f,27,.2f); To(28); Deep(); break;
             case 11: for(int k=0;k<4;k++) acts.Add(new Hold{until=null,mx=-1,limit=k,what="lamp "+k}); To(36.6f,-.6f); Flat(); Jump(37.2f,39,.4f); Jump(39.9f,43.6f,.45f); Jump(44.6f,47.6f,.45f); To(51.2f); Deep(); break;
-            case 12: To(57); Wait(t=>Dark(t,57,66,2.2f+slow)); Flat(); Jump(57.6f,60,.2f); Jump(62.4f,65.2f,.35f); Deep(); Wait(t=>Dark(t,64,75,2.4f+slow)); Flat(); To(66.2f); Jump(66.8f,69.4f,.4f); Jump(71.8f,74.4f,.3f); Deep(); Wait(t=>Dark(t,73,84,2.6f+slow)); Flat(); To(75.4f); Jump(76,78.6f,.3f); Jump(81,83.6f,.25f); To(84.6f); Deep(); break;
-            case 13: To(87.4f,-2.2f); Wait(t=>!t.world.FoeUp(0) || t.world.FoeX(0) is >89 and <93); Chase(); To(94.6f,1); Flat(); To(106); Deep(); To(112); break;
+            case 12: To(57); Wait(t=>Dark(t,57,66,2.2f+slow)); Flat(); Jump(57.6f,60,.2f); Jump(62.4f,65.2f,.35f); Deep(); Wait(t=>Dark(t,64,75,2.4f+slow)); Flat(); To(66.2f); Jump(66.8f,69.4f,.4f); Jump(71.8f,74.4f,.3f); break;
+            case 13: Wait(t=>Dark(t,73,84,2.6f+slow)); Flat(); To(75.4f); Jump(76,78.6f,.3f); Jump(81,83.6f,.25f); To(84.6f); Deep(); break;
+            case 14: To(87.4f,-2.2f); Wait(t=>!t.world.FoeUp(0) || t.world.FoeX(0) is >89 and <93); Chase(); To(94.6f,1); Flat(); To(106); Deep(); To(112); break;
 
             case 20: To(6.5f,3.6f); acts.Add(new Leap{at=float.NaN,to=6.5f,hold=.35f,below=6.4f,what="hop z"}); Flat(); Jump(7.4f,10.6f,.45f); Deep(); Side(); Jump(5.4f,2.4f,.45f); Deep(); break;
             case 21: To(-4.5f,-2); Flat(); Jump(-3.7f,-.6f,.45f); Deep(); Side(); Jump(-5.2f,-2.6f,.45f); Deep(); To(16.2f,1.8f); break;
