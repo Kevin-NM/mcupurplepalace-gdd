@@ -336,33 +336,82 @@ def kitty():
 # ================================================================ the cartons
 def cartons():
     T = .035
-    for k, (W, H, D) in enumerate(((3, 2, 3), (4, 2, 3), (4, 3, 3))):
-        n = f'Box{k + 1}_'; hx, hy, h = W * C / 2 + .008, D * C / 2 + .008, H * C + .012; dark = lambda v: tuple(c * (.80 + .20 * min(1, max(0, v[2] / h))) for c in (1, 1, 1))
+    for frame, W, H, D in (('Kraft', 3, 2, 2), ('Kraft', 3, 2, 3), ('Kraft', 3, 3, 3), ('Van', 4, 2, 3), ('Nook', 3, 3, 3)):
+        mat, skin, lid, inner, prints = dict(Kraft=('Kraft', KR, KR, (1, 1, 1), ('logo', 'care')), Van=('Paint', (.98, .95, .86), ORANGE, (.92, .96, 1), ('logo', 'goose')),
+                                              Nook=('Paint', (.62, .74, .64), (.96, .90, .78), (1, .97, .90), ('goose', None)))[frame]
+        rim = 'Corr' if frame == 'Kraft' else mat; rimc = (.86, .70, .50) if frame == 'Kraft' else cl(lid, .94)
+        n = f'{frame}{W}{H}{D}_'; hx, hy, h = W * C / 2 + .008, D * C / 2 + .008, H * C + .012; dark = lambda v: tuple(c * (.80 + .20 * min(1, max(0, v[2] / h))) for c in inner)
         def flat(m): o = m.build(False); o['flat'] = 1
-        f = Mesh(n + 'Floor'); f.box((0, 0, -T / 2), (2 * hx + 2 * T, 2 * hy + 2 * T, T), 'Kraft', KR, .006); f.grid((-hx, -hy, .003), (2 * hx, 0, 0), (0, 2 * hy, 0), W, D, 'BoxGrid', (.86, .84, .82), (W, D)); flat(f)
+        f = Mesh(n + 'Floor'); f.box((0, 0, -T / 2), (2 * hx + 2 * T, 2 * hy + 2 * T, T), mat, skin, .006); f.grid((-hx, -hy, .003), (2 * hx, 0, 0), (0, 2 * hy, 0), W, D, 'BoxGrid', tuple(c * .85 for c in inner), (W, D))
+        if frame == 'Nook':  # the stairs go up through the cupboard: two treads of solid step
+            for x0, x1, z in ((-hx, -hx + C + .008, 2 * C), (-hx + C + .008, -hx + 2 * C + .008, C)):
+                f.box(((x0 + x1) / 2, 0, z / 2), (x1 - x0, 2 * hy, z - .004), 'Paint', cl(skin, .86), .01); f.box(((x0 + x1) / 2 + .006, 0, z - .012), (x1 - x0 + .012, 2 * hy, .024), 'Desk', (.98, .84, .62), .008)
+                for y in range(3): decal(f, 'right', (x1 + .003, (y - 1) * C, z - C * .5), .16, .16, 'star')
+        flat(f)
         for s_, nm in ((1, 'N'), (-1, 'S')):
-            m = Mesh(n + nm, (0, s_ * (hy + T / 2), 0)); m.box((0, s_ * (hy + T / 2), h / 2 - T / 2), (2 * hx + 2 * T, T, h + T), 'Kraft', KR, .006)
-            o, u = ((-hx, hy - .003, 0), (2 * hx, 0, 0)) if s_ > 0 else ((hx, -hy + .003, 0), (-2 * hx, 0, 0)); m.grid(o, u, (0, 0, h), W, H, 'BoxGrid', dark, (W, H))
-            m.grid((-hx - T, s_ * (hy + T / 2) - T / 2, h + .001), (2 * hx + 2 * T, 0, 0), (0, T, 0), 1, 1, 'Corr', (.86, .70, .50), (W * 1.5, .22))
-            for y in range(H): m2 = 'front' if s_ > 0 else 'back'; decal(m, m2, ((-s_) * (hx - .11), s_ * (hy - .006), (y + .5) * C + .06), .17, .17, f'lay{y + 1}')
-            decal(m, 'back' if s_ > 0 else 'front', (0, s_ * (hy + T + .004), h * .50), min(1.15, W * C * .82), min(1.15, W * C * .82) / 2, 'logo'); flat(m)
+            m = Mesh(n + nm, (0, s_ * (hy + T / 2), 0)); hh = h if frame != 'Van' or s_ > 0 else .10; m.box((0, s_ * (hy + T / 2), hh / 2 - T / 2), (2 * hx + 2 * T, T, hh + T), mat, skin, .006)
+            o, u = ((-hx, hy - .003, 0), (2 * hx, 0, 0)) if s_ > 0 else ((hx, -hy + .003, 0), (-2 * hx, 0, 0)); m.grid(o, u, (0, 0, hh), W, H, 'BoxGrid', dark, (W, H * hh / h))
+            m.grid((-hx - T, s_ * (hy + T / 2) - T / 2, hh + .001), (2 * hx + 2 * T, 0, 0), (0, T, 0), 1, 1, rim, rimc, (W * 1.5, .22))
+            if hh == h:
+                for y in range(H): m2 = 'front' if s_ > 0 else 'back'; decal(m, m2, ((-s_) * (hx - .11), s_ * (hy - .006), (y + .5) * C + .06), .17, .17, f'lay{y + 1}')
+            if prints[0] and hh == h: decal(m, 'back' if s_ > 0 else 'front', (0, s_ * (hy + T + .004), h * .50), *((.5, .5) if prints[0] == 'goose' else (min(1.15, W * C * .82), min(1.15, W * C * .82) / 2)), prints[0])
+            flat(m)
         for s_, nm in ((1, 'E'), (-1, 'W')):
-            m = Mesh(n + nm, (s_ * (hx + T / 2), 0, 0)); m.box((s_ * (hx + T / 2), 0, h / 2 - T / 2), (T, 2 * hy, h + T), 'Kraft', tuple(c * .96 for c in KR), .006)
+            m = Mesh(n + nm, (s_ * (hx + T / 2), 0, 0)); m.box((s_ * (hx + T / 2), 0, h / 2 - T / 2), (T, 2 * hy, h + T), mat, tuple(c * .96 for c in skin), .006)
             o, u = ((hx - .003, hy, 0), (0, -2 * hy, 0)) if s_ > 0 else ((-hx + .003, -hy, 0), (0, 2 * hy, 0)); m.grid(o, u, (0, 0, h), D, H, 'BoxGrid', dark, (D, H))
-            m.grid((s_ * (hx + T / 2) - T / 2, -hy, h + .001), (T, 0, 0), (0, 2 * hy, 0), 1, 1, 'Corr', (.86, .70, .50), (.22, D * 1.5))
+            m.grid((s_ * (hx + T / 2) - T / 2, -hy, h + .001), (T, 0, 0), (0, 2 * hy, 0), 1, 1, rim, rimc, (.22, D * 1.5))
             for y in range(H): decal(m, 'left' if s_ > 0 else 'right', (s_ * (hx - .006), s_ * (hy - .11), (y + .5) * C + .06), .17, .17, f'lay{y + 1}')
-            decal(m, 'right' if s_ > 0 else 'left', (s_ * (hx + T + .004), 0, h * .50), 1.0, .5, 'care'); flat(m)
+            if prints[1]: w_ = .5 if prints[1] == 'care' else .52; decal(m, 'right' if s_ > 0 else 'left', (s_ * (hx + T + .004), 0, h * .50), min(1.0, D * C * .8) if prints[1] == 'care' else w_, min(.5, D * C * .4) if prints[1] == 'care' else w_, prints[1])
+            flat(m)
+        if frame == 'Van': continue
         for s_, nm in ((1, 'N'), (-1, 'S')):  # long flaps meet in the middle
-            m = Mesh(n + 'Flap' + nm, (0, s_ * (hy + T), h)); L_ = hy + T; m.box((0, s_ * (hy + T - L_ / 2), h + T * 1.6), (2 * hx + 2 * T, L_ - .004, T * .8), 'Kraft', tuple(c * 1.04 for c in KR), .006)
-            m.grid((-hx - T, s_ * .004 - .0, h + T * 1.2), (2 * hx + 2 * T, 0, 0), (0, 0, T * .8), 1, 1, 'Corr', (.86, .70, .50), (W * 1.5, .22)); flat(m)
+            m = Mesh(n + 'Flap' + nm, (0, s_ * (hy + T), h)); L_ = hy + T; m.box((0, s_ * (hy + T - L_ / 2), h + T * 1.6), (2 * hx + 2 * T, L_ - .004, T * .8), mat, tuple(min(1, c * 1.04) for c in lid), .006)
+            m.grid((-hx - T, s_ * .004 - .0, h + T * 1.2), (2 * hx + 2 * T, 0, 0), (0, 0, T * .8), 1, 1, rim, rimc, (W * 1.5, .22)); flat(m)
         for s_, nm in ((1, 'E'), (-1, 'W')):
-            m = Mesh(n + 'Flap' + nm, (s_ * (hx + T), 0, h)); L_ = hy * .92; m.box((s_ * (hx + T - L_ / 2), 0, h + T * .5), (L_, 2 * hy + 2 * T - .01, T * .8), 'Kraft', tuple(c * 1.0 for c in KR), .006); flat(m)
+            m = Mesh(n + 'Flap' + nm, (s_ * (hx + T), 0, h)); L_ = hy * .92; m.box((s_ * (hx + T - L_ / 2), 0, h + T * .5), (L_, 2 * hy + 2 * T - .01, T * .8), mat, lid, .006); flat(m)
     m = Mesh('Crumple'); rnd = random.Random(7); m.ball((0, 0, 0), .17, 'MovePrint', (1, 1, 1), 16, fn=lambda p: Vector(p) * rnd.uniform(.80, 1.08)); u0, v0, du, dv = reg('news')
     m.uv = [[(u0 + du * (a % 1), v0 + dv * (b % 1)) for a, b in q] for q in m.uv]; m.build(False)
     m = Mesh('TapeGun'); m.lathe((0, .06, .16), [(.07, 0), (.15, 0), (.15, .12), (.07, .12), (.07, 0)], 'Shiny', (.92, .72, .42), 24, (0, -1, 0)); m.box((.02, 0, .12), (.30, .16, .06), 'Shiny', RED, .02); m.box((.16, 0, .06), (.05, .17, .14), 'Steel', STEELC, .01)
     m.tube([(-.08, 0, .10), (-.20, 0, .20), (-.26, 0, .34)], [.035, .045, .04], 'Rubber', INKC, 10); m.build(False)
     m = Mesh('Stamper'); m.box((0, 0, .04), (.42, .42, .08), 'Wood', (.70, .34, .20), .02); m.lathe((0, 0, .08), [(.12, 0), (.07, .05), (.055, .14), (.09, .20), (.11, .28), (.08, .35), (0, .37)], 'Wood', (.86, .52, .30), 20); m.box((0, 0, -.008), (.38, .38, .016), 'Rubber', (.80, .12, .10), .004); m.build(False)
     m = Mesh('MoveStar'); p = [((.12 if i % 2 == 0 else .055) * math.cos(PI / 2 + PI * i / 5), (.12 if i % 2 == 0 else .055) * math.sin(PI / 2 + PI * i / 5)) for i in range(10)]; m.slab(p, -.02, .02, 'Brass', GOLD, bev=.01); m.build(False)
+
+
+def extras():
+    # a small purple fog: round, soft, with a wisp on top and a tail; eyes are separate so it can blink
+    v0, v1 = (.40, .24, .66), (.74, .56, .95); m = thing('Foggy_Body'); tone = shade(v0, v1, -.40 * C, .34 * C)
+    m.ball((0, 0, -.08), (.40, .38, .34), 'Fur', tone, 26)
+    for x, y, z, r in ((-.27, .02, -.26, .19), (.27, .03, -.27, .18), (0, .20, -.24, .22), (-.12, -.16, -.30, .16), (.15, -.15, -.31, .15), (-.20, .05, .16, .17), (.17, .04, .19, .16)): m.ball((x, y, z), (r, r, r * .9), 'Fur', tone, 16)
+    m.tube([(0, .02, .22), (.05, .02, .34), (.13, .01, .41), (.20, .0, .37)], [.13, .095, .055, .02], 'Fur', v1, 12)
+    for q in S: m.ball((q * .25, -.335, -.13), (.062, .03, .038), 'Cloth', PINK, 10)
+    m.build(False)
+    e = thing('Foggy_Open')
+    for q in S: e.ball((q * .135, -.375, -.01), (.062, .036, .085), 'Shiny', INKC, 14); e.ball((q * .135 + .02, -.408, .025), (.020, .012, .026), 'Plain', (1, 1, 1), 8)
+    e.ball((0, -.395, -.12), (.032, .02, .026), 'Plain', (.30, .12, .34), 10); e.build(False)
+    e = thing('Foggy_Shut')
+    for q in S:
+        for k in S: e.tube([(q * .195, -.372, -.01 + k * .050), (q * .085, -.395, -.01)], .017, 'Plain', INKC, 6)
+    smile(e, (0, -.40, -.14), .05, up=True, r=.013); e.build(False)
+    # the basket for whatever is given away
+    b = Mesh('GiveBasket'); W_ = lambda z: .40 + .07 * z / .34
+    for k in range(6):
+        z = .03 + k * .062; b.tube([(W_(z) * 1.12 * math.copysign(abs(math.cos(t)) ** .6, math.cos(t)), W_(z) * .92 * math.copysign(abs(math.sin(t)) ** .6, math.sin(t)), z + .012 * math.sin(t * 12 + k * PI)) for t in np.linspace(0, 2 * PI, 60)], .034, 'Wood', cl(WOODL, .90 + .06 * (k % 2)), 8, False)
+    b.lathe((0, 0, .01), [(0, 0), (.40, 0), (.40, .03), (0, .03)], 'Wood', WOODD, 24); puff(b, (0, 0, .10), (.40, .32, .07), 'Cloth', (.98, .86, .88), .6, 20)
+    b.tube([(.50 * math.cos(t), 0, .34 + .34 * math.sin(t)) for t in np.linspace(0, PI, 20)], .030, 'Wood', WOODD, 8)
+    b.box((0, -.455, .20), (.46, .02, .24), 'Paper', WHITE, .01)
+    for q in S: b.ball((q * .042, -.468, .225), (.062, .012, .058), 'Cloth', RED, 12)
+    b.slab([(-.096, .212), (0, .10), (.096, .212)], -.478, -.460, 'Cloth', RED, bev=.004); b.ball((.0, 0, .70), (.10, .05, .055), 'Cloth', CORAL, 12)
+    for q in S: b.ball((q * .13, 0, .70), (.10, .045, .07), 'Cloth', CORAL, 12, rot=(0, q * .3, 0))
+    b.build(False)
+    # old photographs, one per place
+    for k, n in enumerate(('st_bear', 'dino', 'fox', 'goose', 'st_tower')):
+        p = Mesh(f'Photo{k}'); p.box((0, 0, 0), (.30, .012, .36), 'Paper', WHITE, .004); decal(p, 'front', (0, -.009, .03), .25, .25, n); p.box((0, -.010, .175), (.10, .004, .05), 'Paper', (.98, .84, .50), .001, (0, .12, 0)); p.build(False)
+    # clasps and the little cloud the fog turns into
+    c = Mesh('Clasp'); c.box((0, 0, 0), (.16, .05, .20), 'Brass', GOLD, .02); c.box((0, -.03, .02), (.10, .03, .10), 'Steel', STEELC, .012); c.build(False)
+    c = thing('Cloudlet')
+    for x, y, z, r in ((0, 0, 0, .34), (-.32, .02, -.06, .24), (.33, .0, -.05, .25), (-.14, .02, .18, .22), (.16, .02, .16, .20)): c.ball((x, y, z), (r, r * .8, r * .82), 'Fur', shade((.84, .88, .97), (1, 1, 1), -.2 * C, .2 * C), 20)
+    for q in S: c.ball((q * .11, -.275, .02), (.028, .018, .040), 'Shiny', INKC, 10); c.ball((q * .20, -.25, -.06), (.045, .02, .026), 'Cloth', PINK, 10)
+    smile(c, (0, -.282, -.03), .045, r=.011); c.build(False)
 
 
 # ================================================================ the yard in front of the dorms
@@ -510,6 +559,6 @@ def yard():
 if __name__ == '__main__':
     what = sys.argv[sys.argv.index('--') + 1]
     if what == 'things':
-        for f in (noodle, cooker, roll, goose_toy, books_, pillow, guitar, phones, mug, desk_lamp, fox_toy, box_fan, amp, suitcase, quilt, dino, longboard, stool, snake, fishbowl, cactus, ball_, kitty, cartons): f()
+        for f in (noodle, cooker, roll, goose_toy, books_, pillow, phones, mug, desk_lamp, fox_toy, amp, suitcase, dino, stool, snake, fishbowl, cactus, ball_, kitty, cartons, extras): f()
         finish('Moving')
     else: yard(); finish('Yard')

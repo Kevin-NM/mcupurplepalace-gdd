@@ -34,6 +34,9 @@ internal sealed class SleepyCat : MonoBehaviour
     /// 墊子留在箱子裡，貓才跳出去。
     internal void LeaveBed(Transform box) => cushion.SetParent(box,true);
 
+    /// 不帶睡墊的時候（到處跑的時候）。
+    internal void NoBed() => cushion.gameObject.SetActive(false);
+
     /// 跳到父物件座標的某一點，並轉到 yaw。
     internal void Hop(V target,float yaw,float seconds,System.Action done=null)
     {
