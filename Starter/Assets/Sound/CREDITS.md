@@ -1262,3 +1262,52 @@
 - 每個角色的說話聲（`talk_*`）都是真實物件的短敲擊或摩擦，不是人聲。
 - `objection`、`press`、`gotcha`、`evidence`、`testimony`、`chapter`、`reveal`、`balance`、`lose`、`solved`：鐵罐與玻璃敲擊調到 D 小調或 D 大調。
 - 配樂 `Court*.ogg`：自製，放在 `LocalMusic/`，不進版本庫。做法寫在 `tools/court_music/`。
+
+## 15《末班車節拍》（資料夾 Stop）
+
+同樣全部來自 Kenney 的 CC0 音效包，共 40 段錄音。配樂、鼓、練習循環與譜面沒有換，仍由 `tools/stop_music/` 產生。
+
+| 音效包 | 原始錄音 | 用在 |
+|---|---|---|
+| Casino Audio 1.1 | card-slide-3.ogg | zoom |
+| Casino Audio 1.1 | chip-lay-3.ogg | mini |
+| Impact Sounds 1.0 | footstep_concrete_001.ogg | zoom |
+| Impact Sounds 1.0 | impactGlass_light_001.ogg | ghost |
+| Impact Sounds 1.0 | impactGlass_medium_002.ogg | count、tap、wave |
+| Impact Sounds 1.0 | impactGlass_medium_004.ogg | ding、ghost、gold、hey、horn、lick、lose、mask、mini、phew、tap、tapoff、twin、wave、waveoff、win |
+| Impact Sounds 1.0 | impactPlank_medium_000.ogg | clap、hey、wave |
+| Impact Sounds 1.0 | impactPlank_medium_001.ogg | gold |
+| Impact Sounds 1.0 | impactPlank_medium_002.ogg | clap、hey、wave |
+| Impact Sounds 1.0 | impactPunch_medium_000.ogg | cough、twin、zoom |
+| Impact Sounds 1.0 | impactPunch_medium_001.ogg | cough、zoom |
+| Impact Sounds 1.0 | impactPunch_medium_002.ogg | cough |
+| Impact Sounds 1.0 | impactSoft_medium_000.ogg | nope、twin |
+| Impact Sounds 1.0 | impactSoft_medium_002.ogg | nope |
+| Impact Sounds 1.0 | impactSoft_medium_003.ogg | nope |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | gold、horn、lose、mask、mini、twin、wave、win |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | horn、mini、tap、wave |
+| Impact Sounds 1.0 | impactTin_medium_003.ogg | ding、mini、tap、wave、win |
+| Impact Sounds 1.0 | impactTin_medium_004.ogg | mask、mini、tap、wave、win |
+| Impact Sounds 1.0 | impactWood_light_000.ogg | count |
+| Impact Sounds 1.0 | impactWood_medium_000.ogg | horn、lose、mask、nope、win |
+| Impact Sounds 1.0 | impactWood_medium_001.ogg | lose、win |
+| Impact Sounds 1.0 | impactWood_medium_002.ogg | lose、nope、win |
+| Impact Sounds 1.0 | impactWood_medium_003.ogg | lose、nope、win |
+| RPG Audio | bookPlace1.ogg | clap、hey、wave |
+| RPG Audio | bookPlace2.ogg | clap、hey、lick、wave |
+| RPG Audio | bookPlace3.ogg | clap、hey、waveoff |
+| RPG Audio | chop.ogg | clap、count、hey |
+| RPG Audio | cloth1.ogg | ghost、gold、hey、horn、mask、mini、phew、swish、twin、waveoff、zoom |
+| RPG Audio | cloth2.ogg | mask、phew、swish、wave |
+| RPG Audio | cloth3.ogg | ghost、gold、hey、horn、lick、mask、mini、phew、swish、twin、waveoff、zoom |
+| RPG Audio | cloth4.ogg | cough、mask、swish、wave |
+| RPG Audio | doorClose_2.ogg | cough、zoom |
+| RPG Audio | doorOpen_1.ogg | cough |
+| RPG Audio | doorOpen_2.ogg | cough |
+| RPG Audio | dropLeather.ogg | lick、nope |
+| RPG Audio | handleSmallLeather.ogg | lick |
+| RPG Audio | metalLatch.ogg | tap、tapoff |
+| UI Audio | switch22.ogg | tapoff |
+| UI Audio | switch24.ogg | tap |
+
+- 喇叭（`horn`、`gold`、`mini`、`twin`、`ghost`、`mask`、`hey`）與門鈴的長音，是敲玻璃錄音的餘音切成小段、對齊相位疊起來的，沒有用振盪器。

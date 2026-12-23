@@ -1,10 +1,10 @@
-"""量測成品：拍點誤差、破音、提示音有沒有被伴奏蓋住、頻段與段落響度。
+"""量測成品：拍點誤差、破音、頻段與段落響度。
 python measure.py <合成輸出資料夾> <Stop.ogg> [其他要比頻段的曲子…]"""
 import sys, subprocess
 import numpy as np, soundfile as sf
 import chart as C
 from scipy.signal import stft
-from compose import LEVEL, BASE, MUSIC, bend, loud
+from compose import loud
 SR = 48000; B = C.SPB; D = sys.argv[1]; F = sys.argv[2]
 
 
@@ -49,13 +49,4 @@ print('頻段 40-90-180-350-700-1.4k-2.8k-5.6k-11k（dB，占全部）'); print(
 for p in sys.argv[3:]: print('  ' + p.split('/')[-1][:8].ljust(8), np.round(bands(read(p)), 1), f'{loud(read(p)[:, :SR*150]):.1f} LUFS')
 
 
-# 提示音可聽度：每一聲在自己的 1/3 倍頻程裡比伴奏高多少；取最突出的三個頻帶平均
-ed = 100 * 2 ** (np.arange(0, 21) / 3)
-def third(y): p = np.abs(np.fft.rfft(y * np.hanning(len(y)), 16384)) ** 2; f = np.fft.rfftfreq(16384, 1 / SR); return np.array([p[(f >= a) & (f < b)].sum() for a, b in zip(ed, ed[1:])])
-res = {}
-for e in C.song():
-    for h in e['horns'] + e['chimes'] + [dict(b=t['b'], n=t['n'], clip='tap') for t in e['taps']] + [dict(b=t['b'], n=t['n'], clip='wave') for t in ([] if e['hold'] else e['waves'])]:
-        k = h['clip']; z = bend(sf.read(f'{D}/Stop_{k}.wav')[0], h['n'] - BASE[k]) * LEVEL[k]; m = int(.16 * SR); z = np.pad(z, (0, m))[:m]; at = int(round((e['at'] + h['b']) * B))
-        bg = third(x[:, at:at + m].mean(0) * MUSIC); cu = third(z); r = np.sort(10 * np.log10(cu / (bg + 1e-9)))[::-1]; res.setdefault(k, []).append((r[:3].mean(), e['at'] + h['b'], (r > 6).sum(), 10 * np.log10(cu.sum() / bg.sum())))
-print('提示音比伴奏高多少（最突出三個 1/3 倍頻程的平均 dB；最小值，在第幾拍；高出 6 dB 以上的頻帶數；整體能量比）')
-for k, v in res.items(): q = [i[0] for i in v]; j = int(np.argmin(q)); print(f'  {k:5s} n={len(v):2d}  中位 {np.median(q):5.1f}  最小 {q[j]:5.1f} @ {v[j][1]:g}  頻帶 {min(i[2] for i in v)}+  整體 {min(i[3] for i in v):.1f}..{max(i[3] for i in v):.1f}')
+# 提示音的起音時間、音準與有沒有被伴奏蓋住，由 tools/sound/stop/check.py 用遊戲裡真正的音檔檢查

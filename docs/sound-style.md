@@ -21,6 +21,7 @@
 | 10 紙片大法庭 | 木造法庭、紙片角色、鐵絞盤。角色不用人聲，各用一種東西說話：審判長是老木頭、鷹川是按筆、鵝學長是木門吱嘎、狐小紅是玻璃、阿里是布、小熊是軟槌 | impactWood_heavy／impactPlank（法槌、拍桌）、card-fan／bookFlip（紙片動作）、metalClick／creak（絞盤與吊燈）、footstep_carpet／cloth（旁聽席騷動） |
 | 13 爆倉大搬家 | 家當落進瓦楞紙箱：每次落箱都是「東西本身」加「底下的空紙箱」。膠帶、標籤、封箱章是獎勵 | cloth／metalPot／impactPlate_light／impactWood（家當）、bookPlace＋impactSoft（紙箱）、cards-pack-open 密集連撕（膠帶） |
 | 14 明園 | 很安靜的庭園，八種地面、四季各一條幾乎聽不到的空氣聲。素材沒有水，水泡用真實氣泡那種短促上滑的音，底下墊布與雪 | footstep_grass／snow（草、落葉、雪）、impactGlass_light（結冰）、impactMining（石磨） |
+| 15 末班車節拍 | 夜裡的站牌：喇叭是敲玻璃的餘音疊成的簧片聲，迷你車像鐵皮小喇叭，雙節車低沉帶一聲悶撞，門鈴是玻璃和鐵罐。玩家自己的動作用敲擊：招手是拍手，刷卡是開關「喀」 | impactGlass_medium（餘音）、impactTin、bookPlace、switch、metalLatch、cloth |
 | 16 紙片摺疊 | 整條紙街往下收，0.34 秒時啪一聲闔上；撐開是一張張紙往上彈 | card-shove／slide（往下收）、bookPlace＋impactPlank（闔上）、card-place（彈起） |
 | 17 期中期末巨獸 | 考卷、課桌、校鐘堆成的巨獸，對上一枝紅筆。每一招的預警是不同材質：印泥、滾動的鉛筆、畫線、手搖鈴 | doorOpen／doorClose 每秒敲二十幾下（吼聲）、card-shuffle（考卷）、impactBell（鈴與鐘）、chop＋impactPlank（紅筆） |
 | 校園 | 最常聽到，所以最小聲。四種地面各六七個腳步，其餘只在玩家碰到東西時才響，沒有風聲鳥鳴的循環 | footstep_concrete、footstep0x、footstep_grass（腳步） |
@@ -53,6 +54,7 @@
 | 10 | D 小調為主，真相與勝訴轉 D 大調 | D F A 為主，大調時用 D A B |
 | 13 | G 大調，和 G 小調很接近 | G A C D E（兩邊都不衝突的五聲） |
 | 14 | G 小調 | G B♭ C D F（G 小調五聲） |
+| 15 | C 大調，120 拍，最後三分之一升到 D 大調 | 跟著譜面的音，每個音各錄一個檔 |
 | 16 | G 大調 | G A B D E（G 大調五聲） |
 | 17 | F 大調 | F G A C D（F 大調五聲） |
 | 校園 | G 大調 | G A B D E（只有淨化與進球用到） |
@@ -107,6 +109,17 @@
 - 每一招用不同材質，不只是不同音高。
 - 程式裡的觸發點不動，只換聲音。
 
+## 要跟著拍子的提示音
+
+15 的做法。聲音就是題目，換音色不能換到時間。
+
+- 先量舊檔的起音（音量第一次到最大值的 10%），新檔照著對齊。數字存在 `tools/sound/stop/old_onsets.json`，`check.py` 檢查相差不超過 1 毫秒。
+- 每個音高各出一個檔。用一個檔改播放速度，起音會跟著伸縮。
+- 照樣用 `PlayScheduled` 排時間，不經過 `SoundBoard`。音檔要 48 kHz、PCM、預先載入。
+- 題目（車子、門鈴）和玩家的動作（招手、刷卡）用不同類的材質，混在一起也分得出誰在響。`check.py` 會找每個聲音最像的另一個檔案，必須是同一種聲音。
+- 要騙人的聲音，前 0.08 秒必須和真的一樣，連音量也一樣。
+- 太平的長音聽起來像機器：加一點自然衰減、起伏和氣聲。
+
 ## 夜裡或安靜的關卡
 
 06 的做法。
@@ -117,7 +130,7 @@
 
 ## 檔案規格
 
-- WAV、44.1 kHz、16 位元、單聲道。
+- WAV、44.1 kHz、16 位元、單聲道（15 是 48 kHz，和配樂一樣）。
 - 開頭 12 毫秒內要有聲音（刻意淡入的霧聲例外），結尾淡到無聲。
 - 命名：`動作_兩位數編號.wav`，小寫英文，例如 `push_03.wav`。動作講的是發生什麼事，不是用了什麼素材。
 
@@ -134,6 +147,8 @@ Starter/Assets/Sound/Resources/GameMixer.mixer                  四軌：Music�
 Starter/Assets/Sound/CREDITS.md     來源與授權
 ```
 
+15 不用 game-sfx 的格式：`python tools/sound/stop/make.py` 重做，`python tools/sound/stop/check.py` 檢查。
+
 重做：`python tools/sound/info/make.py`，只重做幾個：`python tools/sound/info/make.py push stamp`。需要 game-sfx skill 的 `sfx.py`（位置可用環境變數 `GAME_SFX` 指定）和 ffmpeg。
 
 ## 在程式裡用
@@ -146,7 +161,7 @@ sound.Bed("roll_small", level, pitch);            // 每格更新音高，例如
 ```
 
 - 設定頁的主音量是 `AudioListener.volume`，在混音器之後，對所有軌都有效。
-- 混音器目前有 01、02、03（尖峰的 `SlideRush.ogg` 也是）、06、07、08、13、14、16、17、校園、選單的音效，以及這些地方的配樂走。10 的音效走混音器，配樂由關卡自己播。
+- 混音器目前有 01、02、03（尖峰的 `SlideRush.ogg` 也是）、06、07、08、13、14、15、16、17、校園、選單的音效，以及這些地方的配樂走。10 的音效走混音器，配樂由關卡自己播。
 - 選單用 `SoundBoard.Open(transform,"Menu",true)`，關卡暫停時照樣出聲；其他手帳畫面用 `DisplaySettingsMenu.Cue(名稱)`。其他關換音效時，配樂也一起接到 Music 軌（`PalaceMusic.SwitchTrack` 那一行加曲名）。
 - 資料夾不能叫 `Library`，`.gitignore` 會整個略過，06 用 `LibraryHall`。
 

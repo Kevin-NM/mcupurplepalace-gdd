@@ -1,0 +1,112 @@
+{
+ "horn": {
+  "root": 69,
+  "onset": 1.333,
+  "lufs": -6.19
+ },
+ "gold": {
+  "root": 69,
+  "onset": 0.542,
+  "lufs": -7.07
+ },
+ "mini": {
+  "root": 79,
+  "onset": 0.771,
+  "lufs": -5.52
+ },
+ "twin": {
+  "root": 57,
+  "onset": 0.208,
+  "lufs": -4.94
+ },
+ "ghost": {
+  "root": 69,
+  "onset": 1.688,
+  "lufs": -11.26
+ },
+ "mask": {
+  "root": 69,
+  "onset": 1.438,
+  "lufs": -7.49
+ },
+ "ding": {
+  "root": 81,
+  "onset": 0.125,
+  "lufs": -18.62
+ },
+ "hey": {
+  "root": 62,
+  "onset": 2.0,
+  "lufs": -11.74
+ },
+ "wave": {
+  "root": 72,
+  "onset": 0.167,
+  "lufs": -11.95
+ },
+ "tap": {
+  "root": 93,
+  "onset": 0.167,
+  "lufs": -1.31
+ },
+ "waveoff": {
+  "root": 0,
+  "onset": 1.375,
+  "lufs": -7.96
+ },
+ "tapoff": {
+  "root": 0,
+  "onset": 0.375,
+  "lufs": -3.92
+ },
+ "nope": {
+  "root": 0,
+  "onset": 0.312,
+  "lufs": -4.68
+ },
+ "swish": {
+  "root": 0,
+  "onset": 23.521,
+  "lufs": -12.7
+ },
+ "count": {
+  "root": 0,
+  "onset": 0.042,
+  "lufs": -17.0
+ },
+ "zoom": {
+  "root": 0,
+  "onset": 11.208,
+  "lufs": -14.75
+ },
+ "cough": {
+  "root": 0,
+  "onset": 0.021,
+  "lufs": -20.92
+ },
+ "lick": {
+  "root": 0,
+  "onset": 3.979,
+  "lufs": -7.96
+ },
+ "phew": {
+  "root": 0,
+  "onset": 43.854,
+  "lufs": -13.48
+ },
+ "clap": {
+  "root": 0,
+  "onset": 5.833,
+  "lufs": -19.18
+ },
+ "win": {
+  "root": 0,
+  "onset": 0.083,
+  "lufs": -16.81
+ },
+ "lose": {
+  "root": 0,
+  "onset": 1.375,
+  "lufs": -15.67
+ }
+}
