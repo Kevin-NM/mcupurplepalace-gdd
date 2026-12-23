@@ -10,6 +10,21 @@ internal sealed class GymHud : MonoBehaviour
 {
     internal static readonly Color Paper=new(1,.98f,.92f,.97f), Ink=new(.16f,.13f,.30f), Soft=new(.48f,.43f,.56f), Orange=new(.88f,.40f,.05f), Red=new(.86f,.20f,.16f), Gold=new(1,.76f,.24f), Green=new(.16f,.66f,.34f), Violet=new(.46f,.24f,.76f);
     internal StageHud hud; Image card, heartCard, countCard, titlePlate, titleEdge; TMP_Text place, number, coins, titleText, titleBody; readonly Image[] hearts=new Image[3], stars=new Image[3], pips=new Image[7]; readonly float[] beat=new float[3], shine=new float[3]; Image badge, medal; float titleAge=9, titleLife=1, coinPop; int shownHearts=3, shownCoins=-1, shownFlag=-1; bool playing; internal readonly List<(string name,TMP_Text text,RectTransform plate)> boxes=new();
+    readonly Image[] pickEdge=new Image[2], pick=new Image[2]; readonly TMP_Text[] pickBody=new TMP_Text[2]; Image pickPlate; int picked;
+    static readonly string[] Ways={"掉下去從剛剛站的地方接著跳\n機關與對手比較慢","掉下去回到旗子\n機關、對手與大浪都更快"};
+    /// 上次玩到一半的那一種，寫出會從哪裡接著玩。
+    internal void Kept(int which,int number,string name) { for(int i=0;i<2;i++) pickBody[i].text=i==which?$"接著上次玩\n{number}　{name}":Ways[i]; }
+    void BuildChoice(Transform R)
+    {
+        var mid=Vector2.one*.5f; pickPlate=hud.Picture("LibCard",R,mid,new(0,-10),new(760,330),new Color(.14f,.08f,.28f,.90f)); var h=hud.Text("這次要玩哪一種？",pickPlate.transform,new(.5f,1),new(0,-40),new(600,44),30,Color.white); h.fontStyle=FontStyles.Bold;
+        var info=new[]{("一般",Ways[0],Green),("困難",Ways[1],Red)}; for(int i=0;i<2;i++)
+        {
+            pickEdge[i]=hud.Picture("LibCard",pickPlate.transform,mid,new(i*350-175,-14),new(332,172),info[i].Item3); pick[i]=hud.Picture("LibCard",pickEdge[i].transform,mid,Vector2.zero,new(318,158),new Color(1,.98f,.92f,1)); var a=hud.Text(info[i].Item1,pick[i].transform,new(.5f,1),new(0,-40),new(290,46),34,info[i].Item3); a.fontStyle=FontStyles.Bold; var b=hud.Text(info[i].Item2,pick[i].transform,new(.5f,0),new(0,48),new(296,64),19,Ink); pickBody[i]=b;
+            boxes.Add(("難度"+i,a,pick[i].rectTransform)); boxes.Add(("難度說明"+i,b,pick[i].rectTransform));
+        }
+        var tip=hud.Text("← → 選擇　空白鍵 確定",pickPlate.transform,new(.5f,0),new(0,32),new(600,30),18,Color.white); boxes.Add(("選擇標題",h,pickPlate.rectTransform)); boxes.Add(("選擇提示",tip,pickPlate.rectTransform)); Choice(false,0);
+    }
+    internal void Choice(bool on,int at) { pickPlate.gameObject.SetActive(on); picked=at; for(int i=0;i<2;i++) { pickEdge[i].color=new Color(pickEdge[i].color.r,pickEdge[i].color.g,pickEdge[i].color.b,i==at?1:.25f); pickEdge[i].rectTransform.localScale=Vector3.one*(i==at?1.05f:.94f); } }
     static readonly Color[] Tints={new(.19f,.44f,.84f),new(.92f,.48f,.10f),new(.86f,.26f,.20f),new(.16f,.13f,.30f),new(.06f,.54f,.56f),new(.18f,.60f,.38f),new(.46f,.27f,.76f)};
 
     internal void Build(string controls)
@@ -21,7 +36,7 @@ internal sealed class GymHud : MonoBehaviour
         countCard=hud.Picture("LibCard",R,new(1,1),new(-112,-92),new(200,40),Paper); medal=hud.Picture("LibCard",countCard.transform,new(0,.5f),new(24,0),new(24,24),Gold); hud.Picture("LibStar",medal.transform,mid,Vector2.zero,new(17,17),Color.white); coins=hud.Text("0",countCard.transform,new(0,.5f),new(64,1),new(52,28),20,Ink,TextAlignmentOptions.Left); coins.fontStyle=FontStyles.Bold; for(int i=0;i<3;i++) stars[i]=hud.Picture("LibStar",countCard.transform,new(1,.5f),new(-82+i*30,0),new(29,29),Soft);
         titleEdge=hud.Picture("LibCard",R,new(.5f,1),new(0,-96),new(572,122),Violet); titlePlate=hud.Picture("LibCard",R,new(.5f,1),new(0,-96),new(560,110),new Color(1,.98f,.92f,1)); titleText=hud.Text("",titlePlate.transform,new(.5f,1),new(0,-36),new(520,44),30,Violet); titleText.fontStyle=FontStyles.Bold; titleBody=hud.Text("",titlePlate.transform,new(.5f,0),new(0,28),new(520,30),18,Ink);
         foreach(var t in new[]{place,coins,titleText,titleBody}) { t.enableAutoSizing=true; t.fontSizeMax=t.fontSize; t.fontSizeMin=t.fontSize*.6f; t.enableWordWrapping=false; }
-        void Box(string n,TMP_Text t,Image p) => boxes.Add((n,t,p.rectTransform)); Box("區名",place,card); Box("編號",number,badge); Box("獎牌",coins,countCard); Box("標題",titleText,titlePlate); Box("標題內文",titleBody,titlePlate); ShowTitle(false); Play(false);
+        void Box(string n,TMP_Text t,Image p) => boxes.Add((n,t,p.rectTransform)); Box("區名",place,card); Box("編號",number,badge); Box("獎牌",coins,countCard); Box("標題",titleText,titlePlate); Box("標題內文",titleBody,titlePlate); ShowTitle(false); Play(false); BuildChoice(R);
     }
     void ShowTitle(bool on) { titlePlate.gameObject.SetActive(on); titleEdge.gameObject.SetActive(on); }
     internal void Play(bool on) { playing=on; card.gameObject.SetActive(on); heartCard.gameObject.SetActive(on); countCard.gameObject.SetActive(on); if(!on) hud.Say(""); }

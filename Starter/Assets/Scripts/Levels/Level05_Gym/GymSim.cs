@@ -24,6 +24,11 @@ public sealed class GymSim
     public const float RollSpeed=11.8f, RollTime=.42f, LongUp=8.9f, PoundHang=.15f, PoundFall=25, HighSpeed=13.8f, HighWindow=.26f, FloatFall=2.1f, FloatSpeed=6.9f;
     public const int Health=3;
 
+    /// 一般難度：手感一樣，掉下去從剛剛站的地方接著跳，器材與對手慢一點，按早按晚都更寬容。關掉就是困難版。
+    public bool easy; public int Gift => easy?2:Mercy;
+    float Pace => easy?.8f:1; float Late => easy?.22f:Coyote; float Early => easy?.22f:Buffer; float Lip => easy?.55f:Edge; float Holds => easy?.95f:.55f;
+    int safe=-1; float safeX,safeZ;          // 最後一次站穩的平台
+
     public readonly GymLayout map; public readonly BlockState[] blocks; public readonly FoeState[] foes; public readonly ShotState[] shots=new ShotState[14]; public readonly bool[] coins,stars,hoops,suits; readonly float[] barCool, suitWait; readonly FoeKind[] kinds; readonly int[] near; int nearCount; float nearLeft; readonly float[] size;
     public readonly List<GymEvent> news=new(); public bool quiet;                 // quiet：試演時不記事件
     public float x,y,z,vx,vy,vz,face,time,clock; public Move move; public bool grounded,suit,floating,jumping,blue,dashing; public int ground=-1, hp=Health, flag, bar=-1, falls, streak, hits, coinCount, starCount, beaten; public float hang, wave=float.MinValue; public bool waving, frozen; public float invulnerable, best;
@@ -39,7 +44,7 @@ public sealed class GymSim
     {
         Array.Copy(s.blocks,blocks,blocks.Length); Array.Copy(s.foes,foes,foes.Length); Array.Copy(s.shots,shots,shots.Length); Array.Copy(s.barCool,barCool,barCool.Length); Array.Copy(s.suits,suits,suits.Length); Array.Copy(s.suitWait,suitWait,suitWait.Length); Array.Copy(s.hoops,hoops,hoops.Length); Array.Copy(s.coins,coins,coins.Length); Array.Copy(s.stars,stars,stars.Length);
         x=s.x; y=s.y; z=s.z; vx=s.vx; vy=s.vy; vz=s.vz; face=s.face; time=s.time; clock=s.clock; move=s.move; grounded=s.grounded; suit=s.suit; floating=s.floating; jumping=s.jumping; blue=s.blue; dashing=s.dashing; ground=s.ground; hp=s.hp; flag=s.flag; bar=s.bar; falls=s.falls; streak=s.streak; hits=s.hits; coinCount=s.coinCount; starCount=s.starCount; beaten=s.beaten; hang=s.hang; wave=s.wave; waving=s.waving; invulnerable=s.invulnerable;
-        coyote=s.coyote; buffer=s.buffer; rollLeft=s.rollLeft; poundLeft=s.poundLeft; highLeft=s.highLeft; run=s.run; carry=0; lag=s.lag; hurtLeft=s.hurtLeft; barSide=s.barSide; swing=s.swing; still=s.still; frozen=false; best=s.best; nearLeft=0;
+        coyote=s.coyote; buffer=s.buffer; rollLeft=s.rollLeft; poundLeft=s.poundLeft; highLeft=s.highLeft; run=s.run; carry=0; lag=s.lag; hurtLeft=s.hurtLeft; barSide=s.barSide; swing=s.swing; still=s.still; frozen=false; best=s.best; nearLeft=0; easy=s.easy; safe=s.safe; safeX=s.safeX; safeZ=s.safeZ;
     }
     void Tell(GymNews n,float power=0,int id=0) { if(!quiet) news.Add(new GymEvent{what=n,x=x,y=y,z=z,power=power,id=id}); }
     void TellAt(GymNews n,float px,float py,float pz,int id=0,float power=0) { if(!quiet) news.Add(new GymEvent{what=n,x=px,y=py,z=pz,power=power,id=id}); }
@@ -47,7 +52,7 @@ public sealed class GymSim
     // ---------------------------------------------------------------- 回到旗子
     public void Reset(int at)
     {
-        flag=at; var f=map.flags[at]; x=f.x; y=f.y; z=f.z; face=f.yaw; vx=vy=vz=0; move=Move.Run; grounded=true; hp=Health; suit=floating=jumping=dashing=false; coyote=buffer=rollLeft=poundLeft=highLeft=run=lag=hurtLeft=0; bar=-1; ground=-1; invulnerable=.6f; waving=false; wave=float.MinValue; blue=false; hang=0; still=0; nearLeft=0;
+        flag=at; safe=-1; var f=map.flags[at]; x=f.x; y=f.y; z=f.z; face=f.yaw; vx=vy=vz=0; move=Move.Run; grounded=true; hp=Health; suit=floating=jumping=dashing=false; coyote=buffer=rollLeft=poundLeft=highLeft=run=lag=hurtLeft=0; bar=-1; ground=-1; invulnerable=.6f; waving=false; wave=float.MinValue; blue=false; hang=0; still=0; nearLeft=0;
         for(int i=0;i<blocks.Length;i++) { var b=map.blocks[i]; var s=new BlockState{solid=true}; if(b.mode==(int)BlockMode.Bridge && beaten>=3) s.t=1; blocks[i]=s; Place(i,0); blocks[i].dx=blocks[i].dy=blocks[i].dz=0; }
         for(int i=0;i<foes.Length;i++) { var e=map.foes[i]; if(foes[i].dead && Kind(i)==FoeKind.Bull && flag>3) continue; if(foes[i].dead && Kind(i)==FoeKind.Bull && beaten>=3) continue; foes[i]=new FoeState{x=e.x,y=e.y,z=e.z,yaw=e.yaw}; }
         carry=0; if(beaten<3) beaten=0; for(int i=0;i<shots.Length;i++) shots[i].on=false; for(int i=0;i<suits.Length;i++) { suits[i]=false; suitWait[i]=0; } Array.Clear(barCool,0,barCool.Length); Flips(); Keep();
@@ -60,7 +65,7 @@ public sealed class GymSim
     // ---------------------------------------------------------------- 時間
     public void Advance(float dt,Pad p)
     {
-        if(frozen || float.IsNaN(dt) || dt<=0) return; carry+=Math.Min(dt,.10f); if(p.jump) buffer=Buffer; bool act=p.act; bool first=true;
+        if(frozen || float.IsNaN(dt) || dt<=0) return; carry+=Math.Min(dt,.10f); if(p.jump) buffer=Early; bool act=p.act; bool first=true;
         while(carry>=Step) { carry-=Step; if(carry<Step) Keep(); Tick(new Pad{x=p.x,z=p.z,hold=p.hold,act=act&&first}); first=false; if(move is Move.Won or Move.Sunk) { carry=0; return; } }
         if(first && act) lag=.05f;                 // 這一格沒有走到任何一步，下一步補按
     }
@@ -71,10 +76,10 @@ public sealed class GymSim
 
     public void Tick(Pad p)
     {
-        const float dt=Step; time+=dt; clock+=dt; if(p.jump) buffer=Buffer; if(lag>0) { lag=0; p.act=true; } float l=MathF.Sqrt(p.x*p.x+p.z*p.z); if(l>1) { p.x/=l; p.z/=l; } if(float.IsNaN(p.x+p.z)) p.x=p.z=0;
+        const float dt=Step; time+=dt; clock+=dt; if(p.jump) buffer=Early; if(lag>0) { lag=0; p.act=true; } float l=MathF.Sqrt(p.x*p.x+p.z*p.z); if(l>1) { p.x/=l; p.z/=l; } if(float.IsNaN(p.x+p.z)) p.x=p.z=0;
         nearLeft-=dt; if(nearLeft<=0) Gather(); if(quiet) for(int k=0;k<nearCount;k++) { int i=near[k]; if(!Rests(i)) Place(i,dt); } else for(int i=0;i<blocks.Length;i++) if(!Rests(i)) Place(i,dt); Foes(dt); Shots(dt); if(waving) Wave(dt); buffer-=dt; coyote-=dt; highLeft-=dt; invulnerable-=dt; for(int i=0;i<barCool.Length;i++) barCool[i]-=dt; for(int i=0;i<suits.Length;i++) if(suits[i]) { suitWait[i]-=dt; if(suitWait[i]<=0 && !suit) suits[i]=false; }
         switch(move) { case Move.Hang: Hanging(dt,p); break; case Move.Dunk: Dunking(dt); break; case Move.Won: case Move.Sunk: return; default: Body(dt,p); break; }
-        Touch(); Danger();
+        if(easy) Footing(); Touch(); Danger();
     }
 
     // ---------------------------------------------------------------- 器材
@@ -84,13 +89,13 @@ public sealed class GymSim
     {
         var b=map.blocks[i]; ref var s=ref blocks[i]; float ox=s.x, oy=s.y, oz=s.z, nx=b.x, ny=b.y, nz=b.z; switch((BlockMode)b.mode)
         {
-            case BlockMode.Slide: { float k=.5f+.5f*MathF.Sin((time/b.period+b.phase)*2*Pi); nx+=b.mx*k; ny+=b.my*k; nz+=b.mz*k; break; }
+            case BlockMode.Slide: { float k=.5f+.5f*MathF.Sin((time*Pace/b.period+b.phase)*2*Pi); nx+=b.mx*k; ny+=b.my*k; nz+=b.mz*k; break; }
             // 抽屜：停在外面久一點，縮回去之前會先抖
-            case BlockMode.Drawer: { float c=(time/b.period+b.phase)%1, k=c<.58f?0:c<.70f?Smooth((c-.58f)/.12f):c<.88f?1:1-Smooth((c-.88f)/.12f); s.t=c>.46f && c<.58f?1:0; nx+=b.mx*k; ny+=b.my*k; nz+=b.mz*k; break; }
-            case BlockMode.Sink: s.sag=Toward(s.sag,ground==i && grounded?1.9f:0,dt*(ground==i&&grounded?.95f:.8f)); ny-=s.sag; break;
+            case BlockMode.Drawer: { float c=(time*Pace/b.period+b.phase)%1, k=c<.58f?0:c<.70f?Smooth((c-.58f)/.12f):c<.88f?1:1-Smooth((c-.88f)/.12f); s.t=c>.46f && c<.58f?1:0; nx+=b.mx*k; ny+=b.my*k; nz+=b.mz*k; break; }
+            case BlockMode.Sink: s.sag=Toward(s.sag,ground==i && grounded?1.9f:0,dt*(ground==i&&grounded?.95f*Pace*Pace:.8f)); ny-=s.sag; break;
             case BlockMode.Board: s.sag=Toward(s.sag,ground==i && grounded?.18f:0,dt*2); ny-=s.sag; break;
             case BlockMode.Bridge: s.t=Toward(s.t,beaten>=3?1:0,dt*1.4f); ny-=(1-Smooth(s.t))*9; s.solid=s.t>.02f; break;
-            case BlockMode.Doomed: if(waving && wave>b.x-b.w*.5f+1.0f || s.t>0) { if(s.t==0) TellAt(GymNews.Creak,b.x,b.y,b.z,i); s.t+=dt; float f=Math.Max(0,s.t-.55f); ny-=9*f*f; s.solid=s.t<.75f; } break;
+            case BlockMode.Doomed: if(waving && wave>b.x-b.w*.5f+1.0f || s.t>0) { if(s.t==0) TellAt(GymNews.Creak,b.x,b.y,b.z,i); s.t+=dt; float f=Math.Max(0,s.t-Holds); ny-=9*f*f; s.solid=s.t<Holds+.20f; } break;
         }
         if(ground==i && dt>0) { s.dx=nx-ox; s.dy=ny-oy; s.dz=nz-oz; } else s.dx=s.dy=s.dz=0; s.x=nx; s.y=ny; s.z=nz;
     }
@@ -148,13 +153,13 @@ public sealed class GymSim
             int i=near[k]; if(!blocks[i].solid) continue; float top=blocks[i].y, low=top-map.blocks[i].h; if(y>=top-.02f || y+Tall<=low) continue; if(!Over(i,x,z,Radius,out float ex,out float ez,out float depth)) continue;
             // 踩上去的同時往平台裡推幾公分，不然站立判定（比較窄）會說腳下沒東西，墜擊時就永遠卡在邊緣。
             // 差一點點就踩得上去：地上可以走上小台階，空中落下時腳在邊緣下面一點也拉上去
-            if(top-y<(grounded?StepUp:vy<=1.5f?Edge:.08f) && !Under(top,i)) { y=top; float more=Radius*.16f+.005f-depth; if(more>0) { x-=ex*more; z-=ez*more; } if(!grounded) vy=Math.Min(vy,0); continue; }
+            if(top-y<(grounded?StepUp:vy<=1.5f?Lip:.08f) && !Under(top,i)) { y=top; float more=Radius*.16f+.005f-depth; if(more>0) { x-=ex*more; z-=ez*more; } if(!grounded) vy=Math.Min(vy,0); continue; }
             if(map.blocks[i].h<.65f && y<low && vy>0) continue;            // 薄的平台從下面跳得上去
             x+=ex*depth; z+=ez*depth; float into=vx*ex+vz*ez; if(into<0) { vx-=into*ex; vz-=into*ez; if(move==Move.Roll && into<-7) { move=Move.Run; rollLeft=0; } }
         }
         float before=y; y+=vy*dt; if(vy>0) for(int k=0;k<nearCount;k++) { int i=near[k]; if(!blocks[i].solid || map.blocks[i].h<.65f) continue; float low=blocks[i].y-map.blocks[i].h; if(before+Tall<=low+.05f && y+Tall>low && Over(i,x,z,Radius*.7f,out _,out _,out _)) { y=low-Tall; vy=0; jumping=false; } }
         int stand=-1; float best=float.MinValue; if(vy<=0) for(int k=0;k<nearCount;k++) { int i=near[k]; if(!blocks[i].solid) continue; float top=blocks[i].y; if(top<=best || before<top-.06f-Math.Max(0,blocks[i].dy) || y>top+(was?.10f:0)) continue; if(Over(i,x,z,Radius*.85f,out _,out _,out _)) { best=top; stand=i; } }
-        if(stand>=0) { float hit=-vy; y=best; ground=stand; if(!was || move==Move.Pound) Arrive(stand,hit,p); else { vy=0; grounded=true; } } else { if(was) { coyote=vy>0?0:Coyote; if(move==Move.Run) move=Move.Air; } grounded=false; if(!was || vy>0) ground=-1; else ground=-1; if(move==Move.Run) move=Move.Air; }
+        if(stand>=0) { float hit=-vy; y=best; ground=stand; if(!was || move==Move.Pound) Arrive(stand,hit,p); else { vy=0; grounded=true; } } else { if(was) { coyote=vy>0?0:Late; if(move==Move.Run) move=Move.Air; } grounded=false; if(!was || vy>0) ground=-1; else ground=-1; if(move==Move.Run) move=Move.Air; }
         if(move==Move.Air && !grounded) Bars(p);
     }
     bool Under(float top,int skip) { for(int k=0;k<nearCount;k++) { int i=near[k]; if(i==skip || !blocks[i].solid) continue; float low=blocks[i].y-map.blocks[i].h; if(low<top+Tall-.05f && blocks[i].y>top+.05f && Over(i,x,z,Radius*.8f,out _,out _,out _)) return true; } return false; }
@@ -204,12 +209,12 @@ public sealed class GymSim
     {
         for(int i=0;i<foes.Length;i++)
         {
-            ref var f=ref foes[i]; if(f.dead) continue; var e=map.foes[i]; f.t+=dt; if(f.flat>0) f.flat-=dt; if(quiet && !Near(e.x,e.z,30)) { if(f.flat>0) f.t-=dt; continue; } switch(Kind(i))
+            ref var f=ref foes[i]; if(f.dead) continue; var e=map.foes[i]; float step=dt*Pace, now=time*Pace; f.t+=step; if(f.flat>0) f.flat-=dt; if(quiet && !Near(e.x,e.z,30)) { if(f.flat>0) f.t-=step; continue; } switch(Kind(i))
             {
-                case FoeKind.Crab: { if(f.flat>0) { f.t-=dt; break; } float len=MathF.Sqrt((e.bx-e.x)*(e.bx-e.x)+(e.bz-e.z)*(e.bz-e.z)), c=len<.01f?0:f.t*e.speed/len, k=c%2; k=k<1?k:2-k; float ox=f.x,oz=f.z; f.x=Lerp(e.x,e.bx,k); f.z=Lerp(e.z,e.bz,k); if(MathF.Abs(f.x-ox)+MathF.Abs(f.z-oz)>1e-5f) f.yaw=MathF.Atan2(f.x-ox,f.z-oz)*180/Pi; break; }
-                case FoeKind.Ball: { float k=.5f-.5f*MathF.Cos((time/e.period+e.phase)*2*Pi), ox=f.x, oz=f.z; f.x=Lerp(e.x,e.bx,k); f.z=Lerp(e.z,e.bz,k); f.vx=(f.x-ox)/dt; f.vz=(f.z-oz)/dt; break; }
-                case FoeKind.Gun: { float c=(time/e.period+e.phase)%1, o=((time-dt)/e.period+e.phase)%1; f.seen=c>.72f?(c-.72f)/.28f:0; if(c<o && Near(e.x,e.z,e.reach+16)) Fire(i); break; }
-                case FoeKind.Glove: { float c=(time/e.period+e.phase)%1; f.mode=(byte)(c<.50f?0:c<.72f?1:c<.86f?2:3); f.seen=c<.72f?0:c<.76f?(c-.72f)/.04f:c<.86f?1:1-(c-.86f)/.14f; if(c>=.72f && c-dt/e.period<.72f) TellAt(GymNews.Punch,e.x,e.y,e.z,i); break; }
+                case FoeKind.Crab: { if(f.flat>0) { f.t-=step; break; } float len=MathF.Sqrt((e.bx-e.x)*(e.bx-e.x)+(e.bz-e.z)*(e.bz-e.z)), c=len<.01f?0:f.t*e.speed/len, k=c%2; k=k<1?k:2-k; float ox=f.x,oz=f.z; f.x=Lerp(e.x,e.bx,k); f.z=Lerp(e.z,e.bz,k); if(MathF.Abs(f.x-ox)+MathF.Abs(f.z-oz)>1e-5f) f.yaw=MathF.Atan2(f.x-ox,f.z-oz)*180/Pi; break; }
+                case FoeKind.Ball: { float k=.5f-.5f*MathF.Cos((now/e.period+e.phase)*2*Pi), ox=f.x, oz=f.z; f.x=Lerp(e.x,e.bx,k); f.z=Lerp(e.z,e.bz,k); f.vx=(f.x-ox)/dt; f.vz=(f.z-oz)/dt; break; }
+                case FoeKind.Gun: { float c=(now/e.period+e.phase)%1, o=((now-step)/e.period+e.phase)%1; f.seen=c>.72f?(c-.72f)/.28f:0; if(c<o && Near(e.x,e.z,e.reach+16)) Fire(i); break; }
+                case FoeKind.Glove: { float c=(now/e.period+e.phase)%1; f.mode=(byte)(c<.50f?0:c<.72f?1:c<.86f?2:3); f.seen=c<.72f?0:c<.76f?(c-.72f)/.04f:c<.86f?1:1-(c-.86f)/.14f; if(c>=.72f && c-step/e.period<.72f) TellAt(GymNews.Punch,e.x,e.y,e.z,i); break; }
                 case FoeKind.Bull: Bull(i,ref f,e,dt); break;
             }
         }
@@ -220,7 +225,7 @@ public sealed class GymSim
         float qx=x-f.x, qz=z-f.z, l=MathF.Sqrt(qx*qx+qz*qz); bool same=MathF.Abs(y-f.y)<2.5f; switch(f.mode)
         {
             case 0: f.yaw=e.yaw+30*MathF.Sin(f.t*1.7f+i); if(same && l<e.reach && f.t>.7f && !Busy(i)) { f.mode=1; f.t=0; TellAt(GymNews.Charge,f.x,f.y,f.z,i); } break;
-            case 1: f.yaw=Turn(f.yaw,MathF.Atan2(qx,qz)*180/Pi,300*dt); if(f.t>.75f) { f.mode=2; f.t=0; f.vx=MathF.Sin(f.yaw*Pi/180)*e.speed; f.vz=MathF.Cos(f.yaw*Pi/180)*e.speed; } break;
+            case 1: f.yaw=Turn(f.yaw,MathF.Atan2(qx,qz)*180/Pi,300*dt); if(f.t>.75f) { f.mode=2; f.t=0; f.vx=MathF.Sin(f.yaw*Pi/180)*e.speed*Pace; f.vz=MathF.Cos(f.yaw*Pi/180)*e.speed*Pace; } break;
             case 2:
             {
                 f.x+=f.vx*dt; f.z+=f.vz*dt; float slow=f.t>.85f?1-(f.t-.85f)*2.2f:1; if(slow<1) { f.vx*=1-3*dt; f.vz*=1-3*dt; } Arena(e,out float x0,out float x1,out float z0,out float z1); bool wall=false; if(f.x<x0) { f.x=x0; wall=true; } if(f.x>x1) { f.x=x1; wall=true; } if(f.z<z0) { f.z=z0; wall=true; } if(f.z>z1) { f.z=z1; wall=true; } if(wall || f.t>1.25f) { f.mode=3; f.t=0; f.vx=f.vz=0; if(wall) TellAt(GymNews.Knock,f.x,f.y,f.z,i); } break;
@@ -233,7 +238,7 @@ public sealed class GymSim
     bool Busy(int i) { for(int j=0;j<foes.Length;j++) if(j!=i && Kind(j)==FoeKind.Bull && !foes[j].dead && foes[j].mode is 1 or 2) return true; return false; }
     void Arena(FoeData e,out float x0,out float x1,out float z0,out float z1) { x0=x1=e.x; z0=z1=e.z; for(int i=0;i<blocks.Length;i++) { var b=map.blocks[i]; if(b.skin=="ring") { x0=b.x-b.w*.5f+1.1f; x1=b.x+b.w*.5f-1.1f; z0=b.z-b.d*.5f+1.0f; z1=b.z+b.d*.5f-1.0f; } } }
 
-    void Fire(int i) { var e=map.foes[i]; for(int k=0;k<shots.Length;k++) if(!shots[k].on) { float a=e.yaw*Pi/180, sx=MathF.Sin(a), sz=MathF.Cos(a); shots[k]=new ShotState{on=true,x=e.x+sx*.9f,y=e.y+.62f,z=e.z+sz*.9f,vx=sx*e.speed,vz=sz*e.speed,left=e.reach}; TellAt(GymNews.Shot,e.x,e.y,e.z,i); return; } }
+    void Fire(int i) { var e=map.foes[i]; for(int k=0;k<shots.Length;k++) if(!shots[k].on) { float a=e.yaw*Pi/180, sx=MathF.Sin(a), sz=MathF.Cos(a); shots[k]=new ShotState{on=true,x=e.x+sx*.9f,y=e.y+.62f,z=e.z+sz*.9f,vx=sx*e.speed*Pace,vz=sz*e.speed*Pace,left=e.reach}; TellAt(GymNews.Shot,e.x,e.y,e.z,i); return; } }
     void Shots(float dt) { for(int k=0;k<shots.Length;k++) if(shots[k].on) { ref var s=ref shots[k]; s.x+=s.vx*dt; s.z+=s.vz*dt; s.left-=MathF.Sqrt(s.vx*s.vx+s.vz*s.vz)*dt; if(s.left<=0) s.on=false; } }
 
     void Bounce(float v,bool hold) { vy=hold?v*1.12f:v; grounded=false; ground=-1; move=Move.Air; jumping=false; coyote=0; buffer=0; floating=false; }
@@ -271,16 +276,27 @@ public sealed class GymSim
     void Wave(float dt)
     {
         // 浪會等人：離得遠就快一點，貼得近就慢一點，但從不停下來
-        float gap=x-wave, v=gap>14?13:gap>10.5f?8.8f:gap>7.5f?6.3f:gap>5?5.2f:4.6f; if(move==Move.Dunk) v=3; wave+=v*dt; if(move!=Move.Dunk && wave>x+.2f) { move=Move.Sunk; falls++; Tell(GymNews.Fall); }
+        float gap=x-wave, v=gap>14?13:gap>10.5f?8.8f:gap>7.5f?6.3f:gap>5?5.2f:4.6f; if(easy) v=gap>14?9:gap>9?5.5f:gap>5?3.4f:1.9f; if(move==Move.Dunk) v=3; wave+=v*dt; if(move!=Move.Dunk && wave>x+.2f) { move=Move.Sunk; falls++; Tell(GymNews.Fall); }
     }
     void Danger()
     {
         if(move is Move.Dunk or Move.Won or Move.Sunk) return; float kill=.5f; foreach(var p in map.pools) if(x>p.x0 && x<p.x1 && z>p.z0 && z<p.z1) kill=p.y; if(y<kill) { move=Move.Sunk; falls++; Tell(GymNews.Fall); }
     }
-    /// 掉下去或被打倒之後回到旗子；拿到的東西都留著。
-    public void Return()
+    /// 一般難度：記住最後站穩的平台。會動、會沉、會翻面的不算；大逃跑時看台也算，因為回來時會補好。
+    void Footing()
     {
-        streak++; Reset(flag); Tell(GymNews.Back); if(streak>=Mercy) { suit=true; Tell(GymNews.Suit); }
+        if(!grounded || ground<0 || move!=Move.Run || invulnerable>0) return; var b=map.blocks[ground]; var m=(BlockMode)b.mode; if(m!=BlockMode.Still && !(waving && m==BlockMode.Doomed)) return;
+        safe=ground; float hx=Math.Max(0,b.w*.5f-.6f), hz=Math.Max(0,b.d*.5f-.6f); if(b.round) hx=hz=hx*.7f; safeX=Math.Clamp(x,b.x-hx,b.x+hx); safeZ=Math.Clamp(z,b.z-hz,b.z+hz);
+    }
+    /// 掉下去或被打倒之後回來；拿到的東西都留著。困難版回到旗子，一般難度回到剛剛站的平台。
+    public void Return(bool toFlag=false)
+    {
+        streak++; if(!easy || toFlag || safe<0) Reset(flag); else
+        {
+            if(waving) { float back=map.blocks[safe].x-map.blocks[safe].w*.5f-.1f; for(int i=0;i<blocks.Length;i++) if((BlockMode)map.blocks[i].mode==BlockMode.Doomed && map.blocks[i].x+map.blocks[i].w*.5f>=back) blocks[i]=new BlockState{solid=true}; wave=Math.Min(wave,safeX-21); }
+            for(int i=0;i<blocks.Length;i++) Place(i,0); x=safeX; z=safeZ; y=blocks[safe].y; vx=vy=vz=0; move=Move.Run; grounded=true; ground=safe; hp=Health; suit=floating=jumping=dashing=false; coyote=buffer=rollLeft=poundLeft=highLeft=run=lag=hurtLeft=0; bar=-1; hang=0; still=0; nearLeft=0; carry=0; invulnerable=1.6f; for(int i=0;i<shots.Length;i++) shots[i].on=false; Flips(); Keep();
+        }
+        Tell(GymNews.Back); if(streak>=Gift) { suit=true; Tell(GymNews.Suit); }
     }
     /// 同一面旗子掉了這麼多次，之後直接送一件羽球裝。
     public const int Mercy=4;

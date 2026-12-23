@@ -15,7 +15,7 @@ public sealed class GymPilot
     struct Plan { public float wait,jump,hold; public bool ok; public float window; }
 
     readonly GymSim s, copy; readonly Hand hand; readonly Random r; public int step; float t, rest; Plan plan; bool ready; float drift; readonly GymLayout map; int seenFalls=-1, target=-1; public readonly float[] windows; public readonly int[] deaths; public string stuck=""; float since;
-    public GymPilot(GymSim sim,Hand h,int seed) { s=sim; map=sim.map; copy=new GymSim(map){quiet=true}; hand=h; r=new Random(seed); windows=new float[map.path.Length]; deaths=new int[map.path.Length]; Array.Fill(windows,-1); step=StepAt(sim.flag); }
+    public GymPilot(GymSim sim,Hand h,int seed) { s=sim; map=sim.map; copy=new GymSim(map){quiet=true,easy=sim.easy}; hand=h; r=new Random(seed); windows=new float[map.path.Length]; deaths=new int[map.path.Length]; Array.Fill(windows,-1); step=StepAt(sim.flag); }
     float Gauss() => (float)(Math.Sqrt(-2*Math.Log(1-r.NextDouble()))*Math.Cos(2*Math.PI*r.NextDouble()));
 
     /// 從第幾面旗子出發，對應 path 的第幾步。
@@ -110,6 +110,6 @@ public sealed class GymPilot
     void Next() { step++; ready=false; since=0; fails=0; rest=hand.think*(.5f+(float)r.NextDouble())*.5f+(r.NextDouble()<hand.pause?hand.think*1.5f:0); }
     /// 沒照計畫走：從最近、站得到的那一步重新來。
     int Back() { int best=step; float near=1e9f; for(int i=Math.Max(0,step-4);i<=Math.Min(map.path.Length-1,step+1);i++) { var p=map.path[i]; if(p.act is "bar" or "float" && MathF.Abs(p.y-s.y)>1) continue; float d=(p.x-s.x)*(p.x-s.x)+(p.z-s.z)*(p.z-s.z)+6*(p.y-s.y)*(p.y-s.y); if(d<near) { near=d; best=i; } } return near<3?Math.Min(best+1,map.path.Length-1):best; }
-    public void Respawned() { step=StepAt(s.flag); ready=false; rest=hand.think; since=0; }
+    public void Respawned() { if(s.easy) { step=Math.Min(step,map.path.Length-1); int best=StepAt(s.flag); float near=1e9f; for(int i=Math.Max(0,StepAt(s.flag)-1);i<=step;i++) { var p=map.path[i]; if(p.act is "bar" or "spring" or "spring2" or "dunk" || p.act=="float" && BlockAt(p)<0) continue; float d=(p.x-s.x)*(p.x-s.x)+(p.z-s.z)*(p.z-s.z)+6*(p.y-s.y)*(p.y-s.y); if(d<=near) { near=d; best=Math.Min(i+1,step); } } step=best; } else step=StepAt(s.flag); ready=false; rest=hand.think; since=0; }
 }
 }

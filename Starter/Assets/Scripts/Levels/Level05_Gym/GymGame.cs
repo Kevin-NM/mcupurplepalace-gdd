@@ -10,15 +10,17 @@ namespace MingChuan.Level05_Gym
 /// 七個區，每區一面旗子；掉下去回到最近的旗子，拿到的東西都留著。中途離開，同一次遊戲裡會從那面旗子接著玩。
 public sealed class GymGame : MonoBehaviour, ILevel
 {
-    internal enum Mode { Intro, Play, Sunk, Outro }
-    static int keptFlag, keptFalls; static bool[] keptCoins, keptStars; static float keptTime; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { keptFlag=keptFalls=0; keptTime=0; keptCoins=keptStars=null; }
+    internal enum Mode { Intro, Choose, Play, Sunk, Outro }
+    /// 困難版：第一次淨化之後才選得到。地圖、器材、手感都是同一份，只差 GymSim.easy。
+    static bool keptHard; internal static bool straight; bool unlocked; internal int choice;     // straight：測試用，不問難度
+    static int keptFlag, keptFalls; static bool[] keptCoins, keptStars; static float keptTime; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { keptFlag=keptFalls=0; keptTime=0; keptHard=false; keptCoins=keptStars=null; }
     Action<bool> done; internal GymSim sim; internal GymHall hall; internal GymHud hud; internal SoundBoard sound; PalaceMusic music; internal Mode mode; internal bool finished; internal static Func<Pad> Driver;     // 測試用：不是 null 就由它決定操作
     float owed, sayLeft, clock, lastCoin=-9; string saying; int climb; readonly System.Collections.Generic.HashSet<string> told=new(); bool holding, fading;
     static readonly string[] Lines={"把這裡當遊樂場，就是別踩到地板","球會滾，籃框是拿來穿過去的","每跳一次，紅墊藍墊就翻一次面","從頭上踩扁三顆壺鈴，橋就會放下來","浮板會沉，別在上面聊天","穿上羽球，按住空白鍵慢慢飄","紫霧追上來了，一路跑到大籃框！"};
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; var layout=JsonUtility.FromJson<GymLayout>(Resources.Load<TextAsset>("GymLayout").text); sim=new GymSim(layout); if(keptCoins!=null) { Array.Copy(keptCoins,sim.coins,sim.coins.Length); Array.Copy(keptStars,sim.stars,3); foreach(bool b in keptCoins) if(b) sim.coinCount++; foreach(bool b in keptStars) if(b) sim.starCount++; } sim.falls=keptFalls; sim.clock=keptTime; if(keptFlag>3) sim.beaten=3; sim.Reset(keptFlag); sim.frozen=true;
+        done=finish; var layout=JsonUtility.FromJson<GymLayout>(Resources.Load<TextAsset>("GymLayout").text); sim=new GymSim(layout){easy=!keptHard}; var zone=MingChuan.CampusCore.CampusZoneRegistry.Instance; unlocked=zone && zone.Get(MingChuan.CampusCore.ZoneId.Gym).state==MingChuan.CampusCore.ZoneState.Purified; if(keptCoins!=null) { Array.Copy(keptCoins,sim.coins,sim.coins.Length); Array.Copy(keptStars,sim.stars,3); foreach(bool b in keptCoins) if(b) sim.coinCount++; foreach(bool b in keptStars) if(b) sim.starCount++; } sim.falls=keptFalls; sim.clock=keptTime; if(keptFlag>3) sim.beaten=3; sim.Reset(keptFlag); sim.frozen=true;
         sound=SoundBoard.Open(transform,"Gym"); hall=gameObject.AddComponent<GymHall>(); hall.Build(sim); hall.bear.step=Step; hud=new GameObject("Gym HUD",typeof(RectTransform)).AddComponent<GymHud>(); hud.transform.SetParent(transform,false); hud.Build("WASD／方向鍵 跑　空白鍵 跳　Shift 翻滾、空中墜擊　R 回旗子　Esc 暫停");
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false; sound.Bed("hall",1); StartCoroutine(Intro());
     }
@@ -28,13 +30,34 @@ public sealed class GymGame : MonoBehaviour, ILevel
     static bool Skip() { var k=Keyboard.current; return k!=null && !LevelPause.Frozen && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame); }
     IEnumerator Intro()
     {
-        mode=Mode.Intro; hud.Play(false); if(sim.flag==0)
+        mode=Mode.Intro; hud.Play(false); if(unlocked && !straight) yield return Choose();
+        mode=Mode.Intro; if(sim.flag==0)
         {
             // 先看終點的大籃框，再掠過擂台與泳池，最後落在更衣室的小熊身上
-            var f=sim.map.final; hud.Title("R 體育館","地板是紫霧：踩著器材跳到大籃框",GymHud.Violet,3.4f); hall.Shot(new V(f.x,f.y+1.5f,f.z),22,14,24,2); hall.Cut(); bool skip=false; for(float t=0;t<1.9f && !skip;t+=Time.deltaTime) { hall.Shot(new V(f.x-2.4f*t,f.y+1.2f,f.z),22+t*2,14+t*3,24-t*4,30); skip=t>.4f && Skip(); yield return null; }
+            var f=sim.map.final; hud.Title(keptHard?"R 體育館　困難版":"R 體育館","地板是紫霧：踩著器材跳到大籃框",keptHard?GymHud.Red:GymHud.Violet,3.4f); hall.Shot(new V(f.x,f.y+1.5f,f.z),22,14,24,2); hall.Cut(); bool skip=false; for(float t=0;t<1.9f && !skip;t+=Time.deltaTime) { hall.Shot(new V(f.x-2.4f*t,f.y+1.2f,f.z),22+t*2,14+t*3,24-t*4,30); skip=t>.4f && Skip(); yield return null; }
             for(float t=0;t<2.1f && !skip;t+=Time.deltaTime) { float k=Mathf.SmoothStep(0,1,t/2.1f); hall.Shot(V.Lerp(new V(60,16,70),new V(sim.x,sim.y+4,sim.z+6),k),Mathf.Lerp(34,18,k),Mathf.Lerp(33,35,k),Mathf.Lerp(8,24,k),30); if(t==0) hall.Cut(); skip=Skip(); yield return null; }
         }
         hall.Snap(); hall.Release(); Start_();
+    }
+    /// 淨化過再進來：每次都能選一般或困難。左右（或 A、D）換，空白鍵或 Enter 確定。
+    IEnumerator Choose()
+    {
+        mode=Mode.Choose; var f=sim.map.final; hall.Shot(new V(f.x,f.y+1.5f,f.z),22,14,24,2); hall.Cut(); choice=keptHard?1:0; hud.Kept(sim.flag>0?choice:-1,sim.flag+1,sim.map.flags[sim.flag].name); hud.Choice(true,choice); yield return null;
+        while(true)
+        {
+            hall.Shot(new V(f.x,f.y+1.5f,f.z),22+6*Mathf.Sin(Time.time*.25f),14,24,2); var k=Keyboard.current; if(k!=null && !LevelPause.Frozen)
+            {
+                int to=k.aKey.wasPressedThisFrame || k.leftArrowKey.wasPressedThisFrame?0:k.dKey.wasPressedThisFrame || k.rightArrowKey.wasPressedThisFrame?1:choice; if(to!=choice) { choice=to; sound.Play("flip"); hud.Choice(true,choice); }
+                if(k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame) break;
+            }
+            yield return null;
+        }
+        if((choice==1)!=keptHard)
+        {
+            // 換一種難度就從頭開始；選同一種會接著上次的旗子
+            Forget(); keptHard=choice==1; Array.Clear(sim.coins,0,sim.coins.Length); Array.Clear(sim.stars,0,sim.stars.Length); sim.coinCount=sim.starCount=sim.falls=sim.streak=sim.beaten=0; sim.clock=0; sim.easy=!keptHard; sim.Reset(0);
+        }
+        sim.frozen=true; hud.Choice(false,0); sound.Play("whistle"); yield return null;
     }
     void Start_() { sim.frozen=false; mode=Mode.Play; hud.Play(true); hud.Status(sim); clock=0; Banner(); sound.Play("whistle"); }
     void Banner() => hud.Title($"{sim.flag+1}　{sim.map.flags[sim.flag].name}",Lines[sim.flag],GymHud.Tint(sim.flag),2.4f);
@@ -84,10 +107,11 @@ public sealed class GymGame : MonoBehaviour, ILevel
         hall.rise=1; hall.Release(); hall.kick=1; Shout("快跑！",GymHud.Red,1.1f); sim.frozen=false;
     }
 
+    bool toFlag;          // 按 R 一定回旗子
     IEnumerator Sunk(bool beaten)
     {
         if(fading) yield break; fading=true; mode=Mode.Sunk; hud.hud.Say(""); var at=hall.transform.TransformPoint(new V(sim.x,sim.y+.4f,sim.z)); if(beaten) sound.Play("over"); else { sound.Play("fall"); PaintedStage.Burst(hall.mist,at,28); } hall.bear.root.gameObject.SetActive(beaten); hall.kick=.6f; yield return Wait(.30f); hud.hud.dark=true; yield return Wait(.52f);
-        sim.Return(); Keep(); sim.frozen=true; hall.bear.root.gameObject.SetActive(true); hall.Snap(); hud.Status(sim); yield return Wait(.06f); hud.hud.dark=false; sim.frozen=false; mode=Mode.Play; fading=false; sound.Play("back"); if(sim.streak==GymSim.Mercy) Tell("送你一件羽球裝，按住空白鍵可以慢慢飄",3.4f); else if(beaten) Tell("體力用完了，從旗子再來",2.2f);
+        sim.Return(toFlag); toFlag=false; Keep(); sim.frozen=true; hall.bear.root.gameObject.SetActive(true); hall.Snap(); hud.Status(sim); yield return Wait(.06f); hud.hud.dark=false; sim.frozen=false; mode=Mode.Play; fading=false; sound.Play("back"); if(sim.streak==sim.Gift) Tell("送你一件羽球裝，按住空白鍵可以慢慢飄",3.4f); else if(beaten) Tell(sim.easy?"體力用完了，休息一下再來":"體力用完了，從旗子再來",2.2f); else if(sim.easy && sim.falls>0) Once("safe","掉下去會從剛剛站的地方接著跳",3.2f);
     }
 
     // ---------------------------------------------------------------- 結尾：灌進大籃框，紫霧退掉，地板回來了
@@ -95,7 +119,7 @@ public sealed class GymGame : MonoBehaviour, ILevel
     {
         mode=Mode.Outro; var f=sim.map.final; hud.Play(false); hud.hud.shoutHeight=52; sim.frozen=true; hall.bear.hangEnd=true; hall.bear.end=new V(f.x,f.y-GymSim.Tall-.12f,f.z-2.5f); sound.Play("dunk"); hall.kick=1.4f; hud.hud.Flash(new Color(1,.92f,.70f,.8f)); hall.cheer=1.9f; hall.drain=.01f; sound.Bed("fog",0); var rim=hall.transform.TransformPoint(new V(f.x,f.y,f.z)); PaintedStage.Burst(hall.sparks,rim,40); PaintedStage.Burst(hall.confetti,rim+V.up*3,70); Shout("灌進去了！",GymHud.Orange,1.3f); hall.Shot(new V(f.x,f.y+.6f,f.z),11.5f,6,8,3.2f);
         for(float t=0;t<1.5f;t+=Time.deltaTime) { hall.Slam(9*Mathf.Sin(t*17)*Mathf.Exp(-t*2.4f)); yield return null; } sound.Play("purify"); yield return Wait(.3f); sound.Play("fanfare"); int c=sim.coinCount, s=sim.starCount; string rank=s==3 && c>=100?"金牌！":s>=2 || c>=80?"銀牌":"銅牌"; int sec=(int)sim.clock; hud.Title($"淨化完成！　{rank}",$"獎牌 {c}／{sim.coins.Length}　綠星 {s}／3　{sec/60} 分 {sec%60:00} 秒",GymHud.Orange,5.6f);
-        for(float t=0;t<5.4f;t+=Time.deltaTime) { hall.cheer=1; hall.Shot(new V(f.x-2-t*1.1f,f.y-.5f-t*.35f,f.z+1.5f),14+t*2.1f,8+t*2.1f,8+t*2.4f,1.6f); if(Mathf.Repeat(t,.40f)<Time.deltaTime) PaintedStage.Burst(hall.confetti,hall.transform.TransformPoint(new V(f.x+UnityEngine.Random.Range(-9f,6f),f.y+6,f.z+UnityEngine.Random.Range(-4f,4f))),16); if(t>4.5f) hud.hud.dark=true; yield return null; }
+        for(float t=0;t<5.4f;t+=Time.deltaTime) { hall.cheer=1; hall.Shot(new V(f.x-2-t*1.1f,f.y-.5f-t*.35f,f.z+1.5f),14+t*2.1f,8+t*2.1f,8+t*2.4f,1.6f); if(Mathf.Repeat(t,.40f)<Time.deltaTime) PaintedStage.Burst(hall.confetti,hall.transform.TransformPoint(new V(f.x+UnityEngine.Random.Range(-9f,6f),f.y+6,f.z+UnityEngine.Random.Range(-4f,4f))),16); if(t>4.5f) hud.hud.dark=true; if(!unlocked && !told.Contains("hard") && t>2.7f) { told.Add("hard"); sound.Play("hoop"); hud.Title("困難版解鎖！","再進來體育館，就能選困難版",GymHud.Red,2.8f); } yield return null; }
         yield return Wait(.4f); Close(true);
     }
     void Close(bool won) { if(finished) return; finished=true; if(won) Forget(); else Keep(); done(won); }
@@ -132,7 +156,7 @@ public sealed class GymGame : MonoBehaviour, ILevel
         float dt=Mathf.Min(Time.deltaTime,.10f); var k=Keyboard.current; if(k==null || finished) return;
         if(mode==Mode.Play && dt>0)
         {
-            if(k.rKey.wasPressedThisFrame && !LevelPause.Frozen && !sim.frozen && sim.move!=Move.Dunk) { StartCoroutine(Sunk(false)); }
+            if(k.rKey.wasPressedThisFrame && !LevelPause.Frozen && !sim.frozen && sim.move!=Move.Dunk) { toFlag=true; StartCoroutine(Sunk(false)); }
             else { if(Driver==null) sim.Advance(dt,Read(k)); else for(owed+=dt;owed>=GymSim.Step && mode==Mode.Play;owed-=GymSim.Step) sim.Advance(GymSim.Step*1.0001f,Driver()); News(); if(mode==Mode.Play) { Coach(dt); hud.Status(sim); } }
             float wind=0; if(sim.floating) wind=1; foreach(var f in sim.map.fans) if(By(f.x,f.z,14)) wind=Mathf.Max(wind,.45f); sound.Bed("wind",wind); sound.Bed("fog",sim.waving?Mathf.Clamp01(1.2f-(sim.x-sim.wave)/26):0); sound.Bed("crowd",sim.waving?1:Mathf.Clamp01((sim.z-52)/40)*.5f);
         }
