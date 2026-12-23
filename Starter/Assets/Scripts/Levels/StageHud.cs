@@ -121,27 +121,3 @@ internal sealed class StageHud : MonoBehaviour
 
     void OnDestroy() { foreach(var s in sprites.Values) Destroy(s); }
 }
-
-/// 程式合成短音效。
-internal static class StageSound
-{
-    const int Rate=24000;
-    internal static AudioClip Make(string name,float seconds,Func<float,float,float> wave)
-    {
-        var data=new float[(int)(seconds*Rate)];
-        var random=new System.Random(name.Length*7+name[0]);
-        float low=0;
-        for(int i=0;i<data.Length;i++)
-        {
-            low+=((float)random.NextDouble()*2-1-low)*.32f;
-            data[i]=Mathf.Clamp(wave(i/(float)Rate,low),-1,1)*Mathf.Min(1,(data.Length-i)/300f);
-        }
-        var c=AudioClip.Create(name,data.Length,1,Rate,false);
-        c.SetData(data,0);
-        return c;
-    }
-    internal static float Sine(float f,float t) => Mathf.Sin(2*Mathf.PI*f*t);
-    internal static float Pluck(float t,float start,float f,float decay) => t<start?0:(Sine(f,t-start)+.25f*Sine(f*2,t-start))*Mathf.Exp(-(t-start)*decay)*Mathf.Min(1,(t-start)*300);
-    /// 音高由 a 滑到 b。
-    internal static float Slide(float t,float a,float b,float seconds) => Mathf.Sin(2*Mathf.PI*(a*t+(b-a)*t*t/(2*seconds)));
-}
