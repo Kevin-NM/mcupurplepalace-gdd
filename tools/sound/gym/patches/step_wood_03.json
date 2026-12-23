@@ -1,0 +1,35 @@
+{
+ "name": "step_wood_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep02.ogg",
+   "gain_db": 0,
+   "start": 0.0139,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 100
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 6200
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.04,
+    "release": 0.085,
+    "curve": 1.9
+   }
+  }
+ ],
+ "master": {
+  "lufs": -33,
+  "peak_db": -1.5,
+  "highpass": 90,
+  "limit_db": 6
+ },
+ "description": "\u8dd1\u5728\u6728\u5730\u677f"
+}

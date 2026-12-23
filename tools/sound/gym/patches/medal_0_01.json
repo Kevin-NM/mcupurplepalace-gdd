@@ -1,0 +1,111 @@
+{
+ "name": "medal_0_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/chip-lay-2.ogg",
+   "gain_db": -7,
+   "start": 0.0786,
+   "length": 0.06,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 600
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_001.ogg",
+   "gain_db": -1,
+   "freq": 1.00058,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 5600
+    }
+   ],
+   "at": [
+    0
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "C5",
+   "at": [
+    0
+   ],
+   "gain_db": -10,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 0.26,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3400
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "C5",
+   "at": [
+    0
+   ],
+   "gain_db": -23,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.182,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2040.0
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 220,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.09,
+   "decay": 0.4
+  }
+ },
+ "key": "C major pentatonic",
+ "description": "\u734e\u724c\uff0c\u9023\u8457\u64bf\u6703\u5f80\u4e0a\u722c"
+}

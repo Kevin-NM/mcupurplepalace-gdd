@@ -1,0 +1,48 @@
+{
+ "name": "land_wood_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_wood_000.ogg",
+   "gain_db": 0,
+   "length": 0.15,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4620
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_000.ogg",
+   "gain_db": -7,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2310
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_000.ogg",
+   "gain_db": -2,
+   "length": 0.15,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 525
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 65,
+  "limit_db": 6
+ },
+ "description": "\u843d\u5728\u6728\u5730\u677f"
+}

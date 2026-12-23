@@ -1,0 +1,60 @@
+{
+ "name": "jump_06",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": 0,
+   "start": 0.0499,
+   "length": 0.15,
+   "freq": 1.35,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 260
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3400
+    }
+   ],
+   "env": {
+    "attack": 0.008,
+    "hold": 0.04,
+    "release": 0.1,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_carpet_000.ogg",
+   "gain_db": -4,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3570
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_000.ogg",
+   "gain_db": -13,
+   "length": 0.06,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3780
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -30,
+  "peak_db": -1.5,
+  "highpass": 120,
+  "limit_db": 6
+ },
+ "description": "\u8d77\u8df3"
+}

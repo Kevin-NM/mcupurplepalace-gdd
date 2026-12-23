@@ -1,0 +1,793 @@
+{
+ "sounds": [
+  {
+   "name": "step_wood",
+   "clips": [
+    "step_wood_01",
+    "step_wood_02",
+    "step_wood_03",
+    "step_wood_04",
+    "step_wood_05",
+    "step_wood_06",
+    "step_wood_07",
+    "step_wood_08"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.2,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "step_mat",
+   "clips": [
+    "step_mat_01",
+    "step_mat_02",
+    "step_mat_03",
+    "step_mat_04",
+    "step_mat_05"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.06,
+   "gain": 1.4,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "step_tile",
+   "clips": [
+    "step_tile_01",
+    "step_tile_02",
+    "step_tile_03",
+    "step_tile_04",
+    "step_tile_05"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.06,
+   "gain": 1.4,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "step_metal",
+   "clips": [
+    "step_metal_01",
+    "step_metal_02",
+    "step_metal_03",
+    "step_metal_04",
+    "step_metal_05"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.3,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "skid",
+   "clips": [
+    "skid_01",
+    "skid_02",
+    "skid_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.06,
+   "gain": 1.0,
+   "gap": 0.25,
+   "voices": 1
+  },
+  {
+   "name": "jump",
+   "clips": [
+    "jump_01",
+    "jump_02",
+    "jump_03",
+    "jump_04",
+    "jump_05",
+    "jump_06"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.2,
+   "gap": 0.05,
+   "voices": 2
+  },
+  {
+   "name": "high",
+   "clips": [
+    "high_01",
+    "high_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 3
+  },
+  {
+   "name": "long",
+   "clips": [
+    "long_01",
+    "long_02",
+    "long_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 3
+  },
+  {
+   "name": "roll",
+   "clips": [
+    "roll_01",
+    "roll_02",
+    "roll_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 1
+  },
+  {
+   "name": "pound",
+   "clips": [
+    "pound_01",
+    "pound_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.15,
+   "voices": 1
+  },
+  {
+   "name": "slam",
+   "clips": [
+    "slam_01",
+    "slam_02",
+    "slam_03",
+    "slam_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.15,
+   "voices": 2
+  },
+  {
+   "name": "land_wood",
+   "clips": [
+    "land_wood_01",
+    "land_wood_02",
+    "land_wood_03",
+    "land_wood_04",
+    "land_wood_05"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.2,
+   "gap": 0.06,
+   "voices": 2
+  },
+  {
+   "name": "land_mat",
+   "clips": [
+    "land_mat_01",
+    "land_mat_02",
+    "land_mat_03",
+    "land_mat_04",
+    "land_mat_05"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.2,
+   "gap": 0.06,
+   "voices": 2
+  },
+  {
+   "name": "land_tile",
+   "clips": [
+    "land_tile_01",
+    "land_tile_02",
+    "land_tile_03",
+    "land_tile_04",
+    "land_tile_05"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.2,
+   "gap": 0.06,
+   "voices": 2
+  },
+  {
+   "name": "land_metal",
+   "clips": [
+    "land_metal_01",
+    "land_metal_02",
+    "land_metal_03",
+    "land_metal_04",
+    "land_metal_05"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.2,
+   "gap": 0.06,
+   "voices": 2
+  },
+  {
+   "name": "spring",
+   "clips": [
+    "spring_01",
+    "spring_02",
+    "spring_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 3
+  },
+  {
+   "name": "board",
+   "clips": [
+    "board_01",
+    "board_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 3
+  },
+  {
+   "name": "super",
+   "clips": [
+    "super_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 3
+  },
+  {
+   "name": "flip",
+   "clips": [
+    "flip_01",
+    "flip_02",
+    "flip_03",
+    "flip_04"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.08,
+   "voices": 2
+  },
+  {
+   "name": "grab",
+   "clips": [
+    "grab_01",
+    "grab_02",
+    "grab_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 1
+  },
+  {
+   "name": "swing",
+   "clips": [
+    "swing_01",
+    "swing_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 1
+  },
+  {
+   "name": "creak",
+   "clips": [
+    "creak_01",
+    "creak_02",
+    "creak_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.25,
+   "voices": 3
+  },
+  {
+   "name": "bridge",
+   "clips": [
+    "bridge_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 1,
+   "voices": 3
+  },
+  {
+   "name": "float",
+   "clips": [
+    "float_01",
+    "float_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "suit",
+   "clips": [
+    "suit_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "suitlost",
+   "clips": [
+    "suitlost_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "wind",
+   "clips": [
+    "wind_01"
+   ],
+   "bus": "Ambience",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0,
+   "voices": 1
+  },
+  {
+   "name": "hall",
+   "clips": [
+    "hall_01"
+   ],
+   "bus": "Ambience",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0,
+   "voices": 1
+  },
+  {
+   "name": "fog",
+   "clips": [
+    "fog_01"
+   ],
+   "bus": "Ambience",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0,
+   "voices": 1
+  },
+  {
+   "name": "crowd",
+   "clips": [
+    "crowd_01"
+   ],
+   "bus": "Ambience",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0,
+   "voices": 1
+  },
+  {
+   "name": "cheer",
+   "clips": [
+    "cheer_01",
+    "cheer_02",
+    "cheer_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 0.8,
+   "gap": 0.7,
+   "voices": 2
+  },
+  {
+   "name": "stomp",
+   "clips": [
+    "stomp_01",
+    "stomp_02",
+    "stomp_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.06,
+   "voices": 3
+  },
+  {
+   "name": "stomp_ball",
+   "clips": [
+    "stomp_ball_01",
+    "stomp_ball_02",
+    "stomp_ball_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.06,
+   "voices": 3
+  },
+  {
+   "name": "pop",
+   "clips": [
+    "pop_01",
+    "pop_02",
+    "pop_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 3
+  },
+  {
+   "name": "charge",
+   "clips": [
+    "charge_01",
+    "charge_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 1
+  },
+  {
+   "name": "knock",
+   "clips": [
+    "knock_01",
+    "knock_02",
+    "knock_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.12,
+   "voices": 3
+  },
+  {
+   "name": "punch",
+   "clips": [
+    "punch_01",
+    "punch_02",
+    "punch_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.05,
+   "gain": 1.0,
+   "gap": 0.15,
+   "voices": 3
+  },
+  {
+   "name": "shot",
+   "clips": [
+    "shot_01",
+    "shot_02",
+    "shot_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.06,
+   "gain": 1.0,
+   "gap": 0.08,
+   "voices": 3
+  },
+  {
+   "name": "hurt",
+   "clips": [
+    "hurt_01",
+    "hurt_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "fall",
+   "clips": [
+    "fall_01",
+    "fall_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 1
+  },
+  {
+   "name": "over",
+   "clips": [
+    "over_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 1,
+   "voices": 3
+  },
+  {
+   "name": "back",
+   "clips": [
+    "back_01"
+   ],
+   "bus": "Interface",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.4,
+   "voices": 3
+  },
+  {
+   "name": "medal_0",
+   "clips": [
+    "medal_0_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.03,
+   "voices": 4
+  },
+  {
+   "name": "medal_1",
+   "clips": [
+    "medal_1_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.03,
+   "voices": 4
+  },
+  {
+   "name": "medal_2",
+   "clips": [
+    "medal_2_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.03,
+   "voices": 4
+  },
+  {
+   "name": "medal_3",
+   "clips": [
+    "medal_3_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.03,
+   "voices": 4
+  },
+  {
+   "name": "medal_4",
+   "clips": [
+    "medal_4_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.03,
+   "voices": 4
+  },
+  {
+   "name": "medal_5",
+   "clips": [
+    "medal_5_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.03,
+   "voices": 4
+  },
+  {
+   "name": "medal_6",
+   "clips": [
+    "medal_6_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.03,
+   "voices": 4
+  },
+  {
+   "name": "medal_7",
+   "clips": [
+    "medal_7_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0.4,
+   "gap": 0.03,
+   "voices": 4
+  },
+  {
+   "name": "star",
+   "clips": [
+    "star_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.5,
+   "voices": 3
+  },
+  {
+   "name": "hoop",
+   "clips": [
+    "hoop_01",
+    "hoop_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 3
+  },
+  {
+   "name": "flag",
+   "clips": [
+    "flag_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.6,
+   "voices": 3
+  },
+  {
+   "name": "whistle",
+   "clips": [
+    "whistle_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 1,
+   "voices": 1
+  },
+  {
+   "name": "wave",
+   "clips": [
+    "wave_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 2,
+   "voices": 1
+  },
+  {
+   "name": "fly",
+   "clips": [
+    "fly_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 2,
+   "voices": 3
+  },
+  {
+   "name": "dunk",
+   "clips": [
+    "dunk_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 2,
+   "voices": 3
+  },
+  {
+   "name": "purify",
+   "clips": [
+    "purify_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 2,
+   "voices": 3
+  },
+  {
+   "name": "fanfare",
+   "clips": [
+    "fanfare_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 2,
+   "voices": 3
+  }
+ ]
+}

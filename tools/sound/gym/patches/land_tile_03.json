@@ -1,0 +1,56 @@
+{
+ "name": "land_tile_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_002.ogg",
+   "gain_db": 0,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7560
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_002.ogg",
+   "gain_db": -3,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 575
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_light_002.ogg",
+   "gain_db": -17,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 400
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 7140
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6
+ },
+ "description": "\u843d\u5728\u78c1\u78da"
+}

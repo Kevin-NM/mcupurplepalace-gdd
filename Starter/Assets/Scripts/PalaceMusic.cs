@@ -15,6 +15,7 @@ public sealed class PalaceMusic : MonoBehaviour
         "Lobby" => .20f,
         "Rewrite" => .25f, // 01 自製曲，-18 LUFS，壓到約 -30，讓人安靜想題目
         "Roll" => .25f, // 02 自製曲，同樣 -18 LUFS，讓撿東西的聲音在前面
+        "GymRelay" or "GymTune" => .25f, // 05 自製曲，同樣 -18 LUFS
         "Slide" => .25f, // 03 自製曲，同上；尖峰的那一層 SlideRush 用同一個倍率疊上去
         _ => .174f
     };
@@ -75,6 +76,8 @@ public sealed class PalaceMusic : MonoBehaviour
         if (zone == MingChuan.CampusCore.ZoneId.Info && LocalFile("Rewrite") != null) challenge = "Rewrite";
         if (zone == MingChuan.CampusCore.ZoneId.Design && LocalFile("Roll") != null) challenge = "Roll";
         if (zone == MingChuan.CampusCore.ZoneId.Dining && LocalFile("Slide") != null) challenge = "Slide";
+        // 05 的曲子是 GymRelay.ogg，還沒有的時候用程式寫的 GymTune.ogg；不再使用舊的 Gym.ogg
+        if (zone == MingChuan.CampusCore.ZoneId.Gym) challenge = LocalFile("GymRelay") != null ? "GymRelay" : "GymTune";
         if (source) Change();
     }
 
@@ -176,7 +179,7 @@ public sealed class PalaceMusic : MonoBehaviour
         source.ignoreListenerPause = track == "Title";
         source.clip = clip;
         // 音效已換成新做法的關卡，配樂也接到混音器的 Music 軌；其他曲子維持原本的輸出
-        source.outputAudioMixerGroup = track is "Rewrite" or "Roll" or "Slide" or "Library" or "Tourism" or "Technology" ? SoundBoard.Bus(SoundBus.Music) : null;
+        source.outputAudioMixerGroup = track is "Rewrite" or "Roll" or "Slide" or "GymRelay" or "GymTune" or "Library" or "Tourism" or "Technology" ? SoundBoard.Bus(SoundBus.Music) : null;
         source.volume = 0;
         if (over != null) yield return LoadLayer(over);
         if (layer)
