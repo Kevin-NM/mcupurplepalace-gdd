@@ -5,34 +5,34 @@
    "wave": "sample",
    "file": "../kenney/impactGlass_medium_004.ogg",
    "gain_db": 0,
-   "length": 0.13,
+   "length": 0.22,
    "freq": 0.7,
    "filters": [
     {
      "type": "highpass",
-     "cutoff": 260
+     "cutoff": 180
     },
     {
      "type": "lowpass",
-     "cutoff": 3000
+     "cutoff": 7000
     }
    ],
    "env": {
     "attack": 0.001,
-    "hold": 0.03,
-    "release": 0.1,
-    "curve": 2.2
+    "hold": 0.05,
+    "release": 0.17,
+    "curve": 1.9
    }
   },
   {
    "wave": "sample",
    "file": "../kenney/impactWood_light_002.ogg",
-   "gain_db": -5,
-   "length": 0.09,
+   "gain_db": -4,
+   "length": 0.14,
    "filters": [
     {
      "type": "lowpass",
-     "cutoff": 1700
+     "cutoff": 5200
     }
    ]
   }

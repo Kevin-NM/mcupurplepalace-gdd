@@ -238,7 +238,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         switch(h.spot)
         {
             case Spot.Door:
-                for(float s=0;s<d-.55f;s+=.42f) if(Cross(before,t,s+.001f)) sound.At(i,"step",.25f+.65f*h.U,Random.Range(.92f,1.06f));
+                for(float s=0;s<d-.55f;s+=.42f) if(Cross(before,t,s+.001f)) sound.At(i,"step",.33f+.86f*h.U,Random.Range(.92f,1.06f));
                 if(Cross(before,t,d-.5f)) sound.At(i,"knob",.9f);
                 break;
             case Spot.Window:
@@ -481,8 +481,8 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         // what the beam is landing on: the nearest ghost in the beam, otherwise the haunted spot it points at
         float near=3.2f;
         foreach(var h in haunts) if(h.Visible && torch.Hits(h.ghost.Focus,h.ghost.radius,25)) near=Mathf.Min(near,V.Distance(at,h.ghost.Focus));
-        if(Vector3.Dot(fwd,Vector3.up)>.35f || Vector3.Dot(fwd,-room.transform.forward)>.8f) near=Mathf.Min(near,1.6f);   // looking up or back at the bunk is always close
-        if(Vector3.Dot(fwd,room.transform.right)>.75f) near=Mathf.Min(near,2.0f);   // 衣櫃就在旁邊，光圈太亮會只剩一片白
+        if(Vector3.Dot(fwd,Vector3.up)>.35f || Vector3.Dot(fwd,-room.transform.forward)>.8f) near=Mathf.Min(near,1.3f);   // looking up or back at the bunk is always close
+        if(Vector3.Dot(fwd,room.transform.right)>.75f) near=Mathf.Min(near,1.7f);   // 衣櫃就在旁邊，光圈太亮會只剩一片白
         torch.near=Mathf.Lerp(torch.near,near,1-Mathf.Exp(-10*dt));
         torch.Tick(on,battery,dead,m?.delta.ReadValue()??Vector2.zero,dt);
         room.Tick(dt,at);

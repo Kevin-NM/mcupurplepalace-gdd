@@ -210,6 +210,7 @@ internal sealed class DormRoom : PaintedStage
             g.Face(h.stage==Stage.Retreat?2:h.lit || h.litFor>0?1:h.stage==Stage.WindUp?3:0);
         }
         g.Show(show);
+        h.shown=show && (g.aim==null || g.hands[0].gameObject.activeSelf);
         g.Tick(Time.deltaTime,eye);
     }
 

@@ -21,6 +21,7 @@
 | 07 紙雕海關 | 紙和木頭做的櫃檯、木柄橡皮章、銅軸地球儀、老映像管 X 光機 | impactWood_heavy＋impactPlank＋bookPlace＋chop 對齊在同一瞬間（啪）、bookFlip／card-slide／card-place（證件）、chip-lay／die-throw（地球儀格子）、dice-shake 放慢（輸送帶）、switch（繼電器） |
 | 08 電磁拔河 | 鐵皮發條玩具、鋼地板、一條磁束。磁束是一口不停的鋼鐘，張力高時加上繩索吱嘎與接點劈啪 | impactBell_heavy_002（磁束）、creak（繩索）、metalClick／switch（接點、發條）、impactMetal／impactPlate／metalPot（機器人與撞擊）、footstep_concrete（走路） |
 | 10 紙片大法庭 | 木造法庭、紙片角色、鐵絞盤。角色不用人聲，各用一種東西說話：審判長是老木頭、鷹川是按筆、鵝學長是木門吱嘎、狐小紅是玻璃、阿里是布、小熊是軟槌 | impactWood_heavy／impactPlank（法槌、拍桌）、card-fan／bookFlip（紙片動作）、metalClick／creak（絞盤與吊燈）、footstep_carpet／cloth（旁聽席騷動） |
+| 12 手電筒守夜 | 半夜的寢室，聲音就是玩法：四個方向四種材質，別的地方不重複用。門是皮鞋與金屬門把，陽台是玻璃，衣櫃是悶的衣架互撞，上舖是床板與紙屑。校貓是唯一有清楚音高的聲音 | footstep_concrete／metalLatch（門）、impactGlass_medium（敲窗）、impactTin／metalPot（衣架）、creak 放慢（床板、鬼的低吼）、cards-pack-open（紙屑）、cloth（風、鬼的氣聲） |
 | 13 爆倉大搬家 | 家當落進瓦楞紙箱：每次落箱都是「東西本身」加「底下的空紙箱」。膠帶、標籤、封箱章是獎勵 | cloth／metalPot／impactPlate_light／impactWood（家當）、bookPlace＋impactSoft（紙箱）、cards-pack-open 密集連撕（膠帶） |
 | 14 明園 | 很安靜的庭園，八種地面、四季各一條幾乎聽不到的空氣聲。素材沒有水，水泡用真實氣泡那種短促上滑的音，底下墊布與雪 | footstep_grass／snow（草、落葉、雪）、impactGlass_light（結冰）、impactMining（石磨） |
 | 15 末班車節拍 | 夜裡的站牌：喇叭是敲玻璃的餘音疊成的簧片聲，迷你車像鐵皮小喇叭，雙節車低沉帶一聲悶撞，門鈴是玻璃和鐵罐。玩家自己的動作用敲擊：招手是拍手，刷卡是開關「喀」 | impactGlass_medium（餘音）、impactTin、bookPlace、switch、metalLatch、cloth |
@@ -56,6 +57,7 @@
 | 07 | D 大調，129 拍 | D E F♯ A B（D 大調五聲） |
 | 08 | C 大調，129 拍 | C D E G A（C 大調五聲） |
 | 10 | D 小調為主，真相與勝訴轉 D 大調 | D F A 為主，大調時用 D A B |
+| 12 | D 小調（`DormNight.ogg`），天亮轉 F 大調 | D F A 為主，天亮用 F A C |
 | 13 | G 大調，和 G 小調很接近 | G A C D E（兩邊都不衝突的五聲） |
 | 14 | G 小調 | G B♭ C D F（G 小調五聲） |
 | 15 | C 大調，120 拍，最後三分之一升到 D 大調 | 跟著譜面的音，每個音各錄一個檔 |
@@ -123,6 +125,15 @@
 - 題目（車子、門鈴）和玩家的動作（招手、刷卡）用不同類的材質，混在一起也分得出誰在響。`check.py` 會找每個聲音最像的另一個檔案，必須是同一種聲音。
 - 要騙人的聲音，前 0.08 秒必須和真的一樣，連音量也一樣。
 - 太平的長音聽起來像機器：加一點自然衰減、起伏和氣聲。
+
+## 要用耳朵找方向的關卡
+
+12 的做法。
+
+- 一個方向一種材質，露臉、出來、逃走也用同一種，玩家不必記音高。
+- `tools/sound/dorm/check.py` 量每個聲音和別的方向最像的是哪一個，距離太近就是 BAD；同時檢查起音不晚於舊檔 20 毫秒、4 kHz 以上的能量不過多。
+- 左右用聲道，前後用低通：在背後的聲音變悶、稍微小聲，轉過去就變清楚。
+- 不該照的東西（校貓）用純音，鬼全部沒有明確音高。
 
 ## 夜裡或安靜的關卡
 

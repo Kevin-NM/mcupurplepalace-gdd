@@ -5,47 +5,47 @@
    "wave": "sample",
    "file": "../kenney/footstep_concrete_003.ogg",
    "gain_db": 0,
-   "length": 0.18,
-   "freq": 0.86,
+   "length": 0.24,
+   "freq": 0.92,
    "filters": [
     {
      "type": "highpass",
-     "cutoff": 70
+     "cutoff": 60
     },
     {
      "type": "lowpass",
-     "cutoff": 2900
+     "cutoff": 7500
     }
    ],
    "env": {
-    "attack": 0.002,
-    "hold": 0.06,
-    "release": 0.11,
-    "curve": 1.8
+    "attack": 0.001,
+    "hold": 0.1,
+    "release": 0.14,
+    "curve": 1.4
    }
   },
   {
    "wave": "sample",
    "file": "../kenney/impactWood_medium_003.ogg",
-   "gain_db": -4,
-   "length": 0.16,
-   "freq": 0.8,
+   "gain_db": -8,
+   "length": 0.2,
+   "freq": 0.85,
    "filters": [
     {
      "type": "lowpass",
-     "cutoff": 900
+     "cutoff": 3600
     }
    ]
   },
   {
    "wave": "sample",
    "file": "../kenney/impactSoft_medium_003.ogg",
-   "gain_db": -5,
-   "length": 0.14,
+   "gain_db": -7,
+   "length": 0.16,
    "filters": [
     {
      "type": "lowpass",
-     "cutoff": 220
+     "cutoff": 500
     }
    ]
   }

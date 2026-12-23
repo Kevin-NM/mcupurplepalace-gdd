@@ -71,3 +71,31 @@ im, d, put = cell(3, 3, (200, 156, 104))
 for k in range(26): y = rnd.uniform(0, Q); d.line((0, y, Q, y), fill=(192, 147, 96), width=2)
 d.rectangle((210, 0, 300, Q), fill=(222, 188, 130)); mid(d, C, 190, '寒假要搬回家', F(66), INK); mid(d, C, 280, '（大一寫的）', F(50), (110, 70, 40)); mid(d, C, 380, '易碎：自尊心', F(46), RED); put()
 c = np.asarray(sheet) / 255.; save('LibDormPrint', c * (.97 + .04 * noise(4 * Q, 4 * Q, 12, 12, 2))[..., None]); print('DORM PRINT DONE')
+# ---------- the mirror on the wardrobe. what it shows is painted: your bed, you holding the torch under your chin, and one roommate too many ----------
+MW, MH = 512, 1024; im = Image.new('RGB', (MW, MH), (52, 58, 100)); d = ImageDraw.Draw(im); B = (34, 60, 124); E_ = (64, 98, 176)
+for y in range(MH): k = y / MH; d.line((0, y, MW, y), fill=(int(44 + 26 * k), int(50 + 24 * k), int(92 + 26 * k)))
+d.rectangle((0, 0, MW, 120), fill=(30, 32, 62)); [d.rectangle((0, 18 + k * 34, MW, 36 + k * 34), fill=(66, 52, 60)) for k in range(3)]                                  # the slats of the upper bunk
+d.rectangle((0, 120, MW, 156), fill=B); d.rectangle((0, 120, MW, 128), fill=E_)
+for x in (30, 446): d.rectangle((x, 0, x + 34, MH), fill=B); d.rectangle((x, 0, x + 8, MH), fill=E_)
+g = Image.new('L', (MW, MH), 0); q_ = ImageDraw.Draw(g); q_.ellipse((90, 380, 430, 860), fill=170); im.paste((196, 156, 84), (0, 0), g.filter(ImageFilter.GaussianBlur(60)).point(lambda v: v // 2)); d = ImageDraw.Draw(im)
+# the extra one: paper white, night cap, two fingers up
+d.polygon([(300, 330), (322, 236), (384, 214), (440, 246), (452, 330), (462, 620), (440, 596), (416, 630), (390, 600), (364, 632), (338, 600), (300, 630)], fill=(206, 200, 226), outline=INK); d.line([(300, 630), (300, 330), (322, 236), (384, 214), (440, 246), (452, 330), (462, 620), (440, 596), (416, 630), (390, 600), (364, 632), (338, 600), (300, 630)], fill=INK, width=7)
+d.polygon([(318, 246), (446, 254), (426, 176), (478, 150)], fill=(92, 112, 196), outline=INK); d.ellipse((462, 134, 496, 168), fill=(236, 232, 240), outline=INK, width=4); d.rounded_rectangle((308, 236, 456, 266), 14, fill=(236, 232, 240), outline=INK, width=4)
+for x in (350, 410): d.ellipse((x - 13, 296, x + 13, 332), fill=INK); d.ellipse((x - 5, 301, x + 3, 311), fill=WHITE)
+d.arc((352, 318, 410, 362), 10, 170, fill=INK, width=6); [d.ellipse((x - 14, 338, x + 14, 354), fill=(232, 150, 176)) for x in (328, 432)]
+for a in ((286, 400, 264, 340), (286, 400, 298, 332)): d.line(a, fill=INK, width=28); d.line(a, fill=(206, 200, 226), width=17)
+d.ellipse((262, 380, 312, 430), fill=(206, 200, 226), outline=INK, width=5)
+# you: a bear in a blanket, lit from below
+F1 = (178, 122, 72); F2 = (226, 178, 116)
+for x in (136, 262): d.ellipse((x - 36, 416, x + 36, 488), fill=F1, outline=INK, width=6); d.ellipse((x - 18, 434, x + 18, 470), fill=F2)
+d.ellipse((96, 440, 302, 640), fill=F1, outline=INK, width=7); d.ellipse((146, 540, 252, 626), fill=(248, 214, 152)); d.ellipse((184, 548, 214, 570), fill=INK); d.arc((172, 566, 226, 606), 200, 340, fill=INK, width=5)
+for x in (158, 240): d.ellipse((x - 20, 500, x + 20, 540), fill=WHITE, outline=INK, width=4); d.ellipse((x - 7, 513, x + 7, 529), fill=INK)
+d.polygon([(20, MH), (56, 720), (128, 630), (270, 630), (350, 720), (400, MH)], fill=(92, 78, 156), outline=INK); d.line([(56, 720), (128, 630), (270, 630), (350, 720)], fill=INK, width=7)
+for k, (x, y) in enumerate(((90, 780), (300, 760), (130, 900), (320, 900), (60, 960), (240, 980))): d.polygon([(x + 16 * math.cos(-PI / 2 + j * PI / 5) * (1 if j % 2 == 0 else .45), y + 16 * math.sin(-PI / 2 + j * PI / 5) * (1 if j % 2 == 0 else .45)) for j in range(10)], fill=(214, 184, 110))
+d.polygon([(178, 700), (222, 700), (236, 650), (164, 650)], fill=(244, 194, 60), outline=INK); d.rectangle((184, 700, 216, 800), fill=(244, 194, 60), outline=INK, width=4); d.ellipse((166, 716, 236, 776), fill=F1, outline=INK, width=5)
+# glass: two soft streaks, a taped crack, a warning on a yellow note
+g = Image.new('L', (MW, MH), 0); q_ = ImageDraw.Draw(g); q_.polygon([(0, 420), (0, 300), (300, 0), (420, 0)], fill=38); q_.polygon([(0, 500), (0, 460), (460, 0), (500, 0)], fill=26); im.paste((220, 232, 255), (0, 0), g); d = ImageDraw.Draw(im)
+d.line([(512, 640), (440, 690), (452, 740), (396, 800), (410, 860)], fill=(210, 220, 240), width=5); d.line([(452, 740), (512, 770)], fill=(210, 220, 240), width=4)
+for x, y, a in ((430, 700, .5), (416, 812, -.4)): c_, s_ = math.cos(a), math.sin(a); d.polygon([(x + u * c_ - v * s_, y + u * s_ + v * c_) for u, v in ((-52, -15), (52, -15), (52, 15), (-52, 15))], fill=(206, 186, 130))
+d.polygon([(18, 136), (248, 128), (254, 316), (24, 324)], fill=(232, 208, 104)); mid(d, 136, 176, '鏡子裡', F(44), INK); mid(d, 136, 226, '多一個人', F(44), RED); mid(d, 136, 278, '是正常的', F(40), INK)
+c = np.asarray(im) / 255.; save('LibDormMirror', c * (.97 + .04 * noise(MH, MH, 12, 12, 5)[:, :MW])[..., None]); print('DORM MIRROR DONE')

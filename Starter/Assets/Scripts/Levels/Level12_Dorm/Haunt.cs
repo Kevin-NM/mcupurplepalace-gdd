@@ -16,6 +16,8 @@ internal sealed class Haunt
     internal Stage stage;
     internal float t, dur, push, need, o, from, shiver, hint, litFor, scare;
     internal bool fake, faked, cat, lit, tutorial;
+    /// 上一格畫面上真的有東西可以照（只露手時，手也要已經出現）。由 DormRoom.Pose 每格更新。
+    internal bool shown;
     internal int cue;
     internal V pounceFrom;
 
@@ -23,14 +25,14 @@ internal sealed class Haunt
     internal int Index => (int)spot;
     internal float U => dur>0?Mathf.Clamp01(t/dur):1;
     internal bool Busy => stage!=Stage.Idle;
-    /// 看得到、照得到的階段。
-    internal bool Visible => !cat && (stage==Stage.Peek || stage==Stage.Creep || stage==Stage.WindUp);
+    /// 看得到、照得到：階段對，而且畫面上真的畫出來了。每秒 240 格時露臉的頭一格還沒畫出來，不能先算照到。
+    internal bool Visible => !cat && shown && (stage==Stage.Peek || stage==Stage.Creep || stage==Stage.WindUp);
     /// 還沒解決、會威脅玩家的怪談（校貓不算）。
     internal bool Danger => !cat && Busy && stage!=Stage.Retreat;
 
     internal void Enter(Stage s,float seconds)
     {
-        stage=s; t=0; dur=seconds; push=0; cue=0;
+        stage=s; t=0; if(s==Stage.Idle) shown=false; dur=seconds; push=0; cue=0;
     }
 }
 }
