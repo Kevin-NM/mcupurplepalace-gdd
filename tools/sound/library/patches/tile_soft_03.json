@@ -1,0 +1,71 @@
+{
+ "name": "tile_soft_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_carpet_003.ogg",
+   "gain_db": 0,
+   "length": 0.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 90
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ],
+   "env": {
+    "attack": 0.004,
+    "hold": 0.05,
+    "release": 0.09,
+    "curve": 1.7
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_002.ogg",
+   "gain_db": -12,
+   "length": 0.1,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -8,
+   "start": 0.0499,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 200
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -34,
+  "peak_db": -1.5,
+  "highpass": 80,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.14,
+   "decay": 0.8
+  }
+ },
+ "description": "\u78c1\u78da\uff1a\u8e2e\u8173"
+}

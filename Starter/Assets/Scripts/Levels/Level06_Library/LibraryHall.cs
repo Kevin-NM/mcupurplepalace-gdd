@@ -3,37 +3,36 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-/// 建立館舍、夜色、月光和燭火。座標與模型一起由 LibraryLayout.json 提供。
+/// 大廳：館舍、夜色、月光和燭火。座標與模型一起由 LibraryLayout.json 提供。門後的區域在 LibraryWings。
 internal sealed class LibraryHall : PaintedStage
 {
-    [Serializable] internal struct Solid { public float x0,z0,x1,z1; }
     [Serializable] internal struct Slot { public Vector3 p; public float yaw; public int shelf; }
     [Serializable] internal struct Track { public Vector3 p; public float yaw; }
     [Serializable]
     internal sealed class Plan
     {
-        public Solid[] solids;
         public Slot[] slots;
         public Track[] tracks;
         public Vector3[] papers,steps,flames,shafts,points;
     }
 
     internal sealed class Step { public Transform body; public Material paint; public float life; public Vector3 home; }
-    internal sealed class Wad { public Transform body; public float rest; }
 
-    internal const float Balcony=2.6f;
     internal Plan plan;
     internal readonly List<Step> steps=new();
-    internal readonly List<Wad> wads=new();
     internal Transform portrait;
     internal Transform[] portraitEyes;
-    internal float warmth;
+    internal float warmth, sunrise;
+    internal Transform root;
+    internal float Warm => warmth;
 
     readonly List<(Light light,float power,float seed)> candles=new();
     readonly List<(Light light,float power)> chandelier=new();
     Transform pendulum, chain;
     Material flame;
     Light moon;
+    readonly List<Light> washes=new();
+    Material dayCard, shaft;
     float lit;
 
     internal void Build()
@@ -48,8 +47,11 @@ internal sealed class LibraryHall : PaintedStage
         Night();
         Candles();
         Secrets();
-        Dust();
-        Ambient();
+        Dust(new(0,2.4f,7.5f),new(11.5f,4.6f,14.5f),620,transform);
+        // 大廳的東西收在同一個支點下，人在別的區域、門又關著的時候就不畫。
+        root=new GameObject("Hall").transform;
+        root.SetParent(transform,false);
+        for(int i=transform.childCount-1;i>=0;i--) { var t=transform.GetChild(i); if(t!=root && t.name!="Reader") t.SetParent(root,true); }
     }
 
     void Night()
@@ -64,9 +66,9 @@ internal sealed class LibraryHall : PaintedStage
         moon.intensity=2300;
         moon.shadowNearPlane=10;
         Sharp(moon);
-        foreach(var w in plan.shafts) Lamp("Window wash",LightType.Point,new(w.x-1.1f,2.9f,w.z),new Color(.30f,.50f,1),1.5f,6.5f);
+        foreach(var w in plan.shafts) washes.Add(Lamp("Window wash",LightType.Point,new(w.x-1.1f,2.9f,w.z),new Color(.30f,.50f,1),1.5f,6.5f));
 
-        var shaft=Glow(1,new Color(.050f,.092f,.20f));
+        shaft=Glow(1,new Color(.050f,.092f,.20f));
         foreach(var w in plan.shafts)
             for(int i=0;i<5;i++)
             {
@@ -76,19 +78,17 @@ internal sealed class LibraryHall : PaintedStage
                 Card("Moon shaft",Sheet(low,low+dir*a,high+dir*b,high),shaft);
             }
         Card("Night sky",Sheet(new(16,-3,-12),new(16,-3,32),new(16,17,32),new(16,17,-12)),Glow(6,Color.white));
+        dayCard=Glow(8,Color.black,Resources.Load<Texture2D>("LibDawnSky"));
+        Card("Dawn sky",Sheet(new(15.6f,-3,28),new(15.6f,-3,-12),new(15.6f,11,-12),new(15.6f,11,28)),dayCard);
     }
 
     void Candles()
     {
         flame=Glow(5,new Color(2.6f,2.1f,1.5f));
-        var body=Sheet(new(-.055f,-.03f,0),new(.055f,-.03f,0),new(.055f,.19f,0),new(-.055f,.19f,0));
-        var halo=Glow(7,new Color(.30f,.15f,.05f),soft);
-        var round=Sheet(new(-.5f,-.5f,0),new(.5f,-.5f,0),new(.5f,.5f,0),new(-.5f,.5f,0));
-        foreach(var p in plan.flames)
-        {
-            Card("Flame",body,flame).transform.localPosition=p;
-            Card("Halo",round,halo).transform.localPosition=p+new Vector3(0,.06f,-.06f);
-        }
+        var body=tongue=Sheet(new(-.055f,-.03f,0),new(.055f,-.03f,0),new(.055f,.19f,0),new(-.055f,.19f,0));
+        halo=Glow(7,new Color(.30f,.15f,.05f),soft);
+        var round=disc=Sheet(new(-.5f,-.5f,0),new(.5f,-.5f,0),new(.5f,.5f,0),new(-.5f,.5f,0));
+        foreach(var p in plan.flames) Fire(p,transform);
         void Burn(Vector3 p,Color c,float power,float range) => candles.Add((Lamp("Candle",LightType.Point,p,c,power,range),power,p.x*3.7f+p.z));
         var fire=new Color(1,.56f,.22f);
         Burn(new(-1.05f,2.35f,12.75f),fire,2.6f,5.5f);
@@ -130,13 +130,6 @@ internal sealed class LibraryHall : PaintedStage
             s.body.localScale=Vector3.zero;
             steps.Add(s);
         }
-        foreach(var p in plan.papers)
-        {
-            var w=new Wad{body=Copy("PaperWad",transform)};
-            w.body.localPosition=p;
-            w.body.localRotation=Quaternion.Euler(0,p.x*97,0);
-            wads.Add(w);
-        }
         portrait=Take("Portrait");
         portraitEyes=new[]{Take("PortraitEyeL",portrait),Take("PortraitEyeR",portrait)};
         pendulum=Take("Pendulum");
@@ -144,22 +137,22 @@ internal sealed class LibraryHall : PaintedStage
         Hide("PaperStep","PaperWad","Peeker","PeekEye","PeekPupil");
     }
 
-    void Dust()
+    internal void Dust(Vector3 centre,Vector3 size,int count,Transform parent)
     {
         var g=new GameObject("Dust",typeof(ParticleSystem));
-        g.transform.SetParent(transform,false);
-        g.transform.localPosition=new(0,2.4f,7.5f);
+        g.transform.SetParent(parent,false);
+        g.transform.localPosition=centre;
         var ps=g.GetComponent<ParticleSystem>();
         ps.Stop();
         var main=ps.main;
-        main.maxParticles=620;
+        main.maxParticles=count;
         main.startLifetime=new ParticleSystem.MinMaxCurve(8,15);
         main.startSize=new ParticleSystem.MinMaxCurve(.012f,.038f);
         main.startSpeed=0;
         main.prewarm=true;
         main.simulationSpace=ParticleSystemSimulationSpace.World;
-        var e=ps.emission; e.rateOverTime=52;
-        var s=ps.shape; s.shapeType=ParticleSystemShapeType.Box; s.scale=new(11.5f,4.6f,14.5f);
+        var e=ps.emission; e.rateOverTime=count/12f;
+        var s=ps.shape; s.shapeType=ParticleSystemShapeType.Box; s.scale=size;
         var n=ps.noise; n.enabled=true; n.strength=.10f; n.frequency=.3f; n.scrollSpeed=.1f;
         var c=ps.colorOverLifetime; c.enabled=true;
         var fade=new Gradient();
@@ -173,73 +166,37 @@ internal sealed class LibraryHall : PaintedStage
     }
 
     internal void Illuminate(bool on) => lit=on?1:0;
-
-    void Ambient()
+    /// 燭火：火焰和光暈。
+    internal void Fire(Vector3 p,Transform parent)
     {
-        float w=warmth;
-        Air(Color.Lerp(new Color(.092f,.128f,.290f),new Color(.36f,.28f,.26f),w),Color.Lerp(new Color(.076f,.050f,.128f),new Color(.26f,.16f,.14f),w),
-            Color.Lerp(new Color(.030f,.046f,.135f),new Color(.22f,.14f,.12f),w),Mathf.Lerp(.030f,.010f,w),Color.clear,0);
+        Card("Flame",tongue,flame,parent).transform.localPosition=p;
+        Card("Halo",disc,halo,parent).transform.localPosition=p+new Vector3(0,.06f,-.06f);
     }
+    Mesh tongue, disc;
+    Material halo;
 
     void Update()
     {
         float t=Time.time;
         warmth=Mathf.MoveTowards(warmth,lit,Time.deltaTime*.6f);
-        Ambient();
+        if(!root || !root.gameObject.activeSelf) return;
         foreach(var (light,power,seed) in candles) light.intensity=power*(.82f+.34f*Mathf.PerlinNoise(t*4.2f,seed));
         foreach(var (light,power) in chandelier) light.intensity=power*warmth*(.95f+.08f*Mathf.PerlinNoise(t*3,power));
         for(int i=0;i<chandelierFlames.Count;i++) chandelierFlames[i].localScale=Vector3.one*Mathf.Clamp01(warmth*3-i*.22f);
-        moon.intensity=2300*(.86f+.14f*Mathf.PerlinNoise(t*.13f,2));
+        // 天亮的時候，同一扇窗的月光慢慢換成晨光。
+        moon.color=Color.Lerp(new Color(.50f,.70f,1),new Color(1,.70f,.40f),sunrise);
+        moon.intensity=Mathf.Lerp(2300*(.86f+.14f*Mathf.PerlinNoise(t*.13f,2)),4600,sunrise);
+        foreach(var w in washes) { w.color=Color.Lerp(new Color(.30f,.50f,1),new Color(1,.62f,.36f),sunrise); w.intensity=Mathf.Lerp(1.5f,5,sunrise); }
+        shaft.SetColor("_Color",Color.Lerp(new Color(.050f,.092f,.20f),new Color(.34f,.20f,.09f),sunrise));
+        dayCard.SetColor("_Color",Color.white*(1.15f*sunrise));
         pendulum.localRotation=Quaternion.Euler(0,0,9*Mathf.Sin(t*Mathf.PI));
         chain.localRotation=Quaternion.Euler(1.6f*Mathf.Sin(t*.7f),t*1.5f,1.3f*Mathf.Cos(t*.9f));
         foreach(var s in steps)
         {
-            s.life=Mathf.Max(0,s.life-Time.deltaTime);
             float show=Mathf.SmoothStep(0,1,Mathf.Clamp01(s.life/.6f));
             s.body.localScale=Vector3.one*Mathf.MoveTowards(s.body.localScale.x,show,Time.deltaTime*5);
-            s.body.localPosition=s.home+Vector3.up*.02f*Mathf.Sin(t*1.8f+s.home.x*4);
-            s.paint.SetFloat("_Emit",.10f+(s.life<2?.22f*(.5f+.5f*Mathf.Sin(t*14)):.16f));
+            s.body.localPosition=s.home;
+            s.paint.SetFloat("_Emit",.10f+(s.life<2.5f?.22f*(.5f+.5f*Mathf.Sin(t*14)):.16f));
         }
-        foreach(var w in wads)
-        {
-            w.rest-=Time.deltaTime;
-            float k=Mathf.Clamp01(w.rest/.8f);
-            w.body.localScale=new Vector3(1+.35f*k,1-.55f*k*Mathf.Abs(Mathf.Cos(k*9)),1+.35f*k);
-        }
-    }
-
-    /// 玩家腳下的高度：紙階只有顯影時才撐得住。
-    internal float Ground(Vector3 p)
-    {
-        float y=0;
-        if(p.y>Balcony-.6f && p.x<-2.2f && p.z>12.02f) y=Balcony;
-        foreach(var s in steps)
-            if(s.life>0 && p.y>s.home.y-.62f && Mathf.Abs(p.x-s.home.x)<.74f && Mathf.Abs(p.z-s.home.z)<.64f) y=Mathf.Max(y,s.home.y);
-        return y;
-    }
-
-    internal Vector3 Collide(Vector3 p)
-    {
-        const float r=.30f;
-        p.x=Mathf.Clamp(p.x,-5.75f+r,5.7f-r);
-        p.z=Mathf.Clamp(p.z,.2f+r,14.85f-r);
-        if(p.y>1.9f)
-        {
-            if(p.z<12.1f) return p;
-            p.x=Mathf.Clamp(p.x,-5.45f,-2.65f);
-            p.z=Mathf.Min(p.z,13.95f);
-            if(p.x<-4.2f) p.z=Mathf.Max(p.z,12.5f);
-            return p;
-        }
-        for(int pass=0;pass<2;pass++)
-            foreach(var s in plan.solids)
-            {
-                float cx=Mathf.Clamp(p.x,s.x0,s.x1), cz=Mathf.Clamp(p.z,s.z0,s.z1), dx=p.x-cx, dz=p.z-cz, d=dx*dx+dz*dz;
-                if(d>=r*r) continue;
-                if(d>1e-6f) { d=Mathf.Sqrt(d); p.x=cx+dx/d*r; p.z=cz+dz/d*r; continue; }
-                float l=p.x-s.x0, q=s.x1-p.x, b=p.z-s.z0, f=s.z1-p.z, m=Mathf.Min(Mathf.Min(l,q),Mathf.Min(b,f));
-                if(m==l) p.x=s.x0-r; else if(m==q) p.x=s.x1+r; else if(m==b) p.z=s.z0-r; else p.z=s.z1+r;
-            }
-        return p;
     }
 }

@@ -1,30 +1,27 @@
+using MingChuan.Level06_Library;
 using UnityEngine;
 
-/// 躲在書架裡偷看玩家的書。一般的書被照到就縮回去，晨曦之書會逃到別的書架，照暈後才抓得到。
+/// 躲在書架裡偷看玩家的書，被照到就縮回去。晨曦之書用同一個樣子，但躲在哪、逃去哪由 LibrarySim 決定（Mimic）。
 internal sealed class ShyBook : MonoBehaviour
 {
     internal enum Act { Hiding, Peeking, Fleeing, Dizzy, Caught }
     internal Act act;
     internal bool prized;
-    internal int escapes;
     internal LibraryHall.Slot slot;
     readonly Transform[] eyes=new Transform[2], pupils=new Transform[2];
     LibraryHall hall;
     Transform cover;
     ParticleSystem fog;
-    Vector3 from, side;
     float clock, shown, stare, blink, squash, seed;
-    System.Func<LibraryHall.Slot> nextSlot;
     System.Action<Vector3,string> cue;
 
     static readonly Color[] covers={new(.95f,.28f,.30f),new(.28f,.75f,.68f),new(.42f,.52f,1f),new(1f,.68f,.26f),new(.74f,.42f,.95f),new(.46f,.80f,.36f)};
 
-    internal bool Shy { get; private set; }
     internal Vector3 Center => transform.position+transform.up*.22f-transform.forward*.1f;
 
-    internal void Build(LibraryHall h,LibraryHall.Slot s,int index,bool hero,System.Func<LibraryHall.Slot> pick,System.Action<Vector3,string> sound)
+    internal void Build(LibraryHall h,LibraryHall.Slot s,int index,bool hero,System.Action<Vector3,string> sound)
     {
-        hall=h; slot=s; prized=hero; nextSlot=pick; cue=sound; seed=index*1.37f;
+        hall=h; slot=s; prized=hero; cue=sound; seed=index*1.37f;
         transform.SetParent(h.transform,false);
         cover=hero?h.Take("BookDawn"):h.Copy("Peeker",transform);
         cover.SetParent(transform,false);
@@ -70,71 +67,36 @@ internal sealed class ShyBook : MonoBehaviour
         shown=0;
     }
 
-    internal void Restart(LibraryHall.Slot s) { escapes=0; stare=0; Settle(s); clock=2; gameObject.SetActive(true); if(fog) fog.Play(); }
+    /// 晨曦之書：照規則的位置與狀態擺。
+    internal void Mimic(LibrarySim sim,Vector3 eye,float dt)
+    {
+        var d=sim.map.dens[sim.den]; float t=Time.time;
+        act=sim.prank switch { Prank.Peeking=>Act.Peeking, Prank.Fleeing=>Act.Fleeing, Prank.Dizzy=>Act.Dizzy, Prank.Caught=>Act.Caught, _=>Act.Hiding };
+        if(act==Act.Caught) return;
+        blink-=dt; squash=Mathf.MoveTowards(squash,act==Act.Fleeing?.6f:0,dt*3);
+        shown=Mathf.MoveTowards(shown,act==Act.Hiding?0:1,dt*(act==Act.Hiding?9:3.2f));
+        transform.localPosition=LibraryWings.U(sim.dawnPos)-Vector3.up*.22f-Quaternion.Euler(0,d.yaw,0)*Vector3.forward*(act==Act.Hiding || act==Act.Peeking?Mathf.Lerp(.34f,.02f,shown):0);
+        if(act==Act.Dizzy) transform.Rotate(0,(sim.prankClock>1?95:340)*dt,0,Space.World);
+        else transform.localRotation=Quaternion.Euler(act==Act.Fleeing?Mathf.Sin(t*26)*22:0,d.yaw+180+(act==Act.Fleeing?t*620%360:0),act==Act.Fleeing?Mathf.Sin(t*19)*16:0);
+        Pose(eye,sim.stare>0);
+    }
 
-    internal bool Tick(LibraryLantern lamp,Vector3 eye,float dt)
+    /// 書架裡湊熱鬧的書：探頭偷看，被照到就縮回去。
+    internal void Tick(LibraryLantern lamp,Vector3 eye,float dt)
     {
         clock-=dt; blink-=dt;
         squash=Mathf.MoveTowards(squash,0,dt*3);
-        bool bright=lamp.Hits(Center,prized?11:15,prized?7.5f:8.5f);
-        float near=Vector3.Distance(Center,eye);
-        Shy=act==Act.Hiding && bright && clock<=0;
-        float want=0;
-        switch(act)
+        bool bright=lamp.Hits(Center,15,8.5f);
+        float near=Vector3.Distance(Center,eye), want=act==Act.Peeking?1:0;
+        if(act==Act.Hiding)
         {
-            case Act.Hiding:
-                stare=Mathf.Max(0,stare-dt);
-                if(clock<=0 && !bright && (prized || near>1.5f)) { act=Act.Peeking; clock=prized?6:Random.Range(2.5f,6); if(near<(prized?7:3.6f)) cue(Center,prized?"giggle":"peek"); }
-                break;
-            case Act.Peeking:
-                want=1;
-                if(bright)
-                {
-                    stare+=dt;
-                    if(!prized && stare>.16f || prized && stare>.55f) Startle();
-                }
-                else { stare=Mathf.Max(0,stare-dt*.5f); if(clock<=0 || !prized && near<1.2f) { act=Act.Hiding; clock=prized?1.4f:Random.Range(1.5f,4); } }
-                break;
-            case Act.Fleeing: Fly(); break;
-            case Act.Dizzy:
-                want=1;
-                transform.localPosition=Vector3.Lerp(transform.localPosition,side+Vector3.up*.05f*Mathf.Sin(Time.time*3),1-Mathf.Exp(-5*dt));
-                transform.Rotate(0,(clock>1?95:340)*dt,0,Space.World);
-                if(clock<=0) { escapes=1; Startle(); }
-                break;
-            case Act.Caught: return false;
+            stare=Mathf.Max(0,stare-dt);
+            if(clock<=0 && !bright && near>1.5f) { act=Act.Peeking; clock=Random.Range(2.5f,6); if(near<3.6f) cue(Center,"peek"); }
         }
+        else if(bright) { stare+=dt; if(stare>.16f) { stare=0; squash=1; cue(Center,"startle"); act=Act.Hiding; clock=Random.Range(2f,4.5f); } }
+        else { stare=Mathf.Max(0,stare-dt*.5f); if(clock<=0 || near<1.2f) { act=Act.Hiding; clock=Random.Range(1.5f,4); } }
         shown=Mathf.MoveTowards(shown,want,dt*(want>0?3.2f:9));
         Pose(eye,bright);
-        return act==Act.Dizzy;
-    }
-
-    void Startle()
-    {
-        stare=0; squash=1;
-        if(!prized) { cue(Center,"startle"); act=Act.Hiding; clock=Random.Range(2f,4.5f); return; }
-        if(act!=Act.Dizzy && ++escapes>=3)
-        {
-            act=Act.Dizzy; clock=8;
-            side=transform.localPosition-transform.localRotation*Vector3.forward*.85f;
-            side.y=Mathf.Clamp(side.y,1.0f,1.45f);
-            cue(Center,"dizzy");
-            return;
-        }
-        cue(Center,"flutter");
-        act=Act.Fleeing; clock=1.5f;
-        from=transform.localPosition;
-        slot=nextSlot();
-    }
-
-    void Fly()
-    {
-        float t=Mathf.Clamp01(1-clock/1.5f), e=Mathf.SmoothStep(0,1,t);
-        Vector3 a=from, b=slot.p, mid=(a+b)/2+Vector3.up*1.5f;
-        mid.x*=.3f;
-        transform.localPosition=Vector3.Lerp(Vector3.Lerp(a,mid,e),Vector3.Lerp(mid,b,e),e);
-        transform.localRotation=Quaternion.Euler(Mathf.Sin(Time.time*26)*24*(1-t),slot.yaw+720*(1-e),Mathf.Sin(Time.time*19)*18*(1-t));
-        if(t>=1) { Settle(slot); clock=1.3f; }
     }
 
     void Pose(Vector3 eye,bool bright)

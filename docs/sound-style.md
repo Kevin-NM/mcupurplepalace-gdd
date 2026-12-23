@@ -17,7 +17,7 @@
 | 03 滑盤特快車 | 學校餐廳：瓷盤、麵碗、塑膠杯在上蠟的木吧台上滑，布門簾、鍋子、叫人的桌鈴 | card-slide／card-shove（滑行摩擦）、impactPlate_light／medium（瓷盤與碗）、chip-lay／impactGeneric_light（塑膠杯）、impactWood_light（木檯面）、impactPlate_heavy／impactGlass_heavy（摔破）、footstep_snow（咬飯）、cloth（門簾、接住）、impactBell_heavy（桌鈴） |
 | 04 曲球破防 | 校園足球場：皮球、球鞋、草皮、球網、鐵門柱。踢球是主角，輕、中、火焰三級。觀眾不用人聲，是小拍手加兩面學生大鼓（136 拍，和配樂同速）。章魚王是濕皮革、皮帶與老船殼 | impactPunch（球的悶響）、footstep_grass（草皮、雨）、card-fan＋cloth（球網）、impactBell_heavy（門柱）、impactWood（企鵝倒地）、beltHandle／creak 放慢（章魚王）、card-place（拍手）、impactSoft_heavy（大鼓、拍地） |
 | 05 地板是紫霧 | 體育館：木地板、軟墊、磁磚、鐵櫃四種落腳，彈簧墊與繩帶、單槓、羽毛、籃網。觀眾不用人聲，全是幾百個小拍手 | footstep0x（木地板、鐵櫃）、footstep_carpet＋impactSoft（軟墊）、footstep_concrete（磁磚）、cloth（起跳、翻滾）、beltHandle（彈簧的餘震）、card-fan（籃網、羽毛）、impactPunch（撞擊、踩球）、card-place（拍手）、creak 放慢（大浪） |
-| 06 靜音金燈 | 夜裡的書庫：木地板、地毯、舊書、銅提燈。小聲和太大聲是兩種材質，不是同一個檔案調音量：踮腳是布鞋碰地毯，走路是鞋底踩木地板 | footstep_carpet＋cloth（踮腳）、footstep0x＋impactWood_medium（走路）、cards-pack-open（踩紙團）、bookFlip／bookPlace／card-slide（書）、metalLatch（燈）、creak＋doorOpen（畫像） |
+| 06 靜音金燈 | 夜裡的圖書館：木地板、地毯、舊書、銅提燈，加上會叫的木板、磁磚、石板。小聲和太大聲是兩種材質，不是同一個檔案調音量：踮腳是布鞋碰地毯，走路是鞋底踩木地板。雷聲、滑動的書架、地下的騷動是「掩護」，是這關少數可以大聲的時候 | footstep_carpet＋cloth（踮腳、地毯）、footstep0x＋impactWood_medium（走路）、creak（會叫的木板、書架、鐵門）、footstep_concrete（磁磚、石板）、cards-pack-open（紙團）、bookFlip／bookPlace／card-slide（書）、metalLatch（燈、鏡子）、impactSoft_heavy 放慢（雷）、metalPot（警衛的鈴）、impactGlass＋impactTin（水晶花） |
 | 07 紙雕海關 | 紙和木頭做的櫃檯、木柄橡皮章、銅軸地球儀、老映像管 X 光機 | impactWood_heavy＋impactPlank＋bookPlace＋chop 對齊在同一瞬間（啪）、bookFlip／card-slide／card-place（證件）、chip-lay／die-throw（地球儀格子）、dice-shake 放慢（輸送帶）、switch（繼電器） |
 | 08 電磁拔河 | 鐵皮發條玩具、鋼地板、一條磁束。磁束是一口不停的鋼鐘，張力高時加上繩索吱嘎與接點劈啪 | impactBell_heavy_002（磁束）、creak（繩索）、metalClick／switch（接點、發條）、impactMetal／impactPlate／metalPot（機器人與撞擊）、footstep_concrete（走路） |
 | 09 光纖衝浪 | 塑膠衝浪板在玻璃光纖上滑。數位世界可以唱歌，但每個音都先是一次真實的敲擊：青色是玻璃，橘色是鐵片，封包是塑膠籌碼，防火牆與核心是石頭、粗繩和大鐘 | drawKnife／card-slide（滑行）、impactGlass（青色、光點）、impactTin＋switch（橘色）、chips-collide（封包）、impactMining（防火牆、拳頭）、creak 放慢（核心咆哮）、cloth（風） |
@@ -154,7 +154,8 @@
 06 的做法。
 
 - 玩家要靠耳朵判斷大小聲時，兩種狀態用不同材質的錄音。踮腳 −34、走路 −26、踩爛紙團 −19 LUFS。
-- 和規則無關的差別不要做出來：地毯和木地板在規則上一樣吵，就用同一組腳步。
+- 材質的差別要和規則一致：現在地毯、木地板、會叫的木板、磁磚、石板傳的遠近都不同，所以各有走路與踮腳兩組聲音；規則上沒有差別的就用同一組。
+- 掩護用的聲音（雷、書架滑動）比腳步大 5 LUFS 以上，而且結束得乾脆，玩家一聽就知道不能再跑。
 - 角色的反應先給預告：館長先翻身（快吵醒了），再醒來，最後才噓人。
 
 ## 檔案規格

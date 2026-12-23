@@ -1,0 +1,95 @@
+{
+ "name": "worm_huh_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/card-slide-1.ogg",
+   "gain_db": -6,
+   "start": 0.148,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     587.33
+    ],
+    [
+     0.13,
+     783.99
+    ]
+   ],
+   "at": [
+    0.04
+   ],
+   "gain_db": -3,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     2,
+     -24,
+     0.6
+    ]
+   ],
+   "env": {
+    "attack": 0.012,
+    "hold": 0.052000000000000005,
+    "release": 0.078,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth3.ogg",
+   "gain_db": -11,
+   "start": 0.0499,
+   "length": 0.169,
+   "freq": 1.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 500
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    0.04
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -29,
+  "peak_db": -1.5,
+  "highpass": 160,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u66f8\u87f2\u807d\u898b\u6771\u897f"
+}
