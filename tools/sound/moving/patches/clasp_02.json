@@ -1,0 +1,144 @@
+{
+ "name": "clasp_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/metalLatch.ogg",
+   "gain_db": 0,
+   "start": 0.0431,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 6500
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_001.ogg",
+   "gain_db": -8,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 4200
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/bookPlace1.ogg",
+   "gain_db": -3,
+   "start": 0.0681,
+   "length": 0.13,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_medium_001.ogg",
+   "gain_db": -2,
+   "length": 0.18,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 280
+    }
+   ],
+   "drive": 1
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_001.ogg",
+   "gain_db": -7,
+   "freq": 1.00058,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 180
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 4600
+    }
+   ],
+   "at": [
+    0.0
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": "C5",
+   "at": [
+    0.0
+   ],
+   "gain_db": -15,
+   "partials": [
+    [
+     1,
+     0,
+     1
+    ],
+    [
+     3.93,
+     -17,
+     0.3
+    ],
+    [
+     9.2,
+     -30,
+     0.12
+    ]
+   ],
+   "env": {
+    "attack": 0.003,
+    "hold": 0.012,
+    "release": 1.0,
+    "curve": 2.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "lead": true
+  },
+  {
+   "wave": "triangle",
+   "freq": "C5",
+   "at": [
+    0.0
+   ],
+   "gain_db": -28,
+   "env": {
+    "attack": 0.006,
+    "hold": 0.02,
+    "release": 0.7,
+    "curve": 2.2
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1560.0
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -22,
+  "peak_db": -1.5,
+  "highpass": 70,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.5
+  }
+ },
+ "description": "\u6263\u4e0a\u4e00\u500b\u6263\u5b50"
+}

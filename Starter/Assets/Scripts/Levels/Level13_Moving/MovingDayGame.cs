@@ -10,13 +10,24 @@ using Random = UnityEngine.Random;
 
 namespace MingChuan.Level13_Moving
 {
-/// 13 T/O 學生宿舍《爆倉大搬家：立體收納》。期末退宿日，把三位室友的家當一件一件拼進紙箱。
+/// 13 T/O 學生宿舍《爆倉大搬家：立體收納》。退宿日的一整天：從 312 寢室、樓梯間、前庭，一路搬上貨車、開到新家。
 /// 滑鼠拿起與放下，Q/E、W/S、A/D 是三個軸各 90 度的翻轉；家當從箱口直直落下，停在碰到的第一個東西上。
-/// 裝完就合蓋、貼膠帶、蓋章、滾上貨車，宿舍的紫霧跟著散掉三分之一。沒有時間限制，也不會失敗。
-public sealed class MovingDayGame : MonoBehaviour, ILevel
+/// 十箱，每個地方多一種收納規則；中間有找貓、開車、壓蓋子三段。沒有時間限制，失敗只重來那一段。
+/// 這個檔案是流程、裝箱與操作；找貓、開車與收場在 MovingActs.cs。
+public sealed partial class MovingDayGame : MonoBehaviour, ILevel
 {
-    internal enum Mode { Intro, Pack, Seal, Outro }
+    internal enum Mode { Intro, Pack, Seal, Hunt, Ride, Press, Outro }
+    internal enum Act { Box, Hunt, Ride, Press, End }
+    /// 一天的順序。
+    internal static readonly (Act act,int box)[] Day={(Act.Box,0),(Act.Box,1),(Act.Box,2),(Act.Box,3),(Act.Box,4),(Act.Box,5),(Act.Hunt,0),(Act.Box,6),(Act.Box,7),(Act.Ride,0),(Act.Box,8),(Act.Box,9),(Act.Press,0),(Act.End,0)};
+    static readonly string[] Places={"312 寢室","樓梯間","宿舍前庭","貨車車廂","新家"};
+    static readonly (string head,string body)[] Hours={("早上 8:00　312 寢室","退宿日。四個人、一隻貓、四年的家當"),("中午 11:30　樓梯間","電梯壞了，熊貓做了一座滑梯"),("下午 2:00　宿舍前庭","先吃飯，再裝最捨不得的那一箱"),("傍晚 5:30　貨車","三個地方，一台貨車"),("晚上 8:00　新家","燈是新的，東西是舊的")};
+    /// 同一次遊戲裡離開再進來，從這裡接著搬；不寫進存檔。
+    internal sealed class Kept { internal int step, given=-1, photos, leg; }
+    internal static Kept kept=new();
+
     const float K=PackItem.Cell;
+    const string PackKeys="左鍵 拿起／放下　右鍵拖曳或 ← → 轉紙箱　右鍵 放回墊子　H 提示　R 這一箱重來　Esc 暫停";
     Action<bool> done;
     internal MovingYard yard;
     internal PackHud hud;
@@ -29,24 +40,24 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
     internal readonly List<PackItem> items=new();
     internal PackItem held, hover;
     internal Mode mode;
-    internal int number;                 // 第幾箱，0 起算
+    internal int number, step;           // 第幾箱、一天的第幾步，0 起算
     internal Drop drop;                  // 手上這件現在的落點
     internal bool over;                  // 手上這件是否在紙箱上方
     internal bool finished;
     internal float tiltView=46;
+    internal int given=-1, arrived=-1;   // 放進送人籃的那一件；滑梯送到第幾件
+    internal readonly List<int> order=new();   // 箱子裡的家當，依放進去的先後
     Transform home;
+    readonly List<Carton> pile=new();
+    readonly List<FoggyPuff> critters=new();
     float age, sayClock, wheelRest, idle;
-    string said="";
     Vector2 press; bool dragging, pressed; float dragTurn;
     bool[] fullLayer=new bool[3];
     int rotations; bool turnedBox;
     Task<Clue> thinking; float thinkingSince;
     // 測試讀取用
-    internal int placedCount, rejected, lifted, restarts, snugs, sealedBoxes, hints; internal readonly int[] turnedAxis=new int[3];
+    internal int placedCount, rejected, lifted, restarts, snugs, sealedBoxes, hints, popped, presses, tucks; internal readonly int[] turnedAxis=new int[3];
     internal Stop lastStop;
-
-    /// 提示：下一件放哪裡，或是要先拿出哪一件。
-    internal sealed class Clue { internal Step? step; internal int remove=-1; internal bool stuck; }
 
     public void Begin(Action<bool> finish)
     {
@@ -57,58 +68,134 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
         guide=new GameObject("Guide").AddComponent<PackGuide>(); guide.transform.SetParent(transform,false); guide.Build(yard);
         sound=new GameObject("Sounds").AddComponent<PackSounds>(); sound.transform.SetParent(transform,false); sound.Build();
         hud=new GameObject("Moving HUD",typeof(RectTransform)).AddComponent<PackHud>(); hud.transform.SetParent(transform,false);
-        hud.Build("左鍵 拿起／放下　右鍵拖曳或方向鍵 轉紙箱　右鍵 放回墊子　H 提示　R 這一箱重來　Esc 暫停");
+        hud.Build(PackKeys);
         music=FindFirstObjectByType<PalaceMusic>();
         if(music) music.Duck(.75f);
         Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
-        boxes=PackBox.All();
-        StartCoroutine(Intro());
+        boxes=PackBox.All(); step=kept.step; given=kept.given; Photos();
+        yard.Go(boxes[Mathf.Max(0,BoxAt(step))].place); Wide(1); yard.Cut();
+        StartCoroutine(Run());
     }
 
     // ---------------------------------------------------------------- 流程
     static IEnumerator Wait(float s) { for(float t=0;t<s;t+=Time.deltaTime) yield return null; }
-    void Wide(float speed) => yard.Frame(new V(0,2.5f,5),12.6f,5,8,43,speed);
-    void Work(float speed) => yard.Frame(new V(0,.72f+.10f*(boxes[number].h-2),.18f),6.5f,tiltView,0,36,speed);
+    /// 這一步在哪一箱的地方（不是裝箱的步驟就看前一箱）。
+    static int BoxAt(int n) { for(;n>=0;n--) if(Day[n].act==Act.Box) return Day[n].box; return 0; }
+    void Wide(float speed)
+    {
+        switch(yard.place)
+        {
+            case Place.Room: yard.Frame(new V(0,1.35f,1.4f),8.4f,13,5,42,speed); break;
+            case Place.Stairs: yard.Frame(new V(.1f,1.6f,2.2f),9.6f,11,-5,42,speed); break;
+            case Place.Van: yard.Frame(new V(0,1.25f,.9f),7.4f,13,6,42,speed); break;
+            case Place.Home: yard.Frame(new V(0,1.6f,1.4f),8.6f,11,-4,43,speed); break;
+            default: yard.Frame(new V(0,2.5f,5),12.6f,5,8,43,speed); break;
+        }
+    }
+    float orbit;      // 車廂不能轉，改成人繞著看
+    void Work(float speed) => yard.Frame(new V(0,.72f+.10f*(boxes[number].h-2),.18f),boxes[number].d>3?6.9f:6.5f,tiltView,orbit,36,speed);
 
-    IEnumerator Intro()
+    IEnumerator Run()
     {
         mode=Mode.Intro; hud.Play(false);
-        Wide(1); yard.Cut(); yard.turnGoal=-6; yard.follow=.45f;
-        hud.Title("T/O 學生宿舍","爆倉大搬家：立體收納",PackHud.Orange,3.4f);
-        yield return Wait(1.3f);
-        sound.Play("honk",.6f,.3f);
-        yield return Wait(2.0f);
-        yield return Open(0);
+        yard.follow=.45f; bool first=step==0;
+        if(first) { hud.Title("T/O 學生宿舍","爆倉大搬家：立體收納",PackHud.Orange,3.0f); yield return Wait(1.2f); sound.Play("honk",.6f,.3f); yield return Wait(1.7f); }
+        yield return Arrive(yard.place);
+        for(;step<Day.Length;step++)
+        {
+            kept.step=step; var (act,n)=Day[step];
+            if(act==Act.Box) { if(boxes[n].place!=yard.place) yield return Travel(boxes[n].place); yield return Open(n); while(mode!=Mode.Seal) yield return null; yield return Seal(); }
+            else if(act==Act.Hunt) yield return Hunt();
+            else if(act==Act.Ride) yield return Ride();
+            else if(act==Act.Press) yield return Lid();
+            else yield return Outro();
+        }
+    }
+
+    IEnumerator Arrive(Place p)
+    {
+        Wide(1.2f); var (h,b)=Hours[(int)p]; hud.Title(h,b,PackHud.Orange,2.6f); yield return Wait(2.2f);
+    }
+
+    /// 這個地方收乾淨了：紫霧散掉，換到下一個地方。
+    IEnumerator Travel(Place to)
+    {
+        mode=Mode.Intro; hud.Play(false); hud.Say("");
+        if(yard.place!=Place.Van) { Wide(2.2f); yield return Wait(.4f); yard.ClearFog(); sound.Play("sweep",1); yard.Cheer(true); hud.Title($"{Places[(int)yard.place]}　清空了！",yard.place==Place.Room?"門口的霧散掉了，下樓吧":yard.place==Place.Stairs?"樓梯間亮起來了":"312 室，掰掰",PackHud.Leaf,1.9f); yield return Wait(1.9f); yard.Cheer(false); }
+        hud.hud.dark=true; yield return Wait(.65f);
+        Clear(); yard.Go(to); Photos(); Wide(1); yard.Cut(); yield return null;
+        hud.hud.dark=false; yield return Arrive(to);
+    }
+
+    /// 收走這個地方的紙箱與家當。
+    void Clear()
+    {
+        guide.transform.SetParent(transform,false); guide.Off(); guide.Hint(null,0,0);
+        foreach(var it in items) if(it) Destroy(it.gameObject); items.Clear();
+        foreach(var c in pile) if(c) Destroy(c.gameObject); pile.Clear();
+        if(carton) Destroy(carton.gameObject); carton=null; critters.Clear();
     }
 
     IEnumerator Open(int n)
     {
         mode=Mode.Intro; number=n; var b=boxes[n];
-        tiltView=n==2?50:46; Work(2.6f);
-        fullLayer=new bool[3]; placedCount=0; idle=0;
-        var fragile=new bool[b.things.Length]; for(int i=0;i<fragile.Length;i++) fragile[i]=b.things[i].fragile;
-        grid=new PackGrid(b.w,b.h,b.d,b.cat,fragile);
-        items.Clear();
-        yield return Wait(.55f);
-        carton=new GameObject("Carton "+(n+1)).AddComponent<Carton>(); carton.transform.SetParent(transform,false); carton.spot=MovingYard.TableTop;
-        carton.Build(yard,b,n);
+        tiltView=b.h>2 || b.d>3?52:46; orbit=0; Work(2.6f);
+        fullLayer=new bool[3]; placedCount=0; idle=0; order.Clear(); held=hover=null; over=false; thinking=null; if(b.Gives) { given=-1; kept.given=-1; }
+        grid=new PackGrid(b); arrived=b.queue?PackSolver.Here(b,grid):-1;
+        foreach(var it in items) if(it) Destroy(it.gameObject); items.Clear(); critters.Clear();
+        yield return Wait(.35f);
+        carton=new GameObject("Carton "+(n+1)).AddComponent<Carton>(); carton.transform.SetParent(transform,false); carton.spot=b.frame=="Van"?new V(0,.435f,0):MovingYard.TableTop;
+        carton.Build(yard,b);
         guide.transform.SetParent(carton.transform,false);
         sound.Play("hop",.8f); sound.Drop(Feel.Card,.7f,0,1);
-        hud.Title($"第 {n+1} 箱　{b.title}",b.rule,PackHud.Orange,3.2f);
+        foreach(var f in b.fog) { var puff=yard.Puff(Den(f),1,carton.transform); puff.cell=f; critters.Add(puff); }
+        yard.Basket.gameObject.SetActive(b.Gives);
+        hud.Title($"第 {n+1} 箱　{b.title}",b.rule,PackHud.Orange,3.4f);
         yield return Wait(.45f);
         for(int i=0;i<b.things.Length;i++)
         {
-            var it=new GameObject(b.things[i].name).AddComponent<PackItem>(); it.transform.SetParent(home,false); it.Build(yard,b.things[i],i);
-            it.transform.localPosition=new V(0,1.1f,.1f); items.Add(it);
-            var me=it; it.Toss(HomeOf(it),.13f*i,()=>Settle(me,.45f));
+            var it=new GameObject(b.things[i].name).AddComponent<PackItem>(); it.transform.SetParent(home,false); it.Build(yard,b.things[i],i); items.Add(it);
+            if(b.queue && i>=arrived) { it.Queue(Slide(i-arrived+4),true); it.Queue(Slide(i-arrived)); continue; }
+            it.transform.localPosition=b.queue?Slide(i+1):new V(0,1.1f,.1f);
+            var me=it; it.Toss(HomeOf(it),.11f*i,()=>Settle(me,.45f));
         }
-        for(float t=0;t<.13f*b.things.Length+.75f;t+=Time.deltaTime) yield return null;
-        hud.Play(true); mode=Mode.Pack; tutorial=n==0?0:-1; ruleClock=n==0?0:6;
+        float busy=.11f*b.things.Length+.6f;
+        foreach(var (who,text) in b.talk) { Tell(who.Length>0 && !text.StartsWith("「")?text:who+"："+text,2.4f+.02f*text.Length); yard.Speak(who); float t0=2.4f+.02f*text.Length; for(float t=0;t<t0;t+=Time.deltaTime) yield return null; busy-=t0; }
+        if(busy>0) yield return Wait(busy);
+        hud.Play(true); hud.Controls(PackKeys); mode=Mode.Pack; tutorial=n==0?0:-1; ruleClock=n==0?0:7; sayClock=0;
     }
 
-    V HomeOf(PackItem it) => new(it.thing.home.x,.022f,it.thing.home.y);
+    static readonly V SlideFoot=new(-2.4f,.42f,2.25f), SlideWay=new V(0,.67f,1).normalized;
+    static V Slide(int k) => SlideFoot+SlideWay*(1.35f*k);
+    V Den(C c) => Carton.At(c,grid.W,grid.D);
+    V HomeOf(PackItem it) => it.id==given && boxes[number].Gives?MovingYard.BasketAt+new V(0,.14f,0):new(it.thing.home.x,.022f+(yard.place==Place.Van?.05f:0),it.thing.home.y);
     float Pan(V world) => Mathf.Clamp(transform.InverseTransformPoint(world).x*.22f,-.8f,.8f);
     void Settle(PackItem it,float volume) { sound.Drop(it.thing.feel,volume,Pan(it.transform.position),Random.Range(.96f,1.05f)); PaintedStage.Burst(yard.dust,it.transform.position,4); }
+
+    /// 規則改了什麼，畫面跟著改：軟的壓扁或彈起、紫霧躲開或散掉、扁擔往哪邊沉、滑梯送下一件。
+    void Sync(List<(C from,C to,bool gone)> moves)
+    {
+        foreach(var it in items)
+        {
+            bool flat=grid.pressed[it.id]; if(it.flat==flat) continue;
+            it.Press(flat); if(flat) { presses++; sound.Play("press",.9f,Pan(it.transform.position)); hud.Pop("壓扁！",PackHud.Mist,.8f); } else sound.Play("puff",.8f,Pan(it.transform.position));
+        }
+        foreach(var (from,to,gone) in moves)
+        {
+            var p=critters.Find(q => !q.gone && q.cell==from); if(!p) continue;
+            if(!gone) { p.cell=to; p.Hop(Den(to)); sound.Play("fog",.8f,Pan(p.transform.position)); continue; }
+            p.Pop(); popped++; sound.Play("poof",1,Pan(p.transform.position)); PaintedStage.Burst(yard.smoke,p.transform.position,16); hud.Pop("噗！",PackHud.Mist,.9f); yard.kick=.15f;
+        }
+        var (l,r)=grid.Sides(); if(boxes[number].balance>=0) carton.slope=Mathf.Clamp((r-l)*1.1f,-8,8);
+    }
+
+    /// 滑梯：身邊有空位就送下一件下來。
+    void Deliver()
+    {
+        var b=boxes[number]; if(!b.queue) return; int now=Mathf.Max(arrived,PackSolver.Here(b,grid));
+        for(;arrived<now;arrived++) { var it=items[arrived]; it.Toss(HomeOf(it),.05f,()=>Settle(it,.45f)); sound.Play("back",.7f,-.3f); }
+        for(int i=arrived;i<items.Count;i++) items[i].Queue(Slide(i-arrived));
+    }
 
     // ---------------------------------------------------------------- 拿、轉、放
     internal void Pick(PackItem it)
@@ -118,17 +205,18 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
         if(it.where==PackItem.Where.Packed)
         {
             int on=grid.Above(it.id);
-            if(on>=0) { items[on].Shake(); sound.Play("no",.7f); Tell($"上面壓著「{boxes[number].things[on].name}」，先把它拿起來",2.6f); rejected++; return; }
-            grid.Lift(it.id); lifted++; placedCount=grid.PlacedCount;
+            if(on>=0) { items[on].Shake(); sound.Play("no",.7f); Tell(grid.Host(on)==it.id?$"裡面塞著「{boxes[number].things[on].name}」，先把它拿出來":$"上面壓著「{boxes[number].things[on].name}」，先把它拿起來",2.6f); rejected++; return; }
+            grid.Lift(it.id); order.Remove(it.id); it.tucked=false; lifted++; placedCount=grid.PlacedCount; Sync(new(grid.fogMoves));
             for(int y=0;y<grid.H;y++) if(!grid.LayerFull(y)) fullLayer[y]=false;
         }
         else
         {
+            if(it.id==given) given=kept.given=-1;
             it.Adopt(carton.transform);
             it.Turn(Quaternion.Inverse(carton.Snap)*it.wish);
         }
         held=it; it.where=PackItem.Where.Held; it.lift=0; it.Glow(0); hover=null; over=false;
-        guide.Hint(null,0,0); thinking=null;
+        guide.Hint(null,0,0); thinking=null; if(!string.IsNullOrEmpty(it.thing.say)) Tell(it.thing.say,2.6f);
         sound.Play("pick",.8f,Pan(it.transform.position),1.12f-.25f*it.thing.weight);
         if(tutorial==0) tutorial=1;
         idle=0;
@@ -166,13 +254,14 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
 
     void Release()
     {
+        if(overBasket) { Give(); return; }
         if(!over) { PutBack(); return; }
         if(!drop.Ok) { Refuse(); return; }
         var it=held; held=null; over=false; guide.Off(); hud.Bubble(false,false,"",Vector2.zero);
-        grid.Place(it.id,drop.cells); placedCount=grid.PlacedCount; idle=0;
-        float snug=Snug(drop.cells); int nth=placedCount;
-        var seat=Carton.Seat(drop.origin,PackGrid.Size(it.shape),grid.W,grid.D);
-        it.Fall(seat,()=>Land(it,snug,nth));
+        grid.Place(it.id,it.turn,drop); order.Add(it.id); placedCount=grid.PlacedCount; idle=0; var moves=new List<(C,C,bool)>(grid.fogMoves);
+        float snug=drop.into>=0?1:Snug(drop.cells); int nth=placedCount; it.tucked=drop.into>=0; if(it.tucked) tucks++;
+        var seat=Carton.Seat(drop.origin,PackGrid.Size(it.shape),grid.W,grid.D)+(it.tucked?V.up*.13f:V.zero);
+        it.Fall(seat,()=>Land(it,snug,nth,moves)); Deliver();
         guide.Hint(null,0,0);
         if(tutorial==1) tutorial=2;
     }
@@ -182,8 +271,21 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
         rejected++; lastStop=drop.stop; held.Shake(); held.Bounce(.12f); sound.Play("no",.8f);
         Tell(Reason(true),2.8f);
         if(drop.stop==Stop.Cat && carton.cat) { carton.cat.Glare(); sound.Play("meow",.8f,0,.88f); }
+        if(drop.stop==Stop.Fog) foreach(var p in critters) if(!p.gone) p.Squeeze(.8f);
         if(drop.blocker>=0) items[drop.blocker].Shake();
     }
+
+    /// 放進送人籃。只有捨不得的那幾件可以，一次一件。
+    void Give()
+    {
+        var it=held;
+        if(!it.thing.keep) { rejected++; it.Shake(); sound.Play("no",.8f); Tell("這件要帶走。能送人的是有愛心的那三件",2.6f); return; }
+        held=null; over=overBasket=false; guide.Off(); hud.Bubble(false,false,"",Vector2.zero);
+        if(given>=0) { int was=given; given=-1; var old=items[was]; Return(old,0); }
+        given=kept.given=it.id; Return(it,0); sound.Play("snug",.8f); PaintedStage.Burst(yard.stars,yard.Basket.position+V.up*.4f,14); idle=0;
+        Tell(it.thing.model switch{"Longboard"=>"狐小紅：「籃球社的學弟一直很想要一塊板子。」","DinoToy"=>"兔子學姊：「隔壁新生昨晚想家，剛好可以抱著睡。」",_=>"熊貓：「學妹的床頭空空的，小蛇去正好。」"},3.4f); Check();
+    }
+    internal bool overBasket;
 
     internal string Reason(bool full)
     {
@@ -194,6 +296,9 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
             case Stop.TooHigh: return PackGrid.Size(held.shape).y>grid.H?(full?$"「{n}」這樣太高，蓋子蓋不起來，按 W 或 A 把它放倒":"太高了，把它放倒"):full?"疊在這裡會凸出箱口，蓋子蓋不起來":"會凸出箱口";
             case Stop.Fragile: return full?$"「{boxes[number].things[drop.blocker].name}」是易碎品，上面不能壓東西！":$"會壓破{boxes[number].things[drop.blocker].name}！";
             case Stop.Cat: return full?"宿貓在睡覺！不能壓到牠，留一格給牠呼吸":"宿貓在睡覺！";
+            case Stop.Fog: return full?"紫霧佔著這一格，上面放不下。東西放在牠旁邊，牠就會讓開":"紫霧佔著這一格";
+            case Stop.Melt: return full?$"一冰一熱貼在一起會出事：離「{boxes[number].things[drop.blocker].name}」遠一格":$"不能貼著{boxes[number].things[drop.blocker].name}";
+            case Stop.Late: return full?(boxes[number].things[drop.blocker].stop<held.thing.stop?$"「{boxes[number].things[drop.blocker].name}」先下車，不能擋住它的路":$"「{n}」先下車，會被「{boxes[number].things[drop.blocker].name}」擋住"):"先下車的會被擋住";
             case Stop.Tipped: return full?$"「{n}」要直立著放，{held.thing.spill}！":"要直立著放";
             default: return "";
         }
@@ -211,8 +316,9 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
         return all==0?0:touch/(float)all;
     }
 
-    void Land(PackItem it,float snug,int nth)
+    void Land(PackItem it,float snug,int nth,List<(C,C,bool)> moves)
     {
+        Sync(moves);
         float w=it.thing.weight;
         carton.Jolt(.55f+.9f*w,it.transform.localPosition.x*(.4f+w)); yard.kick=.12f+.25f*w;
         sound.Drop(it.thing.feel,.9f,Pan(it.transform.position),1.08f-.18f*w); sound.Note(nth);
@@ -227,23 +333,36 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
         bool swept=false;
         for(int y=0;y<grid.H;y++) if(!fullLayer[y] && grid.LayerFull(y)) { fullLayer[y]=true; guide.Sweep(grid,y); swept=true; }
         if(swept) sound.Play("layer",.9f);
-        if(mode==Mode.Pack && placedCount==items.Count && !held) { mode=Mode.Seal; StartCoroutine(Seal()); }
-        else if(tutorial==-1 && ruleClock<=0 && sayClock<=0 && snug<.8f) hud.Say("");
+        Check();
     }
 
-    void TurnBox(int step) { carton.Turn(step); sound.Play("spin",.7f); turnedBox=true; idle=0; if(held) held.wish=Square(carton.Snap*held.turn); }
+    /// 裝完了嗎？都放進去卻還差一點的，說出差在哪裡。
+    void Check()
+    {
+        if(mode!=Mode.Pack || held) return; var b=boxes[number];
+        if(grid.Done(b,given)) { mode=Mode.Seal; return; }
+        int left=0; foreach(var it in items) if(grid.placed[it.id]==null && it.id!=given) left++;
+        if(b.Gives && given<0 && left==1) { foreach(var it in items) if(grid.placed[it.id]==null) { if(it.thing.keep) it.Glow(.4f); Tell(it.thing.keep?$"箱子滿了。把「{it.thing.name}」放進送人籃吧":"裝不下了：把一件有愛心的拿出來，放進送人籃",5); } return; }
+        if(left>0) return;
+        if(!grid.Level(b)) { var (l,r)=grid.Sides(); Tell($"都裝好了，可是{(l>r?"藍邊":"紅邊")}重了 {Mathf.Abs(l-r)}，換幾件的位置",6); }
+        else if(grid.fog.Count>0) Tell("都裝好了，可是紫霧還在。把牠四周都塞滿，牠才會散掉",6);
+    }
+
+    void TurnBox(int step) { if(carton.Van) { orbit=Mathf.Clamp(orbit+34*step,-34,34); sound.Play("tick",.6f); idle=0; return; } carton.Turn(step); sound.Play("spin",.7f); turnedBox=true; idle=0; if(held) held.wish=Square(carton.Snap*held.turn); }
 
     void Restart()
     {
         restarts++; guide.Off(); guide.Hint(null,0,0); hud.Bubble(false,false,"",Vector2.zero); held=null; hover=null; over=false; thinking=null;
-        int k=0;
+        overBasket=false; given=kept.given=boxes[number].Gives?-1:given; int k=0;
         foreach(var it in items)
         {
             if(it.where==PackItem.Where.Falling) it.Finish();
-            it.wish=it.thing.pose; it.Glow(0);
-            if(grid.placed[it.id]!=null) grid.Lift(it.id);
+            it.wish=it.thing.pose; it.Glow(0); it.tucked=false; if(it.flat) it.Press(false);
             if(it.transform.parent!=home) Return(it,.05f*k++); else if(it.where==PackItem.Where.Home) it.SnapHome(HomeOf(it));
         }
+        // 規則從頭來過；紫霧也溜回原來的地方。滑梯已經送到的就留在身邊
+        var b=boxes[number]; grid=new PackGrid(b); order.Clear(); carton.slope=0;
+        foreach(var p in critters) if(p) Destroy(p.gameObject); critters.Clear(); foreach(var f in b.fog) { var puff=yard.Puff(Den(f),1,carton.transform); puff.cell=f; critters.Add(puff); }
         fullLayer=new bool[3]; placedCount=0;
         sound.Play("crumple",.6f); Tell("這一箱重新開始",1.6f);
         if(tutorial>0) tutorial=0;
@@ -253,58 +372,46 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
     void Hint()
     {
         if(thinking!=null) return;
-        var g=new PackGrid(grid); var b=boxes[number]; int prefer=held?held.id:-1; hints++;
+        var g=new PackGrid(grid); var b=boxes[number]; int prefer=held?held.id:-1, skip=given, here=arrived; var l=new List<int>(order); hints++;
         thinkingSince=age; Tell("想一下……",6);
-        thinking=Task.Run(()=>Think(b,g,prefer));
-    }
-
-    internal static Clue Think(PackBox b,PackGrid g,int prefer)
-    {
-        var s=new PackSolver(b,g,prefer).Solve(2.5);
-        if(s!=null && s.Count>0) return new Clue{step=s[0]};
-        // 這樣裝不完了：找找看拿出哪一件就有解
-        for(int i=b.things.Length-1;i>=0;i--)
-        {
-            if(g.placed[i]==null || g.Above(i)>=0) continue;
-            var t=new PackGrid(g); t.Lift(i);
-            if(new PackSolver(b,t).Solve(.8)!=null) return new Clue{remove=i};
-        }
-        return new Clue{stuck=true};
+        thinking=Task.Run(()=>Clue.Think(b,g,prefer,skip,here,l));
     }
 
     void Answer()
     {
         if(thinking==null || !thinking.IsCompleted) return;
-        var c=thinking.IsFaulted?new Clue{stuck=true}:thinking.Result; thinking=null; sound.Play("hint",.9f);
+        var c=thinking.IsFaulted?new Clue():thinking.Result; thinking=null; sound.Play("hint",.9f);
         foreach(var it in items) it.Glow(0);
         if(c.step.HasValue)
         {
             var s=c.step.Value; guide.Hint(s.cells,grid.W,grid.D);
             string n=boxes[number].things[s.id].name; items[s.id].Glow(items[s.id]==held?0:.35f);
-            Tell(held && held.id==s.id?$"把「{n}」轉成金色框的樣子，放進去":$"下一件放「{n}」，位置是金色的框",6);
+            Tell(s.into>=0?$"「{n}」可以塞進「{boxes[number].things[s.into].name}」裡面":held && held.id==s.id?$"把「{n}」轉成金色框的樣子，放進去":$"下一件放「{n}」，位置是金色的框",6);
         }
+        else if(c.give) { foreach(var it in items) if(it.thing.keep) it.Glow(.4f); Tell("先從發亮的三件裡挑一件，放進後面的送人籃",6); }
         else if(c.remove>=0) { items[c.remove].Glow(.45f); items[c.remove].Shake(); Tell($"這樣會裝不完，先把「{boxes[number].things[c.remove].name}」拿出來",6); }
         else Tell("這樣會裝不完，多拿幾件出來，或按 R 重來",6);
     }
 
-    // ---------------------------------------------------------------- 封箱、送車、散霧
+    // ---------------------------------------------------------------- 封箱、搬走
     IEnumerator Seal()
     {
-        mode=Mode.Seal; guide.Off(); guide.Hint(null,0,0); hud.Say(""); sayClock=0;
-        yield return Wait(.55f);
-        hud.Play(false);
-        var c=carton; var b=boxes[number];
+        guide.Off(); guide.Hint(null,0,0); hud.Say(""); sayClock=0; bool full=number==0;      // 第一箱完整演一次，後面的俐落一點
+        yield return Wait(.45f);
+        hud.Play(false); yard.Basket.gameObject.SetActive(false);
+        var c=carton; var b=boxes[number]; c.slope=0;
         yard.Cheer(true); hud.Pop("裝滿了！",PackHud.Leaf,1.4f); sound.Play("hooray",1);
         for(int y=0;y<grid.H;y++) { guide.Sweep(grid,y); foreach(var it in items) it.Bounce(-.22f); yield return Wait(.24f); }
+        if(c.Van) { yield return Wait(.5f); yard.Cheer(false); Tell(b.bye,2.2f); yard.Speak(b.bye); yield return Wait(1.6f); sealedBoxes++; yield break; }
         c.Face(); yard.Frame(new V(0,.62f+c.height*.45f,-.05f),4.3f,40,0,36,3.2f);
-        yield return Wait(.55f);
+        yield return Wait(full?.55f:.40f);
         yard.Cheer(false);
         // 剩下的空隙用報紙塞滿
         var gaps=grid.Gaps(); var stuffing=new List<Transform>();
         foreach(var g in gaps)
         {
             var p=yard.Copy("Crumple",c.transform); p.localScale=V.one*1.1f; stuffing.Add(p); sound.Play("crumple",.8f);
-            var to=Carton.At(g,b.w,b.d); for(float t=0;t<1;t+=Time.deltaTime/.26f) { p.localPosition=to+V.up*(1.3f*(1-t*t)); p.localRotation=Quaternion.Euler(200*t,90*t,0); yield return null; }
+            var to=Carton.At(g,b.w,b.d); for(float t=0;t<1;t+=Time.deltaTime/.2f) { p.localPosition=to+V.up*(1.3f*(1-t*t)); p.localRotation=Quaternion.Euler(200*t,90*t,0); yield return null; }
             p.localPosition=to; c.Jolt(.3f); sound.Drop(Feel.Soft,.6f,0,1);
         }
         if(c.cat)
@@ -314,82 +421,61 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
             c.cat.LeaveBed(c.transform); c.cat.transform.SetParent(transform,true); sound.Play("hop",.8f);
             c.cat.Hop(new V(1.62f,.10f,.42f),32,.6f); yield return Wait(.75f); sound.Play("purr",.8f,.3f);
         }
+        if(b.frame=="Nook") { sealedBoxes++; yield break; }      // 最後一櫃的蓋子要自己壓
         // 箱壁升起，小蓋、大蓋依序合上
-        c.sealing=true; sound.Play("flap",.8f); yield return Wait(.35f);
-        c.side=0; sound.Play("flap",1); yield return Wait(.26f); c.Jolt(.35f);
-        c.top=0; sound.Play("flap",1.1f,0,.9f); yield return Wait(.30f); c.Jolt(.6f); PaintedStage.Burst(yard.dust,c.transform.TransformPoint(new V(0,c.Lid,0)),12);
-        foreach(var it in items) it.gameObject.SetActive(false); foreach(var s in stuffing) s.gameObject.SetActive(false);
-        // 膠帶滋啦
-        var gun=yard.Copy("TapeGun",c.transform); gun.localScale=V.one*1.25f;
-        gun.localPosition=c.TapeEnd(0)+V.up*.5f; for(float t=0;t<1;t+=Time.deltaTime/.16f) { gun.localPosition=c.TapeEnd(0)+V.up*(.5f*(1-t)); yield return null; }
-        sound.Play("tape",1.1f);
-        for(float t=0;t<1;t+=Time.deltaTime/.52f) { float k=Mathf.SmoothStep(0,1,t); c.Tape(k); gun.localPosition=c.TapeEnd(k); gun.localRotation=Quaternion.Euler(0,0,-14+3*Mathf.Sin(age*70)); yield return null; }
-        c.Tape(1); c.Jolt(.35f);
-        for(float t=0;t<1;t+=Time.deltaTime/.18f) { gun.localPosition=c.TapeEnd(1)+new V(.8f*t,.7f*t,0); yield return null; }
-        Destroy(gun.gameObject);
-        // 託運單，再重重蓋章
-        c.ShowSlip(); sound.Play("slap",1,-.2f); c.Jolt(.3f); yield return Wait(.38f);
-        var tool=yard.Copy("Stamper",c.transform); tool.localScale=V.one*.95f; var at=c.StampAt;
-        for(float t=0;t<1;t+=Time.deltaTime/.26f) { tool.localPosition=at+V.up*Mathf.Lerp(.9f,.62f,Mathf.SmoothStep(0,1,t)); yield return null; }
-        for(float t=0;t<1;t+=Time.deltaTime/.085f) { tool.localPosition=at+V.up*(.62f*(1-t*t)+.02f); yield return null; }
-        tool.localPosition=at+V.up*.02f; c.ShowStamp(); sound.Play("stamp",1.2f); c.Jolt(1.5f); yard.kick=.5f; PaintedStage.Burst(yard.dust,c.transform.TransformPoint(at),18);
-        yield return Wait(.14f);
-        for(float t=0;t<1;t+=Time.deltaTime/.2f) { tool.localPosition=at+new V(.5f*t,.02f+.9f*t,0); yield return null; }
-        Destroy(tool.gameObject);
-        sealedBoxes++; PaintedStage.Burst(yard.stars,c.transform.TransformPoint(at),26); hud.Pop("封箱完成！",PackHud.Red,1.2f); sound.Play("snug",.8f);
-        yield return Wait(.95f);
-        yield return Ship(c);
-        if(number<2) yield return Open(number+1); else yield return Outro();
+        c.sealing=true; sound.Play("flap",.8f); yield return Wait(.28f);
+        c.side=0; sound.Play("flap",1); yield return Wait(.22f); c.Jolt(.35f);
+        c.top=0; sound.Play("flap",1.1f,0,.9f); yield return Wait(.28f); c.Jolt(.6f); PaintedStage.Burst(yard.dust,c.transform.TransformPoint(new V(0,c.Lid,0)),12);
+        foreach(var it in items) it.gameObject.SetActive(it.id==given && b.Gives); foreach(var s in stuffing) s.gameObject.SetActive(false);
+        if(b.frame=="Kraft")
+        {
+            // 膠帶滋啦
+            var gun=yard.Copy("TapeGun",c.transform); gun.localScale=V.one*1.25f;
+            gun.localPosition=c.TapeEnd(0)+V.up*.5f; for(float t=0;t<1;t+=Time.deltaTime/.16f) { gun.localPosition=c.TapeEnd(0)+V.up*(.5f*(1-t)); yield return null; }
+            sound.Play("tape",1.1f);
+            for(float t=0;t<1;t+=Time.deltaTime/.52f) { float k=Mathf.SmoothStep(0,1,t); c.Tape(k); gun.localPosition=c.TapeEnd(k); gun.localRotation=Quaternion.Euler(0,0,-14+3*Mathf.Sin(age*70)); yield return null; }
+            c.Tape(1); c.Jolt(.35f);
+            for(float t=0;t<1;t+=Time.deltaTime/.18f) { gun.localPosition=c.TapeEnd(1)+new V(.8f*t,.7f*t,0); yield return null; }
+            Destroy(gun.gameObject);
+            // 託運單，再重重蓋章
+            c.ShowSlip(); sound.Play("slap",1,-.2f); c.Jolt(.3f); yield return Wait(full?.38f:.22f);
+            var tool=yard.Copy("Stamper",c.transform); tool.localScale=V.one*.95f; var at=c.StampAt;
+            for(float t=0;t<1;t+=Time.deltaTime/.26f) { tool.localPosition=at+V.up*Mathf.Lerp(.9f,.62f,Mathf.SmoothStep(0,1,t)); yield return null; }
+            for(float t=0;t<1;t+=Time.deltaTime/.085f) { tool.localPosition=at+V.up*(.62f*(1-t*t)+.02f); yield return null; }
+            tool.localPosition=at+V.up*.02f; c.ShowStamp(); sound.Play("stamp",1.2f); c.Jolt(1.5f); yard.kick=.5f; PaintedStage.Burst(yard.dust,c.transform.TransformPoint(at),18);
+            yield return Wait(.14f);
+            for(float t=0;t<1;t+=Time.deltaTime/.2f) { tool.localPosition=at+new V(.5f*t,.02f+.9f*t,0); yield return null; }
+            Destroy(tool.gameObject); PaintedStage.Burst(yard.stars,c.transform.TransformPoint(at),26);
+        }
+        else { sound.Play("slap",1); c.Jolt(.8f); PaintedStage.Burst(yard.stars,c.transform.TransformPoint(new V(0,c.Lid,0)),22); }
+        sealedBoxes++; hud.Pop(b.frame=="Kraft"?"封箱完成！":"收好了！",PackHud.Red,1.2f); sound.Play("snug",.8f);
+        if(b.bye.Length>0) { Tell(b.bye,2.6f); yard.Speak(b.bye); }
+        yield return Wait(full?1.0f:.8f);
+        guide.transform.SetParent(transform,false);
+        if(yard.place==Place.Yard && b.frame=="Kraft") yield return Load(c); else yield return Aside(c);
+        if(b.fog.Length>0) { yard.ClearFog(); sound.Play("sweep",.7f); }
     }
 
-    IEnumerator Ship(Carton c)
+    /// 搬到旁邊疊好，桌子讓給下一箱。
+    IEnumerator Aside(Carton c)
     {
-        guide.transform.SetParent(transform,false);
+        Work(3); int k=pile.Count; var from=c.spot; var to=yard.place switch{Place.Stairs=>new V(3.5f,.04f+.86f*(k%2),2.7f),Place.Home=>new V(-3.6f+.2f*k,.04f+.84f*(k%2),2.6f),Place.Yard=>new V(-3.9f,.04f,2.5f),_=>new V(k==2?-3.9f:3.75f,.04f+.86f*(k==1?1:0),2.55f)};
+        foreach(var it in items) if(it && it.gameObject.activeSelf==false) { }
+        sound.Play("hop",.9f); for(float t=0;t<1;t+=Time.deltaTime/.62f) { c.spot=V.Lerp(from,to,t)+V.up*(4*t*(1-t)*.9f); c.yawGoal=c.yaw=Mathf.Lerp(Carton.Rest,k%2==0?-8:12,t); yield return null; }
+        c.spot=to; c.Jolt(.8f); sound.Drop(Feel.Card,1,Pan(c.transform.position),1); PaintedStage.Burst(yard.dust,c.transform.position,12); pile.Add(c); carton=null; yield return Wait(.25f);
+    }
+
+    /// 前庭：上滾輪、進貨車。
+    IEnumerator Load(Carton c)
+    {
         yard.Frame(new V(0,1.5f,2.9f),8.6f,17,-5,44,2.6f);
         yield return Wait(.25f);
-        sound.rolling=1; int i=number;
-        V a=MovingYard.TableTop, b=new(0,.45f,1.5f), d=new(0,.86f,3.75f), e=new(0,.82f,4.76f), f=new(MovingYard.Slots[i],.82f,4.76f);
+        sound.rolling=1; V a=MovingYard.TableTop, b=new(0,.45f,1.5f), d=new(0,.86f,3.75f), e=new(0,.82f,4.76f), f=new(1.2f,.82f,4.76f);
         foreach(var (from,to,s) in new[]{(a,b,.45f),(b,d,.85f),(d,e,.35f)}) for(float t=0;t<1;t+=Time.deltaTime/s) { c.spot=V.Lerp(from,to,t)+V.up*(.006f*Mathf.Sin(age*60)); yield return null; }
         sound.rolling=0;
         for(float t=0;t<1;t+=Time.deltaTime/.38f) { c.spot=V.Lerp(e,f,Mathf.SmoothStep(0,1,t)); yield return null; }
-        c.spot=f; c.Jolt(.7f); sound.Drop(Feel.Card,1,Pan(c.transform.position),1); PaintedStage.Burst(yard.dust,c.transform.position,14);
-        yield return null;
-        // 紫霧跟著散掉三分之一
-        Wide(2.2f); yield return Wait(.45f);
-        yard.ClearFog(i); sound.Play("sweep",1); yard.Cheer(true);
-        hud.Title(i<2?$"紫霧散掉 {i+1}/3 了":"最後一箱上車！",i==0?"一鵝學長：「呱，宵夜就拜託你們了」":i==1?"狐小紅：「到家我彈一首給你聽！」":"T 宿和 O 宿的紫霧都散了",PackHud.Leaf,2.3f);
-        for(int k=0;k<4;k++) { PaintedStage.Burst(yard.stars,transform.TransformPoint(new V(Random.Range(-5f,5f),Random.Range(1.5f,4f),Random.Range(6f,9f))),10); yield return Wait(.45f); }
-        yield return Wait(.5f);
-        yard.Cheer(false);
+        c.spot=f; c.Jolt(.7f); sound.Drop(Feel.Card,1,Pan(c.transform.position),1); PaintedStage.Burst(yard.dust,c.transform.position,14); pile.Add(c); carton=null; yield return Wait(.3f);
     }
-
-    IEnumerator Outro()
-    {
-        mode=Mode.Outro; Wide(1.6f);
-        foreach(var c in GetComponentsInChildren<Carton>()) c.transform.SetParent(yard.truck,true);
-        shipped=true;
-        sound.Play("wing",1,.1f);
-        for(float t=0;t<1;t+=Time.deltaTime/.9f) { yard.wingOpen=1-t; yield return null; }
-        yard.wingOpen=0; yard.kick=.3f;
-        yield return Wait(.45f);
-        sound.Play("honk",.9f,.2f); yard.Cheer(true); hud.Title("一路順風！","四年的家當，全部剛剛好",PackHud.Orange,2.6f);
-        yield return Wait(.9f);
-        sound.Play("engine",.9f,.2f);
-        for(float t=0;t<2.7f;t+=Time.deltaTime)
-        {
-            yard.truck.localPosition=MovingYard.TruckAt+new V(.5f*4.4f*t*t,.015f*Mathf.Sin(age*38),0);
-            if(Random.value<Time.deltaTime*22) PaintedStage.Burst(yard.exhaust,yard.truck.TransformPoint(new V(-2.7f,.4f,.9f)),1);
-            yield return null;
-        }
-        yard.truck.gameObject.SetActive(false);
-        if(music) music.Duck(1);
-        sound.Play("fanfare",1); hud.Title("淨化完成！","T/O 學生宿舍恢復晴朗，宿貓留守 312 室",PackHud.Leaf,4.2f);
-        for(int k=0;k<9;k++) { PaintedStage.Burst(yard.confetti,transform.TransformPoint(new V(Random.Range(-3.5f,3.5f),Random.Range(2.6f,4.4f),Random.Range(1f,4f))),22); yield return Wait(.38f); }
-        hud.hud.dark=true;
-        yield return Wait(1.0f);
-        if(!finished) { finished=true; done(true); }
-    }
-    bool shipped;
 
     // ---------------------------------------------------------------- 滑鼠指到哪裡
     /// 射線在紙箱的格子座標裡碰到的欄位；沒有經過箱子上方就回傳 false。
@@ -419,12 +505,12 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
     /// 離滑鼠最近的落點；附近有能放的位置就優先吸過去。
     Drop Best(Vector2 at)
     {
-        var size=PackGrid.Size(held.shape); bool tipped=held.Tipped;
-        if(size.x>grid.W || size.z>grid.D) return grid.Try(held.shape,Mathf.FloorToInt((grid.W-size.x)*.5f),Mathf.FloorToInt((grid.D-size.z)*.5f),tipped);
+        var size=PackGrid.Size(held.shape);
+        if(size.x>grid.W || size.z>grid.D) return grid.Try(held.id,held.turn,Mathf.FloorToInt((grid.W-size.x)*.5f),Mathf.FloorToInt((grid.D-size.z)*.5f));
         Drop best=default; float score=99;
         for(int x=0;x+size.x<=grid.W;x++) for(int z=0;z+size.z<=grid.D;z++)
         {
-            var d=grid.Try(held.shape,x,z,tipped);
+            var d=grid.Try(held.id,held.turn,x,z);
             float s=Vector2.Distance(at,new Vector2(x+size.x*.5f,z+size.z*.5f))+(d.Ok?0:.62f);
             if(over && drop.origin.x==x && drop.origin.z==z) s-=.12f;     // 停在邊界時不要來回跳
             if(s<score) { score=s; best=d; }
@@ -432,30 +518,46 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
         return best;
     }
 
+    /// 放下去之後紫霧會躲到哪裡、扁擔會往哪邊沉，先畫給玩家看。
+    float foretold=9;
+    void Foresee(Drop d)
+    {
+        foretold=9; var b=boxes[number]; if(!d.Ok || b.fog.Length==0 && b.balance<0) { guide.Flee(null,0,0); return; }
+        var g=new PackGrid(grid); g.Place(held.id,held.turn,d);
+        if(b.balance>=0) { var (l,r)=g.Sides(); foretold=(r-l)/10f; }
+        var to=new List<C>(); foreach(var m in g.fogMoves) to.Add(m.to); guide.Flee(to.Count>0?to.ToArray():null,grid.W,grid.D);
+    }
+
     void Point(Vector2 screen,bool click)
     {
         var near0=yard.Pointer(screen); var ray=new Ray(transform.TransformPoint(near0.origin),transform.TransformDirection(near0.direction));
         // 點下去就照剛才看到的預覽放，不重算
-        if(click && held && over && drop.cells!=null && shownFor==held.shape && (screen-shownAt).magnitude<Screen.height/180f) { Release(); return; }
+        if(click && held && (over || overBasket) && drop.cells!=null && shownFor==held.shape && (screen-shownAt).magnitude<Screen.height/180f) { Release(); return; }
         if(held)
         {
             var was=drop.origin; bool had=over;
             shownAt=screen; shownFor=held.shape;
-            if(Aim(near0,out var at))
+            overBasket=yard.Basket.gameObject.activeSelf && new Bounds(MovingYard.BasketAt+V.up*.32f,new V(1.15f,.72f,.95f)).IntersectRay(near0);
+            if(overBasket)
+            {
+                over=false; guide.Off(); held.goal=carton.transform.InverseTransformPoint(transform.TransformPoint(MovingYard.BasketAt+V.up*.72f));
+                hud.Bubble(true,held.thing.keep,held.thing.keep?"送給學弟妹":"這件要帶走",yard.view.WorldToScreenPoint(transform.TransformPoint(MovingYard.BasketAt+V.up*1.35f)));
+            }
+            else if(Aim(near0,out var at))
             {
                 var b=Best(at); over=true; drop=b;
-                if(!had || was!=b.origin) sound.Play("tick",.35f);
+                if(!had || was!=b.origin) { sound.Play("tick",.35f); Foresee(b); }
                 var size=PackGrid.Size(held.shape);
                 held.goal=Carton.Seat(b.origin,size,grid.W,grid.D)+V.up*(K*.55f+.012f*Mathf.Sin(age*4));
                 guide.Show(b,grid,carton.seen);
                 var top=carton.transform.TransformPoint(Carton.Seat(b.origin,size,grid.W,grid.D)+V.up*(size.y*K+K*.55f+.22f));
-                hud.Bubble(true,b.Ok,b.Ok?$"第 {b.origin.y+1} 層":Reason(false),yard.view.WorldToScreenPoint(top));
+                hud.Bubble(true,b.Ok,b.Ok?b.into>=0?$"塞進{boxes[number].things[b.into].name}裡":b.press!=null?$"壓扁{boxes[number].things[b.press[0]].name}":$"第 {b.origin.y+1} 層":Reason(false),yard.view.WorldToScreenPoint(top));
             }
             else
             {
                 over=false; guide.Off(); hud.Bubble(false,false,"",Vector2.zero);
                 var plane=new Plane(V.up,transform.TransformPoint(new V(0,.42f,0)));
-                if(plane.Raycast(ray,out float s)) { var p=transform.InverseTransformPoint(ray.GetPoint(s)); p.x=Mathf.Clamp(p.x,-4.2f,4.2f); p.z=Mathf.Clamp(p.z,-2.4f,3); held.goal=carton.transform.InverseTransformPoint(transform.TransformPoint(p)); }
+                if(plane.Raycast(ray,out float s)) { var p=transform.InverseTransformPoint(ray.GetPoint(s)); p.x=Mathf.Clamp(p.x,-4.2f,4.2f); p.z=Mathf.Clamp(p.z,-2.4f,2.4f); held.goal=carton.transform.InverseTransformPoint(transform.TransformPoint(p)); }
             }
             if(click) Release();
             return;
@@ -471,6 +573,7 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
         if(click)
         {
             if(near) { Pick(near); if(held) Point(screen,false); }
+            else if(Snap(near0)) { }
             else if(carton.cat && CatHit(ray)) { carton.cat.Glare(); sound.Play("purr",.8f); Tell("宿貓：「呼嚕……」（牠決定睡在這裡，別吵牠）",2.6f); }
         }
     }
@@ -484,7 +587,7 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
 
     // ---------------------------------------------------------------- 教學與提示列
     internal int tutorial=-1; float ruleClock;
-    void Tell(string text,float seconds) { said=text; sayClock=seconds; hud.Say(text); }
+    void Tell(string text,float seconds) { sayClock=seconds; hud.Say(text); }
 
     void Coach(float dt)
     {
@@ -535,10 +638,12 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
 
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished;
-    bool ILevel.Cleared => mode==Mode.Outro || mode==Mode.Seal && number==2;
-    string ILevel.LeaveNote => "離開的話，三個紙箱都要重新裝";
-    void ILevel.Leave() { bool won=((ILevel)this).Cleared; finished=true; done(won); }
-    void ILevel.Resumed() { pressed=dragging=false; }
+    bool ILevel.Cleared => mode==Mode.Outro;
+    string ILevel.LeaveNote => "這一次遊戲裡再進來，會從這一箱接著搬";
+    void ILevel.Leave() { bool won=((ILevel)this).Cleared; if(won) kept=new(); finished=true; done(won); }
+    float ILevel.Runway => mode==Mode.Ride?.9f:0;
+    void ILevel.Paused() { steerKey=0; }
+    void ILevel.Resumed() { pressed=dragging=false; steerKey=0; }
 
     void Update()
     {
@@ -548,17 +653,21 @@ public sealed class MovingDayGame : MonoBehaviour, ILevel
         age+=dt;
         if(mode==Mode.Pack) Keys(k,m,dt);
         if(mode==Mode.Pack) { Answer(); Coach(dt); }
+        else if(mode==Mode.Hunt) HuntTick(m,dt); else if(mode==Mode.Ride) RideTick(k,m,Mathf.Min(Time.deltaTime,.10f)); else if(mode==Mode.Press) LidTick(k,m,dt);
+        if(mode!=Mode.Pack && sayClock>0) { sayClock-=dt; if(sayClock<=0) hud.Say(""); }
         foreach(var it in items) if(it && it.gameObject.activeInHierarchy) it.Tick(dt);
         var eye=yard.view.transform.position;
-        if(!shipped) foreach(Transform t in transform) if(t.TryGetComponent<Carton>(out var c)) c.Tick(dt,eye);
-        if(carton) { yard.table.localRotation=mode==Mode.Outro?yard.table.localRotation:Quaternion.Euler(0,carton.yaw,0); }
-        if(shipped && carton.cat) carton.cat.Tick(dt);
-        guide.Tick(dt); yard.Tick(dt);
+        foreach(Transform t in transform) if(t.TryGetComponent<Carton>(out var c)) c.Tick(dt,eye);
+        if(carton && !carton.Van) yard.table.localRotation=Quaternion.Euler(0,carton.yaw,0);
+        if(stray) stray.Tick(dt);
+        guide.Tick(dt); yard.Tick(dt); PhotoTick(dt);
         if(mode==Mode.Pack)
         {
-            hud.Box(number+1,boxes[number],items.Count-placedCount);
-            hud.Map(grid,boxes[number],carton.quarter,held && over?drop:null);
+            var b=boxes[number]; int left=items.Count-placedCount-(given>=0 && b.Gives?1:0);
+            hud.Box(number+1,boxes.Length,Places[(int)b.place],b,left);
+            hud.Map(grid,b,carton.quarter,held && over?drop:null);
             hud.Card(held?held.thing:hover?hover.thing:null);
+            if(b.balance>=0) { var (l,r)=grid.Sides(); hud.Gauge(true,l==r?"一樣重，剛剛好":Mathf.Abs(l-r)<=b.balance?"差一點點，可以挑":(l>r?"藍邊":"紅邊")+$"重了 {Mathf.Abs(l-r)}",(r-l)/10f,b.balance/10f+.02f,l.ToString(),r.ToString(),held && over?foretold:9); }
         }
         hud.Tick(dt,held);
     }

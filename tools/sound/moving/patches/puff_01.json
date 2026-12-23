@@ -1,0 +1,51 @@
+{
+ "name": "puff_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth2.ogg",
+   "gain_db": 0,
+   "start": 0.0747,
+   "length": 0.22,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 160
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.07,
+    "release": 0.11,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_carpet_000.ogg",
+   "gain_db": -7,
+   "length": 0.12,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1100
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -1.5,
+  "highpass": 110,
+  "limit_db": 6
+ },
+ "description": "\u8edf\u7684\u5f48\u56de\u4f86"
+}
