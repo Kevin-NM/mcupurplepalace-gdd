@@ -14,7 +14,7 @@ namespace MingChuan.Level02_Design
 public sealed class RollGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Intro, Play, Late, Outro }
-    static RollSave kept; static int keptTries;              // 這次開遊戲以來滾到哪一段
+    [Kept] static RollSave kept; [Kept] static int keptTries;              // 這次開遊戲以來滾到哪一段
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { kept=null; keptTries=0; }
     internal static readonly string[] Places={"桌面","工作室與畫廊","前庭"};
     Action<bool> done; internal RollSim sim; internal RollPlace place; internal RollHud hud; internal SoundBoard sound; PalaceMusic music; internal Mode mode; internal bool finished; internal int tries, retries; RollSave save;
@@ -23,7 +23,7 @@ public sealed class RollGame : MonoBehaviour, ILevel, IKeepsake
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; sim=new RollSim(new RollWorld(RollPlace.Layout()),Environment.TickCount); if(kept!=null) { sim.Load(kept); tries=keptTries; } save=sim.Save();
+        done=finish; sim=new RollSim(new RollWorld(RollPlace.Layout()),Environment.TickCount){grow=Free.Times("grow"),rush=Free.Times("dash"),limit=Free.Times(Free.Limit),calm=Free.Safe}; sim.left*=sim.limit; if(kept!=null) { sim.Load(kept); tries=keptTries; } save=sim.Save();
         sound=SoundBoard.Open(transform,"Design"); place=gameObject.AddComponent<RollPlace>(); place.Build(sim); sound.transform.SetParent(transform,false);
         hud=new GameObject("Roll HUD",typeof(RectTransform)).AddComponent<RollHud>(); hud.transform.SetParent(transform,false); hud.Build("WASD／方向鍵 推球　滑鼠或 Q、E 轉視角　空白鍵 衝刺　Esc 暫停");
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false; while(milestone<Marks.Length && sim.Size>=Marks[milestone]) milestone++; StartCoroutine(Intro());
@@ -106,7 +106,7 @@ public sealed class RollGame : MonoBehaviour, ILevel, IKeepsake
     static bool Again() { var k=Keyboard.current; var m=Mouse.current; return !LevelPause.Frozen && (k!=null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.rKey.wasPressedThisFrame) || m!=null && m.leftButton.wasPressedThisFrame); }
     internal void Retry()
     {
-        sim.Load(save); sim.left=RollSim.Limit[sim.stage]*Mathf.Min(1.5f,1+.2f*tries); hud.Fail(null); if(music) music.Duck(1); place.yawGoal=sim.stage==0?12:0; place.Snap(); openSaid=false; milestone=0; while(milestone<Marks.Length && sim.Size>=Marks[milestone]) milestone++; chain=0; clock=0; mode=Mode.Play; sound.Play("start"); Tell("再滾一次！",1.4f);
+        sim.Load(save); sim.left=RollSim.Limit[sim.stage]*sim.limit*Mathf.Min(1.5f,1+.2f*tries); hud.Fail(null); if(music) music.Duck(1); place.yawGoal=sim.stage==0?12:0; place.Snap(); openSaid=false; milestone=0; while(milestone<Marks.Length && sim.Size>=Marks[milestone]) milestone++; chain=0; clock=0; mode=Mode.Play; sound.Play("start"); Tell("再滾一次！",1.4f);
     }
 
     // ---------------------------------------------------------------- 結尾

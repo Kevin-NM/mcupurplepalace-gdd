@@ -16,6 +16,8 @@ internal sealed class StopBand : MonoBehaviour
     readonly Dictionary<string,Tone> tones=new(); readonly List<Voice> voices=new();
     AudioSource vamp, song, drums; AudioClip full; const float Loud=.85f, Backing=.40f;
     static float Level(string n) => n switch{ "horn"=>.42f, "mini" or "ding"=>.36f, "gold" or "twin" or "ghost" or "mask" or "hey"=>.46f, _=>.4f };
+    /// 伴奏的播放速度。原速時不碰音高。
+    internal float tempo=1;
     internal bool Ready { get; private set; }
     internal bool HasSong => full;
     internal int played;
@@ -47,12 +49,12 @@ internal sealed class StopBand : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- 伴奏
-    internal void Vamp(double dsp) { Silence(); vamp.timeSamples=0; vamp.PlayScheduled(dsp); }
+    internal void Vamp(double dsp) { Silence(); vamp.pitch=tempo; vamp.timeSamples=0; vamp.PlayScheduled(dsp); }
     internal void VampUntil(double dsp) => vamp.SetScheduledEndTime(dsp);
     /// 從第 beat 拍開始唱。沒有 Stop.ogg 時用八拍鼓點循環，提示音照樣完整。
     internal void Song(double dsp,double seconds,double end)
     {
-        leaving=0; song.volume=drums.volume=Backing*Loud; if(full) { song.Stop(); song.timeSamples=(int)Math.Round(seconds*full.frequency); song.PlayScheduled(dsp); }
+        leaving=0; song.pitch=drums.pitch=tempo; song.volume=drums.volume=Backing*Loud; if(full) { song.Stop(); song.timeSamples=(int)Math.Round(seconds*full.frequency); song.PlayScheduled(dsp); }
         else { drums.Stop(); double loop=drums.clip.samples/(double)drums.clip.frequency; drums.timeSamples=(int)Math.Round(seconds%loop*drums.clip.frequency); drums.PlayScheduled(dsp); drums.SetScheduledEndTime(end); }
     }
     internal void Silence() { leaving=0; vamp.Stop(); song.Stop(); drums.Stop(); foreach(var v in voices) { v.s.Stop(); v.end=0; v.owner=null; } }

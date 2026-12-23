@@ -36,6 +36,8 @@ public sealed class DineSim
     public readonly List<Guest> guests=new(); public readonly List<Plate> plates=new(); public readonly List<Bowl> bowls=new(); public readonly List<DineEvent> news=new();
     public readonly List<Entry> queue=new(); public int next; float gap;
     public int stage, tries, lane, open=1, dishes=3, hearts=Hearts, combo, best, served, caught, perfect, lost, ids; public float gag, mercy, bell, ringing, time; public bool over, done, lesson, bells, frozen;
+    /// 自由模式的調整：每段幾顆心、客人與空碗的快慢、失誤不扣心。
+    public int full=Hearts; public float hurry=1, slide=1; public bool calm;
     float carry, arrived=9; int again; int lastServe=-1; Dish lastDish; float sinceServe=9; public float walk=.6f, back=4; public float heldUp;   // heldUp：因為怕來不及而多等了多久
     DinePilot scout; DineSim scoutSim;
 
@@ -43,8 +45,8 @@ public sealed class DineSim
     /// tries 是這一段已經失敗幾次：重來時客人走得慢一點、隔得開一點，鈴也直接是滿的。
     public void Begin(int stage,int seed,int tries=0)
     {
-        this.stage=stage; this.tries=tries; guests.Clear(); plates.Clear(); bowls.Clear(); queue.Clear(); next=0; gag=0; mercy=0; ringing=0; carry=0; hearts=Hearts; over=done=false; served=caught=0; arrived=9; sinceServe=9; combo=0;
-        var s=DineMenu.Stages[stage]; int row=lane+First; open=s.open; dishes=s.dishes; lesson=s.lesson; bells=s.bells; float ease=Math.Max(.66f,1-.11f*tries); again=0; walk=s.walk*ease; back=s.back*ease; bell=!bells?0:tries>0?1:Math.Max(bell,.35f); lane=Math.Clamp(row-First,0,open-1); DineMenu.Fill(this,s,seed); foreach(var e in queue) e.gap/=ease; gap=queue.Count>0?queue[0].gap:0;
+        this.stage=stage; this.tries=tries; guests.Clear(); plates.Clear(); bowls.Clear(); queue.Clear(); next=0; gag=0; mercy=0; ringing=0; carry=0; hearts=full; over=done=false; served=caught=0; arrived=9; sinceServe=9; combo=0;
+        var s=DineMenu.Stages[stage]; int row=lane+First; open=s.open; dishes=s.dishes; lesson=s.lesson; bells=s.bells; float ease=Math.Max(.66f,1-.11f*tries); again=0; walk=s.walk*ease*hurry; back=s.back*ease*slide; bell=!bells?0:tries>0?1:Math.Max(bell,.35f); lane=Math.Clamp(row-First,0,open-1); DineMenu.Fill(this,s,seed); foreach(var e in queue) e.gap/=ease; gap=queue.Count>0?queue[0].gap:0;
     }
 
     /// 還沒四條全開時，從第二排開始用；開到四條，最上面那排才加進來。lane+First 是第幾排，換段時廚師留在原來那一排。
@@ -159,7 +161,7 @@ public sealed class DineSim
     /// 失誤：停下來把笑話演完，其他客人退一步，同一條吧台上飛著的盤子收掉，不會連環出事。教學段不扣心，也不推人。
     void Fail(Oops why,int at,float x,Dish d,Guest g)
     {
-        bool again=mercy>0, free=again || lesson; combo=0; lost++; if(!free) hearts--; Tell(DineNews.Oops,at,x,free?0:1,d,g,0,why); if(again) return;
+        bool again=mercy>0, free=again || lesson; combo=0; lost++; if(!free && !calm) hearts--; Tell(DineNews.Oops,at,x,free?0:1,d,g,0,why); if(again) return;
         mercy=Mercy; gag=GagTime; if(!lesson) foreach(var o in guests) if(o.Waiting) o.nudge=1.5f; foreach(var b in bowls) { b.edge=0; if(b.x<1.2f) b.x=Math.Min(1.2f,b.x+.8f); } plates.RemoveAll(p=>p.lane==at);
         if(hearts<=0) { over=true; Tell(DineNews.Over,at); }
     }

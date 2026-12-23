@@ -70,7 +70,7 @@ public sealed partial class GlobeCustomsGame
         for(int i=0;i<CustomsSim.Suitcases;i++)
         {
             sim.Spring();
-            var b=new Bag{body=stage.Copy("Case",transform),life=2.7f-.09f*i,hop=UnityEngine.Random.Range(.55f,1.0f),spin=UnityEngine.Random.Range(-1f,1f)};
+            var b=new Bag{body=stage.Copy("Case",transform),life=(2.7f-.09f*i)/sim.rush,hop=UnityEngine.Random.Range(.55f,1.0f),spin=UnityEngine.Random.Range(-1f,1f)};
             stage.Skin(b.body,"LibCoat").SetColor("_Tint",Color.HSVToRGB(tints[i],.62f,.96f));
             b.body.localScale=V.one*.80f;
             bool near=i%3==2;       // 有些往桌子這邊跳
@@ -78,7 +78,7 @@ public sealed partial class GlobeCustomsGame
             b.body.localPosition=b.from;
             bags.Add(b);
             sound.Play("bag_out",1,-.4f);
-            yield return Wait(1.42f-.07f*i);
+            yield return Wait((1.42f-.07f*i)/sim.rush);
         }
         while(bags.Exists(b=>!b.caught && !b.lost)) yield return null;
         mode=Mode.Judge;
@@ -292,7 +292,7 @@ public sealed partial class GlobeCustomsGame
             boss.goal=at; boss.speed=11;
             sound.Play("pop_up",1,Mathf.Clamp(at.x*.18f,-.7f,.7f));
             int before=sim.hits;
-            for(float t=0;t<2.1f-.28f*sim.hits && sim.hits==before;t+=dt) yield return null;
+            for(float t=0;t<(2.1f-.28f*sim.hits)/sim.rush && sim.hits==before;t+=dt) yield return null;
             if(sim.hits>before) yield return Wait(.65f);
             else
             {

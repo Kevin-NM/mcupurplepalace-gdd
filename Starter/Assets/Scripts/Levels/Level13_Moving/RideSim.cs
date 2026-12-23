@@ -19,6 +19,8 @@ internal sealed class RideSim
     internal bool arrived, spilled;
     internal int fogSide; internal float fogHold;    // 紫霧壓在哪一邊、還要甩多久
     internal readonly List<(Road kind,int side)> cues=new();
+    /// 自由模式的調整：顛簸大小、貨再歪也不掉。
+    internal float sway=1; internal bool calm;
     readonly bool[] used=new bool[16];
     float clock;
 
@@ -51,7 +53,7 @@ internal sealed class RideSim
     internal void Tick()
     {
         cues.Clear(); if(arrived || spilled) return;
-        clock+=Step; float soft=MathF.Pow(.87f,Math.Min(mercy,6))*(1.18f-.30f*firm);
+        clock+=Step; float soft=MathF.Pow(.87f,Math.Min(mercy,6))*(1.18f-.30f*firm)*sway;
         along+=Speed*Step*MathF.Min(1,MathF.Min(.25f+clock,.25f+Left*.35f));
         for(int i=0;i<Now.Length;i++)
         {
@@ -66,7 +68,7 @@ internal sealed class RideSim
             if(steer*fogSide<-.3f) { fogHold-=Step; if(fogHold<=0) { cues.Add((Road.Fog,0)); fogSide=0; } }
         }
         rate+=(push+1.0f*lean-2.1f*rate+4.4f*Math.Clamp(steer,-1,1))*Step; lean+=rate*Step; worst=MathF.Max(worst,MathF.Abs(lean));
-        if(MathF.Abs(lean)>=1) { lean=MathF.Sign(lean); spilled=true; spills++; mercy++; return; }
+        if(calm && MathF.Abs(lean)>.96f) { lean=MathF.Sign(lean)*.96f; rate=0; } if(MathF.Abs(lean)>=1) { lean=MathF.Sign(lean); spilled=true; spills++; mercy++; return; }
         if(Left<=.05f) arrived=true;
     }
 }
@@ -75,13 +77,13 @@ internal sealed class RideSim
 internal sealed class LidPress
 {
     internal const int Clasps=3; internal const float Low=.36f;
-    internal int done, slips; internal float phase=0, hold;
+    internal int done, slips; internal float phase=0, hold, beat=1;
     static readonly float[] Rate={2.5f,3.1f,3.7f};
     internal bool Over => done>=Clasps;
     /// 蓋子抬多高，0 是蓋緊。
     internal float Lift => Over?0:hold>0?0:.5f+.5f*MathF.Cos(phase);
     internal bool Ready => !Over && hold<=0 && Lift<Low;
-    internal void Tick(float dt) { if(Over) return; if(hold>0) { hold-=dt; if(hold<=0) phase=0; return; } phase+=dt*Rate[Math.Min(done,2)]*MathF.Pow(.9f,Math.Min(slips,4)); }
+    internal void Tick(float dt) { if(Over) return; if(hold>0) { hold-=dt; if(hold<=0) phase=0; return; } phase+=dt*beat*Rate[Math.Min(done,2)]*MathF.Pow(.9f,Math.Min(slips,4)); }
     internal bool Press() { if(Over || hold>0) return false; if(Lift<Low) { done++; hold=.55f; return true; } slips++; return false; }
 }
 }

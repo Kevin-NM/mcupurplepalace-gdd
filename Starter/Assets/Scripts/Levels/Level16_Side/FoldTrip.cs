@@ -11,6 +11,8 @@ public sealed class FoldTrip
     public const float Seen=.45f, Clear=.45f;
     public readonly FoldLayout plan; public readonly FoldWorld world; public readonly FoldBody body;
     public int mark, stars, cranes, pins; public bool key, hunting, over, calm;   // calm 只給證明用：沒有燈籠、紙人和霧
+    /// 自由模式的調整：燈籠耐心、紙捲快慢；safe 是燈籠看不見、紙捲追不上。
+    public float patience=1, haste=1; public bool safe;
     public readonly bool[] got, found, pulled, fled;
     public float seen, roll=-99, door;                  // 被燈籠看到多久了、霧捲到哪裡、鐵捲門開了多少
     public readonly List<(FoldNote note,int i)> notes=new();
@@ -23,7 +25,7 @@ public sealed class FoldTrip
     public FoldTrip(FoldTrip o)
     {
         plan=o.plan; world=new FoldWorld(o.world); body=new FoldBody(world); body.Copy(o.body); got=(bool[])o.got.Clone(); found=(bool[])o.found.Clone(); pulled=(bool[])o.pulled.Clone(); fled=(bool[])o.fled.Clone();
-        calm=o.calm; mark=o.mark; stars=o.stars; cranes=o.cranes; pins=o.pins; key=o.key; hunting=o.hunting; over=o.over; seen=o.seen; roll=o.roll; door=o.door; hunt=o.hunt; stood=o.stood;
+        calm=o.calm; mark=o.mark; stars=o.stars; cranes=o.cranes; pins=o.pins; key=o.key; hunting=o.hunting; over=o.over; seen=o.seen; roll=o.roll; door=o.door; hunt=o.hunt; stood=o.stood; patience=o.patience; haste=o.haste; safe=o.safe;
     }
     void Note(FoldNote n,int i=0) => notes.Add((n,i));
 
@@ -77,8 +79,8 @@ public sealed class FoldTrip
         }
         if(b.Lost) { Fall(FoldNote.Fell); return; }
         if(Danger(b.flat)) { Fall(FoldNote.Rolled); return; }
-        bool lit=false; if(b.flat && !calm) for(int i=0;i<plan.eyes.Length;i++) { var e=plan.eyes[i]; lit|=Math.Abs(world.EyeX(i)-b.X)<e.w+FoldWorld.Half*.5f && b.y<e.y; }
-        seen=lit?seen+FoldWorld.Tick:Math.Max(0,seen-FoldWorld.Tick*2); if(seen>Seen) { Fall(FoldNote.Caught); return; }
+        bool lit=false; if(b.flat && !calm && !safe) for(int i=0;i<plan.eyes.Length;i++) { var e=plan.eyes[i]; lit|=Math.Abs(world.EyeX(i)-b.X)<e.w+FoldWorld.Half*.5f && b.y<e.y; }
+        seen=lit?seen+FoldWorld.Tick:Math.Max(0,seen-FoldWorld.Tick*2); if(seen>Seen*patience) { Fall(FoldNote.Caught); return; }
         if(!calm) Chase(); if(over) return;
         Collect(); Pedals(); Flags();
     }
@@ -86,7 +88,7 @@ public sealed class FoldTrip
     void Chase()
     {
         for(int k=0;k<plan.rolls.Length && !hunting;k++) if(!fled[k] && body.X>plan.rolls[k].x0) Hunt(k,0);
-        if(!hunting) return; var r=plan.rolls[hunt]; roll=Math.Max(roll+r.speed*FoldWorld.Tick,body.X-r.lead-3);
+        if(!hunting) return; var r=plan.rolls[hunt]; roll=Math.Max(roll+r.speed*haste*FoldWorld.Tick,body.X-r.lead-3); if(safe) roll=Math.Min(roll,body.X-1.2f);
         if(roll>=r.x1 || body.X>r.x1+5 && body.grounded) { fled[hunt]=true; hunting=false; Note(FoldNote.Escape,hunt); return; }
         if(roll>body.X-.2f) Fall(FoldNote.Wound);
     }

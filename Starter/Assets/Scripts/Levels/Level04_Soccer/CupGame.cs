@@ -12,7 +12,7 @@ namespace MingChuan.Level04_Soccer
 public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode2 { Intro, Ready, Play, Over, Outro }
-    static int keptPart, keptTries, keptScore, keptPhase, keptBest, keptCorners, keptBananas, keptAgain; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => keptPart=keptTries=keptScore=keptPhase=keptBest=keptCorners=keptBananas=keptAgain=0;
+    [Kept] static int keptPart, keptTries, keptScore, keptPhase, keptBest, keptCorners, keptBananas, keptAgain; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => keptPart=keptTries=keptScore=keptPhase=keptBest=keptCorners=keptBananas=keptAgain=0;
     Action<bool> done; internal CupSim sim; internal CupStage stage; internal CupHud hud; internal SoundBoard sound; PalaceMusic music; internal Mode2 mode; internal bool finished; internal static Func<CupPad> Driver; internal static int Seed;      // 測試用：操作與抽籤
     float owed, freeze, slow, sayLeft, clock, bendKey, pressX, thunder=3; string saying; bool pressing, held; Vector2 locked; CupPad pad; readonly HashSet<string> told=new(); int note; float lastStep;
     static readonly string[] Bodies={"瞄準、蓄力、放開。按住後往旁邊拉，球就會轉彎","企鵝擋在近門柱，把球從外面彎進球門","繞過去、等牠們跳、或踢火焰球撞飛","跑到圈圈裡接球，趁空中把球彎過防守","風會把球吹歪，看風向袋，用弧線抵回來","看清楚球往哪邊彎，圈圈縮到時按下去踢回去","躲紫球，把金球踢回去，趁牠頭暈射門"};
@@ -20,7 +20,7 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; sim=new CupSim(); sim.Begin((Part)keptPart,Dice(),keptTries,keptPhase); sim.frozen=true; sound=SoundBoard.Open(transform,"Soccer"); stage=gameObject.AddComponent<CupStage>(); stage.Build(sim); hud=new GameObject("Cup HUD",typeof(RectTransform)).AddComponent<CupHud>(); hud.transform.SetParent(transform,false); hud.Build("滑鼠瞄準　按住左鍵蓄力、放開射門　往旁邊拉（或 A／D）是弧線　WASD 跑　空白鍵 反擊　Esc 暫停");
+        done=finish; sim=new CupSim{foe=Free.Times("foe"),gust=Free.Times("wind"),count=Free.Times(Free.Limit),extra=Free.Num("hearts",0),calm=Free.Safe}; if(Free.On) keptPart=Free.Num("from",0); sim.Begin((Part)keptPart,Dice(),keptTries,keptPhase); sim.frozen=true; sound=SoundBoard.Open(transform,"Soccer"); stage=gameObject.AddComponent<CupStage>(); stage.Build(sim); hud=new GameObject("Cup HUD",typeof(RectTransform)).AddComponent<CupHud>(); hud.transform.SetParent(transform,false); hud.Build("滑鼠瞄準　按住左鍵蓄力、放開射門　往旁邊拉（或 A／D）是弧線　WASD 跑　空白鍵 反擊　Esc 暫停");
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Confined; Cursor.visible=false; sound.Bed("crowd",.35f); StartCoroutine(Intro());
     }
     int Dice() => Seed!=0?Seed+keptPart*97+keptTries*13:Environment.TickCount&0xffff;

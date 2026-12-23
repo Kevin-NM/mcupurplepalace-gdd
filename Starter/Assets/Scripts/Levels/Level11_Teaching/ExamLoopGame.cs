@@ -32,7 +32,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
     bool grounded=true, finished, skipShow, moodTold, albumTold;
     Step told=Step.Learn; bool toldAny;
     /// 同一次遊戲裡離開再進來，會接著同一題；過關就清掉。不寫進存檔。
-    static ExamRun kept;
+    [Kept] static ExamRun kept;
     /// 圖鑑記在這個名稱底下，和存檔無關；測試會換成自己的名稱。
     public static string Slot="Exam.Album";
     public static int Seed;
@@ -60,7 +60,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
         Cursor.visible=false;
         LoadAlbum();
         bool again=kept!=null && kept.step!=Step.Won;
-        run=again?kept:new ExamRun(Seed!=0?Seed:Environment.TickCount,hall.HasTemp); kept=run;
+        run=again?kept:new ExamRun(Seed!=0?Seed:Environment.TickCount,hall.HasTemp); kept=run; if(Free.On) { run.level=Free.Num("level",1); run.calm=Free.Safe; if(Free.Num("from",0)>0 || run.level!=1) run.From((Step)Free.Num("from",0)); }
         Setup();
         if(again) { toldAny=true; var (head,rule)=ExamRun.Rule(run.step); hud.Title(head,"接著上次的進度："+rule,4); told=run.step; }
         else hud.Title("EE 綜合教學大樓","考場第 8 號：交卷輪迴",3.4f);
@@ -75,7 +75,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
     {
         fresh=0; foreach(int i in run.stamps) if(album.Add(i)) fresh++;
         if(fresh==0) return;
-        ulong bits=0; foreach(int i in album) bits|=1UL<<i; PlayerPrefs.SetString(Slot,bits.ToString()); PlayerPrefs.Save(); hud.Count(album.Count);
+        ulong bits=0; foreach(int i in album) bits|=1UL<<i; if(!Free.On) { PlayerPrefs.SetString(Slot,bits.ToString()); PlayerPrefs.Save(); } hud.Count(album.Count);
     }
     static readonly string[] tellShort={"紫煙同學","尾巴同學","紫色鉛筆","紫色考卷","發亮的眼睛"}, doorShort={"地墊不對","窗簾不對","掛牌不對"}, mirrorShort={"鏡中仙人掌","留下來考試","少了滅火器","倒立的椅子","紅色水桶","樓層變八樓","微笑時鐘"}, faultShort={"沒角教授","紫領帶教授","尾巴教授","亮眼教授","冒煙教授"};
     internal static string StampName(int i) => i<ExamRun.StampTell?H.names[i]:i<ExamRun.StampDoor?tellShort[i-ExamRun.StampTell]:i<ExamRun.StampMirror?doorShort[i-ExamRun.StampDoor]:i<ExamRun.StampFault?mirrorShort[i-ExamRun.StampMirror]:i<ExamRun.StampEight?faultShort[i-ExamRun.StampFault]:i==ExamRun.StampEight?"第 8 號小霧":"一次都沒錯";
@@ -358,7 +358,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
     bool Walk(Keyboard k,float dt)
     {
         V dir=new(k.dKey.ReadValue()-k.aKey.ReadValue(),0,k.wKey.ReadValue()-k.sKey.ReadValue());
-        dir=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(dir,1)*3.1f;
+        dir=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(dir,1)*3.1f*Free.Times("walk");
         velocity.x=Mathf.Lerp(velocity.x,dir.x,1-Mathf.Exp(-12*dt));
         velocity.z=Mathf.Lerp(velocity.z,dir.z,1-Mathf.Exp(-12*dt));
         var before=pos;

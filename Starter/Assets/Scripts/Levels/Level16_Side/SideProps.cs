@@ -99,7 +99,7 @@ internal sealed class SideProps
         }
         for(int i=0;i<eyes.Count;i++)
         {
-            var e=plan.eyes[i]; float x=world.EyeX(i), hot=Mathf.Clamp01(trip.seen/FoldTrip.Seen); var (eye,beam)=eyes[i]; eye.localPosition=new(x,e.y,e.z); eye.localRotation=Quaternion.Euler(0,0,5*Mathf.Sin(clock*2)); beam.localPosition=new(x,-3,e.z+.3f); beam.localScale=new(e.w*2,e.y+4,1);
+            var e=plan.eyes[i]; float x=world.EyeX(i), hot=Mathf.Clamp01(trip.seen/(FoldTrip.Seen*trip.patience)); var (eye,beam)=eyes[i]; eye.localPosition=new(x,e.y,e.z); eye.localRotation=Quaternion.Euler(0,0,5*Mathf.Sin(clock*2)); beam.localPosition=new(x,-3,e.z+.3f); beam.localScale=new(e.w*2,e.y+4,1);
             beamMat.SetColor(Tint,Color.Lerp(new Color(1,.88f,.42f,Mathf.Lerp(.10f,.42f,fold)),new Color(1,.34f,.30f,.62f),hot));
         }
         if(roll)

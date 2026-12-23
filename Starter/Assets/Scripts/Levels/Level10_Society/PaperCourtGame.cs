@@ -18,7 +18,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake
     CourtStage stage; CourtHud hud; SoundBoard sound; CourtMusic music; EvidenceViewer viewer; BearRig bear;
     readonly Dictionary<Who,PaperActor> cast=new();
     CourtScript script; CourtFile file; CrossRun run;
-    Mode mode; int chapter, trust=5, wrongs; string point="";
+    Mode mode; int chapter, trust=5, wrongs; readonly int full=Free.Num("trust",5); readonly float words=Free.Times("words"); string point="";
     internal int objections, mistakes, presses, laps;
     bool ended, settled, broke;     // settled：最後一槌敲下去了，之後都是演出。broke：信賴度剛用完
     Transform bearHome;
@@ -100,7 +100,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake
     void Clear()
     {
         StopAllCoroutines(); overlay=Overlay.None; hud.Record(null,false,false,null,0,false); hud.Log(null,0); hud.Choice(null,null);
-        trust=5; wrongs=0; broke=settled=false; freeze=0; run=null; locked=null; walking=false; bear.gameObject.SetActive(true);
+        trust=full; wrongs=0; broke=settled=false; freeze=0; run=null; locked=null; walking=false; bear.gameObject.SetActive(true);
         file=new CourtFile(script); viewer.Close(); viewer.blend=0; hud.Quiet(false); viewer.done=file.turned.Contains;
         foreach(var a in cast.Values) a.Calm();
         Of(Who.Judge).Place(C.JudgeAt); Of(Who.Eagle).Place(C.EagleAt); Of(Who.Ali).Place(C.AliAt);
@@ -176,7 +176,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake
             case "out": yield return Leave(CourtScript.Key(n.args[0])); break;
             case "give": yield return Give(n.args[0]); break;
             case "inspect": yield return Inspect(n.args); break;
-            case "point": point=n.args[0]; trust=5; wrongs=0; CourtProgress.Flush(); break;
+            case "point": point=n.args[0]; trust=full; wrongs=0; CourtProgress.Flush(); break;
             case "choose": yield return Question(n); break;
             case "ask": yield return Ask(n,false); break;
             case "who": yield return Ask(n,true); break;
@@ -371,7 +371,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake
     IEnumerator Penalty()
     {
         hud.ShowBox(false); Cut(C.JudgeNear); Of(Who.Judge).Face(2); hud.Trust(true); StartCoroutine(Bang(1)); yield return Wait(.2f);
-        trust--; stained=true; sound.Play("wrong"); hud.hud.Flash(new Color(.9f,.1f,.2f,.35f)); shake=.4f; bear.Hurt(); yield return Wait(.75f);
+        if(!Free.Safe) trust--; stained=true; sound.Play("wrong"); hud.hud.Flash(new Color(.9f,.1f,.2f,.35f)); shake=.4f; bear.Hurt(); yield return Wait(.75f);
         if(trust<=0) broke=true;
     }
 

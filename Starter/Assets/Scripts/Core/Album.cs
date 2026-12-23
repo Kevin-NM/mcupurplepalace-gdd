@@ -98,6 +98,7 @@ public static class Album
 
     static bool Change(ZoneId id,Func<Entry,Entry> change)
     {
+        if(Free.On) return false;     // 自由模式的成績不算
         int i=(int)id-1, had=Marks(id), stamps=Stamps; var was=all[i]; var set=(Count(1)==Zones,Count(2)==Zones);
         var e=all[i]=change(was);
         int got=Marks(id)&~had; if(got!=0) { int k=fresh.FindIndex(f=>f.zone==id); if(k<0) fresh.Add((id,got)); else fresh[k]=(id,fresh[k].kinds|got); }

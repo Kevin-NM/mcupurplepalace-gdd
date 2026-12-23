@@ -132,7 +132,7 @@ internal sealed class Arsenal : MonoBehaviour
     /// 收縮的時機圈：外圈縮到內圈就是最準的時候。
     internal void Cue(V at,Camera cam,float left,Grade now)
     {
-        bool on=left>-Duel.Late && left<1.0f; cue.gameObject.SetActive(on); if(!on) return; cue.localPosition=at; cue.rotation=cam.transform.rotation; float d=V.Distance(cue.position,cam.transform.position); cue.localScale=V.one*d*.40f; cueMat.SetFloat("_Fill",.34f+Mathf.Clamp01((left-.03f)/.95f)*.62f);
+        bool on=left>-Duel.Late*Duel.wide && left<1.0f; cue.gameObject.SetActive(on); if(!on) return; cue.localPosition=at; cue.rotation=cam.transform.rotation; float d=V.Distance(cue.position,cam.transform.position); cue.localScale=V.one*d*.40f; cueMat.SetFloat("_Fill",.34f+Mathf.Clamp01((left-.03f)/.95f)*.62f);
         cueMat.SetColor("_Color",now==Grade.Perfect?new Color(.7f,2.2f,1.2f,1):now==Grade.Good?new Color(1.9f,1.5f,.4f,1):new Color(1.35f,.85f,.25f,.85f));
     }
     /// 該瞄準的地方。

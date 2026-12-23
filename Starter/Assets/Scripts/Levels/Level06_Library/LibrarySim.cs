@@ -24,6 +24,8 @@ public sealed partial class LibrarySim
 
     public V pos,vel; public float yaw,pitch,stride,beam; public bool grounded=true,sneaking,focus,walking;
     public readonly bool[] returned=new bool[Books], plates; public int carrying=-1;
+    /// 自由模式的調整：耳朵、腳步、追趕的快慢；calm 是不會被趕出去。
+    public float ear=1,brisk=1,hunt=1; public bool calm;
     public float scold,clock,quiet=9; public Listener caughtBy; public int scolds; public readonly int[] tries=new int[5]; public bool finished;
     public sealed class Wad { public V pos,home; public Hall room; public float rest; public bool held; }
     public readonly List<Wad> wads=new(); public int papers;
@@ -88,7 +90,7 @@ public sealed partial class LibrarySim
 
     void Walk(Pad k)
     {
-        sneaking=k.Sneak; float l=MathF.Sqrt(k.X*k.X+k.Z*k.Z), s=(sneaking?1.55f:3.3f)/Math.Max(1,l), c=MathF.Cos(yaw*Deg), n=MathF.Sin(yaw*Deg), e=1-MathF.Exp(-12*Dt);
+        sneaking=k.Sneak; float l=MathF.Sqrt(k.X*k.X+k.Z*k.Z), s=(sneaking?1.55f:3.3f)*brisk/Math.Max(1,l), c=MathF.Cos(yaw*Deg), n=MathF.Sin(yaw*Deg), e=1-MathF.Exp(-12*Dt);
         vel.X+=((k.X*c+k.Z*n)*s-vel.X)*e; vel.Z+=((k.Z*c-k.X*n)*s-vel.Z)*e;
         var before=pos; pos=Collide(pos+new V(vel.X,0,vel.Z)*Dt); float ground=Floor(pos);
         if(pos.Y>ground+.03f && !(grounded && pos.Y-ground<.35f))
@@ -165,18 +167,18 @@ public sealed partial class LibrarySim
         ripples.Add(new Ripple{at=at,radius=radius,heard=heard,decoy=decoy});
     }
     /// 耳朵有多靈。館長每拿回一本就更信任你；同一區失敗過，也會悄悄放寬。
-    public float Keen(Listener e) => (e.kind==EarKind.Owl?Math.Max(.8f,1.7f-.15f*Count):1)*Math.Max(.6f,1-.12f*tries[(int)e.room])*(e.distract>0 && e.kind is EarKind.Guard or EarKind.Owl?.4f:1);
+    public float Keen(Listener e) => (e.kind==EarKind.Owl?Math.Max(.8f,1.7f-.15f*Count):1)*Math.Max(.6f,1-.12f*tries[(int)e.room])*(e.distract>0 && e.kind is EarKind.Guard or EarKind.Owl?.4f:1)*ear;
 
     void Tick(Listener e)
     {
         e.distract-=Dt; e.calm-=Dt; e.bump-=Dt; if(e.calm<=0) e.alert=Math.Max(0,e.alert-20*Dt);
-        if(e.alert>=100 && !chase) { Scold(e); return; }
+        if(e.alert>=100 && !chase) { if(calm) e.alert=99; else { Scold(e); return; } }
         if(e.kind is EarKind.Owl or EarKind.Guard) return;
         if(e.room!=Room || chase) { if(!chase) e.hasGoal=false; if(!chase || e.room!=Hall.Vault) return; }
         // 書蟲喜歡亮的地方，看得到光點就會爬過去。
         e.seeing=e.kind==EarKind.Worm && Focused && !chase && Flat(spot,e.pos)<9 && (e.room!=Hall.Maze || Math.Abs(spot.X-e.pos.X)<1.6f) && (e.room!=Hall.Vault || spot.Z>-12.3f==e.pos.Z>-12.3f);
         if(e.seeing) { e.goal=spot; e.hasGoal=true; e.sniff=1.2f; }
-        V to=chase?pos:e.hasGoal?e.goal:e.path[e.leg]; float speed=chase?(e.kind==EarKind.Worm?2.5f:2.3f):e.hasGoal?1.5f:e.kind==EarKind.Worm?.8f:.9f, left=Flat(to,e.pos);
+        V to=chase?pos:e.hasGoal?e.goal:e.path[e.leg]; float speed=chase?(e.kind==EarKind.Worm?2.5f:2.3f)*hunt:e.hasGoal?1.5f:e.kind==EarKind.Worm?.8f:.9f, left=Flat(to,e.pos);
         float stop=e.hasGoal && !chase?.25f:.1f;
         if(left>stop)
         {
@@ -194,7 +196,7 @@ public sealed partial class LibrarySim
         if(e.room==Hall.Vault || e.height<1)
         {
             float near=Flat(e.pos,pos); if(near>=(chase?.8f:.62f) || e.bump>0 || Math.Abs(pos.Y-e.pos.Y)>1) return;
-            if(chase) { Scold(e); return; }
+            if(chase && !calm) { Scold(e); return; }
             e.bump=1.6f; e.alert=Math.Min(100,e.alert+60); e.calm=.6f; Say("worm_bump",e.Head); tip=Hint.Bumped;
         }
     }

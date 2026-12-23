@@ -285,7 +285,7 @@ public sealed class AlbumBook : MonoBehaviour
 
     void Feast(int set)
     {
-        Card(set switch{0=>"十七關全部過關！",1=>"收集章全部到手！",_=>"紀念冊集滿了！"},set switch{0=>"每一區的過關章都蓋好了",1=>"每一關的寶貝都找齊了",_=>"封面多了一張大貼紙"},7);
+        Card(set switch{0=>"十七關全部過關！",1=>"收集章全部到手！",_=>"紀念冊集滿了！"},set switch{0=>"自由模式打開了，進門就能調整",1=>"每一關的寶貝都找齊了",_=>"封面多了一張大貼紙"},7);
         if(set==2) paper.Box(card,new(-116,2),new(98,98),Color.white,"LibSealAll",-6); else Seal(card,new(-114,0),86,set,true,ZoneId.Gate);
         Color[] c={MenuPaper.Gold,MenuPaper.Rose,MenuPaper.Mint,MenuPaper.Plum,new(.45f,.80f,.95f)};
         for(int i=0;i<34;i++) { var box=paper.Box(card,Vector2.zero,new(8,13),c[i%5]).rectTransform; box.gameObject.SetActive(false); confetti.Add((box,new(-150+i*37%470,70+i*53%190),i*97%600-300)); }

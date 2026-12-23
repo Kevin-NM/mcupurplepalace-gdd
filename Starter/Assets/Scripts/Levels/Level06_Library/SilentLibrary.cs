@@ -10,7 +10,7 @@ using UnityEngine.Rendering.Universal;
 /// 規則全部在 LibrarySim；這裡只管按鍵、鏡頭、聲音、館長的戲和提示文字。
 public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake
 {
-    static LibrarySim.Kept kept; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=null;
+    [Kept] static LibrarySim.Kept kept; readonly bool free=Free.On; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=null;
     /// 測試用：不是 null 就由它決定每一步的操作。
     internal static Func<LibrarySim,Pad> Driver;
     internal LibrarySim sim; internal SoundBoard sound; internal Camera eye; internal LibraryHud hud;
@@ -22,7 +22,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake
     {
         finish=done; transform.position=new(1800,100,0);
         seed=kept?.seed??UnityEngine.Random.Range(1,9999); sim=new LibrarySim(JsonUtility.FromJson<WingsPlan>(Resources.Load<TextAsset>("LibraryWings").text),JsonUtility.FromJson<HallPlan>(Resources.Load<TextAsset>("LibraryLayout").text),seed);
-        if(kept!=null) sim.Restore(kept);
+        sim.ear=Free.Times("ear"); sim.brisk=Free.Times("walk"); sim.hunt=Free.Times("chase"); sim.calm=Free.Safe; if(kept!=null) sim.Restore(kept);
         View(); hall=gameObject.AddComponent<LibraryHall>(); hall.Build(); sound=SoundBoard.Open(transform,"LibraryHall");
         lamp=new GameObject("Lantern rig").AddComponent<LibraryLantern>(); lamp.Build(hall,eye.transform); owl=gameObject.AddComponent<LibrarianOwl>(); owl.Build(hall);
         wings=gameObject.AddComponent<LibraryWings>(); wings.Build(hall,sim,eye.transform);
@@ -80,7 +80,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake
     void ILevel.Leave() { if(over) return; over=true; finish(sim.finished); }
     void ILevel.Paused() { use=back=toss=false; }
     (int,int) IKeepsake.Gathered { get { int n=0; foreach(bool b in sim.plates) if(b) n++; return (n,sim.plates.Length); } } bool IKeepsake.Feat => sim.scolds==0;
-    void OnDestroy() { if(sim!=null) kept=sim.finished?null:sim.Keep(seed); }
+    void OnDestroy() { if(sim!=null && !free) kept=sim.finished?null:sim.Keep(seed); }
 
     // ---------------------------------------------------------------- 每一格
     void Update()

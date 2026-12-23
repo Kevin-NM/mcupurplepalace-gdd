@@ -63,6 +63,8 @@ internal sealed class ExamRun
     readonly bool[] told=new bool[Steps+1];
     int lastOdd=-1, lastKid=-1, lastTell=-1;
     internal Question q;
+    /// 自由模式的調整：怪事難度（0 明顯、1 原本、2 隱密）、答錯不退回去。
+    internal int level=1; internal bool calm;
 
     internal ExamRun(int seed,bool hasTemp) { dice=new Random(seed); this.hasTemp=hasTemp; NewPlan(); Ask(); }
 
@@ -90,8 +92,8 @@ internal sealed class ExamRun
     /// 「多一個同學」是跨節的：第 3 節以後才會來，每被抓到一次，下次就更大膽。
     int Pick(Step s)
     {
-        if(s is Step.Plain or Step.Hard && guestSeen<3 && lastOdd!=Guest && tries[(int)s]==0 && dice.NextDouble()<.35) { lastOdd=Guest; return Guest; }
-        var pool=new List<int>(); int[] allow=Ladder(s,tries[(int)s]);
+        if(level==1 && s is Step.Plain or Step.Hard && level==1 && guestSeen<3 && lastOdd!=Guest && tries[(int)s]==0 && dice.NextDouble()<.35) { lastOdd=Guest; return Guest; }
+        var pool=new List<int>(); int[] allow=level==1?Ladder(s,tries[(int)s]):new[]{level};
         bool Fits(int i) => i!=Guest && (i!=Hot || hasTemp) && (s==Step.Dark?Array.IndexOf(darkPool,i)>=0:Array.IndexOf(allow,tier[i])>=0);
         for(int pass=0;pool.Count==0;pass++)
         {
@@ -152,7 +154,7 @@ internal sealed class ExamRun
             if(step==Step.Stair) return false; // 摸錯東西不算錯，只說一聲
             misses++; tries[(int)step]++;
             if(step==Step.Hall) return false; // 走廊開錯門只看到笑話，門不會重排
-            var to=tries[(int)step]>1?step:BackOf(step); // 同一節第二次答錯就在原地重考，不再退
+            var to=calm || tries[(int)step]>1?step:BackOf(step); // 同一節第二次答錯就在原地重考，不再退
             // 重考的那幾節重新決定有沒有異常，不能用上一次的結果推。
             for(int i=(int)to;i<=(int)step;i++) if(i is (int)Step.Easy or (int)Step.Plain or (int)Step.Dark or (int)Step.Hard) plan[i]=dice.NextDouble()<.6;
             step=to; Ask(); return false;
@@ -172,6 +174,8 @@ internal sealed class ExamRun
         return true;
     }
 
+    /// 自由模式直接從某一步開始。
+    internal void From(Step s) { step=s; furthest=(int)s; Ask(); }
     /// 從存點重來：退到這一步的存點，換一題，不算答錯。
     internal void Again() { step=BackOf(step); Ask(); }
 

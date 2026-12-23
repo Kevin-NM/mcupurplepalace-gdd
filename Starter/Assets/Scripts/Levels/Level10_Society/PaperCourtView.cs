@@ -101,7 +101,7 @@ public sealed partial class PaperCourtGame
         int len=plain.Length; if(typed>=len) { hud.body.maxVisibleCharacters=99999; if(Of(w)) Of(w).talking=false; return true; }
         float dt=Time.deltaTime; if(wait>0) { wait-=dt; if(Of(w)) Of(w).talking=wait<.12f && !quiet; return false; }
         if(Of(w)) Of(w).talking=!quiet;
-        int was=(int)typed; typed=Mathf.Min(len,typed+dt*pace); int now=(int)typed;
+        int was=(int)typed; typed=Mathf.Min(len,typed+dt*pace*words); int now=(int)typed;
         while(beat<beats.Count && beats[beat].at<=now)
         {
             var b=beats[beat++]; if(b.kind=='/') { typed=now=Mathf.Max(was,b.at); wait=.36f; }

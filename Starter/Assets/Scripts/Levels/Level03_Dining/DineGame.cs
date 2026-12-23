@@ -12,14 +12,14 @@ namespace MingChuan.Level03_Dining
 public sealed class DineGame : MonoBehaviour, ILevel, IKeepsake
 {
     internal enum Mode { Intro, Ready, Play, Over, Outro }
-    static int keptStage, keptTries, keptLost, keptBest; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => keptStage=keptTries=keptLost=keptBest=0;
+    [Kept] static int keptStage, keptTries, keptLost, keptBest; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => keptStage=keptTries=keptLost=keptBest=0;
     Action<bool> done; internal DineSim sim; internal DineHall hall; internal DineHud hud; internal SoundBoard sound; PalaceMusic music; internal Mode mode; internal bool finished; internal int retries, total; internal static int Seed;     // 測試用：不是 0 就固定抽籤
     float holdUp, holdDown, sayHold, clock, warn, rushGoal; int note, streak; float lastServe=-9; bool rang, moved, caughtOne, saidGhost, saidRunner; Oops lastOops; readonly HashSet<string> told=new();
     static readonly Color Warm=new(.86f,.36f,.06f); static readonly string[] Named={"飯糰","湯麵","珍奶"};
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; sim=new DineSim(); sim.best=keptBest; sim.lost=keptLost; Load(keptStage,keptTries); sim.frozen=true;
+        done=finish; sim=new DineSim{full=Free.Num("hearts",DineSim.Hearts),hurry=Free.Times("walk"),slide=Free.Times("back"),calm=Free.Safe}; if(Free.On) keptStage=Free.Num("from",0); sim.best=keptBest; sim.lost=keptLost; Load(keptStage,keptTries); sim.frozen=true;
         sound=SoundBoard.Open(transform,"Dining"); hall=gameObject.AddComponent<DineHall>(); hall.Build(sim); hall.Open(sim.open,true); hall.cleared=sim.stage; sound.transform.SetParent(transform,false);
         hud=new GameObject("Dine HUD",typeof(RectTransform)).AddComponent<DineHud>(); hud.transform.SetParent(transform,false); hud.Build("W、S／↑↓ 換吧台　J、K、L／1、2、3 滑出餐點　空白鍵 上菜鈴　Esc 暫停");
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false; StartCoroutine(Intro());
@@ -103,7 +103,7 @@ public sealed class DineGame : MonoBehaviour, ILevel, IKeepsake
     IEnumerator Cleared()
     {
         mode=Mode.Ready; keptLost=sim.lost; keptBest=sim.best; int s=sim.stage; hall.cleared=s+1; hall.cook.Feel("CookHappy",2.4f); PaintedStage.Burst(hall.confetti,hall.transform.TransformPoint(hall.cook.Crown),26); hud.hud.Say(""); if(s==4) { keptStage=keptTries=keptLost=keptBest=0; yield return Wait(.5f); yield return Outro(); yield break; }
-        hud.hud.Shout(sim.hearts==3 && s>0?"零失誤！":"漂亮！",DineHud.Gold,1.1f); sound.Play("clear"); yield return Wait(1.35f); hall.Wipe(); Load(s+1,0); yield return Ready(false);
+        hud.hud.Shout(sim.hearts==sim.full && s>0?"零失誤！":"漂亮！",DineHud.Gold,1.1f); sound.Play("clear"); yield return Wait(1.35f); hall.Wipe(); Load(s+1,0); yield return Ready(false);
     }
 
     IEnumerator Over()

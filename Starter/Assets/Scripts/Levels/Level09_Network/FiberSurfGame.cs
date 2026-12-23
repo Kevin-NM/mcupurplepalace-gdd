@@ -34,7 +34,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake
         done=finish;
         transform.position=new(-4200,300,-900);
         FiberCourse.Calm=!DisplaySettingsMenu.RideFlips;
-        sim=new FiberSim();
+        sim=new FiberSim{full=Free.Num("shields",FiberSim.MaxShield),guard=Free.Times("guard"),calm=Free.Safe};
         world=gameObject.AddComponent<FiberWorld>();
         world.Build(sim);
         eye=world.view;
@@ -54,7 +54,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake
         ui.Badge(hot?"高溫：光纖超頻，加速粒子 +20%":wet?"雨天：外面飄著數位雨絲":"");
         Cursor.lockState=CursorLockMode.Locked;
         Cursor.visible=false;
-        Restart(0,true);
+        Restart(new[]{0,1,3,5,7,9,FiberCourse.BossPoint}[Free.Num("from",0)],true);
     }
 
     // ---------------------------------------------------------------- 開始與重來

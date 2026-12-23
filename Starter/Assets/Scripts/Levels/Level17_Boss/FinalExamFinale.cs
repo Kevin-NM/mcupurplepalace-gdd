@@ -84,7 +84,7 @@ public sealed partial class FinalExamGame
         }
         foreach(var s in shots) if(!s.lamp && !s.passed && rideT>=s.arrive) { s.passed=true; if(Vector2.Distance(ride,s.slot)<1.62f) { stage.Burst(stage.puff,rideAt,14,1); Hurt("看紫紙球停在哪，往空的地方飛"); if(mode==Mode.Dead) return; } else sound.At("whiff",s.slot.x*3,.5f,.7f); }
         if(rideT<Dive || struck) return; float left=StrikeLeft; arms.Cue(beast.HeartPoint+V.back*.6f,view,left,Duel.Judge(left));
-        if(left<-Duel.Late) Repelled();
+        if(left<-Duel.Late*Duel.wide) Repelled();
     }
     void Repelled()
     {

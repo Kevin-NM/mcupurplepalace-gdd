@@ -33,7 +33,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel, IKeepsake
     bool ended, timeout;
 
     /// 同一次遊戲裡離開再進來，從離開的那一班接著做。過關或重開遊戲就清掉。
-    static CustomsSim kept;
+    [Kept] static CustomsSim kept;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=null;
     internal static int Seed=0;                   // 測試用：固定旅客
 
@@ -61,6 +61,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel, IKeepsake
         Cursor.visible=true;
         seen=eye=wideEye; faced=look=wideLook;
         sim=kept ??= new CustomsSim(Seed!=0?Seed:Environment.TickCount,DateTime.Today.Month);
+        if(Free.On) { sim.shift=Free.Num("from",0); sim.full=Free.Num("hearts",CustomsSim.Hearts); sim.leisure=Free.Times(Free.Limit); sim.rush=Free.Times("rush"); sim.calm=Free.Safe; }
         sim.kind=(WeatherRuleHub.Instance?.Latest?.weather ?? "").Contains("雨")?5:0;
         globe.northWinter=new World{month=DateTime.Today.Month}.NorthWinter;
         StartShift(sim.shift,true);

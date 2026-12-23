@@ -57,8 +57,9 @@ internal sealed class PurpleFog
     {
         var who=sim.who; mine=Project(who.pos,mine);
         for(int i=safe+1;i<4;i++) if(who.grounded && who.on==null && mine>Project(sim.Safe(i),i switch{1=>13,2=>27,_=>36})-.6f && Mathf.Abs(who.pos.y-sim.Safe(i).y)<.4f) { safe=i; sim.Cue("safe",who.pos); }
-        gap=mine-along; float pace=sneeze>0 || calm>0?0:gap>13?4.2f:wear==sim.season?2.5f:1.7f; if(who.sink>0 || who.Flying) pace=0; along=Mathf.Min(along+pace*dt,mine-.3f); pos=On(along)+V.up*.2f;
-        if(gap<1.25f && calm<=0 && who.sink<=0) { sim.caught++; hug=.9f; sim.Cue("hug",who.pos); Again(); return; }
+        gap=mine-along; float pace=sneeze>0 || calm>0?0:gap>13?4.2f:wear==sim.season?2.5f:1.7f; if(who.sink>0 || who.Flying) pace=0; along=Mathf.Min(along+pace*sim.haste*dt,mine-.3f); pos=On(along)+V.up*.2f;
+        // 不會失敗時只打個噴嚏；掉到山下的人還是要送回小路，不然走不回來
+        if(gap<1.25f && calm<=0 && who.sink<=0) { sim.caught++; hug=.9f; if(sim.calm) { sim.Cue("sneeze",pos); var here=On(mine); if(GardenSim.Flat(who.pos-here)<3.5f && Mathf.Abs(who.pos.y-here.y)<1.5f) { along=mine-9; calm=1.4f; } else Again(); return; } sim.Cue("hug",who.pos); Again(); return; }
         if(who.pos.z<20.2f) { sim.zone=Zone.Finale; sim.Cue("enter5",who.pos); pos=On(length); Begin(1); calm=2.6f; }
     }
 
