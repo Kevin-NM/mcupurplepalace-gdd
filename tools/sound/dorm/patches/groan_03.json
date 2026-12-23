@@ -1,0 +1,69 @@
+{
+ "name": "groan_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak3.ogg",
+   "gain_db": 0,
+   "start": 0.0694,
+   "length": 1.15,
+   "freq": 0.42,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 55
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 950
+    }
+   ],
+   "env": {
+    "attack": 0.015,
+    "hold": 0.55,
+    "release": 0.58,
+    "curve": 1.3
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_heavy_003.ogg",
+   "gain_db": -9,
+   "length": 0.4,
+   "freq": 0.55,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 300
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_medium_003.ogg",
+   "gain_db": -13,
+   "length": 0.2,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 700
+    }
+   ],
+   "at": [
+    0.62
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -21,
+  "peak_db": -1.5,
+  "highpass": 45,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.12,
+   "decay": 0.7
+  }
+ },
+ "description": "\u4e0a\u8216\u5e8a\u677f\u4e0b\u6c89"
+}

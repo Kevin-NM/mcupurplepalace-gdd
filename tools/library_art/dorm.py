@@ -4,6 +4,7 @@
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from kit import *
+import kit
 S = (-1, 1)
 W = 1.8; BK = -2.1; FR = 2.9; CEIL = 2.95
 DY0, DY1, DH = -.95, 0.0, 2.05            # corridor door in the left wall, hinged at DY0
@@ -14,6 +15,13 @@ LOW = .48; UP = 1.62
 WALL = (.80, .86, .83); WALL2 = (.62, .72, .70); CREAMW = (.93, .91, .84); FRAME = (.30, .47, .72); ALU = (.80, .82, .84); STEEL = (.70, .72, .75)
 DOOR = (.62, .40, .24); WARD = (.86, .72, .52); DESKC = (.92, .84, .68); INK = (.05, .035, .07); KRAFT = (.76, .55, .35); WHITE = (.97, .96, .93)
 CUT = (.97, .95, .89); BLUSH = (1.0, .52, .62); SHEETG = (.95, .93, 1.0); PURP = (.55, .30, .80)
+
+
+# big flat walls need many small squares and a lifted darkest value, or their corners smear black (see exam.py)
+_bake = kit.bake
+def bake(o):
+    _bake(o); a = o.data.color_attributes['Tint'].data; c = np.empty(len(a) * 4, 'f'); a.foreach_get('color', c); k = .42 if o.name in ('Room', 'Corridor', 'Balcony') else .22; c[3::4] = k + (1 - k) * c[3::4]; a.foreach_set('color', c)
+kit.bake = bake
 
 
 # ---------- cut card helpers (as in exam.py) ----------
@@ -104,16 +112,42 @@ def standee(m, outline, y=.016):
 def star(x, z, r, k=.45, n=5, a0=PI / 2): return [(x + (r if i % 2 == 0 else r * k) * math.cos(a0 + PI * i / n), z + (r if i % 2 == 0 else r * k) * math.sin(a0 + PI * i / n)) for i in range(2 * n)]
 
 
+def printed(m, o, u, v, cx, cy, x0=0., x1=1., y0=0., y1=1.):
+    """part of one picture of the 4 x 4 print sheet (dorm_print.py) on a rectangle. fractions run left to right, bottom to top"""
+    m.grid(o, u, v, 1, 1, 'DormPrint', (1, 1, 1), ((x1 - x0) / 4, (y1 - y0) / 4), uvo=((cx + x0) / 4, 1 - (cy + 1 - y0) / 4))
+
+
+def wrapped(m, c, r0, r1, h, cx, cy, turn=.25, n=28):
+    """a label round a cup; the picture holds two repeats"""
+    for i in range(n):
+        a, b = (2 * PI * k / n for k in (i, i + 1)); ua = ((i / n + turn) % 1.0) * .996; ub = ua + 1 / n
+        m.add([(c[0] + r0 * math.cos(a), c[1] + r0 * math.sin(a), c[2]), (c[0] + r0 * math.cos(b), c[1] + r0 * math.sin(b), c[2]), (c[0] + r1 * math.cos(b), c[1] + r1 * math.sin(b), c[2] + h), (c[0] + r1 * math.cos(a), c[1] + r1 * math.sin(a), c[2] + h)], [[0, 1, 2, 3]],
+              [[((cx + ua) / 4, 1 - (cy + 1) / 4), ((cx + min(1, ub)) / 4, 1 - (cy + 1) / 4), ((cx + min(1, ub)) / 4, 1 - cy / 4), ((cx + ua) / 4, 1 - cy / 4)]], 'DormPrint', (1, 1, 1))
+
+
+TEE = soft([(-.21, .02), (.21, .02), (.215, .42), (.33, .36), (.40, .50), (.20, .66), (.09, .67), (.0, .635), (-.09, .67), (-.20, .66), (-.40, .50), (-.33, .36), (-.215, .42)], 1)
+
+
+def cloth(name, x, z, outline, cx, cy, y=3.62, hem=True):
+    """one piece of washing, cut like paper: dark outline, the print in front, plain behind. its pivot is on the pole"""
+    m = Mesh(name, (x, y, 2.2)); lo, hi = min(p[0] for p in outline), max(p[0] for p in outline); zl, zh = min(p[1] for p in outline), max(p[1] for p in outline); big = grow(outline, .012); n = len(outline)
+    m.add([(x + a, y, z + b) for a, b in big], [list(range(len(big)))], [[(0, 0)] * len(big)], 'Plain', INK)
+    m.add([(x + a, y - .012, z + b) for a, b in outline], [list(range(n))], [[((cx + .02 + .96 * (a - lo) / (hi - lo)) / 4, 1 - (cy + 1 - (.02 + .96 * (b - zl) / (zh - zl))) / 4) for a, b in outline]], 'DormPrint', (1, 1, 1))
+    m.tube([(x, y, 2.23), (x, y, z + zh)], .006, 'Steel', STEEL, 5)
+    for q in S: m.box((x + q * min(.12, hi * .6), y, z + zh - .01), (.018, .04, .07), 'Plain', (.98, .72, .24) if q < 0 else (.40, .70, .92), .004)
+    done(m); return m
+
+
 # ---------------------------------------------------------------- the room
 def quad(m, o, u, v, nu, nv, col, mat='Paint', uvs=None):
     L_ = Vector(u).length; H_ = Vector(v).length
-    m.grid(o, u, v, nu, nv, mat, col, uvs or (L_ / 2.0, H_ / 2.0))
+    m.grid(o, u, v, max(nu, round(L_ / .3)), max(nv, round(H_ / .3)), mat, col, uvs or (L_ / 2.0, H_ / 2.0))
 
 
 def room():
     m = Mesh('Room')
-    m.grid((-W, BK, 0), (2 * W, 0, 0), (0, FR - BK, 0), 6, 8, 'Vinyl', (1, 1, 1), (2 * W / .6, (FR - BK) / .6))
-    m.grid((-W, BK, CEIL), (2 * W, 0, 0), (0, FR - BK, 0), 4, 5, 'Paint', CREAMW, (2, 2.5))
+    m.grid((-W, BK, 0), (2 * W, 0, 0), (0, FR - BK, 0), 14, 18, 'Vinyl', (1, 1, 1), (2 * W / .6, (FR - BK) / .6))
+    m.grid((-W, BK, CEIL), (2 * W, 0, 0), (0, FR - BK, 0), 12, 16, 'Paint', CREAMW, (2, 2.5))
     def wall(o, u, h0, h1, nu=3):
         quad(m, Vector(o) + Vector((0, 0, h0)), u, (0, 0, h1 - h0), nu, 2, WALL)
     # skirting along every wall
@@ -173,21 +207,21 @@ def balcony():
     quad(m, (-GX, FR + .07, GH + .06), (2 * GX, 0, 0), (0, 0, CEIL - GH - .06), 2, 1, (.80, .78, .72))
     # laundry pole with shirts and socks drying
     m.tube([(-W + .1, 3.62, 2.2), (W - .1, 3.62, 2.2)], .016, 'Steel', ALU, 8)
-    rnd = random.Random(12)
-    for x, col, kind in ((-1.25, (.95, .62, .40), 'tee'), (-.55, (.50, .70, .90), 'tee'), (.35, (.98, .96, .92), 'towel'), (1.1, (.62, .82, .55), 'tee'), (1.5, (.95, .85, .40), 'sock')):
-        m.tube([(x, 3.62, 2.22), (x, 3.62, 2.12)], .005, 'Steel', STEEL, 5)
-        m.tube([(x - .2, 3.62, 2.0), (x, 3.62, 2.12), (x + .2, 3.62, 2.0), (x - .2, 3.62, 2.0)], .005, 'Steel', STEEL, 5, caps=False)
-        if kind == 'tee':
-            m.box((x, 3.62, 1.68), (.40, .03, .62), 'Cloth', col, .02, rot=(0, 0, rnd.uniform(-.06, .06)))
-            for q in S: m.box((x + q * .27, 3.62, 1.9), (.18, .03, .18), 'Cloth', col, .02, rot=(0, q * .5, 0))
-        elif kind == 'towel': m.box((x, 3.62, 1.62), (.42, .02, .74), 'Cloth', col, .01)
-        else:
-            for q in S: m.box((x + q * .07, 3.62, 1.86), (.07, .02, .26), 'Cloth', col, .01)
     m.lathe((-1.45, 3.7, -.02), [(0, 0), (.16, 0), (.20, .30), (.17, .31), (0, .28)], 'Plain', (.62, .36, .24), 14)
     for k in range(7):
         a = k * 2 * PI / 7; m.box((-1.45 + .1 * math.cos(a), 3.7 + .1 * math.sin(a), .48), (.05, .02, .36), 'Plain', (.30, .55, .28), .01, rot=(math.cos(a) * .4, math.sin(a) * .4, a))
     m.box((1.35, 3.6, .05), (.12, .28, .1), 'Plain', (.30, .32, .40), .03); m.box((1.5, 3.62, .05), (.12, .28, .1), 'Plain', (.30, .32, .40), .03)
     m.build()
+    cloth('Wash0', -1.22, 1.46, TEE, 0, 0); cloth('Wash1', -.46, 1.50, TEE, 1, 0); cloth('Wash2', .43, 1.30, rect(0, .42, .46, .84, .02), 3, 0); cloth('Wash3', 1.22, 1.46, TEE, 2, 0)
+    # a pair of socks that never matched, and the boxers with hearts
+    m = Mesh('Wash4', (.86, 3.62, 2.2)); sock = soft([(-.05, .0), (.05, .02), (.055, .30), (-.055, .30), (-.055, .12), (-.15, .06), (-.13, -.02)], 1)
+    for dx, c, c2 in ((-.09, (.95, .80, .30), (.90, .40, .30)), (.09, (.40, .66, .86), (.98, .96, .92))):
+        p = [(.86 + dx + a, 1.86 + b) for a, b in sock]; card(m, grow(p, .01), 3.62, INK, 'Plain', .004, 0, 0); dot(m, p, 3.612, c); dot(m, rect(.86 + dx, 2.09, .11, .04, 0), 3.605, c2); dot(m, rect(.86 + dx, 1.98, .108, .03, 0), 3.605, c2); m.box((.86 + dx, 3.62, 2.18), (.018, .04, .07), 'Plain', (.98, .72, .24), .004)
+    done(m)
+    m = Mesh('Wash5', (0.0, 3.62, 2.2)); bx = soft([(-.17, .0), (-.03, -.02), (0, .10), (.03, -.02), (.17, .0), (.155, .30), (-.155, .30)], 1); p = [(.0 + a, 1.88 + b) for a, b in bx]; card(m, [(x * 1.07, 2.03 + (z - 2.03) * 1.06) for x, z in p], 3.60, INK, 'Plain', .004, 0, 0); dot(m, p, 3.592, (.98, .96, .92)); dot(m, rect(0, 2.165, .30, .035, 0), 3.586, (.90, .36, .40))
+    for hx, hz in ((-.09, 1.95), (.09, 1.95), (-.05, 2.06), (.07, 2.08), (-.11, 2.11)): dot(m, [(hx + .026 * a_, hz + .026 * b_) for a_, b_ in ((0, -1), (.55, -.45), (1, .15), (.95, .6), (.5, .8), (0, .42), (-.5, .8), (-.95, .6), (-1, .15), (-.55, -.45))], 3.585, (.92, .30, .38))
+    for q in S: m.box((q * .10, 3.60, 2.19), (.018, .04, .07), 'Plain', (.40, .70, .92), .004)
+    done(m)
     s = Mesh('Night_Sky'); s.grid((-16, 15, -7), (32, 0, 0), (0, 0, 20), 8, 4, 'NightSky', (1, 1, 1), (1, 1)); done(s)
     s = Mesh('Dawn_Sky'); s.grid((-16, 15, -7), (32, 0, 0), (0, 0, 20), 8, 4, 'DawnSky', (1, 1, 1), (1, 1)); done(s)
 
@@ -227,6 +261,13 @@ def door():
     # the towel hangs low by the hinge, clear of the dorm rules
     d.box((-W + .07, cy - .36, 1.13), (.03, .04, .04), 'Steel', STEEL, .006)
     d.box((-W + .09, cy - .36, .80), (.025, .17, .62), 'Cloth', (.95, .55, .45), .02)
+    # a bolt, a peephole, the closer arm, a raincoat on the hook rail and the sign that hangs on the handle
+    d.box((-W + .065, DY1 - .10, 1.24), (.02, .11, .05), 'Steel', STEEL, .006); d.box((-W + .08, DY1 - .07, 1.24), (.02, .09, .018), 'Steel', (.86, .74, .40), .004); d.lathe((-W + .056, cy, 1.60 - .52), [(0, 0), (.018, 0), (.016, .012), (0, .012)], 'Brass', GOLD, 12, axis=(1, 0, 0))
+    d.box((-W + .085, DY0 + .22, DH - .10), (.05, .26, .06), 'Steel', (.52, .56, .62), .01); d.box((-W + .10, DY0 + .40, DH - .07), (.02, .30, .02), 'Steel', STEEL, .004)
+    d.tube([(-W + .10, DY1 - .16, 1.0), (-W + .10, DY1 - .19, .95), (-W + .10, DY1 - .20, .90)], .004, 'Plain', (.60, .20, .20), 5)
+    printed(d, (-W + .102, DY1 - .29, .62), (0, .19, 0), (0, 0, .28), 0, 3); d.box((-W + .094, DY1 - .195, .76), (.008, .20, .29), 'Plain', INK, .002)
+    for z in (.18, .20): d.box((-W + .060, cy, z), (.006, L_ - .10, .014), 'Steel', STEEL, .002)
+    d.box((-W + .060, cy, .11), (.008, L_ - .06, .14), 'Steel', (.60, .62, .66), .003)
     d.build(False)
     # light leaking under the door and the plate outside
     g = Mesh('Door_Gap'); g.grid((-W - .07, DY0, .002), (0, DY1 - DY0, 0), (0, 0, .03), 4, 1, 'Glow', (1, .74, .40), (1, 1)); done(g)
@@ -248,12 +289,25 @@ def wardrobe():
         m.box((WX0 + .32, y, 1.30 - .1 * (k % 2)), (.10, .38, .78 + .2 * (k % 2)), 'Cloth', col, .03)
     # suitcase and a box on top, small mirror strip on the side
     m.box((WX0 + .28, WY0 + .45, WH + .2), (.38, .62, .34), 'Plain', (.62, .30, .36), .05)
-    m.box((WX0 + .30, WY1 - .35, WH + .14), (.40, .44, .22), 'Corr', (.86, .64, .42), .01)
+    for k in range(3): m.box((WX0 + .085, WY0 + .25 + k * .2, WH + .2), (.012, .02, .30), 'Plain', (.50, .22, .28), .003)
+    m.tube([(WX0 + .08, WY0 + .37, WH + .18), (WX0 + .05, WY0 + .40, WH + .22), (WX0 + .05, WY0 + .50, WH + .22), (WX0 + .08, WY0 + .53, WH + .18)], .010, 'Rubber', INK, 6)
+    m.box((WX0 + .30, WY1 - .35, WH + .17), (.40, .52, .30), 'Corr', (.86, .64, .42), .01); printed(m, (WX0 + .097, WY1 - .10, WH + .03), (0, -.50, 0), (0, 0, .28), 3, 3)
     m.build()
     for name, h in (('Ward_L', WY0), ('Ward_R', WY1)):
         d = Mesh(name, (WX0, h, 0)); q = 1 if h == WY0 else -1; y0 = h + q * .01; y1 = cy - q * .005; c_ = (y0 + y1) / 2
         d.box((WX0 - .012, c_, WH / 2 + .05), (.025, abs(y1 - y0), WH - .12), 'Wood', WARD, .008)
-        d.box((WX0 - .028, c_, WH / 2 + .05), (.006, abs(y1 - y0) - .14, WH - .4), 'Wood', tuple(c * .9 for c in WARD), .004)
+        wd = abs(y1 - y0); lo = tuple(c * .80 for c in WARD); dk = tuple(c * .52 for c in WARD)
+        for zz, hh in ((WH - .02, .05), (.13, .06), (1.44, .05), (.62, .05)): d.box((WX0 - .030, c_, zz), (.014, wd - .03, hh), 'Wood', lo, .005)
+        for yy in (y0 + q * .03, y1 - q * .03): d.box((WX0 - .030, yy, WH / 2 + .05), (.014, .05, WH - .16), 'Wood', lo, .005)
+        for k in range(9): d.box((WX0 - .030, c_, 1.52 + k * .056), (.020, wd - .13, .034), 'Wood', WARD if k % 2 else lo, .004, rot=(0, .5, 0))      # air slats at the top
+        d.box((WX0 - .026, c_, .37), (.008, wd - .16, .40), 'Wood', dk, .004)
+        for zz in (.35, 1.05, 1.80): d.tube([(WX0 - .030, y0 + q * .004, zz - .04), (WX0 - .030, y0 + q * .004, zz + .04)], .010, 'Steel', STEEL, 8)
+        if name == 'Ward_L':   # a mirror with a crack taped over and two stickers
+            d.box((WX0 - .034, c_, 1.03), (.010, wd - .22, .70), 'Plain', (.30, .24, .30), .004); d.box((WX0 - .041, c_, 1.03), (.006, wd - .27, .65), 'Plain', (.40, .50, .62), .003); [d.box((WX0 - .045, c_ + dy, 1.10), (.003, .022, .42), 'Plain', (.56, .66, .78), .001, rot=(.5, 0, 0)) for dy in (-.05, .01)]
+            for a in (.30, -.35): d.box((WX0 - .046, c_ + .06, .90), (.004, .16, .035), 'Plain', (.95, .86, .60), .001, rot=(a, 0, 0))
+        else:                  # the notice about what is inside
+            printed(d, (WX0 - .0405, c_ + .20, .80), (0, -.40, 0), (0, 0, .42), 1, 2); d.box((WX0 - .035, c_, 1.01), (.008, .42, .44), 'Plain', INK, .002)
+            for yy, zz, c in ((c_ - .17, 1.31, (.98, .72, .24)), (c_ + .02, 1.34, (.55, .84, .70)), (c_ + .18, 1.30, (.96, .52, .62))): d.lathe((WX0 - .036, yy, zz), [(0, 0), (.045, 0), (.045, .006), (0, .006)], 'Plain', c, 14, axis=(-1, 0, 0)); [d.lathe((WX0 - .042, yy + e * .015, zz + .010), [(0, 0), (.006, 0), (0, .002)], 'Plain', INK, 8, axis=(-1, 0, 0)) for e in S]
         d.box((WX0 - .04, y1 - q * .06, 1.05), (.025, .025, .22), 'Steel', STEEL, .008)
         d.build(False)
 
@@ -275,7 +329,8 @@ def bunk():
     m.box((0, -1.78, .54), (.62, .34, .12), 'Cloth', (.96, .94, .88), .055, den=1.2)
     m.ball((-.18, -1.72, .70), (.11, .09, .12), 'Plain', (.62, .42, .26), 16); m.ball((-.18, -1.74, .86), .085, 'Plain', (.66, .46, .28), 16)
     for q in S: m.ball((-.18 + q * .06, -1.74, .94), .03, 'Plain', (.58, .38, .22), 10)
-    m.ball((-.18, -1.815, .84), (.035, .02, .03), 'Plain', (.90, .80, .66), 10); m.ball((-.18, -1.835, .85), .01, 'Plain', INK, 8)
+    m.ball((-.18, -1.665, .84), (.035, .02, .03), 'Plain', (.90, .80, .66), 10); m.ball((-.18, -1.646, .85), .010, 'Plain', INK, 8); [m.ball((-.18 + q * .032, -1.662, .880), .009, 'Plain', INK, 8) for q in S]; m.ball((-.18, -1.640, .70), (.07, .03, .08), 'Plain', (.90, .80, .66), 12)
+    [m.ball((-.18 + q * .10, -1.66, .72), (.035, .05, .035), 'Plain', (.58, .38, .22), 10) for q in S]
     # upper deck: slats seen from below, glow stars stuck on them, a ladder at the foot
     for y in np.arange(BY0 + .08, BY1 - .04, .14): m.box((0, y, 1.62), (2 * BX - .04, .08, .022), 'Wood', (.82, .68, .48), .004)
     for y in (-1.92, -1.58): m.box((-BX - .03, y, 1.25), (.03, .03, 1.7), 'Steel', FRAME, .008)  # ladder by the head, out of the way
@@ -330,40 +385,76 @@ def desks():
         sx = side * (W - .85); sy = cy - .1
         m.lathe((sx, sy, 0), [(0, 0), (.22, 0), (.22, .02), (.03, .05), (.025, .44), (0, .44)], 'Steel', STEEL, 12)
         m.lathe((sx, sy, .44), [(0, 0), (.21, 0), (.22, .05), (.2, .07), (0, .07)], 'Plain', (.30, .55, .70) if side < 0 else (.85, .40, .40), 18)
-    # left desk: laptop, lamp, cup noodles, mug, alarm clock, cactus, tissues
-    m.box((-1.45, 1.75, .785), (.30, .40, .025), 'Plain', (.70, .72, .76), .008); m.box((-1.45, 1.75, .80), (.12, .1, .002), 'Plain', (.95, .50, .60), .001)
+    # left desk: a laptop that is still on, lamp, noodle cups, mug, alarm clock, cactus, tissues, textbooks nobody opened
+    m.box((-1.42, 1.78, .782), (.25, .36, .018), 'Plain', (.70, .72, .76), .006); printed(m, (-1.30, 1.61, .7925), (0, .34, 0), (-.23, 0, 0), 1, 1)
+    hinge = (-1.545, 1.78, .79); m.box((-1.575, 1.78, .905), (.012, .36, .24), 'Plain', (.70, .72, .76), .006, rot=(0, -.22, 0))
     m.lathe((-1.62, 2.55, .775), [(0, 0), (.08, 0), (.08, .02), (.02, .03), (0, .03)], 'Plain', (.95, .82, .30), 14)
     m.tube([(-1.62, 2.55, .80), (-1.55, 2.45, 1.10), (-1.42, 2.40, 1.18)], .012, 'Plain', (.95, .82, .30), 8)
     m.lathe((-1.40, 2.40, 1.12), [(0, 0), (.08, .02), (.05, .08), (0, .08)], 'Plain', (.95, .82, .30), 14, axis=(.6, 0, -.8))
-    m.lathe((-1.30, 2.2, .773), [(0, 0), (.05, 0), (.065, .10), (.068, .11), (0, .11)], 'Plain', (.96, .94, .90), 14); m.box((-1.30, 2.2, .885), (.14, .14, .004), 'Plain', (.86, .30, .22), .001)
-    m.lathe((-1.62, 1.3, .773), [(0, 0), (.04, 0), (.042, .09), (0, .09)], 'Plain', (.40, .62, .80), 12)
-    for k in range(3): m.tube([(-1.62 + .01 * k, 1.3, .80), (-1.62 + .015 * k, 1.29, .92)], .004, 'Plain', ((.9, .3, .3), (.3, .3, .9), (.2, .7, .3))[k], 5)
+    def noodles(x, y, z, open_):
+        wrapped(m, (x, y, z), .056, .078, .125, 2, 1, .40); m.lathe((x, y, z + .125), [(.076, 0), (.084, .004), (.082, .010), (.074, .006), (.070, -.02), (0, -.02)], 'Plain', (.98, .96, .90) if not open_ else (.80, .42, .16), 20)
+        if open_:   # lid folded back, chopsticks across, an egg looking up
+            m.box((x + .075, y, z + .165), (.012, .14, .10), 'Plain', (.97, .93, .80), .004, rot=(0, .5, 0)); m.ball((x - .01, y + .01, z + .112), (.034, .034, .010), 'Plain', WHITE, 12); m.ball((x - .01, y + .01, z + .120), (.015, .015, .009), 'Plain', (.99, .72, .16), 10)
+            for q in (-.012, .012): m.tube([(x - .10, y - .06 + q, z + .142), (x + .13, y + .04 + q, z + .146)], .0045, 'Wood', (.86, .62, .36), 6)
+        else: m.lathe((x, y, z + .132), [(0, 0), (.080, 0), (.080, .004), (0, .005)], 'Plain', (.96, .80, .34), 20)
+    noodles(-1.30, 2.18, .773, True); [noodles(-1.63, 2.26, .773 + k * .137, False) for k in range(3)]                               # the tower of finals week
+    m.lathe((-1.62, 1.36, .773), [(0, 0), (.045, 0), (.047, .10), (.041, .10), (.040, .01), (0, .01)], 'Shiny', (.40, .62, .80), 14); m.tube([(-1.575, 1.36, .85), (-1.545, 1.36, .84), (-1.545, 1.36, .80), (-1.577, 1.36, .79)], .006, 'Shiny', (.40, .62, .80), 6)
+    for k in range(4): c = ((.9, .3, .3), (.3, .3, .9), (.2, .7, .3), (.95, .8, .2))[k]; m.tube([(-1.62 + .012 * k - .02, 1.36, .80), (-1.62 + .03 * k - .05, 1.345 + .01 * k, .93)], .0045, 'Plain', c, 6)
     m.box((-1.30, 1.25, .815), (.16, .07, .085), 'Plain', (.18, .20, .24), .015)  # alarm clock body, its digits are drawn in Unity
-    m.lathe((-1.62, 2.05, .773), [(0, 0), (.05, 0), (.045, .06), (0, .06)], 'Plain', (.80, .50, .36), 10); m.ball((-1.62, 2.05, .88), (.035, .035, .06), 'Plain', (.36, .62, .36), 10)
-    m.box((-1.62, 1.55, .815), (.12, .22, .09), 'Plain', (.80, .88, .95), .01)
-    # right desk: little fan, kettle, snack bag, a frog figurine, the mirror
-    m.lathe((1.5, 2.55, .773), [(0, 0), (.08, 0), (.08, .02), (.02, .03), (.015, .25), (0, .25)], 'Plain', (.92, .94, .95), 12)
-    m.lathe((1.45, 2.53, 1.03), [(0, 0), (.13, 0), (.13, .03), (0, .03)], 'Plain', (.70, .86, .94), 20, axis=(-1, -.2, 0))
-    m.lathe((1.55, 1.9, .773), [(0, 0), (.08, 0), (.085, .16), (.05, .2), (0, .2)], 'Shiny', (.85, .86, .88), 14)
-    m.box((1.40, 1.35, .82), (.12, .22, .10), 'Plain', (.95, .45, .25), .03); m.ball((1.6, 1.05, .82), (.05, .04, .05), 'Plain', (.45, .78, .36), 12)
-    m.box((W - .02, 1.75, 1.05), (.02, .30, .40), 'Shiny', (.80, .86, .90), .01)
+    for q in S: m.ball((-1.30 + q * .045, 1.25, .868), (.028, .022, .020), 'Shiny', (.86, .26, .26), 12)
+    m.lathe((-1.62, 2.02, .773), [(0, 0), (.045, 0), (.055, .06), (.048, .06), (0, .05)], 'Plain', (.80, .50, .36), 12); m.ball((-1.62, 2.02, .885), (.038, .038, .062), 'Plain', (.36, .62, .36), 14)
+    for a in np.linspace(0, 2 * PI, 9, endpoint=False): m.tube([(-1.62 + .036 * math.cos(a), 2.02 + .036 * math.sin(a), .88), (-1.62 + .050 * math.cos(a), 2.02 + .050 * math.sin(a), .89)], .002, 'Plain', WHITE, 4)
+    for q in S: m.ball((-1.584, 2.02 + q * .013, .895), .005, 'Plain', INK, 8)
+    m.tube([(-1.584, 2.012, .873), (-1.581, 2.02, .868), (-1.584, 2.028, .873)], .0025, 'Plain', INK, 5); m.ball((-1.62, 2.02, .952), (.018, .018, .012), 'Plain', (.96, .52, .64), 10)
+    m.box((-1.62, 1.56, .815), (.12, .22, .09), 'Plain', (.80, .88, .95), .008); printed(m, (-1.559, 1.455, .772), (0, .21, 0), (0, 0, .086), 1, 3, y0=.30, y1=.72); m.ball((-1.62, 1.56, .872), (.030, .050, .035), 'Cloth', WHITE, 10)
+    for k, (dy, a) in enumerate(((0, .06), (.01, -.10), (-.008, .04))): m.box((-1.40 + dy, 1.05 + dy, .790 + k * .034), (.19, .15, .030), 'Plain', ((.17, .35, .63), (.75, .27, .24), (.20, .51, .38))[k], .003, rot=(0, 0, a)); m.box((-1.40 + dy + .003, 1.05 + dy, .790 + k * .034), (.19, .146, .022), 'Plain', (.95, .92, .84), .001, rot=(0, 0, a))
+    printed(m, (-1.49, .98, .8745), (.18, .012, 0), (-.009, .14, 0), 2, 3, .5, 1, 0, .5)
+    m.box((-W + .012, 2.28, 1.06), (.012, .56, .42), 'Wood', (.52, .36, .22), .004); printed(m, (-W + .020, 2.02, .87), (0, .52, 0), (0, 0, .38), 2, 2)      # the alarms, on paper
+    # right desk: fan, kettle, crackers, bubble tea, frog, mirror, the duty table
+    m.lathe((1.5, 2.55, .773), [(0, 0), (.08, 0), (.08, .02), (.02, .03), (.015, .25), (0, .25)], 'Plain', (.92, .94, .95), 12); ax = Vector((-1, -.35, 0)).normalized(); fc = Vector((1.46, 2.53, 1.07)); side = Vector((-ax.y, ax.x, 0)); up_ = Vector((0, 0, 1))
+    ring = lambda r_, o_: [tuple(fc + ax * o_ + (side * math.cos(t) + up_ * math.sin(t)) * r_) for t in np.linspace(0, 2 * PI, 25)]
+    for r_, o_ in ((.135, .02), (.135, .06), (.09, .075), (.045, .08)): m.tube(ring(r_, o_), .0045, 'Plain', (.86, .90, .94), 5, caps=False)
+    for t in np.linspace(0, 2 * PI, 12, endpoint=False): e = side * math.cos(t) + up_ * math.sin(t); m.tube([tuple(fc + ax * .08 + e * .02), tuple(fc + ax * .06 + e * .135), tuple(fc + ax * .02 + e * .135)], .003, 'Plain', (.86, .90, .94), 4)
+    for k in range(3): t = 2 * PI * k / 3; e = side * math.cos(t) + up_ * math.sin(t); e2 = side * math.cos(t + .8) + up_ * math.sin(t + .8); m.add([tuple(fc + ax * .035 + e * .02), tuple(fc + ax * .030 + e * .115), tuple(fc + ax * .045 + e2 * .115), tuple(fc + ax * .045 + e2 * .03)], [[0, 1, 2, 3]], [[(0, 0)] * 4], 'Plain', (.42, .72, .92))
+    m.ball(tuple(fc + ax * .06), .022, 'Plain', (.95, .55, .40), 10)
+    m.lathe((1.55, 1.98, .773), [(0, 0), (.075, 0), (.088, .03), (.080, .15), (.055, .185), (0, .19)], 'Shiny', (.86, .30, .28), 18); m.ball((1.55, 1.98, .972), .014, 'Plain', INK, 8); m.tube([(1.55, 2.055, .94), (1.55, 2.11, .96), (1.55, 2.13, .89), (1.55, 2.07, .80)], .011, 'Plain', INK, 8); m.tube([(1.55, 1.905, .90), (1.55, 1.855, .945)], [.020, .012], 'Shiny', (.86, .30, .28), 8)
+    # crackers: a pillow bag standing up, facing the bed
+    bag = Vector((1.44, 1.36, .775)); f_ = Vector((-.80, -.60, 0)).normalized(); s_ = Vector((-f_.y, f_.x, 0)); H_ = .25; W_ = .19
+    for sg in (1, -1):
+        def puff(p, u, t, sg=sg): return p + f_ * sg * .042 * (math.sin(PI * u) * math.sin(PI * min(1, max(0, (t - .06) / .88)))) ** .6
+        o = bag - s_ * W_ / 2 * sg; m.grid(o, s_ * W_ * sg, (0, 0, H_), 10, 10, 'DormPrint', (1, 1, 1), (.25, .25), uvo=(.75, .5), fn=puff)
+    wrapped(m, (1.36, 1.66, .773), .030, .040, .13, 2, 1, .1); m.lathe((1.36, 1.66, .903), [(.040, -.004), (.045, 0), (.043, .006), (.02, .022), (0, .024)], 'Shiny', (.92, .95, .98), 16); m.tube([(1.362, 1.66, .86), (1.372, 1.655, 1.0)], .006, 'Plain', (.96, .50, .62), 8)
+    fr = Vector((1.52, 1.10, .775)); G_ = (.45, .78, .36); m.ball(tuple(fr + Vector((0, 0, .040))), (.055, .050, .040), 'Plain', G_, 14); m.ball(tuple(fr + Vector((-.015, -.012, .085))), (.045, .042, .030), 'Plain', G_, 14)
+    for q in S: e = fr + Vector((-.015, -.012, .112)) + s_ * q * .024; m.ball(tuple(e), .015, 'Plain', WHITE, 10); m.ball(tuple(e + f_ * .012), .008, 'Plain', INK, 8); m.ball(tuple(fr + s_ * q * .05 + Vector((0, 0, .014))), (.026, .026, .014), 'Plain', G_, 8)
+    m.tube([tuple(fr + f_ * .042 + s_ * q * .022 + Vector((-.012, -.010, .080 - .006 * (1 - abs(q))))) for q in (-1, -.5, 0, .5, 1)], .003, 'Plain', INK, 5)
+    m.box((W - .02, 1.98, 1.06), (.02, .36, .44), 'Plain', (.95, .60, .50), .012); m.box((W - .034, 1.98, 1.06), (.012, .30, .38), 'Shiny', (.70, .80, .90), .004)
+    m.box((W - .014, 1.26, 1.05), (.012, .44, .44), 'Plain', (.30, .36, .50), .003); printed(m, (W - .022, 1.47, .84), (0, -.42, 0), (0, 0, .42), 3, 2)
     # back wall: shoe rack and laundry basket on the left, mini fridge and bin on the right
     m.box((-1.25, BK + .2, .30), (.8, .32, .03), 'Wood', (.70, .54, .36), .006); m.box((-1.25, BK + .2, .05), (.8, .32, .03), 'Wood', (.70, .54, .36), .006)
     for x in (-1.6, -.9): m.box((x, BK + .2, .18), (.03, .32, .3), 'Wood', (.70, .54, .36), .006)
-    for x, c in ((-1.45, (.30, .32, .40)), (-1.1, (.95, .95, .95))): m.box((x, BK + .2, .38), (.14, .28, .1), 'Plain', c, .03)
-    m.lathe((-1.3, BK + .3, 0), [(0, 0), (.20, 0), (.22, .38), (0, .38)], 'Plain', (.55, .75, .85), 14)
-    m.box((1.25, BK + .28, .43), (.50, .50, .86), 'Plain', (.95, .96, .96), .04); m.box((1.0, BK + .45, .55), (.02, .03, .2), 'Steel', STEEL, .006)
-    for k, c in enumerate(((.95, .40, .40), (.40, .70, .95), (.95, .85, .30))): m.box((.998, BK + .2 + k * .1, .7 - k * .07), (.006, .06, .06), 'Plain', c, .01)
+    def shoe(x, y, z, c, yaw=0):                                                    # toe towards +y before turning
+        m.xf.append(lambda p: (x + p[0] * math.cos(yaw) - p[1] * math.sin(yaw), y + p[0] * math.sin(yaw) + p[1] * math.cos(yaw), z + p[2]))
+        m.box((0, 0, .015), (.095, .27, .03), 'Plain', WHITE, .012); m.ball((0, .075, .035), (.046, .058, .036), 'Plain', c, 14); m.lathe((0, -.055, .03), [(.047, 0), (.045, .05), (.036, .075), (.030, .06), (0, .02)], 'Plain', c, 14)
+        m.box((0, .005, .055), (.07, .10, .035), 'Plain', c, .014); m.ball((0, .115, .030), (.034, .024, .022), 'Plain', WHITE, 10); [m.box((0, .035 - k * .025, .078), (.055, .008, .006), 'Plain', WHITE, .002) for k in range(3)]; m.xf.pop()
+    for x, z, c in ((-1.52, .32, (.86, .30, .30)), (-1.40, .32, (.86, .30, .30)), (-1.14, .32, (.30, .50, .82)), (-1.02, .32, (.30, .50, .82)), (-1.46, .07, (.26, .28, .34)), (-1.34, .07, (.26, .28, .34))): shoe(x, BK + .2, z, c, .08 if x < -1.3 else -.1)
+    m.lathe((-.62, BK + .24, 0), [(0, 0), (.15, 0), (.19, .40), (.175, .40), (.14, .02), (0, .02)], 'Plain', (.55, .75, .85), 18)
+    for k, (dx, dy, c) in enumerate(((-.06, .02, (.94, .62, .40)), (.07, -.03, (.94, .92, .88)), (.0, .08, (.52, .60, .84)), (.02, -.08, (.86, .44, .50)))): m.ball((-.62 + dx, BK + .24 + dy, .40 + .03 * (k % 2)), (.085, .080, .055), 'Cloth', c, 10)
+    m.box((1.25, BK + .28, .43), (.50, .50, .86), 'Plain', (.90, .93, .94), .04); m.box((.985, BK + .06, .50), (.02, .03, .24), 'Steel', STEEL, .006); m.box((.996, BK + .28, .665), (.008, .48, .012), 'Plain', (.50, .54, .58), .002)
+    printed(m, (.994, BK + .50, .20), (0, -.42, 0), (0, 0, .44), 0, 2); m.box((.997, BK + .29, .75), (.006, .20, .07), 'Plain', (.60, .30, .70), .01)
     m.lathe((1.6, BK + .5, 0), [(0, 0), (.13, 0), (.15, .32), (0, .32)], 'Plain', (.55, .55, .58), 12)
-    m.lathe((1.25, BK + .28, .86), [(0, 0), (.07, 0), (.06, .14), (0, .14)], 'Plain', (.62, .80, .72), 12)
+    m.lathe((1.25, BK + .28, .86), [(0, 0), (.13, 0), (.145, .04), (.145, .15), (.12, .19), (0, .20)], 'Plain', (.95, .94, .90), 20); m.lathe((1.25, BK + .28, .935), [(.146, 0), (.150, .01), (.146, .02)], 'Plain', (.86, .30, .30), 20); m.box((1.105, BK + .28, .905), (.02, .07, .05), 'Plain', (.24, .26, .30), .006); m.ball((1.25, BK + .28, 1.07), (.03, .03, .018), 'Plain', INK, 10)   # the rice cooker rule three is about
     # floor: slippers by the bed, a backpack against the bunk
-    for k, (x, y) in enumerate(((-.70, -.1), (-.72, .1))): m.box((x, y, .02), (.11, .26, .04), 'Plain', (.42, .62, .86), .03, rot=(0, 0, .2 - k * .3))
+    for k, (x, y) in enumerate(((-.72, -.12), (-.76, .20))):                          # bunny slippers, one of them kicked over
+        a = .3 - k * .9; m.xf.append(lambda p, x=x, y=y, a=a: (x + p[0] * math.cos(a) - p[1] * math.sin(a), y + p[0] * math.sin(a) + p[1] * math.cos(a), p[2])); m.box((0, 0, .012), (.11, .25, .024), 'Plain', (.95, .92, .90), .010); m.ball((0, .055, .030), (.060, .075, .045), 'Cloth', (.98, .72, .80), 14)
+        for q in S: m.ball((q * .026, .02, .095), (.014, .012, .045), 'Cloth', (.98, .72, .80), 10, rot=(-.5, q * .25, 0)); m.ball((q * .020, .115, .052), .006, 'Plain', INK, 6)
+        m.ball((0, .128, .040), .007, 'Plain', (.90, .40, .50), 6); m.xf.pop()
     m.box((.75, -1.7, .22), (.30, .20, .44), 'Cloth', (.35, .42, .30), .07)
     # posters: calendar over the left desk, the cat poster over the right desk, a band poster on the back wall
     m.grid((-W + .01, 1.95, 1.85), (0, .7, 0), (0, 0, .7), 1, 1, 'DormPoster', (1, 1, 1), (.5, .5), uvo=(0, 0))
     m.grid((W - .01, 1.65, 1.85), (0, -.7, 0), (0, 0, .7), 1, 1, 'DormPoster', (1, 1, 1), (.5, .5), uvo=(.5, 0))
     m.grid((1.5, BK + .01, 1.40), (-.75, 0, 0), (0, 0, .75), 1, 1, 'DormPoster', (1, 1, 1), (.5, .5), uvo=(.5, .5))
     m.build()
+    l = Mesh('Laptop_Screen', (-1.565, 1.78, .905)); c_ = Vector((-1.5675, 1.78, .905)); t_ = Vector((math.sin(-.22), 0, math.cos(-.22))); o_ = c_ - t_ * .108 + Vector((.0005, -.165, 0)); printed(l, o_, (0, .33, 0), t_ * .216, 0, 1); done(l)
 
 
 def torch():
@@ -442,81 +533,83 @@ def hand(name, fingers, size, col, piv=(0, 0, 0)):
     done(h)
 
 
+def limb(name, piv, p, col, tip=None, tipcol=None, y=0):
+    """an arm of its own, turning round the shoulder"""
+    a = Mesh(name, (piv[0], 0, piv[1])); shapes = [p] + ([tip] if tip else [])
+    for q in shapes: standee(a, q, .012)
+    ink(a, p, -.004 + y, col); tip and ink(a, tip, -.008 + y, tipcol or col)
+    for q in shapes: back(a, q, col, .036)
+    done(a)
+
+
 def warden():
-    H = 1.45; body = ghost_line(H, .40, .40, .33); C = SHEETG
-    b = Mesh('Warden_Body')
-    arms = [turn(ell(q * .43, .86, .13, .065, 20), q * -.5, q * .43, .86) for q in S]
-    for p in arms + [body]: standee(b, p)
-    for p in arms: ink(b, p, 0, C)
-    ink(b, body, -.002, C)
-    for p in arms + [body]: back(b, p, C)
-    # cap with a badge, whistle on a red cord, an armband, the clipboard
-    cap = spline(sym([(0, H + .10), (.20, H + .08), (.25, H - .02), (.22, H - .06), (0, H - .05)]), 4)
-    ink(b, cap, -.010, (.16, .22, .44)); ink(b, soft([(-.30, H - .08), (.30, H - .08), (.26, H - .02), (-.26, H - .02)], 1), -.012, (.10, .14, .30))
-    ink(b, star(0, H + .02, .05), -.016, (.98, .82, .25), t=.003, rim=.006, grad=0)
-    line(b, [(-.13, 1.0), (0, .82), (.13, 1.0)], .007, -.012, (.86, .20, .22)); ink(b, rect(0, .78, .07, .04, .01), -.016, (.95, .85, .30), t=.003, rim=.006)
-    ink(b, rect(-.47, .80, .07, .12, .01), -.012, (.86, .20, .22)); dot(b, rect(-.47, .80, .03, .06, 0), -.018, (1, .95, .80))
-    ink(b, turn(rect(.52, .74, .22, .30, .01), -.2, .52, .74), -.014, (.62, .44, .26)); dot(b, turn(rect(.52, .72, .17, .22, 0), -.2, .52, .72), -.020, WHITE)
-    for k in range(3): line(b, [(.45 + .012 * k, .78 - k * .05), (.57 + .012 * k, .76 - k * .05)], .005, -.024, (.30, .30, .40))
+    """the housemaster: square cap, walrus moustache, whistle, a clipboard that has your name on it"""
+    H = 1.45; body = ghost_line(H, .43, .42, .34); C = (.90, .96, .90); NAVY = (.13, .19, .42)
+    b = Mesh('Warden_Body'); standee(b, body); ink(b, body, -.002, C); back(b, body, C)
+    cape = soft([(-.42, .30), (-.40, .66), (-.33, .90), (-.12, .96), (0, .84), (.12, .96), (.33, .90), (.40, .66), (.42, .30), (.30, .34), (.10, .28), (-.10, .28), (-.30, .34)], 1); ink(b, cape, -.006, NAVY)      # the uniform he refused to hand back
+    for q in S: ink(b, soft([(q * .10, .97), (q * .30, .92), (q * .24, .80), (q * .06, .84)], 1), -.012, (.22, .32, .62)); ink(b, rect(q * .30, .955, .16, .045, .01), -.014, (.96, .80, .28), t=.003, rim=.006)
+    for z in (.70, .56, .42): ink(b, ell(0, z, .022, .022, 12), -.014, (.96, .80, .28), t=.003, rim=.006, grad=0)
+    cap = spline(sym([(0, H + .17), (.24, H + .15), (.33, H + .05), (.25, H - .05), (0, H - .04)]), 4)
+    ink(b, cap, -.010, NAVY); ink(b, soft([(-.33, H - .10), (.33, H - .10), (.28, H - .02), (-.28, H - .02)], 1), -.014, (.07, .09, .20))
+    ink(b, star(0, H + .06, .065), -.018, (.98, .82, .25), t=.003, rim=.006, grad=0)
+    line(b, [(-.15, .98), (0, .80), (.15, .98)], .008, -.018, (.90, .24, .26)); ink(b, rect(.015, .765, .085, .05, .01), -.022, (.98, .88, .34), t=.003, rim=.006)
     done(b)
+    st = spline(sym([(0, 1.005), (.05, 1.035), (.13, 1.03), (.23, .95), (.17, .955), (.10, .93), (0, .965)]), 4); m = Mesh('Warden_Extra', (0, 0, 1.0)); ink(m, st, -.044, (.62, .62, .66), t=.004, rim=.010); [line(m, [(q * .13, 1.29), (q * .05, 1.265)], .018, -.044, (.62, .62, .66)) for q in S]; done(m)
+    limb('Warden_ArmL', (-.36, .84), stroke([(-.36, .84), (-.52, .74), (-.60, .92)], [.075, .065, .055]), NAVY, ell(-.61, .97, .075, .075, 18), C)
+    a = Mesh('Warden_ArmR', (.36, 0, .84)); p = stroke([(.36, .84), (.50, .66), (.40, .56)], [.075, .065, .055]); standee(a, p, .012); board = turn(rect(.55, .66, .26, .34, .01), -.16, .55, .66); standee(a, board, .010); ink(a, p, -.004, NAVY); ink(a, board, -.012, (.62, .44, .26)); dot(a, turn(rect(.55, .64, .20, .26, 0), -.16, .55, .66), -.020, WHITE)
+    ink(a, turn(rect(.55, .82, .09, .035, .01), -.16, .55, .66), -.022, (.72, .74, .78), t=.003, rim=.005)
+    for k in range(3): line(a, [(.485 + .010 * k, .735 - k * .06), (.625 + .010 * k, .712 - k * .06)], .006, -.024, (.30, .30, .40))
+    line(a, [(.50, .55), (.53, .52), (.60, .58)], .010, -.026, (.88, .20, .22)); ink(a, ell(.42, .55, .06, .06, 16), -.028, C); back(a, p, NAVY, .036); done(a)
     for k in range(4): face(f'Warden_Face{k}', k, 0, 1.13, 1.15)
     hand('Warden_Hand', 3, 1.0, C)
 
 
 def tall():
-    H = 1.95; body = ghost_line(H, .30, .25, .24, 3, .09); C = (.90, .86, 1.0)
-    b = Mesh('Tall_Body')
-    arms = [stroke([(q * .22, 1.50), (q * .36, 1.20), (q * .40, .85), (q * .36, .62)], [.06, .05, .045, .04]) for q in S]
-    claws = [ell(q * .36, .56, .07, .08, 18) for q in S]
-    for p in arms + claws + [body]: standee(b, p)
-    for p in arms + claws: ink(b, p, 0, C)
-    ink(b, body, -.002, C)
-    for p in arms + claws + [body]: back(b, p, C)
-    for z in (1.15, .85, .55): line(b, [(-.18, z), (-.10, z - .03), (0, z + .01), (.12, z - .02), (.18, z)], .006, -.010, (.70, .62, .90))
+    """from the balcony: long black hair, long arms, a clothes peg she never found again"""
+    H = 1.95; body = ghost_line(H, .34, .27, .25, 4, .10); C = (.80, .95, 1.0); HAIR = (.10, .08, .20)
+    b = Mesh('Tall_Body'); standee(b, body); ink(b, body, -.002, C); back(b, body, C)
+    hair = spline(sym([(0, H + .10), (.19, H + .06), (.31, H - .16), (.33, 1.35), (.36, .98), (.25, .90), (.24, 1.20), (.215, 1.60), (.17, 1.80), (.06, 1.835), (0, 1.80)]), 5); standee(b, hair, .020); ink(b, hair, -.008, HAIR); back(b, hair, HAIR, .046)
+    for q in S: [line(b, [(q * (.27 + d_), H - .22), (q * (.285 + d_), 1.30), (q * (.29 + d_), 1.02)], .005, -.016, (.34, .28, .56)) for d_ in (-.025, .02)]
+    ink(b, spline(sym([(0, 1.93), (.10, 1.92), (.17, 1.82), (.15, 1.765), (.08, 1.80), (0, 1.765)]), 4), -.012, HAIR, t=.003, rim=.004)                                # fringe
+    ink(b, turn(rect(.19, 1.86, .045, .13, .01), -.5, .19, 1.86), -.022, (.98, .70, .22), t=.004, rim=.008); line(b, [(.165, 1.835), (.215, 1.80)], .005, -.030, INK)
+    for z in (1.12, .84, .56): line(b, [(-.20, z), (-.10, z - .03), (0, z + .01), (.12, z - .02), (.20, z)], .007, -.010, (.46, .70, .88))
     done(b)
-    for k in range(4): face(f'Tall_Face{k}', k, 0, 1.66, 1.10, glowy=(.80, .30, 1.0) if k in (0, 3) else None)
-    hand('Tall_Hand', 4, 1.25, C)
+    for q, n in ((-1, 'L'), (1, 'R')): limb('Tall_Arm' + n, (q * .22, 1.42), stroke([(q * .22, 1.42), (q * .42, 1.18), (q * .46, .84), (q * .40, .60)], [.065, .055, .048, .042]), C, spline([(q * .40, .64), (q * .48, .56), (q * .46, .42), (q * .41, .52), (q * .38, .40), (q * .35, .52), (q * .30, .45), (q * .33, .58)], 3), C)
+    for k in range(4): face(f'Tall_Face{k}', k, 0, 1.62, 1.10, glowy=(.80, .30, 1.0) if k in (0, 3) else None)
+    hand('Tall_Hand', 4, 1.35, C)
 
 
 def hanger():
-    C = (.56, .38, .80); C2 = (.44, .28, .66)
+    """the coat nobody bought: still on its hanger, price tag and all"""
+    C = (.62, .40, .88); C2 = (.42, .26, .66)
     b = Mesh('Hanger_Body')
-    body = spline(sym([(0, .05), (.20, .02), (.34, .18), (.36, .50), (.42, .72), (.30, .86), (.24, 1.02), (.14, 1.13), (0, 1.16)]), 5)
-    hem = [(x, z + .05 * abs(math.sin(x * 14))) for x, z in body]
-    sleeves = [stroke([(q * .36, .78), (q * .55, .58), (q * .60, .36)], [.08, .075, .065]) for q in S]
-    cuffs = [ell(q * .60, .32, .07, .06, 16) for q in S]
-    hook = stroke([(0, 1.12), (0, 1.24), (.06, 1.30), (.10, 1.26)], .012)
-    for p in sleeves + cuffs + [hem]: standee(b, p)
-    ink(b, hook, -.004, (.70, .72, .76), t=.004, rim=.008)
-    for p in sleeves: ink(b, p, 0, C)
-    for p in cuffs: ink(b, p, -.002, C2)
-    ink(b, hem, -.002, C)
-    for p in sleeves + [hem]: back(b, p, C)
-    ink(b, spline(sym([(0, .70), (.16, .72), (.20, .86), (.14, 1.02), (0, 1.06)]), 4), -.008, (.96, .94, 1.0))  # the face inside the hood
-    ink(b, rect(0, .32, .34, .16, .03), -.008, C2)
-    for q in S: line(b, [(q * .06, .70), (q * .07, .52)], .006, -.012, (.95, .92, .98)); dot(b, ell(q * .07, .50, .015, .015, 8), -.016, (.95, .92, .98))
+    body = spline(sym([(0, .05), (.22, .02), (.36, .18), (.37, .50), (.42, .72), (.31, .86), (.25, 1.02), (.14, 1.13), (0, 1.16)]), 5); hem = [(x, z + .05 * abs(math.sin(x * 14))) for x, z in body]
+    hook = stroke([(0, 1.12), (0, 1.26), (.07, 1.34), (.13, 1.29), (.115, 1.23)], .017); bar = stroke([(-.44, .80), (0, 1.18), (.44, .80)], .020)
+    standee(b, bar, .020); standee(b, hook, .020); standee(b, hem); ink(b, bar, .006, (.86, .66, .36)); ink(b, hook, -.004, (.78, .80, .86), t=.004, rim=.010)
+    ink(b, hem, -.002, C); back(b, hem, C)
+    line(b, [(0, .70), (0, .12)], .010, -.008, C2); [ink(b, ell(.045, z, .020, .020, 12), -.010, (.98, .86, .40), t=.003, rim=.006, grad=0) for z in (.60, .44, .28)]
+    ink(b, spline(sym([(0, .68), (.18, .70), (.23, .86), (.16, 1.04), (0, 1.09)]), 4), -.008, (.97, .94, 1.0))
+    for q in S: ink(b, turn(rect(q * .20, .24, .17, .13, .02), q * .1, q * .20, .24), -.008, C2); line(b, [(q * .07, .68), (q * .08, .50)], .007, -.014, (.95, .92, .98)); dot(b, ell(q * .08, .48, .018, .018, 8), -.018, (.95, .92, .98))
     done(b)
-    for k in range(4): face(f'Hanger_Face{k}', k, 0, .88, .80)
+    t = Mesh('Hanger_Extra', (-.30, 0, .84)); line(t, [(-.30, .84), (-.36, .70)], .004, -.020, WHITE); tag = [(-.45, .68), (-.27, .68), (-.27, .44), (-.45, .44)]; standee(t, tag, -.004); ink(t, tag, -.022, (.98, .90, .52), t=.003, rim=.008); [line(t, [(-.41 + dx * .055, .63), (-.41 + dx * .055, .56)], .008, -.030, (.80, .22, .26)) for dx in (0, 1, 2)]; line(t, [(-.42, .50), (-.30, .50)], .008, -.030, INK); done(t)
+    for q, n in ((-1, 'L'), (1, 'R')): limb('Hanger_Arm' + n, (q * .36, .76), stroke([(q * .34, .78), (q * .56, .60), (q * .62, .36)], [.095, .09, .085]), C, rect(q * .62, .30, .19, .10, .03), C2)
+    for k in range(4): face(f'Hanger_Face{k}', k, 0, .88, .84)
     hand('Hanger_Hand', 3, .9, C2)
 
 
 def roomie():
-    H = 1.02; body = ghost_line(H, .36, .40, .34, 4, .06); C = (.99, .93, .96)
-    b = Mesh('Roomie_Body')
-    arms = [stroke([(q * .34, .62), (q * .50, .80), (q * .58, 1.05)], [.06, .055, .05]) for q in S]
-    paws = [ell(q * .58, 1.10, .07, .06, 16) for q in S]
-    for p in arms + paws + [body]: standee(b, p)
-    for p in arms + paws: ink(b, p, 0, C)
-    ink(b, body, -.002, C)
-    for p in arms + paws + [body]: back(b, p, C)
-    cap = soft([(-.30, H - .12), (.30, H - .12), (.10, H + .22), (-.06, H + .40)], 2)
-    ink(b, cap, -.010, (.40, .55, .92))
-    for k in range(3): dot(b, turn(rect(-.02 + k * .07, H + .02 + k * .10, .32 - k * .09, .03, 0), .35), -.016, WHITE)
-    ink(b, ell(-.08, H + .44, .07, .07, 16), -.014, WHITE)
-    ink(b, rect(0, H - .17, .40, .09, .03), -.014, (.62, .78, 1.0)); line(b, [(-.14, H - .17), (-.07, H - .19)], .006, -.02); line(b, [(.07, H - .19), (.14, H - .17)], .006, -.02)
-    done(b)
-    for k in range(4): face(f'Roomie_Face{k}', k, 0, .55, 1.05)
-    hand('Roomie_Hand', 3, .85, C)
+    """the roommate who sleeps upstairs: nightcap, eye mask, one bunny slipper, always upside down"""
+    H = 1.02; body = ghost_line(H, .38, .42, .35, 4, .06); C = (1.0, .84, .90)
+    b = Mesh('Roomie_Body'); standee(b, body); ink(b, body, -.002, C); back(b, body, C)
+    for x, z in ((-.24, .20), (.02, .16), (.25, .24), (-.12, .34), (.16, .36), (-.30, .42)): dot(b, star(x, z, .035), -.012, (.96, .58, .70))
+    band_ = soft([(-.33, H - .16), (.33, H - .16), (.30, H - .05), (-.30, H - .05)], 2); ink(b, band_, -.012, WHITE)
+    ink(b, rect(0, H - .21, .46, .11, .04), -.014, (.44, .66, .98)); line(b, [(-.16, H - .20), (-.11, H - .225), (-.06, H - .20)], .007, -.022); line(b, [(.06, H - .20), (.11, H - .225), (.16, H - .20)], .007, -.022); done(b)
+    c = Mesh('Roomie_Extra', (0, 0, H - .08)); cap = soft([(-.29, H - .10), (.29, H - .10), (.14, H + .16), (.16, H + .40), (.04, H + .20)], 2); standee(c, cap, .020); ink(c, cap, -.004, (.34, .50, .95)); back(c, cap, (.34, .50, .95), .040)
+    for x_, z_, w_, a_ in ((.03, H + .035, .30, .10), (.095, H + .165, .13, .16)): dot(c, turn(rect(x_, z_, w_, .034, 0), a_, x_, z_), -.012, WHITE)
+    ink(c, ell(.165, H + .44, .075, .075, 18), -.010, WHITE); back(c, ell(.165, H + .44, .075, .075, 18), WHITE, .042); done(c)
+    for q, n in ((-1, 'L'), (1, 'R')): limb('Roomie_Arm' + n, (q * .33, .60), stroke([(q * .33, .60), (q * .52, .78), (q * .58, 1.02)], [.07, .062, .055]), C, ell(q * .585, 1.09, .08, .07, 18), C if q < 0 else (.98, .98, .96))
+    for k in range(4): face(f'Roomie_Face{k}', k, 0, .55, 1.08)
+    hand('Roomie_Hand', 3, .95, C)
 
 
 def cat():

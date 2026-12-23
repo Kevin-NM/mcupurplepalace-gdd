@@ -1,0 +1,267 @@
+{
+ "name": "jingle_02",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_002.ogg",
+   "gain_db": -3,
+   "length": 0.16,
+   "freq": 0.808,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2500
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.03,
+    "release": 0.12,
+    "curve": 2.2
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalPot1.ogg",
+   "gain_db": -5,
+   "start": 0.0873,
+   "length": 0.16,
+   "freq": 0.874,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2500
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.03,
+    "release": 0.12,
+    "curve": 2.2
+   },
+   "at": [
+    0.06
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_001.ogg",
+   "gain_db": -7,
+   "length": 0.16,
+   "freq": 0.94,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2500
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.03,
+    "release": 0.12,
+    "curve": 2.2
+   },
+   "at": [
+    0.19
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/metalPot3.ogg",
+   "gain_db": -3,
+   "start": 0.0618,
+   "length": 0.16,
+   "freq": 0.808,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2500
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.03,
+    "release": 0.12,
+    "curve": 2.2
+   },
+   "at": [
+    0.25
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_light_003.ogg",
+   "gain_db": -5,
+   "length": 0.16,
+   "freq": 0.874,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2500
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.03,
+    "release": 0.12,
+    "curve": 2.2
+   },
+   "at": [
+    0.37
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactTin_medium_002.ogg",
+   "gain_db": -7,
+   "length": 0.16,
+   "freq": 0.94,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2500
+    }
+   ],
+   "env": {
+    "attack": 0.001,
+    "hold": 0.03,
+    "release": 0.12,
+    "curve": 2.2
+   },
+   "at": [
+    0.5
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_000.ogg",
+   "gain_db": 0,
+   "length": 0.1,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.012
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_001.ogg",
+   "gain_db": -2,
+   "length": 0.1,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.072
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_002.ogg",
+   "gain_db": 0,
+   "length": 0.1,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.202
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_003.ogg",
+   "gain_db": -2,
+   "length": 0.1,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.262
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_004.ogg",
+   "gain_db": 0,
+   "length": 0.1,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.382
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactWood_light_000.ogg",
+   "gain_db": -2,
+   "length": 0.1,
+   "freq": 1.15,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ],
+   "at": [
+    0.512
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -22,
+  "peak_db": -1.5,
+  "highpass": 200,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.4
+  }
+ },
+ "description": "\u8863\u6ac3\u88e1\u7684\u8863\u67b6\u4e92\u76f8\u649e"
+}

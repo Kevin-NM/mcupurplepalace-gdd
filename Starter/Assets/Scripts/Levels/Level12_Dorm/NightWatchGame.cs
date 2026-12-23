@@ -94,7 +94,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         Reset(n); mode=Mode.Watch;
         var p=Paces[n];
         hud.Card(p.title,p.intro,DormHud.Moon,3.2f);
-        sound.Play("chord",.5f,0,.8f);
+        sound.Play("chord",.5f);
     }
 
     void Restart()
@@ -376,7 +376,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
             case Stage.Approach:
                 if(Cross(before,cat.t,.001f)) sound.At(0,"bell",.9f);
                 if(Cross(before,cat.t,cat.dur*.45f)) sound.At(0,"meow",.8f);
-                if(Cross(before,cat.t,cat.dur*.8f)) sound.At(0,"bell",.7f,1.05f);
+                if(Cross(before,cat.t,cat.dur*.8f)) sound.At(0,"bell",.7f);
                 if(cat.t>=cat.dur) { cat.Enter(Stage.Peek,3.2f); sound.At(0,"meow",.7f,1.1f); }
                 break;
             case Stage.Peek: if(cat.t>=cat.dur) { cat.Enter(Stage.Retreat,1.6f); sound.At(0,"bell",.6f); } break;
@@ -482,6 +482,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel
         float near=3.2f;
         foreach(var h in haunts) if(h.Visible && torch.Hits(h.ghost.Focus,h.ghost.radius,25)) near=Mathf.Min(near,V.Distance(at,h.ghost.Focus));
         if(Vector3.Dot(fwd,Vector3.up)>.35f || Vector3.Dot(fwd,-room.transform.forward)>.8f) near=Mathf.Min(near,1.6f);   // looking up or back at the bunk is always close
+        if(Vector3.Dot(fwd,room.transform.right)>.75f) near=Mathf.Min(near,2.0f);   // 衣櫃就在旁邊，光圈太亮會只剩一片白
         torch.near=Mathf.Lerp(torch.near,near,1-Mathf.Exp(-10*dt));
         torch.Tick(on,battery,dead,m?.delta.ReadValue()??Vector2.zero,dt);
         room.Tick(dt,at);

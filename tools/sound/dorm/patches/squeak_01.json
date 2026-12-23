@@ -1,0 +1,70 @@
+{
+ "name": "squeak_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak3.ogg",
+   "gain_db": 0,
+   "start": 0.0694,
+   "length": 0.42,
+   "freq": 1.55,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 420
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.16,
+    "release": 0.22,
+    "curve": 1.5
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactGlass_light_002.ogg",
+   "gain_db": -14,
+   "length": 0.2,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -8,
+   "start": 0.028,
+   "length": 0.4,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 300
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1800
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -27,
+  "peak_db": -1.5,
+  "highpass": 250,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.1,
+   "decay": 0.5
+  }
+ },
+ "description": "\u73bb\u7483\u88ab\u62b9\u904e"
+}
