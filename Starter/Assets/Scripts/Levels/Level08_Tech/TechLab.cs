@@ -58,7 +58,7 @@ internal sealed class TechLab : PaintedStage
     Transform labRoot, labParts; Vector3 hatchAt; readonly Vector3[] shutterAt=new Vector3[2]; readonly Transform[,] signs=new Transform[2,2];
     /// 吸氣時往嘴裡飛的灰塵。
     internal void Streak(Vector3 at,Vector3 v) { var e=new ParticleSystem.EmitParams{position=at,velocity=v,startLifetime=.7f,startSize=.14f}; smoke.Emit(e,1); }
-    internal void Puff(ParticleSystem p,Vector3 at,int n) { p.transform.position=at; p.Emit(n); }
+    internal void Puff(ParticleSystem p,Vector3 at,int n) { p.transform.position=at; p.Emit(MingChuan.CampusCore.Fidelity.Some(n)); }
 
     /// 模型裡叫 LibGoo 的面改用紫霧黏液。
     void Slime()

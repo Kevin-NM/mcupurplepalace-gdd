@@ -32,7 +32,7 @@ namespace MingChuan.CampusCore
             ambient=RenderSettings.ambientMode;
             skyLight=RenderSettings.ambientSkyColor; horizon=RenderSettings.ambientEquatorColor; bounce=RenderSettings.ambientGroundColor;
             rotation=sun.transform.rotation; intensity=sun.intensity; strength=sun.shadowStrength; sunlight=sun.color;
-            reach=UniversalRenderPipeline.asset?UniversalRenderPipeline.asset.shadowDistance:50;
+            reach=Fidelity.Reach;
             for(int i=0;i<2;i++)
             {
                 grades[i]=new GameObject("Campus grade "+i).AddComponent<Volume>();
@@ -55,7 +55,7 @@ namespace MingChuan.CampusCore
             RenderSettings.ambientSkyColor=new Color(.64f,.76f,.9f);
             RenderSettings.ambientEquatorColor=new Color(.6f,.61f,.65f);
             RenderSettings.ambientGroundColor=new Color(.4f,.34f,.32f);
-            if(UniversalRenderPipeline.asset) UniversalRenderPipeline.asset.shadowDistance=100;
+            Fidelity.Reach=100;
             sky.SetVector("_SunDirection",-sun.transform.forward);
         }
 
@@ -85,7 +85,7 @@ namespace MingChuan.CampusCore
         void Lend()
         {
             on=false;
-            if(UniversalRenderPipeline.asset) UniversalRenderPipeline.asset.shadowDistance=reach;
+            Fidelity.Reach=reach;
             foreach(var g in grades) if(g) g.weight=0;
         }
 
@@ -98,7 +98,7 @@ namespace MingChuan.CampusCore
             RenderSettings.ambientEquatorColor=horizon;
             RenderSettings.ambientGroundColor=bounce;
             RenderSettings.ambientMode=ambient;
-            if(UniversalRenderPipeline.asset) UniversalRenderPipeline.asset.shadowDistance=reach;
+            Fidelity.Reach=reach;
             foreach(var g in grades) if(g) g.weight=0;
             if(!sun) return;
             sun.transform.rotation=rotation; sun.color=sunlight; sun.intensity=intensity; sun.shadowStrength=strength;

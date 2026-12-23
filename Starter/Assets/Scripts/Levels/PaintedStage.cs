@@ -256,7 +256,7 @@ internal class PaintedStage : MonoBehaviour
         return p;
     }
 
-    internal static void Burst(ParticleSystem p,Vector3 world,int count) { p.transform.position=world; p.Emit(count); }
+    internal static void Burst(ParticleSystem p,Vector3 world,int count) { p.transform.position=world; p.Emit(MingChuan.CampusCore.Fidelity.Some(count)); }
 
     protected virtual void OnDestroy() { foreach(var o in owned) Destroy(o); }
 }

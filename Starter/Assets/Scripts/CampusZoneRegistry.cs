@@ -237,6 +237,7 @@ namespace MingChuan.CampusCore
                 default: Finish(false); return;
             }
             // Esc 先問要不要離開。所有從這裡進去的關卡都用同一個畫面
+            Fidelity.Prepare(z.id,session);
             foreach(var part in session.GetComponents<MonoBehaviour>())
                 if (part is ILevel) { session.AddComponent<LevelPause>().Bind(part,z.state==ZoneState.Purified); break; }
         }

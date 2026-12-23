@@ -11,7 +11,7 @@ using UnityEngine.UI;
 [DefaultExecutionOrder(-200)]
 public sealed partial class DisplaySettingsMenu : MonoBehaviour
 {
-    enum Page { Closed, Title, Story, Pause, Settings, Album }
+    enum Page { Closed, Title, Story, Pause, Settings, Picture, Album }
     const string Preference = "Display.WindowWidth";
     const string VolumeKey = "Audio.MasterVolume";
     /// 測試器會換成自己的名稱，不動到玩家的設定。
@@ -63,6 +63,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
             if (arg.StartsWith("-screen-", StringComparison.OrdinalIgnoreCase)) return;
         Apply(PlayerPrefs.GetInt(Preference, 1600));
 #endif
+        if (Application.isBatchMode) Fidelity.Apply(); else Fidelity.Load();
     }
 
     // ---------------------------------------------------------------- 視窗大小
@@ -138,6 +139,14 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         cover = gameObject.AddComponent<TitleCover>();
         if (page == Page.Title) { ShowTitle(); StartCoroutine(Fade(0, .9f)); }
         else veil.color = Color.clear;
+        if (!Application.isBatchMode && !Fidelity.Chosen) StartCoroutine(Detect());
+    }
+
+    /// 第一次開遊戲：封面還蓋著的時候量一次，選好就記住。
+    IEnumerator Detect()
+    {
+        yield return null; yield return null;
+        if (Camera.main) { Fidelity.Detect(Camera.main); Fidelity.Save(); }
     }
 
     /// 其他手帳畫面共用的紙聲：0 移動、1 按下、2 翻開。
@@ -393,6 +402,11 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
     {
         from = page;
         Sound("turn");
+        Spread();
+    }
+    /// 設定頁本身；從畫質頁回來時也用它重畫。
+    void Spread()
+    {
         volume = savedVolume = Mathf.RoundToInt(AudioListener.volume * 100);
         selection = 0;
         if (!Screen.fullScreen)
@@ -431,6 +445,9 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         }
         Mode(0, "全螢幕");
         foreach (int w in Widths) if (w <= MaxWidth) Mode(w, $"視窗　{w} × {w * 9 / 16}");
+        var look = paper.Group(book, "畫質", new(262, -150), new(372, 44)); var lookFace = paper.Box(look, Vector2.zero, new(372, 42), MenuPaper.Kraft);
+        paper.Text(look, "畫質　" + PictureWord + "　›", Vector2.zero, new(350, 36), 18, MenuPaper.Ink);
+        picks.Add(new MenuPaper.Pick { area = look, press = OpenPicture, look = on => lookFace.color = on ? MenuPaper.Gold : MenuPaper.Kraft });
         picks.Add(new MenuPaper.Pick { area = ride, press = () => flips = !flips, look = on => rideFace.color = on ? MenuPaper.Gold : MenuPaper.Kraft });
         Add(book, new(168, -200), new(184, 50), "返回　Esc", null, LeaveSettings, 18, 0);
         Add(book, new(356, -200), new(184, 50), "套用", null, SaveSettings, 20, 0);
@@ -525,6 +542,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
                 case Page.Story: Begin(); return;
                 case Page.Pause: Resume(); return;
                 case Page.Settings: LeaveSettings(); return;
+                case Page.Picture: LeavePicture(); return;
                 case Page.Album: LeaveAlbum(); return;
                 default: return;
             }
@@ -535,6 +553,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
             if (k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame) { volume = Mathf.Max(0, volume - 5); Sound("notch"); return; }
             if (k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame) { volume = Mathf.Min(100, volume + 5); Sound("notch"); return; }
         }
+        if (page == Page.Picture && Adjusted(k)) return;
         int next = focus;
         if (k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame) next = Step(Vector2.up);
         else if (k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame) next = Step(Vector2.down);
@@ -543,8 +562,14 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         if (page == Page.Settings)
         {
             // 左頁走到底接右頁第一項，照閱讀順序就走得完
-            int ride = modes.Count + 1; bool down = k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame, up = k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame;
+            int ride = modes.Count + 2; bool down = k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame, up = k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame;
             if (focus == ride && down) next = 1; else if (focus == 1 && up) next = ride;
+        }
+        if (page == Page.Picture)
+        {
+            // 左邊走完接右邊，右邊走完是返回，再往下回到開頭
+            bool down = k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame, up = k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame;
+            if (down) next = (focus + 1) % picks.Count; else if (up) next = (focus + picks.Count - 1) % picks.Count;
         }
         if (next != focus) { focus = next; Sound("move"); Moved(); }
         if (k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame) Press();
@@ -558,7 +583,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
     {
         if (focus >= picks.Count) return;
         // 會翻頁、闔上或存檔的項目自己有聲音，這裡只管按下去那一下
-        var go = picks[focus].press; if (go != Resume && go != OpenSettings) Sound("pick");
+        var go = picks[focus].press; if (go != Resume && go != OpenSettings && go != OpenPicture && go != LeavePicture) Sound("pick");
         go?.Invoke();
     }
 

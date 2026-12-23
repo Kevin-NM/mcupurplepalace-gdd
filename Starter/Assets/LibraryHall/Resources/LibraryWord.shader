@@ -98,7 +98,14 @@ Shader "Library/Word"
             #if defined(_ADDITIONAL_LIGHTS) || defined(_CLUSTER_LIGHT_LOOP)
                 uint count = GetAdditionalLightsCount();
                 LIGHT_LOOP_BEGIN(count)
+                #if USE_CLUSTER_LIGHT_LOOP
+                    // lamps that cannot reach this spot, or shine on its back, add nothing: skip them before the costly shadow lookup
+                    Light l = GetAdditionalPerObjectLight(lightIndex, i.world);
+                    UNITY_BRANCH if (l.distanceAttenuation <= 0 || dot(N, l.direction) <= -.22) continue;
+                    l.shadowAttenuation = AdditionalLightShadow(lightIndex, i.world, l.direction, half4(1,1,1,1), half4(1,1,1,1));
+                #else
                     Light l = GetAdditionalLight(lightIndex, i.world, half4(1,1,1,1));
+                #endif
                     half3 e = l.color * l.distanceAttenuation;
                     e /= 1 + .30 * max(e.r, max(e.g, e.b));            // keep near surfaces from burning out
                     half nl = dot(N, l.direction);

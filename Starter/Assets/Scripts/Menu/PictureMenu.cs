@@ -1,0 +1,56 @@
+using System.Collections.Generic;
+using MingChuan.CampusCore;
+using TMPro;
+using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.UI;
+
+/// 設定裡的畫質頁：左邊選一檔，右邊逐項調。改了馬上看得到，離開時記住。
+public sealed partial class DisplaySettingsMenu
+{
+    readonly List<(Fidelity.Item item, int pick, TextMeshProUGUI value)> dials = new();
+    readonly List<(int kind, Image dot)> levels = new();
+    TextMeshProUGUI pictureNote;
+    static string PictureWord => Fidelity.Title(Fidelity.Current) + (Fidelity.Detected ? "（自動）" : "");
+
+    void OpenPicture()
+    {
+        Sound("turn"); if (page == Page.Settings) { AudioListener.volume = savedVolume / 100f; }
+        dials.Clear(); levels.Clear();
+        var s = Fresh(Page.Picture); paper.Veil(s, new Color(.13f, .08f, .22f, .42f)); var book = Book(s, .56f);
+        paper.Text(book, "畫質", new(-262, 222), new(380, 40), 26, MenuPaper.Ink);
+        pictureNote = paper.Text(book, "", new(-262, 178), new(392, 30), 15, new Color32(120, 98, 136, 255));
+        string[] rows = { "自動偵測", "低　順暢優先", "中　平衡", "高　最好看" };
+        for (int i = 0; i < rows.Length; i++)
+        {
+            int kind = i - 1; var row = paper.Group(book, rows[i], new(-262, 124 - 54 * i), new(372, 48)); var face = paper.Box(row, Vector2.zero, new(372, 46), MenuPaper.Kraft); var dot = paper.Box(row, new(-158, 0), new(20, 20), MenuPaper.Plum); paper.Text(row, rows[i], new(18, 0), new(300, 38), 19, MenuPaper.Ink, TextAlignmentOptions.Left);
+            levels.Add((kind, dot)); picks.Add(new MenuPaper.Pick { area = row, press = () => PickLevel(kind), look = on => face.color = on ? MenuPaper.Gold : MenuPaper.Kraft });
+        }
+        paper.Text(book, "右邊改任何一項就會變成自訂。\n覺得卡，先降「解析度比例」和「陰影」。", new(-262, -128), new(392, 60), 15, new Color32(120, 98, 136, 255), TextAlignmentOptions.Center, true);
+        paper.Text(book, "自訂", new(262, 222), new(380, 40), 26, MenuPaper.Ink);
+        for (int i = 0; i < Fidelity.Count; i++)
+        {
+            var item = (Fidelity.Item)i; var row = paper.Group(book, Fidelity.Name(item), new(262, 170 - 43 * i), new(380, 40)); var face = paper.Box(row, Vector2.zero, new(380, 38), MenuPaper.Kraft); paper.Text(row, Fidelity.Name(item), new(-96, 0), new(160, 32), 17, MenuPaper.Ink, TextAlignmentOptions.Left);
+            dials.Add((item, picks.Count, paper.Text(row, "", new(92, 0), new(176, 32), 17, MenuPaper.Plum))); picks.Add(new MenuPaper.Pick { area = row, press = () => { Fidelity.Set(item, Fidelity.Value(item) + 1); ShowPicture(); }, look = on => face.color = on ? MenuPaper.Gold : MenuPaper.Kraft });
+        }
+        Add(book, new(262, -212), new(220, 46), "返回　Esc", null, LeavePicture, 18, 0); ShowPicture();
+    }
+    void PickLevel(int kind)
+    {
+        if (kind >= 0) Fidelity.Use((Fidelity.Preset)kind); else if (Camera.main) Fidelity.Detect(Camera.main); ShowPicture();
+    }
+    void ShowPicture()
+    {
+        foreach (var (item, _, text) in dials) text.text = "‹　" + Fidelity.Word(item) + "　›";
+        foreach (var (kind, dot) in levels) dot.color = (kind < 0 ? Fidelity.Detected : !Fidelity.Detected && kind == (int)Fidelity.Current) ? MenuPaper.Rose : new Color(.36f, .26f, .50f, .22f);
+        pictureNote.text = Fidelity.Detected ? $"這台電腦適合「{Fidelity.Title(Fidelity.Current)}」" : "目前是「" + Fidelity.Title(Fidelity.Current) + "」";
+    }
+    /// 右邊的項目用左右鍵調；其他時候照常移動。
+    bool Adjusted(Keyboard k)
+    {
+        int way = k.leftArrowKey.wasPressedThisFrame || k.aKey.wasPressedThisFrame ? -1 : k.rightArrowKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame ? 1 : 0; if (way == 0) return false;
+        foreach (var (item, pick, _) in dials) if (pick == focus) { if (way < 0 && Fidelity.Value(item) == 0) { focus = 1; Sound("move"); return true; } if (way > 0 && Fidelity.Value(item) == Fidelity.Steps(item) - 1) return true; Fidelity.Set(item, Fidelity.Value(item) + way); Sound("notch"); ShowPicture(); return true; }
+        return false;
+    }
+    void LeavePicture() { Fidelity.Save(); Sound("turn"); Spread(); }
+}
