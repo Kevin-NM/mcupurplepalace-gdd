@@ -111,8 +111,32 @@ for q, filled in ((0, False), (1, True)):
         if filled:
             pts = [(x0 + 84 + i * 12, y + 18 + rnd.uniform(-7, 4)) for i in range(rnd.randint(14, 30))]; d.line(pts, fill=(40, 60, 140), width=3)
     if filled: d.text((x0 + 300, 90), '小熊', font=K(30), fill=(40, 60, 140))
-im.paste(im.crop((0, 0, N, N // 2)), (0, N // 2))
-save('LibExam', arr(im))
+# The lower half holds eight cells of 512 for the breaks and the last lesson: register, posters, door signs, the look of the real door, the mirror notice, floor plates.
+im = im.resize((2048, 2048), Image.LANCZOS); Q = 512; INKB = (34, 44, 84); FOG = (118, 60, 170)
+def cell(cx, cy, fill): c = Image.new('RGB', (Q, Q), fill); return c, ImageDraw.Draw(c), lambda: im.paste(c, (cx * Q, 1024 + cy * Q))
+def mid(d, x, y, t, f, fill, **k): d.text((x, y), t, font=f, fill=fill, anchor='mm', **k)
+NAMES = ('兔子', '阿橘', '小狗', '企鵝', '青蛙', '熊貓', '倉鼠')
+for cx, full in ((0, False), (1, True)):
+    c, d, put = cell(cx, 0, (250, 249, 242)); d.rectangle((0, 0, Q, 70), fill=INKB); mid(d, Q / 2, 35, 'EE-008 點名表', F(40), (255, 255, 255))
+    for k in range(8):
+        y = 80 + k * 53; d.rectangle((20, y, Q - 20, y + 53), outline=(110, 118, 140), width=3, fill=(238, 230, 246) if k == 7 else None); mid(d, 60, y + 26, str(k + 1), F(32), INKB)
+        if k < 7: mid(d, 210, y + 26, NAMES[k], F(34), (50, 54, 66)); mid(d, 420, y + 26, '到', K(40), (196, 48, 44))
+        elif full: mid(d, 210, y + 26, '小霧', K(42), FOG); mid(d, 420, y + 26, '到', K(40), (196, 48, 44))
+    d.line((110, 80, 110, 504), fill=(110, 118, 140), width=3); d.line((340, 80, 340, 504), fill=(110, 118, 140), width=3); put()
+c, d, put = cell(2, 0, (255, 206, 96)); d.ellipse((130, 120, 382, 372), fill=(250, 150, 50), outline=(255, 244, 210), width=14); mid(d, Q / 2, 60, '走廊慢慢走', F(60), (90, 44, 30)); mid(d, Q / 2, 440, '跑步扣三分', F(56), (90, 44, 30))
+for s in (-1, 1): d.ellipse((Q / 2 + s * 50 - 16, 210, Q / 2 + s * 50 + 16, 250), fill=(60, 30, 30))
+d.arc((200, 230, 312, 330), 20, 160, fill=(60, 30, 30), width=12); d.rectangle((0, 0, Q - 1, Q - 1), outline=(255, 255, 255), width=12); put()
+c, d, put = cell(3, 0, (150, 96, 200)); d.ellipse((130, 120, 382, 372), fill=(70, 34, 110), outline=(214, 180, 240), width=14); mid(d, Q / 2, 60, '走廊不要走', F(60), (255, 240, 190)); mid(d, Q / 2, 440, '留下來考試', F(56), (255, 240, 190))
+for s in (-1, 1): d.ellipse((Q / 2 + s * 50 - 24, 200, Q / 2 + s * 50 + 24, 256), fill=(255, 220, 90))
+d.arc((190, 220, 322, 340), 10, 170, fill=(255, 220, 90), width=14); d.rectangle((0, 0, Q - 1, Q - 1), outline=(255, 255, 255), width=12); put()
+c, d, put = cell(0, 1, (240, 238, 230))                                                              # three door signs, one above the other
+for k, (t, bg) in enumerate((('考試中', (200, 48, 46)), ('午休中', (46, 116, 190)), ('自習中', (50, 146, 88)))): y = k * 170; d.rectangle((0, y, Q, y + 170), fill=bg); d.rectangle((10, y + 10, Q - 11, y + 159), outline=(255, 255, 255), width=8); mid(d, Q / 2, y + 84, t, F(120), (255, 255, 255))
+put()
+c, d, put = cell(1, 1, (252, 248, 236)); d.rectangle((0, 0, Q, 256), fill=INKB); mid(d, Q / 2, 76, '真的 EE-008', F(76), (255, 255, 255)); mid(d, Q / 2, 184, '長這樣', F(84), (255, 224, 112)); mid(d, Q / 2, 330, '地墊・窗簾・掛牌', F(52), INKB); mid(d, Q / 2, 430, '一樣不對就是假的', F(48), (196, 48, 44)); put()
+c, d, put = cell(2, 1, (240, 250, 246)); d.rectangle((0, 0, Q, 110), fill=(60, 140, 126)); mid(d, Q / 2, 55, '儀 容 鏡', F(66), (255, 255, 255)); mid(d, Q / 2, 190, '鏡子裡外', F(66), INKB); mid(d, Q / 2, 280, '要一模一樣', F(66), INKB); mid(d, Q / 2, 390, '不一樣的請指出來', F(46), (196, 48, 44)); mid(d, Q / 2, 460, '學務處', F(30, False), (96, 98, 110)); put()
+c, d, put = cell(3, 1, (250, 249, 244)); d.rectangle((256, 0, Q, Q), fill=(226, 206, 244))
+for x, t, col in ((128, '3F', INKB), (384, '8F', FOG)): d.rectangle((x - 120, 8, x + 119, Q - 9), outline=col, width=10); mid(d, x, 200, t, F(150), col); mid(d, x, 360, '樓層', F(60), col)
+put(); save('LibExam', arr(im))
 
 # ---------- posters: timetable, good luck, save power, department club ----------
 N = 1024; h = N // 2; im = Image.new('RGB', (N, N), (240, 236, 226)); d = ImageDraw.Draw(im)
