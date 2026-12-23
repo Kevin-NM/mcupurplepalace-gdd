@@ -76,14 +76,6 @@ public static class Fidelity
         d.renderShadows=was.shadows && Value(Item.Shadow)>0;
     }
 
-    /// 這些關先算一次深度再上色，被擋住的東西就不必白算；畫面逐像素相同（local_test 的 same-0-17 比過）。
-    /// 其他關有天空、描邊或水面沒有深度那一步，不能用。
-    static readonly HashSet<ZoneId> front=new(){ ZoneId.Design,ZoneId.Dining,ZoneId.Soccer,ZoneId.Gym,ZoneId.Library,ZoneId.Tourism,ZoneId.Technology,ZoneId.Teaching,ZoneId.Dorm,ZoneId.Housing };
-    public static void Prepare(ZoneId id,GameObject session)
-    {
-        if(!front.Contains(id) || !session) return; foreach(var c in session.GetComponentsInChildren<Camera>(true)) if(!c.targetTexture) c.GetUniversalAdditionalCameraData().SetRenderer(1);
-    }
-
     // ---------------------------------------------------------------- 自動偵測
     /// 用高畫質實際畫幾張現在的校園，量一張要幾毫秒，再選一檔。整個過程不到兩秒。
     public static Preset Detect(Camera cam)
