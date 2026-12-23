@@ -106,6 +106,18 @@ internal sealed class CourtHud : MonoBehaviour
         float w=Mathf.Min(430,tip.GetPreferredValues(text).x+36);
         tipPlate.rectTransform.sizeDelta=new(w,36); tip.rectTransform.sizeDelta=new(w-16,30);
     }
+    /// 從法庭記錄拿起證物細看時，先把對話框、信賴度和詰問按鈕收起來。只改透明度，放回去就是原樣。
+    internal void Quiet(bool on)
+    {
+        foreach(var g in new[]{border,under,box,trustPlate,titlePlate,tipPlate,prev.plate,nextBtn.plate,press.plate,open.plate,present.plate})
+        { if(!g.TryGetComponent<CanvasGroup>(out var c)) c=g.gameObject.AddComponent<CanvasGroup>(); c.alpha=on?0:1; }
+        place.gameObject.SetActive(false); if(on) placeAge=99;
+    }
+    /// 說明框左邊留給證物的空位，用畫面比例表示。quiet 是其他介面都收起來的時候。
+    internal Rect Room(bool quiet)
+    {
+        var s=root.rect.size; return Rect.MinMaxRect(36/s.x,(quiet?44:258)/s.y,(s.x-396)/s.x,1-(quiet?36:62)/s.y);
+    }
     internal bool Boxed => box.gameObject.activeSelf;
     internal void ShowBox(bool on) { box.gameObject.SetActive(on); under.gameObject.SetActive(on); border.gameObject.SetActive(on); }
 
@@ -133,7 +145,7 @@ internal sealed class CourtHud : MonoBehaviour
     {
         band=hud.Picture("LibCard",R,Vector2.one*.5f,new(0,20),new(2600,190),Deep); band2=hud.Picture("LibCard",band.transform,Vector2.one*.5f,new(0,0),new(2600,176),new Color(.09f,.11f,.27f,1));
         chapterNo=hud.Text("",band.transform,Vector2.one*.5f,new(0,42),new(900,44),28,Gold); chapterName=hud.Text("",band.transform,Vector2.one*.5f,new(0,-22),new(1100,80),58,Cream); chapterName.fontStyle=FontStyles.Bold;
-        place=hud.Text("",R,new(0,0),new(330,222),new(560,90),25,Cream,TextAlignmentOptions.BottomLeft); StageHud.Drop(place,3);
+        place=hud.Text("",R,new(0,0),new(330,268),new(560,90),25,Cream,TextAlignmentOptions.BottomLeft); StageHud.Drop(place,3);
         gift=hud.Picture("LibCard",R,new(.5f,1),new(0,-150),new(520,130),Gold); var g=hud.Picture("LibCard",gift.transform,Vector2.one*.5f,Vector2.zero,new(508,118),Navy); hud.Picture("LibCard",g.transform,new(0,.5f),new(66,0),new(96,96),new Color(.16f,.20f,.42f,1)); giftIcon=hud.Picture("LibIconTea",g.transform,new(0,.5f),new(66,0),new(84,84),Color.white);
         giftSub=hud.Text("收進法庭記錄",g.transform,new(0,.5f),new(312,28),new(360,28),18,Mint,TextAlignmentOptions.Left); giftName=hud.Text("",g.transform,new(0,.5f),new(312,-12),new(360,44),29,Cream,TextAlignmentOptions.Left); giftName.fontStyle=FontStyles.Bold;
     }

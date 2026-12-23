@@ -101,7 +101,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
     {
         StopAllCoroutines(); overlay=Overlay.None; hud.Record(null,false,false,null,0,false); hud.Log(null,0); hud.Choice(null,null);
         trust=5; wrongs=0; broke=settled=false; freeze=0; run=null; locked=null; walking=false; bear.gameObject.SetActive(true);
-        file=new CourtFile(script); viewer.Close(); viewer.blend=0; viewer.done=file.turned.Contains;
+        file=new CourtFile(script); viewer.Close(); viewer.blend=0; hud.Quiet(false); viewer.done=file.turned.Contains;
         foreach(var a in cast.Values) a.Calm();
         Of(Who.Judge).Place(C.JudgeAt); Of(Who.Eagle).Place(C.EagleAt); Of(Who.Ali).Place(C.AliAt);
         Offstage(Who.Goose); Offstage(Who.Fox); Seat();
@@ -239,7 +239,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel
             if(!holding)
             {
                 string pick=input.digit>=0 && input.digit<ids.Length?ids[input.digit]:input.click?over:null;
-                if(pick!=null) { viewer.shift=.20f; viewer.Open(pick); sound.Play("paper"); }
+                if(pick!=null) { viewer.room=hud.Room(false); viewer.Open(pick); sound.Play("paper"); }
             }
             else if(input.back || input.q || input.click && hud.back.Hit(input.pointer)) { viewer.Close(); sound.Play("paper",.7f); hud.Info(null,false); }
             else if(input.digit>=0 && input.digit<ids.Length && ids[input.digit]!=viewer.open) { viewer.Open(ids[input.digit]); sound.Play("paper"); }

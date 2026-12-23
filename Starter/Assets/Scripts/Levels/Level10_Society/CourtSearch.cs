@@ -140,7 +140,7 @@ public sealed partial class PaperCourtGame
     // ---------------------------------------------------------------- 拼碎角
     IEnumerator Puzzle()
     {
-        mode=Mode.Fit; hud.ShowBox(false); hud.Title("把碎角轉到對得上的方向"); viewer.shift=0; viewer.Fit(); stage.sway=1; sound.Play("paper"); twist=0; float tick=0;
+        mode=Mode.Fit; hud.ShowBox(false); hud.Title("把碎角轉到對得上的方向"); viewer.Fit(); stage.sway=1; sound.Play("paper"); twist=0; float tick=0;
         while(true)
         {
             yield return null; var k=Keyboard.current;

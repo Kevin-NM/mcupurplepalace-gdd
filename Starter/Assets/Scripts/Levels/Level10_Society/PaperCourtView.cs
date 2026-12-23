@@ -203,7 +203,7 @@ public sealed partial class PaperCourtGame
         if(overlay==Overlay.Holding)
         {
             hud.Info(viewer.open==null?null:script.items[viewer.open],true);
-            if(input.f || input.q || input.tab || input.back || input.click && hud.back.Hit(input.pointer)) { viewer.Close(); viewer.blend=0; hud.Info(null,false); overlay=Overlay.Record; Draw(); sound.Play("paper",.7f); }
+            if(input.f || input.q || input.tab || input.back || input.click && hud.back.Hit(input.pointer)) { viewer.Close(); viewer.blend=0; hud.Info(null,false); hud.Quiet(false); overlay=Overlay.Record; Draw(); sound.Play("paper",.7f); }
             return;
         }
         int n=recPeople?file.met.Count:file.items.Count, was=recAt; bool people=recPeople;
@@ -219,7 +219,7 @@ public sealed partial class PaperCourtGame
         }
         if(!recPeople && (input.f || input.click && hud.view.Hit(input.pointer)))
         {
-            overlay=Overlay.Holding; hud.Record(null,false,false,null,0,false); viewer.shift=.20f; viewer.Open(file.items[recAt]); viewer.blend=.3f; sound.Play("paper"); return;
+            overlay=Overlay.Holding; hud.Record(null,false,false,null,0,false); hud.Quiet(true); viewer.room=hud.Room(true); viewer.Open(file.items[recAt]); viewer.blend=.3f; sound.Play("paper"); return;
         }
         if(must) return;
         if(input.tab || input.back || input.click && hud.close.Hit(input.pointer) || !offer && input.enter) CloseRecord();
@@ -248,6 +248,7 @@ public sealed partial class PaperCourtGame
             float ay=k==null?0:(k.wKey.isPressed||k.upArrowKey.isPressed?1:0)-(k.sKey.isPressed||k.downArrowKey.isPressed?1:0);
             viewer.Keys(new Vector2(ax,ay),real);
             viewer.Zoom(input.wheel);
+            if(!dragging) { var p=new Vector2(input.pointer.x/Screen.width,input.pointer.y/Screen.height)-viewer.room.center; var half=viewer.room.size*.5f; viewer.look=new(Mathf.Clamp(p.x/half.x,-1,1),Mathf.Clamp(p.y/half.y,-1,1)); }
         }
         beamAge+=dt; if(beamAge<5) stage.beamTilt=Mathf.Sin(beamAge*7)*18*Mathf.Exp(-beamAge*1.2f);
         stage.fog=Mathf.MoveTowards(stage.fog,fogGoal,dt*.35f);
@@ -262,7 +263,7 @@ public sealed partial class PaperCourtGame
         stage.near=Mathf.MoveTowards(stage.near,close?.75f:0,real*3);
         stage.Tick(dt,view.transform.position);
         noteTime-=real; hud.Tick(real,trust,run?.at??0,run!=null&&mode==Mode.Cross?run.seen.Count:0);
-        hud.controls.text=overlay!=Overlay.None?"":mode switch
+        hud.controls.text=overlay==Overlay.Holding?"拖曳或 WASD 轉動　滾輪 遠近　右鍵 放回　Esc 暫停":overlay!=Overlay.None?"":mode switch
         {
             Mode.Cross=>"空白鍵／D 下一句　A 上一句　Q 追問　E 出示　Tab 法庭記錄　H 對話紀錄　Esc 暫停",
             Mode.Talk=>"空白鍵／左鍵 往下　按住 Shift 快轉看過的　Tab 法庭記錄　H 對話紀錄　Esc 暫停",
@@ -319,7 +320,7 @@ public sealed partial class PaperCourtGame
         var j=real>0?new V(Mathf.Sin(Time.time*71),Mathf.Sin(Time.time*83),0)*shake*.09f:V.zero;
         if(!view) return; view.transform.localPosition=eye+drift+j;
         view.transform.localRotation=Quaternion.LookRotation(look-eye)*Quaternion.Euler(0,0,shake*2*Mathf.Sin(Time.time*60));
-        view.fieldOfView=fov;
+        view.fieldOfView=viewer.fitting?fov:Mathf.Lerp(fov,EvidenceViewer.Lens,Mathf.SmoothStep(0,1,viewer.blend));
     }
 }
 }

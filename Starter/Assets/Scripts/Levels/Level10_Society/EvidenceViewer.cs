@@ -24,8 +24,13 @@ internal sealed class EvidenceViewer : MonoBehaviour
     Quaternion turn;
     Vector2 spin;
     float zoom=1, age;
-    /// 介面把說明放在右邊時，東西往左讓。
-    internal float shift;
+    /// 介面留給證物的空位（畫面比例 0～1）。證物不管怎麼轉都縮在裡面，不會被切掉或蓋住。
+    internal Rect room=new(0,0,1,1);
+    /// 檢視時統一用這個視角：詰問的特寫鏡頭很窄，照原本的視角證物會放大到超出畫面。
+    internal const float Lens=40;
+    /// 滾輪拉近後，滑鼠指向哪裡就看哪裡（-1～1，空位的中心是 0），四個角都看得到。
+    internal Vector2 look; Vector2 pan;
+    Bounds size; float away;
     Transform board, glint, halo;
     Material glintGlow, haloGlow;
 
@@ -41,7 +46,39 @@ internal sealed class EvidenceViewer : MonoBehaviour
         board.gameObject.SetActive(false);
     }
 
-    internal void Open(string id) { open=last=id; turn=Quaternion.Euler(id=="Tea"?-14:-8,0,0); spin=Vector2.zero; zoom=1; }
+    internal void Open(string id) { open=last=id; turn=Quaternion.Euler(id=="Tea"?-14:-8,0,0); spin=Vector2.zero; zoom=1; away=0; look=pan=Vector2.zero; size=Measure(stage.items[id]); }
+
+    /// 證物自己座標裡的大小（珍奶要連吸管一起算）。
+    static Bounds Measure(Transform it)
+    {
+        var b=new Bounds(); bool any=false;
+        foreach(var f in it.GetComponentsInChildren<MeshFilter>()) { var m=f.sharedMesh; if(!m) continue; for(int i=0;i<8;i++) { var p=it.InverseTransformPoint(f.transform.TransformPoint(Corner(m.bounds,i))); if(any) b.Encapsulate(p); else { b=new Bounds(p,V.zero); any=true; } } }
+        return b;
+    }
+    static V Corner(Bounds b,int i) => b.center+V.Scale(b.extents,new V((i&1)*2-1,(i&2)-1,(i&4)/2-1));
+
+    /// 證物八個角在畫面上的範圍（測試也用它確認沒有超出）。
+    internal Rect Seen
+    {
+        get
+        {
+            Vector2 a=V.one*9,z=V.one*-9; var it=stage.items[last];
+            for(int i=0;i<8;i++) { Vector2 p=cam.WorldToViewportPoint(it.TransformPoint(Corner(size,i))); a=Vector2.Min(a,p); z=Vector2.Max(z,p); }
+            return Rect.MinMaxRect(a.x,a.y,z.x,z.y);
+        }
+    }
+
+    /// 照現在的角度，要退多遠才放得進空位。
+    float Fit(Quaternion q,V scale,Vector2 lo,Vector2 hi)
+    {
+        float d=0; var mid=(lo+hi)*.5f; var half=(hi-lo)*.5f;
+        for(int i=0;i<8;i++)
+        {
+            var r=q*V.Scale(Corner(size,i),scale);
+            d=Mathf.Max(d,Mathf.Max((r.x-hi.x*r.z)/half.x,(lo.x*r.z-r.x)/half.x),Mathf.Max((r.y-hi.y*r.z)/half.y,(lo.y*r.z-r.y)/half.y));
+        }
+        return d;
+    }
     internal void Close() { open=null; fitting=false; }
 
     /// 拖曳量以 720p 像素計。
@@ -52,7 +89,7 @@ internal sealed class EvidenceViewer : MonoBehaviour
         spin=Vector2.Lerp(spin,d/Mathf.Max(dt,.004f),.5f);
     }
     internal void Keys(Vector2 axis,float dt) { if(open!=null && !fitting && axis!=Vector2.zero) { Turn(axis*140*dt); spin=Vector2.zero; } }
-    internal void Zoom(float wheel) { zoom=Mathf.Clamp(zoom-wheel*.12f,.62f,1.5f); }
+    internal void Zoom(float wheel) { zoom=Mathf.Clamp(zoom-wheel*.12f,.6f,1.6f); }
     void Turn(Vector2 d) => turn=Quaternion.AngleAxis(-d.x*.42f,V.up)*Quaternion.AngleAxis(d.y*.42f,V.right)*turn;
 
     internal float Facing
@@ -105,12 +142,17 @@ internal sealed class EvidenceViewer : MonoBehaviour
         blend=Mathf.MoveTowards(blend,open!=null?1:0,dt*3.6f);
         if(!held && open!=null) { Turn(spin*dt); spin*=Mathf.Exp(-3.5f*dt); }
         var ct=cam.transform; float s=Mathf.SmoothStep(0,1,blend);
+        float tall=Mathf.Tan(cam.fieldOfView*.5f*Mathf.Deg2Rad), wide=tall*cam.aspect;
+        Vector2 lo=new((room.xMin*2-1)*wide,(room.yMin*2-1)*tall), hi=new((room.xMax*2-1)*wide,(room.yMax*2-1)*tall), mid=fitting?new Vector2(-.03f,0):(lo+hi)*.5f;
+        pan=Vector2.Lerp(pan,look*Mathf.Max(0,1/zoom-1),1-Mathf.Exp(-8*dt)); var at=fitting?mid:mid-Vector2.Scale(pan,(hi-lo)*.5f);
         foreach(var (id,it) in stage.items)
         {
             if(fitting && id=="Corner") continue;
             if(id!=last || blend<=0) { it.localPosition=stage.itemHome[id]; it.localRotation=stage.itemTurn[id]; continue; }
-            float d=kinds[id].distance*zoom*(fitting?1.12f:1);
-            V front=ct.position+ct.forward*d-ct.right*(shift+(fitting?.03f:0))*d, home=stage.transform.TransformPoint(stage.itemHome[id]);
+            // 轉到比較寬的角度時馬上退開，轉回來再慢慢靠近，畫面才不會一直抽動。
+            float need=fitting?0:Fit(turn,it.lossyScale,lo,hi); away=need>away?need:Mathf.Lerp(need,away,Mathf.Exp(-2*dt));
+            float d=Mathf.Max(kinds[id].distance*(fitting?1.12f:1),away)*zoom;
+            V front=ct.position+ct.rotation*new V(at.x*d,at.y*d,d), home=stage.transform.TransformPoint(stage.itemHome[id]);
             it.position=V.Lerp(home,front,s)+V.up*Mathf.Sin(s*Mathf.PI)*.25f;
             it.rotation=Quaternion.Slerp(stage.transform.rotation*stage.itemTurn[id],ct.rotation*turn,s);
         }
@@ -122,7 +164,7 @@ internal sealed class EvidenceViewer : MonoBehaviour
         if(!show) return;
         float h=2*.85f*Mathf.Tan(cam.fieldOfView*.5f*Mathf.Deg2Rad)*1.25f;
         board.position=ct.position+ct.forward*.85f; board.rotation=ct.rotation; board.localScale=new V(h*cam.aspect,h,1)*s;
-        halo.position=ct.position+ct.forward*.82f-ct.right*shift*.82f; halo.rotation=ct.rotation; halo.localScale=V.one*.75f*s;
+        halo.position=ct.position+ct.rotation*new V(mid.x,mid.y,1)*.82f; halo.rotation=ct.rotation; halo.localScale=V.one*.75f*s;
         haloGlow.SetColor("_Color",new Color(.55f,.42f,.20f)*s);
         stage.lamp.transform.position=ct.position+ct.rotation*new V(-.35f,.32f,.12f);
         var k=kinds[last]; var item=stage.items[last];
