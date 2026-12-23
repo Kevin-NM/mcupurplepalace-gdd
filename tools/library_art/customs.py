@@ -399,6 +399,7 @@ def terminal():
     c = Mesh('OfficerCap'); c.lathe((0, 0, 0), [(.40, 0), (.42, .02), (.42, .14), (.56, .26), (.56, .31), (.30, .36), (0, .37)], 'Cloth', NAVY, 30); c.lathe((0, 0, .02), [(.425, 0), (.43, .02), (.43, .08), (.425, .10)], 'Brass', GOLD, 30); c.ball((0, .30, .02), (.36, .30, .04), 'Shiny', DARK, 20); c.ball((0, .47, .20), (.10, .05, .10), 'Brass', GOLD, 14); c.build(False)
 
 
-if sys.argv[-1] == 'travelers': heads(); bodies(); extras(); fog(); props(); finish('Travelers')
-else: desk(); globe(); terminal(); finish('Customs')
-print('CUSTOMS DONE', sys.argv[-1])
+if __name__ == '__main__':
+    if sys.argv[-1] == 'travelers': heads(); bodies(); extras(); fog(); props(); finish('Travelers')
+    else: desk(); globe(); terminal(); finish('Customs')
+    print('CUSTOMS DONE', sys.argv[-1])
