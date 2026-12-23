@@ -13,7 +13,7 @@ internal sealed class GymHud : MonoBehaviour
     readonly Image[] pickEdge=new Image[2], pick=new Image[2]; readonly TMP_Text[] pickBody=new TMP_Text[2]; Image pickPlate; int picked;
     static readonly string[] Ways={"掉下去從剛剛站的地方接著跳\n機關與對手比較慢","掉下去回到旗子\n機關、對手與大浪都更快"};
     /// 上次玩到一半的那一種，寫出會從哪裡接著玩。
-    internal void Kept(int which,int number,string name) { for(int i=0;i<2;i++) pickBody[i].text=i==which?$"接著上次玩\n{number}　{name}":Ways[i]; }
+    internal void Kept(int which,int number,string name) { for(int i=0;i<2;i++) pickBody[i].text=i==which?$"{(Free.On?"從這裡開始":"接著上次玩")}\n{number}　{name}":Ways[i]; }
     void BuildChoice(Transform R)
     {
         var mid=Vector2.one*.5f; pickPlate=hud.Picture("LibCard",R,mid,new(0,-10),new(760,330),new Color(.14f,.08f,.28f,.90f)); var h=hud.Text("這次要玩哪一種？",pickPlate.transform,new(.5f,1),new(0,-40),new(600,44),30,Color.white); h.fontStyle=FontStyles.Bold;
