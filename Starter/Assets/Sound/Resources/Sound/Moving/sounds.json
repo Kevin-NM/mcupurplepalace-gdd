@@ -502,6 +502,124 @@
    "gain": 0,
    "gap": 0,
    "voices": 1
+  },
+  {
+   "name": "press",
+   "clips": [
+    "press_01",
+    "press_02",
+    "press_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 2
+  },
+  {
+   "name": "puff",
+   "clips": [
+    "puff_01",
+    "puff_02",
+    "puff_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.04,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 2
+  },
+  {
+   "name": "fog",
+   "clips": [
+    "fog_01",
+    "fog_02",
+    "fog_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.08,
+   "voices": 2
+  },
+  {
+   "name": "poof",
+   "clips": [
+    "poof_01",
+    "poof_02",
+    "poof_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.1,
+   "voices": 2
+  },
+  {
+   "name": "photo",
+   "clips": [
+    "photo_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 1
+  },
+  {
+   "name": "oops",
+   "clips": [
+    "oops_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "bigfog",
+   "clips": [
+    "bigfog_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "clasp",
+   "clips": [
+    "clasp_01",
+    "clasp_02",
+    "clasp_03"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.2,
+   "voices": 1
+  },
+  {
+   "name": "window",
+   "clips": [
+    "window_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
   }
  ]
 }

@@ -24,7 +24,7 @@
 | 10 紙片大法庭 | 木造法庭、紙片角色、鐵絞盤。角色不用人聲，各用一種東西說話：審判長是老木頭、鷹川是按筆、鵝學長是木門吱嘎、狐小紅是玻璃、阿里是布、小熊是軟槌 | impactWood_heavy／impactPlank（法槌、拍桌）、card-fan／bookFlip（紙片動作）、metalClick／creak（絞盤與吊燈）、footstep_carpet／cloth（旁聽席騷動） |
 | 11 考場第 8 號 | 很安靜的階梯教室，沒有東西比時鐘大聲。紙、鉛筆、椅子、冷氣，窗外跟著時間換：蟬、雨、蟲。異常的聲音都很輕，當線索不當答案。停電那節冷氣也停，只剩雨和遠雷；拆穿偽裝是布料散開的「噗」，鏡子修好是玻璃敲出的兩個音 | metalClick／metalLatch（時鐘）、card-slide 切碎（寫字）、creak（椅子）、footstep_concrete（磨石子地）、impactBell_heavy_002（下課鐘） |
 | 12 手電筒守夜 | 半夜的寢室，聲音就是玩法：四個方向四種材質，別的地方不重複用。門是皮鞋與金屬門把，陽台是玻璃，衣櫃是悶的衣架互撞，上舖是床板與紙屑。校貓是唯一有清楚音高的聲音 | footstep_concrete／metalLatch（門）、impactGlass_medium（敲窗）、impactTin／metalPot（衣架）、creak 放慢（床板、鬼的低吼）、cards-pack-open（紙屑）、cloth（風、鬼的氣聲） |
-| 13 爆倉大搬家 | 家當落進瓦楞紙箱：每次落箱都是「東西本身」加「底下的空紙箱」。膠帶、標籤、封箱章是獎勵 | cloth／metalPot／impactPlate_light／impactWood（家當）、bookPlace＋impactSoft（紙箱）、cards-pack-open 密集連撕（膠帶） |
+| 13 爆倉大搬家 | 家當落進瓦楞紙箱：每次落箱都是「東西本身」加「底下的空紙箱」。膠帶、標籤、封箱章是獎勵。軟的被壓扁是棉被漏氣，紫霧一律用布料聲（躲開、噗一聲散掉、大團頂開蓋子），最後的扣子是金屬卡榫 | cloth／metalPot／impactPlate_light／impactWood（家當）、bookPlace＋impactSoft（紙箱）、cards-pack-open 密集連撕（膠帶）、cloth 放慢（壓扁與紫霧）、metalLatch（扣子） |
 | 14 明園 | 很安靜的庭園，八種地面、四季各一條幾乎聽不到的空氣聲，溪水與紫霧的呼吸各一條循環。素材沒有水，水泡用真實氣泡那種短促上滑的音，底下墊布與雪。居民的叫聲是短滑音墊吱嘎聲，紫霧只用布料與低頻，不嚇人 | footstep_grass／snow（草、落葉、雪）、impactGlass_light（結冰）、impactMining（石磨）、creak（青蛙、竹子）、cloth（紫霧、大水） |
 | 15 末班車節拍 | 夜裡的站牌：喇叭是敲玻璃的餘音疊成的簧片聲，迷你車像鐵皮小喇叭，雙節車低沉帶一聲悶撞，門鈴是玻璃和鐵罐。玩家自己的動作用敲擊：招手是拍手，刷卡是開關「喀」 | impactGlass_medium（餘音）、impactTin、bookPlace、switch、metalLatch、cloth |
 | 16 紙片摺疊 | 整條紙街往下收，0.34 秒時啪一聲闔上；撐開是一張張紙往上彈。翻到下一頁是一大張紙慢慢掀過去再落定；彈頁是一疊紙連續彈開；捲紙的霧是低沉的布料滾動 | card-shove／slide（往下收）、bookPlace＋impactPlank（闔上、立牌倒地）、card-place（彈起、彈頁）、bookFlip＋card-fan（換頁）、cloth 放慢（捲紙的霧） |

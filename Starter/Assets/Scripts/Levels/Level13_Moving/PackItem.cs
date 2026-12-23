@@ -17,10 +17,12 @@ internal sealed class PackItem : MonoBehaviour
     internal Quaternion wish;                 // 玩家上次轉成的樣子（畫面座標），再拿起來時沿用
     internal C[] shape;                       // 轉好的格子
     internal V goal;                          // 底面中心的目標位置（父物件座標）
-    Transform body, fish;
+    Transform body, fish, puffy, thin;
     V middle;                                 // 模型座標裡的外框中心
+    internal bool flat;                       // 軟的東西被壓扁了
+    internal float sway;                      // 車子晃的時候跟著歪
     float squash, speed, fallTime, fallLength, tossAge, tossLength, swim, glow, glowNow, shake;
-    V fallFrom, tossFrom;
+    V fallFrom, tossFrom; bool swayed;
     System.Action landed;
     readonly List<Renderer> skins=new();
     readonly MaterialPropertyBlock block=new();
@@ -38,7 +40,9 @@ internal sealed class PackItem : MonoBehaviour
             Add("FishBowl_Fish"); Add("FishBowl_Rim"); Add("FishBowl_Glass");
             foreach(var r in body.GetComponentsInChildren<Renderer>()) if(r.name.StartsWith("FishBowl_Glass")) { r.sharedMaterial=yard.glass; r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off; }
         }
-        foreach(var r in body.GetComponentsInChildren<Renderer>()) if(r.sharedMaterial!=yard.glass) skins.Add(r);
+        if(t.soft) { puffy=body.GetChild(0); Add(t.model+"_Flat"); thin=body.GetChild(1); }
+        foreach(var r in body.GetComponentsInChildren<Renderer>(true)) if(r.sharedMaterial!=yard.glass) skins.Add(r);
+        if(thin) thin.gameObject.SetActive(false);
         C low=t.cells[0], high=low;
         foreach(var c in t.cells) { low=C.Min(low,c); high=C.Max(high,c); }
         middle=(V)(low+high)*.5f*Cell;
@@ -46,13 +50,25 @@ internal sealed class PackItem : MonoBehaviour
     }
 
     internal const float Cell=.4f;
-    void Shape() => shape=PackGrid.Turn(thing.cells,turn);
+    void Shape() { shape=PackGrid.Turn(thing.cells,turn); if(flat) shape=System.Array.FindAll(shape,c => c.y==0); }
+    /// 被重的東西壓扁，或是彈回來。
+    internal void Press(bool on)
+    {
+        if(!thin || flat==on) return;
+        flat=on; Shape(); puffy.gameObject.SetActive(!on); thin.gameObject.SetActive(on); Bounce(on?.9f:-1.1f);
+    }
     internal V Size => (V)PackGrid.Size(shape)*Cell;
     internal bool Tipped => thing.upright && (turn*V.up).y<.9f;
     internal V Center => transform.position+transform.up*Size.y*.5f;
-    void Seat() => body.localPosition=V.up*(Size.y*.5f)-body.localRotation*middle;
+    void Seat()
+    {
+        if(flat) { body.localRotation=Quaternion.identity; body.localPosition=V.up*(Cell*.5f)-new V(middle.x,0,middle.z); return; }
+        body.localPosition=V.up*(Size.y*.5f)-body.localRotation*middle;
+    }
 
     internal void Turn(Quaternion q) { turn=q; Shape(); }
+    /// 直接躺在箱子裡的某個位置。
+    internal void Rest(V at) { where=Where.Packed; goal=at; transform.localPosition=at; transform.localRotation=Quaternion.identity; landed=null; squash=speed=0; body.gameObject.SetActive(true); }
 
     /// 換父物件但外觀不動，轉向改用新父物件的座標表示。
     internal void Adopt(Transform parent)
@@ -104,6 +120,7 @@ internal sealed class PackItem : MonoBehaviour
                 break;
         }
         transform.localPosition=p;
+        if(sway!=0 || swayed) { transform.localRotation=Quaternion.Euler(0,0,-13*sway); transform.localPosition=p+V.right*(sway*(.05f+.16f*p.y)); swayed=sway!=0; }
         body.localRotation=Quaternion.Slerp(body.localRotation,turn,1-Mathf.Exp(-18*dt));
         Seat();
         // 轉到一半時角會低於底面，先往上讓開，看起來就是用手翻的

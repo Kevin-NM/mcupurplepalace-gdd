@@ -11,9 +11,9 @@ internal sealed class PackGuide : MonoBehaviour
 {
     static readonly Color Good=new(.20f,.86f,.42f), Bad=new(.96f,.22f,.20f), Gold=new(1,.76f,.16f);
     static readonly C[] Sides={C.right,C.left,C.up,C.down,new(0,0,1),new(0,0,-1)};
-    Mesh shell, cast, gold, sweep;
-    Material shellNear, shellFar, castMat, goldNear, goldFar, sweepMat;
-    GameObject shellObject, castObject, goldObject, sweepObject;
+    Mesh shell, cast, gold, sweep, flee;
+    Material shellNear, shellFar, castMat, goldNear, goldFar, sweepMat, fleeMat;
+    GameObject shellObject, castObject, goldObject, sweepObject, fleeObject;
     float age, sweepAge=9;
     readonly List<V> points=new(); readonly List<Vector2> uvs=new(); readonly List<int> tris=new(); readonly List<V> normals=new();
     internal bool Showing => shellObject.activeSelf;
@@ -23,6 +23,7 @@ internal sealed class PackGuide : MonoBehaviour
     {
         Material M(float mode,float fill,float line,float z) { var m=yard.Guide(mode,Color.white); m.SetFloat("_Fill",fill); m.SetFloat("_Line",line); m.SetFloat("_ZTest",z); return m; }
         shellNear=M(0,.20f,.95f,4); shellFar=M(0,.03f,.34f,8); castMat=M(0,.34f,.75f,4); goldNear=M(0,.42f,1,4); goldFar=M(0,.20f,.55f,8); sweepMat=M(0,.6f,1,8);
+        fleeMat=M(0,.30f,.95f,8); fleeMat.renderQueue=3013;
         shellFar.renderQueue=3010; shellNear.renderQueue=3011; goldFar.renderQueue=3008; goldNear.renderQueue=3009; sweepMat.renderQueue=3012;
         GameObject Make(string n,out Mesh mesh,params Material[] m)
         {
@@ -33,6 +34,7 @@ internal sealed class PackGuide : MonoBehaviour
         castObject=Make("Projection",out cast,castMat);
         goldObject=Make("Hint",out gold,goldFar,goldNear);
         sweepObject=Make("Layer sweep",out sweep,sweepMat);
+        fleeObject=Make("Fog goes here",out flee,fleeMat);
     }
 
     void Quad(V center,V u,V v,V n)
@@ -90,7 +92,9 @@ internal sealed class PackGuide : MonoBehaviour
         shellNear.SetFloat("_Fill",ok?.16f:.34f);
     }
 
-    internal void Off() { shellObject.SetActive(false); castObject.SetActive(false); }
+    internal void Off() { shellObject.SetActive(false); castObject.SetActive(false); fleeObject.SetActive(false); }
+    /// 紫霧會躲到哪幾格；沒有要動就是 null。
+    internal void Flee(C[] cells,int w,int d) { fleeObject.SetActive(cells!=null); if(cells!=null) Shell(flee,cells,w,d,-.05f); }
     internal void Hint(C[] cells,int w,int d) { goldObject.SetActive(cells!=null); if(cells!=null) Shell(gold,cells,w,d,-.012f); }
 
     /// 一整層都填滿：金色從那一層掃過去。
@@ -107,6 +111,7 @@ internal sealed class PackGuide : MonoBehaviour
         float beat=.5f+.5f*Mathf.Sin(age*5);
         var c=shellNear.GetColor("_Color"); c.a=.82f+.18f*beat; shellNear.SetColor("_Color",c);
         c=Gold; c.a=.60f+.40f*beat; goldNear.SetColor("_Color",c); goldFar.SetColor("_Color",c);
+        fleeMat.SetColor("_Color",new Color(.62f,.36f,.96f,.55f+.45f*beat));
         if(sweepObject.activeSelf) { c=Gold; c.a=Mathf.Clamp01(1-sweepAge/.75f); sweepMat.SetColor("_Color",c); sweepObject.transform.localPosition=V.up*(.10f*sweepAge); if(sweepAge>.75f) sweepObject.SetActive(false); }
     }
 }
