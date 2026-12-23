@@ -22,6 +22,9 @@ def bolt(m, p, axis=(0, 0, 1), r=.03, col=STEEL): m.lathe(p, [(0, 0), (r, 0), (r
 
 
 # ---------------------------------------------------------------- the room: x -9..9, y -1..19
+DOCKS = ((4.55, 6.45), (10.65, 12.55))  # the two docks on the left wall are real doorways now: y range, 2.3 m high
+
+
 def wall_path():
     """rounded rectangle, counter-clockwise, returns (x, y, nx, ny, distance)"""
     r = 3.2; x1, y0, y1 = 9.0, -1.0, 19.0; o = []
@@ -30,7 +33,8 @@ def wall_path():
     out = []; d = 0; o.append(o[0])
     for a, b in zip(o, o[1:]):
         l = math.dist(a[:2], b[:2]); n = max(1, int(l))
-        for k in range(n): t = k / n; out.append((*(a[i] + (b[i] - a[i]) * t for i in range(4)), d + l * t))
+        ts = {k / n for k in range(n)} | {(q - a[1]) / (b[1] - a[1]) for d2 in DOCKS for q in d2 if a[0] < -8.99 and b[0] < -8.99 and abs(b[1] - a[1]) > 5}
+        for t in sorted(ts): out.append((*(a[i] + (b[i] - a[i]) * t for i in range(4)), d + l * t))
         d += l
     out.append((*out[0][:4], d)); return out
 
@@ -38,6 +42,7 @@ def wall_path():
 def band(m, path, z0, z1, i0, i1, mat, col, nv=1, v0=0, v1=1, den=.36):
     """a strip that follows the wall; i0/i1 push it into the room at bottom and top"""
     for a, b in zip(path, path[1:]):
+        if z1 <= 2.31 and a[0] < -8.99 and b[0] < -8.99 and any(lo - .01 <= min(a[1], b[1]) and max(a[1], b[1]) <= hi + .01 for lo, hi in DOCKS): continue
         P = lambda q, v: (q[0] - q[2] * (i0 + (i1 - i0) * v), q[1] - q[3] * (i0 + (i1 - i0) * v), z0 + (z1 - z0) * v)
         for k in range(nv):
             s, t = k / nv, (k + 1) / nv; vs, vt = v0 + (v1 - v0) * s, v0 + (v1 - v0) * t
@@ -102,7 +107,7 @@ def room():
     m = Mesh('Docks')
     for i, y in enumerate((5.5, 11.6)):
         for q in S: m.box((-8.72, y + q * 1.18, 1.16), (.5, .28, 2.32), 'Hazard', (1, 1, 1), .05)
-        m.box((-8.68, y, 2.36), (.62, 2.76, .50), 'Tin', [YEL, RED][i], .10); m.box((-8.95, y, 1.1), (.1, 2.2, 2.2), 'Plain', (.02, .02, .05), .01)
+        m.box((-8.68, y, 2.36), (.62, 2.76, .50), 'Tin', [YEL, RED][i], .10)
         for q in S: m.lathe((-8.50, y + q * 1.05, 2.74), [(0, 0), (.13, 0), (.13, .06), (.11, .16), (.06, .22), (0, .23)], 'Glow', (.9, .25, .08), 14)
         m.box((-8.1, y, .035), (1.3, 2.1, .07), 'Steel', (.50, .55, .62), .02)
     m.build()

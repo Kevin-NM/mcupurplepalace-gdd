@@ -1,0 +1,101 @@
+{
+ "name": "bridge_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/creak1.ogg",
+   "gain_db": -6,
+   "start": 0.1727,
+   "length": 0.55,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "env": {
+    "attack": 0.03,
+    "hold": 0.25,
+    "release": 0.25,
+    "curve": 1.4
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_heavy_002.ogg",
+   "gain_db": 0,
+   "length": 0.55,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_heavy_000.ogg",
+   "gain_db": 0,
+   "length": 0.45,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1800
+    }
+   ],
+   "at": [
+    0.1
+   ],
+   "drive": 0.8
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_002.ogg",
+   "gain_db": 0,
+   "length": 0.45,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 210
+    }
+   ],
+   "at": [
+    0.1
+   ],
+   "drive": 1.2
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_heavy_004.ogg",
+   "gain_db": -7,
+   "length": 0.35,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "at": [
+    0.31
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -19,
+  "peak_db": -4.5,
+  "highpass": 38,
+  "limit_db": 11,
+  "reverb": {
+   "mix": 0.22,
+   "decay": 1.2
+  }
+ },
+ "description": "\u9435\u6a4b\u653e\u4e0b\u4f86"
+}

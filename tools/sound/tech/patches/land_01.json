@@ -1,0 +1,69 @@
+{
+ "name": "land_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/footstep_concrete_000.ogg",
+   "gain_db": 0,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2400
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_001.ogg",
+   "gain_db": -9,
+   "length": 0.14,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1900
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_000.ogg",
+   "gain_db": -2,
+   "length": 0.24,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 240
+    }
+   ],
+   "drive": 0.6
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/clothBelt.ogg",
+   "gain_db": -12,
+   "start": 0.0483,
+   "length": 0.18,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2600
+    }
+   ],
+   "at": [
+    0.02
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -4.5,
+  "highpass": 55,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.09,
+   "decay": 0.5
+  }
+ },
+ "description": "\u843d\u5730"
+}

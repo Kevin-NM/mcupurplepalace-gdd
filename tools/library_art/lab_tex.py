@@ -182,4 +182,75 @@ def b0(d): d.line((256, 110, 256, 50), fill=WT, width=18); d.ellipse((226, 24, 2
 def b1(d): d.pieslice((60, 200, 452, 560), 180, 360, fill=WT); d.ellipse((176, 60, 336, 220), fill=WT); d.ellipse((210, 110, 246, 160), fill=CL); d.ellipse((266, 110, 302, 160), fill=CL); d.rounded_rectangle((50, 392, 462, 430), 18, fill=WT); [d.line((80 + i * 50, 434, 60 + i * 50, 476), fill=WT, width=18) for i in range(8)]
 def b2(d): d.polygon([(96, 170), (30, 40), (190, 130)], fill=WT); d.polygon([(416, 170), (482, 40), (322, 130)], fill=WT); d.rounded_rectangle((80, 130, 432, 380), 60, fill=WT); d.polygon([(130, 200), (240, 246), (220, 290), (136, 270)], fill=CL); d.polygon([(382, 200), (272, 246), (292, 290), (376, 270)], fill=CL); d.rounded_rectangle((50, 340, 462, 450), 30, fill=WT); [d.polygon([(90 + i * 90, 350), (130 + i * 90, 350), (100 + i * 90, 440), (60 + i * 90, 440)], fill=CL) for i in range(4)]
 for i, b in enumerate((b0, b1, b2)): icon(f'LibBot{i}', b)
+
+# ---------- red N and blue S enamel, left and right half of one sheet ----------
+im = Image.new('RGB', (1024, 512)); d = ImageDraw.Draw(im)
+for i, (c, k, s) in enumerate((((214, 44, 34), (255, 120, 96), 'N'), ((30, 74, 206), (120, 168, 255), 'S'))):
+    x = i * 512; d.rectangle((x, 0, x + 512, 512), fill=c); d.rounded_rectangle((x + 26, 26, x + 486, 486), 60, outline=(250, 242, 224), width=14); mid(d, (x + 256, 246), s, A(330), (250, 242, 224))
+    for a, b in ((26, 26), (486, 26), (26, 486), (486, 486)): d.ellipse((x + a - 0 - 13 + (18 if a < 99 else -18), b - 13 + (18 if b < 99 else -18), x + a + 13 + (18 if a < 99 else -18), b + 13 + (18 if b < 99 else -18)), fill=k)
+save('LibMagnet', arr(im, 512, 256) * (.90 + .12 * np.resize(tin, (256, 512)))[..., None])
+
+
+def paint(name, W, H, w, h, draw, scuffs=110, seed=3):
+    """a floor painting: draw gets the canvas and px per metre"""
+    im = Image.new('RGB', (W, H)); d = ImageDraw.Draw(im); draw(d); img = arr(im, W, H); r = random.Random(seed); sc = Image.new('L', (W, H)); e = ImageDraw.Draw(sc)
+    for _ in range(scuffs):
+        x, y, a = r.random() * W, r.random() * H, r.random() * 2 * PI; b = r.uniform(-.05, .05); pts = [(x, y)]
+        for _ in range(r.randint(8, 34)): a += b; x += 7 * math.cos(a); y += 7 * math.sin(a); pts.append((x, y))
+        e.line(pts, fill=r.randint(20, 70), width=r.randint(4, 11))
+    s = np.asarray(sc.filter(ImageFilter.GaussianBlur(2))) / 255.; worn = noise(H, W, 9, 9, 5); save(name, img * (.84 + .22 * poster(worn, 7))[..., None] * (1 - .5 * s[..., None]))
+
+
+def zebra(d, box, step, a, b):
+    x0, y0, x1, y1 = box; d.rectangle(box, fill=a); w = y1 - y0; x = x0 - w
+    while x < x1: d.polygon([(max(x0, min(x1, q)), z) for q, z in ((x + w, y0), (x + w + step / 2, y0), (x + step / 2, y1), (x, y1))], fill=b); x += step
+
+
+# warehouse floor: x -34..-17.4, z -8.1..8.1. The lane under the crane is what the player has to notice
+SW, SH = 2048, 1998; K = 2048 / 16.6; SX = lambda x: (x + 34) * K; SZ = lambda z: SH - (z + 8.1) * K
+def store(d):
+    for i in range(17):
+        for j in range(17): c = [(150, 128, 98), (158, 136, 104), (143, 122, 94)][(i * 7 + j * 5 + i * j) % 3]; d.rectangle((i * K, j * K, (i + 1) * K - 3, (j + 1) * K - 3), fill=c); d.line((i * K, j * K, (i + 1) * K - 3, j * K), fill=tuple(k + 14 for k in c), width=2)
+    zebra(d, (SX(-33.6), SZ(2.15), SX(-18), SZ(1.95)), 44, (250, 196, 84), (44, 40, 58)); zebra(d, (SX(-33.6), SZ(.05), SX(-18), SZ(-.15)), 44, (250, 196, 84), (44, 40, 58)); d.rectangle((SX(-33.6), SZ(1.95), SX(-18), SZ(.05)), fill=(176, 112, 62))
+    for x in (-31, -27.6, -24.2, -20.8):  # a claw above a crate, no words needed
+        q = lambda a, b: (SX(x + a), SZ(1 + b)); d.rounded_rectangle((*q(-.42, -.18), *q(.42, -.68)), 8, outline=(250, 236, 206), width=8); d.line([q(0, .75), q(0, .42)], fill=(250, 236, 206), width=8); [d.line([q(0, .42), q(s * .34, .2), q(s * .20, -.06)], fill=(250, 236, 206), width=8, joint='curve') for s in (-1, 1)]
+    for z in (-1.9, -6.1): d.rectangle((SX(-34), SZ(z) - 5, SX(-31.2), SZ(z) + 5), fill=(250, 196, 84))
+    for k in range(4): c = SX(-31.4 + k * .9); d.polygon([(c + 52, SZ(-3.5)), (c, SZ(-4)), (c + 52, SZ(-4.5)), (c + 88, SZ(-4.5)), (c + 36, SZ(-4)), (c + 88, SZ(-3.5))], fill=(250, 226, 180))
+    d.rectangle((0, SZ(-5.95) - 6, SX(-18), SZ(-5.95) + 6), fill=(250, 196, 84)); mid(d, (SX(-25.8), SZ(4.6)), '貨 倉', F(170), (250, 226, 180)); mid(d, (SX(-25.8), SZ(3.3)), 'IRON  CRATES', A(70), (250, 226, 180))
+    for x0, x1 in ((-32.6, -26.4), (-24.8, -21.2)): d.rectangle((SX(x0), SZ(6.75) - 5, SX(x1), SZ(6.75) + 5), fill=(250, 196, 84))
+paint('LibStoreFloor', SW, SH, 16.6, 16.2, store)
+
+# sheet for hall (lower left), decks (lower middle), turntable (lower right) and the test track (upper band)
+TW, TH = 2048, 1024
+def trackf(d):
+    U = lambda u, v: (u * TW, TH - v * TH); R = lambda u0, v0, u1, v1, c: d.rectangle((u0 * TW, TH - v1 * TH, u1 * TW, TH - v0 * TH), fill=c); R(0, 0, 1, 1, (90, 104, 124))
+    for i in range(9):
+        for j in range(4): R(i * .0357, j * .0976, (i + 1) * .0357 - .0015, (j + 1) * .0976 - .003, [(78, 152, 148), (70, 144, 142)][(i + j) % 2])
+    for k in range(5): x = .262 - k * .06; d.polygon([U(x, .235), U(x - .022, .188), U(x, .141), U(x - .012, .141), U(x - .034, .188), U(x - .012, .235)], fill=(250, 226, 180))
+    for i in range(9):
+        for j in range(8): R(.34 + i * .0357, j * .0465, .34 + (i + 1) * .0357 - .002, (j + 1) * .0465 - .004, [(120, 134, 150), (110, 124, 142), (128, 142, 158)][(i * 2 + j) % 3]); [d.ellipse((U(.34 + (i + a) * .0357, 0)[0] - 3, U(0, (j + b) * .0465)[1] - 3, U(.34 + (i + a) * .0357, 0)[0] + 3, U(0, (j + b) * .0465)[1] + 3), fill=(80, 92, 112)) for a in (.2, .7) for b in (.25, .7)]
+    cx, cy = U(.838, .185); r = .148 * TW
+    for q, c in ((1, (222, 126, 70)), (.93, (60, 134, 138)), (.62, (236, 214, 174)), (.59, (66, 146, 147)), (.22, (222, 126, 70))): d.ellipse((cx - r * q, cy - r * q * 1.176 * .5 * 1.0 * 1.0, cx + r * q, cy + r * q * 1.176 * .5), fill=c)
+    for k in range(3): a = k * 2 * PI / 3; d.arc((cx - r * .78, cy - r * .78 * .588, cx + r * .78, cy + r * .78 * .588), math.degrees(a), math.degrees(a) + 80, fill=(250, 236, 206), width=16)
+    d.rectangle((0, TH - .80 * TH, TW, TH - .39 * TH), fill=(196, 204, 212)); X = lambda x: (x + 38.2) / 28 * TW; Z = lambda z: TH - (.39 + (z - 8.8) / 5.6 * .41) * TH
+    for i in range(29):
+        for j in range(3): c = [(188, 198, 208), (200, 208, 216), (180, 190, 202)][(i + j * 2) % 3]; d.rectangle((i * TW / 28, Z(8.8 + (j + 1) * 1.867), (i + 1) * TW / 28 - 2, Z(8.8 + j * 1.867) - 2), fill=c)
+    for z, c in ((9.9, (232, 150, 52)), (11.6, (232, 150, 52)), (13.3, (232, 150, 52))):  # three lanes, chevrons point the way the carts come. Not red or blue: that would promise a pole
+        d.rectangle((X(-37.6), Z(z + .62), X(-25.2), Z(z - .62)), fill=tuple(int(k * .45 + 110) for k in c)); [d.rectangle((X(-37.6), Z(z + s * .62) - 3, X(-25.2), Z(z + s * .62) + 3), fill=c) for s in (-1, 1)]
+        for k in range(6): x = -36.6 + k * 1.9; d.polygon([(X(x), Z(z)), (X(x + .45), Z(z + .42)), (X(x + .75), Z(z + .42)), (X(x + .3), Z(z)), (X(x + .75), Z(z - .42)), (X(x + .45), Z(z - .42))], fill=c)
+    ex, ey = X(-17), Z(11.6); [d.ellipse((ex - q * 73, ey - q * 75, ex + q * 73, ey + q * 75), fill=c) for q, c in ((2.5, (206, 70, 58)), (2.3, (232, 236, 240)))]; d.pieslice((ex - 2.0 * 73, ey - 2.0 * 75, ex + 2.0 * 73, ey + 2.0 * 75), 90, 270, fill=(206, 70, 58)); d.pieslice((ex - 2.0 * 73, ey - 2.0 * 75, ex + 2.0 * 73, ey + 2.0 * 75), 270, 450, fill=(54, 96, 206)); mid(d, (ex - 66, ey), 'N', A(96), (250, 242, 224)); mid(d, (ex + 66, ey), 'S', A(96), (250, 242, 224))
+paint('LibTrackFloor', TW, TH, 28, 14, trackf, 90, 9)
+
+
+# what the gun does, drawn as pictures: different colours pull, same colours push
+def poles(d, k):
+    P = lambda *v: tuple(q * k for q in v); d.rounded_rectangle(P(12, 12, 756, 500), 22 * k, fill=(250, 238, 208)); red, blu, ink = (214, 44, 34), (30, 74, 206), (40, 36, 54)
+    def mag(x, y, c, s): d.rounded_rectangle(P(x - 62, y - 48, x + 62, y + 48), 14 * k, fill=c, outline=ink, width=5 * k); mid(d, P(x, y), s, A(66 * k), (250, 242, 224))
+    def arrow(x, y, s, c): d.polygon(P(x - 34 * s, y - 13, x + 6 * s, y - 13, x + 6 * s, y - 34, x + 44 * s, y, x + 6 * s, y + 34, x + 6 * s, y + 13, x - 34 * s, y + 13), fill=c)
+    mag(170, 130, red, 'N'); mag(598, 130, blu, 'S'); arrow(300, 130, 1, (52, 146, 96)); arrow(468, 130, -1, (52, 146, 96)); mid(d, P(384, 222), '不同色　吸過來', F(40 * k), ink); d.line(P(60, 262, 708, 262), fill=(210, 190, 150), width=4 * k)
+    mag(290, 356, blu, 'S'); mag(478, 356, blu, 'S'); arrow(180, 356, -1, (226, 104, 40)); arrow(588, 356, 1, (226, 104, 40)); mid(d, P(384, 452), '同色　推出去', F(40 * k), ink)
+sheet('LibPoles', 768, 512, (80, 60, 60), poles)
+def b3(d): d.line((256, 0, 256, 70), fill=WT, width=26); d.rounded_rectangle((120, 66, 392, 300), 60, fill=WT); d.ellipse((176, 140, 236, 220), fill=CL); d.ellipse((276, 140, 336, 220), fill=CL); [d.line([(256, 300), (256 + s * 120, 340), (256 + s * 130, 420), (256 + s * 50, 484)], fill=WT, width=34, joint='curve') for s in (-1, 1)]
+def b4(d): d.arc((96, 60, 416, 400), 0, 180, fill=WT, width=84); [d.rectangle((x, 40, x + 84, 232), fill=WT) for x in (96, 332)]; [d.rectangle((x - 4, 92, x + 88, 108), fill=CL) for x in (96, 332)]; d.rounded_rectangle((150, 380, 362, 480), 30, fill=WT); d.ellipse((190, 404, 226, 452), fill=CL); d.ellipse((286, 404, 322, 452), fill=CL)
+for i, b in ((3, b3), (4, b4)): icon(f'LibBot{i}', b)
 print('LAB TEX DONE')

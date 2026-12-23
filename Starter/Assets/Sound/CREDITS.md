@@ -766,113 +766,114 @@
 
 ## 08《電磁拔河》（資料夾 Tech）
 
-同樣全部來自 Kenney 的 CC0 音效包，共 103 段錄音。
+同樣全部來自 Kenney 的 CC0 音效包，共 104 段錄音。
 
 | 音效包 | 原始錄音 | 用在 |
 |---|---|---|
-| Casino Audio 1.1 | card-slide-2.ogg | skid |
-| Casino Audio 1.1 | card-slide-8.ogg | skid |
+| Casino Audio 1.1 | card-slide-2.ogg | crate_slide、skid |
+| Casino Audio 1.1 | card-slide-8.ogg | belt、crate_slide、skid |
 | Casino Audio 1.1 | chip-lay-3.ogg | catch |
 | Casino Audio 1.1 | chips-collide-1.ogg | chomp、gulp |
-| Casino Audio 1.1 | chips-collide-2.ogg | crash、gulp |
-| Casino Audio 1.1 | chips-collide-3.ogg | gulp |
+| Casino Audio 1.1 | chips-collide-2.ogg | crash、crate_land、gulp |
+| Casino Audio 1.1 | chips-collide-3.ogg | fall、gulp |
 | Casino Audio 1.1 | chips-collide-4.ogg | gulp |
 | Casino Audio 1.1 | chips-handle-3.ogg | beam_crackle、zap |
 | Casino Audio 1.1 | chips-stack-1.ogg | cell_drop |
-| Casino Audio 1.1 | chips-stack-2.ogg | cell_drop、motor、rev、surge、surge_warn |
+| Casino Audio 1.1 | chips-stack-2.ogg | cart_roll、cell_drop、motor、rev、surge、surge_warn、winch |
 | Casino Audio 1.1 | chips-stack-3.ogg | cell_drop |
 | Casino Audio 1.1 | chips-stack-4.ogg | cell_drop |
-| Casino Audio 1.1 | dice-shake-2.ogg | bot_mad |
-| Casino Audio 1.1 | dice-throw-1.ogg | crash |
+| Casino Audio 1.1 | dice-shake-2.ogg | bot_mad、inhale |
+| Casino Audio 1.1 | dice-throw-1.ogg | crash、final |
 | Casino Audio 1.1 | dice-throw-2.ogg | bot_dizzy |
 | Casino Audio 1.1 | die-throw-1.ogg | cell_drop |
 | Casino Audio 1.1 | die-throw-2.ogg | cell_drop |
 | Casino Audio 1.1 | die-throw-3.ogg | cell_drop |
 | Casino Audio 1.1 | die-throw-4.ogg | cell_drop |
 | Impact Sounds 1.0 | footstep_carpet_001.ogg | skid |
-| Impact Sounds 1.0 | footstep_concrete_000.ogg | dash、skid、step |
-| Impact Sounds 1.0 | footstep_concrete_001.ogg | step |
-| Impact Sounds 1.0 | footstep_concrete_002.ogg | dash、step |
+| Impact Sounds 1.0 | footstep_concrete_000.ogg | dash、land、skid、step |
+| Impact Sounds 1.0 | footstep_concrete_001.ogg | cart_roll、step |
+| Impact Sounds 1.0 | footstep_concrete_002.ogg | crate_slide、dash、land、step |
 | Impact Sounds 1.0 | footstep_concrete_003.ogg | skid、step |
-| Impact Sounds 1.0 | footstep_concrete_004.ogg | dash、step |
+| Impact Sounds 1.0 | footstep_concrete_004.ogg | dash、land、step |
 | Impact Sounds 1.0 | footstep_wood_003.ogg | roar |
-| Impact Sounds 1.0 | impactBell_heavy_002.ogg | beam |
+| Impact Sounds 1.0 | impactBell_heavy_002.ogg | beam、beam_s |
+| Impact Sounds 1.0 | impactBell_heavy_004.ogg | beam_s |
 | Impact Sounds 1.0 | impactGeneric_light_000.ogg | cell_drop、throw |
-| Impact Sounds 1.0 | impactGeneric_light_001.ogg | cell_drop、motor、rev、surge、surge_warn、throw |
-| Impact Sounds 1.0 | impactGeneric_light_002.ogg | cell_drop |
+| Impact Sounds 1.0 | impactGeneric_light_001.ogg | cart_roll、cell_drop、motor、rev、surge、surge_warn、throw、winch |
+| Impact Sounds 1.0 | impactGeneric_light_002.ogg | belt、cell_drop |
 | Impact Sounds 1.0 | impactGeneric_light_003.ogg | cell_drop、throw |
 | Impact Sounds 1.0 | impactGlass_medium_004.ogg | fanfare、fixed、pop |
-| Impact Sounds 1.0 | impactMetal_heavy_000.ogg | unlock |
-| Impact Sounds 1.0 | impactMetal_heavy_001.ogg | fanfare、fixed、notch_1、unlock |
-| Impact Sounds 1.0 | impactMetal_heavy_003.ogg | notch_2、unlock |
+| Impact Sounds 1.0 | impactMetal_heavy_000.ogg | bridge、crate_hit、crate_land、final、slot、unlock |
+| Impact Sounds 1.0 | impactMetal_heavy_001.ogg | crate_hit、crate_land、crate_slide、fanfare、fixed、notch_1、slot、unlock、winch |
+| Impact Sounds 1.0 | impactMetal_heavy_003.ogg | cart_go、crate_hit、crate_land、notch_2、unlock |
 | Impact Sounds 1.0 | impactMetal_light_000.ogg | deflect |
 | Impact Sounds 1.0 | impactMetal_light_001.ogg | deflect |
-| Impact Sounds 1.0 | impactMetal_light_003.ogg | deflect |
-| Impact Sounds 1.0 | impactMetal_medium_000.ogg | bot_bump、chomp、deflect、gulp、hook、snap、surge、zap |
-| Impact Sounds 1.0 | impactMetal_medium_001.ogg | bot_bump、cell_drop、deflect、fanfare、fixed、gulp、hook、notch_1、step、surge |
-| Impact Sounds 1.0 | impactMetal_medium_002.ogg | beam_on、catch、cell_drop、gulp、shutter、step |
-| Impact Sounds 1.0 | impactMetal_medium_003.ogg | bot_bump、deflect、gulp、hook、notch_2、snap |
-| Impact Sounds 1.0 | impactMetal_medium_004.ogg | beam_on、bot_bump、catch、cell_drop、step |
+| Impact Sounds 1.0 | impactMetal_light_003.ogg | cart_roll、deflect |
+| Impact Sounds 1.0 | impactMetal_medium_000.ogg | bot_bump、chomp、deflect、gulp、hook、pole_n、pole_turn、repel、snap、splat、surge、zap |
+| Impact Sounds 1.0 | impactMetal_medium_001.ogg | bot_bump、cell_drop、deflect、fanfare、fixed、grip、gulp、hook、land、notch_1、repel、splat、step、surge、zip |
+| Impact Sounds 1.0 | impactMetal_medium_002.ogg | beam_on、catch、cell_drop、choke、grip、gulp、land、pole_s、shutter、step |
+| Impact Sounds 1.0 | impactMetal_medium_003.ogg | bot_bump、deflect、gulp、hook、notch_2、pole_turn、repel、snap、splat |
+| Impact Sounds 1.0 | impactMetal_medium_004.ogg | beam_on、bot_bump、catch、cell_drop、grip、land、step |
 | Impact Sounds 1.0 | impactPlank_medium_002.ogg | gulp |
-| Impact Sounds 1.0 | impactPlate_heavy_000.ogg | chomp、crash、hit_big、unlock |
-| Impact Sounds 1.0 | impactPlate_heavy_002.ogg | crash、hatch、hit_big、unlock |
-| Impact Sounds 1.0 | impactPlate_heavy_004.ogg | crash、hatch、shutter、unlock |
+| Impact Sounds 1.0 | impactPlate_heavy_000.ogg | chomp、crash、crate_land、hit_big、unlock |
+| Impact Sounds 1.0 | impactPlate_heavy_002.ogg | bridge、crash、crate_land、final、hatch、hit_big、unlock |
+| Impact Sounds 1.0 | impactPlate_heavy_004.ogg | bridge、crash、crate_land、hatch、shutter、unlock |
 | Impact Sounds 1.0 | impactPlate_light_000.ogg | bot_bump、deflect |
 | Impact Sounds 1.0 | impactPlate_light_001.ogg | bot_bump、deflect、shutter |
 | Impact Sounds 1.0 | impactPlate_light_003.ogg | bot_bump、deflect、shutter |
 | Impact Sounds 1.0 | impactPlate_light_004.ogg | bot_bump |
-| Impact Sounds 1.0 | impactPlate_medium_000.ogg | hit、hook |
-| Impact Sounds 1.0 | impactPlate_medium_001.ogg | hit、hook |
-| Impact Sounds 1.0 | impactPlate_medium_002.ogg | hook |
-| Impact Sounds 1.0 | impactPlate_medium_003.ogg | hit |
-| Impact Sounds 1.0 | impactPunch_heavy_000.ogg | hit_big、pop、surge |
-| Impact Sounds 1.0 | impactPunch_heavy_001.ogg | crash、pop、surge |
-| Impact Sounds 1.0 | impactPunch_heavy_002.ogg | hit_big |
+| Impact Sounds 1.0 | impactPlate_medium_000.ogg | crate_hit、hit、hook |
+| Impact Sounds 1.0 | impactPlate_medium_001.ogg | crate_hit、hit、hook |
+| Impact Sounds 1.0 | impactPlate_medium_002.ogg | crate_hit、hook |
+| Impact Sounds 1.0 | impactPlate_medium_003.ogg | crate_hit、hit |
+| Impact Sounds 1.0 | impactPunch_heavy_000.ogg | hit_big、pop、shot、surge |
+| Impact Sounds 1.0 | impactPunch_heavy_001.ogg | choke、crash、pop、surge |
+| Impact Sounds 1.0 | impactPunch_heavy_002.ogg | hit_big、shot |
 | Impact Sounds 1.0 | impactPunch_heavy_004.ogg | pop |
-| Impact Sounds 1.0 | impactPunch_medium_000.ogg | hit、roar、spit、yank |
-| Impact Sounds 1.0 | impactPunch_medium_001.ogg | hit、yank |
+| Impact Sounds 1.0 | impactPunch_medium_000.ogg | hit、repel、roar、spit、splat、yank |
+| Impact Sounds 1.0 | impactPunch_medium_001.ogg | hit、repel、splat、yank |
 | Impact Sounds 1.0 | impactPunch_medium_002.ogg | gulp |
-| Impact Sounds 1.0 | impactPunch_medium_003.ogg | hit、spit、yank |
-| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | crash、hit_big、hook、pop、snap、unlock |
-| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | chomp、fanfare、fixed、hook、notch_1、pop、unlock |
-| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | crash、hatch、hit_big |
-| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | hook、notch_2、roar、snap、unlock |
-| Impact Sounds 1.0 | impactSoft_heavy_004.ogg | crash、pop |
-| Impact Sounds 1.0 | impactTin_medium_001.ogg | fanfare、fixed、snap |
-| Impact Sounds 1.0 | impactTin_medium_002.ogg | fanfare、fixed、notch_1、snap |
+| Impact Sounds 1.0 | impactPunch_medium_003.ogg | hit、repel、spit、splat、yank |
+| Impact Sounds 1.0 | impactSoft_heavy_000.ogg | crash、crate_hit、crate_land、hit_big、hook、land、pop、shot、slot、snap、unlock |
+| Impact Sounds 1.0 | impactSoft_heavy_001.ogg | chomp、crate_hit、crate_land、fanfare、fixed、grip、hook、notch_1、pop、slot、unlock |
+| Impact Sounds 1.0 | impactSoft_heavy_002.ogg | bridge、crash、grip、hatch、hit_big、land、shot |
+| Impact Sounds 1.0 | impactSoft_heavy_003.ogg | crate_hit、crate_land、final、hook、notch_2、roar、snap、unlock |
+| Impact Sounds 1.0 | impactSoft_heavy_004.ogg | crash、grip、land、pop |
+| Impact Sounds 1.0 | impactTin_medium_001.ogg | fanfare、fixed、pole_n、pole_s、slot、snap |
+| Impact Sounds 1.0 | impactTin_medium_002.ogg | fanfare、fixed、notch_1、pole_n、pole_s、slot、snap |
 | Impact Sounds 1.0 | impactTin_medium_003.ogg | pop |
 | Impact Sounds 1.0 | impactTin_medium_004.ogg | fanfare、fixed、notch_2 |
 | Impact Sounds 1.0 | impactWood_light_000.ogg | fanfare |
 | Impact Sounds 1.0 | impactWood_light_001.ogg | fanfare |
-| RPG Audio | cloth1.ogg | dash、surge、throw |
-| RPG Audio | cloth2.ogg | bot_tired、spit、throw |
-| RPG Audio | cloth3.ogg | bot_tired、dash、roar、surge、throw |
-| RPG Audio | cloth4.ogg | dash、pop |
-| RPG Audio | clothBelt.ogg | hit_big |
+| RPG Audio | cloth1.ogg | dash、push、surge、throw、wind、zip |
+| RPG Audio | cloth2.ogg | bot_tired、breath、inhale、puff、spit、splat、throw、wind |
+| RPG Audio | cloth3.ogg | bot_tired、dash、push、roar、shot、surge、throw、wind、zip |
+| RPG Audio | cloth4.ogg | breath、dash、fall、inhale、pop、puff、repel |
+| RPG Audio | clothBelt.ogg | hit_big、land |
 | RPG Audio | clothBelt2.ogg | yank |
-| RPG Audio | creak1.ogg | beam_strain、hatch |
-| RPG Audio | creak2.ogg | beam_strain |
+| RPG Audio | creak1.ogg | beam_strain、breath、bridge、final、hatch、inhale、puff |
+| RPG Audio | creak2.ogg | beam_strain、breath、crate_slide |
 | RPG Audio | creak3.ogg | beam_strain、roar、yank |
 | RPG Audio | doorClose_1.ogg | chomp |
 | RPG Audio | doorClose_2.ogg | roar |
 | RPG Audio | doorClose_3.ogg | gulp |
 | RPG Audio | doorOpen_1.ogg | roar |
 | RPG Audio | doorOpen_2.ogg | hatch、roar |
-| RPG Audio | drawKnife3.ogg | beam_strain、roar |
+| RPG Audio | drawKnife3.ogg | beam_strain、push、roar |
 | RPG Audio | footstep00.ogg | step |
 | RPG Audio | footstep01.ogg | step |
 | RPG Audio | footstep02.ogg | step |
 | RPG Audio | footstep06.ogg | step |
 | RPG Audio | footstep07.ogg | step |
 | RPG Audio | footstep08.ogg | step |
-| RPG Audio | knifeSlice2.ogg | snap |
-| RPG Audio | metalClick.ogg | beam_crackle、beam_on、zap |
-| RPG Audio | metalLatch.ogg | beam_crackle、bot_mad、catch、fanfare、fixed、hook、motor、notch_1、notch_2、rev、shutter、surge、surge_warn、unlock、zap |
-| RPG Audio | metalPot1.ogg | crash |
-| RPG Audio | metalPot2.ogg | bot_dizzy |
-| RPG Audio | metalPot3.ogg | crash、pop、rev、spit、surge、surge_warn |
-| UI Audio | switch12.ogg | beam_crackle、motor、rev、surge、surge_warn、zap |
-| UI Audio | switch24.ogg | beam_crackle、pop、zap |
+| RPG Audio | knifeSlice2.ogg | pole_turn、snap、zip |
+| RPG Audio | metalClick.ogg | beam_crackle、beam_on、grip、zap |
+| RPG Audio | metalLatch.ogg | beam_crackle、belt、bot_mad、cart_go、cart_roll、catch、claw、fanfare、fixed、hook、motor、notch_1、notch_2、pole_n、pole_s、pole_turn、rev、shutter、slot、surge、surge_warn、unlock、winch、zap |
+| RPG Audio | metalPot1.ogg | choke、crash |
+| RPG Audio | metalPot2.ogg | bot_dizzy、final |
+| RPG Audio | metalPot3.ogg | claw、crash、pop、rev、spit、surge、surge_warn、winch |
+| UI Audio | switch12.ogg | beam_crackle、belt、cart_roll、motor、pole_warn、rev、surge、surge_warn、winch、zap |
+| UI Audio | switch24.ogg | beam_crackle、pole_n、pole_s、pop、zap |
 
 ## 09《光纖衝浪》（資料夾 Fiber）
 
@@ -1653,7 +1654,7 @@
 
 - 06 的 `owl_stir`、`owl_wake`、`owl_hoot`：素材裡沒有貓頭鷹，叫聲是自製的柔和哨音，底下墊真實布料當氣聲。`owl_sleep`、`owl_hush` 是布料與紙的摩擦切成小段疊成。`dizzy`、`portrait`、`book_home`、`finale`：鐵罐與玻璃敲擊調到 A 小調五聲。
 - 07 的 `yes_1` 到 `yes_3`、`no`、`rule`、`bell`、`win`、`pick`、`sparkle`：同樣做法，D 大調五聲。`talk`、`laugh`、`laugh_big`：自製音加紙片與悶擊。
-- 08 的 `beam`：一段真實鐘聲切碎重疊並調到 C。`bot_mad`、`bot_tired`、`bot_dizzy` 是自製的機器人聲。`pop`、`spit`、`gulp` 的滑音是自製，其餘是錄音。`fixed`、`fanfare`、`notch` 的音高是 C 大調五聲。
+- 08 的 `beam`（N 極）：一段真實鐘聲切碎重疊並調到 C；`beam_s`（S 極）用同一種鋼鐘調到低四度的 G。`pole_n`、`pole_s`、`slot`、`final` 的音階用 `kit.py` 的木琴音疊在真實金屬聲上，`repel`、`fall` 的滑音是自製。`bot_mad`、`bot_tired`、`bot_dizzy` 是自製的機器人聲。`pop`、`spit`、`gulp` 的滑音是自製，其餘是錄音。`fixed`、`fanfare`、`notch` 的音高是 C 大調五聲。
 - 12 的 `meow`、`birds`、`crickets`：素材沒有貓、鳥與蟲，是自製音（蟲聲的顆粒取自真實玻璃敲擊）。`hoot`、`eek`、`whimper` 是布料與揉紙切成小段疊成，`hoot` 底下有很輕的自製低音。`bell`、`hurt`、`chord`、`morning`：玻璃與鐵罐敲擊調到 D 小調，天亮時 F 大調。`fridge` 的低鳴有自製音。
 - 13 的 `meow`、`honk`：素材沒有貓叫與喇叭，是自製音；`purr`、`engine` 是真實敲擊與地毯腳步快速連打。音階與短句是鐵罐、玻璃敲擊調音。
 - 14 的水泡、`croak` 的低音是自製（素材沒有水與鳥），`splash` 底下是真實的雪、布與草。音階調到 G 小調五聲。

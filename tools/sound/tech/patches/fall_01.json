@@ -1,0 +1,76 @@
+{
+ "name": "fall_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": 0,
+   "start": 0.028,
+   "length": 0.7,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 120
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "env": {
+    "attack": 0.04,
+    "hold": 0.3,
+    "release": 0.34,
+    "curve": 1.4
+   }
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     520
+    ],
+    [
+     0.55,
+     150
+    ]
+   ],
+   "gain_db": -12,
+   "env": {
+    "attack": 0.03,
+    "hold": 0.34,
+    "release": 0.2,
+    "curve": 1.6
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chips-collide-3.ogg",
+   "gain_db": -14,
+   "start": 0.1239,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3000
+    }
+   ],
+   "at": [
+    0.5
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -4.5,
+  "highpass": 80,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.18,
+   "decay": 0.9
+  }
+ },
+ "description": "\u6389\u9032\u4e95\u88e1"
+}

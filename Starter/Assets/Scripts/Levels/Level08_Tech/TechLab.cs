@@ -4,18 +4,21 @@ using UnityEngine.Rendering;
 
 namespace MingChuan.Level08_Tech
 {
-/// 夕陽裡的玩具機器人實驗室：牆、主機的臉、線圈柱、回收機與充電座，以及修好一台就亮一段的燈。
+/// AA 科技大樓的五個房間。實驗室有主機的臉、線圈柱、回收機與充電座；走廊、倉庫、線圈井與測試跑道的模型在別的檔案，輪到才開。
 internal sealed class TechLab : PaintedStage
 {
     internal static readonly Vector3 Mouth=new(0,1.92f,16.6f), PadTop=new(6.9f,.93f,10.2f), GulpAt=new(7.15f,0,6.4f);
     internal static readonly Vector2[] Pillars={new(-3.7f,5.4f),new(3.7f,5.4f),new(-3.7f,11.8f),new(3.7f,11.8f)};
     internal static readonly Vector3[] Docks={new(-8.7f,0,5.5f),new(-8.7f,0,11.6f)};
-    internal Camera view;
+    internal static Vector3 U(System.Numerics.Vector3 v) => new(v.X,v.Y,v.Z);
+    /// 吊吊的軌道在每個房間的高度。
+    internal float RailAt(Room r) => r==Room.Store?5.25f:r==Room.Well?8.45f:5.75f;
+    internal Camera view; readonly Transform[] halls=new Transform[4]; readonly Dictionary<Room,List<Light>> lamps=new(); readonly bool[] seen=new bool[5]; internal Room here; internal TugSim sim;
     internal Transform hatchL, hatchR, mainFace, padRing;
     internal readonly Transform[] latches=new Transform[3], shutters=new Transform[2];
     internal ParticleSystem sparks, stars, smoke, confetti, steam, dust;
     internal Texture2D[] faces;
-    internal readonly float[] lit=new float[3];
+    internal readonly float[] lit=new float[3]; internal float blaze;
     internal float clean, shutterOpen0, shutterOpen1, hatch, party;
     internal int mood=2;
     readonly float[] litNow=new float[3];
@@ -28,13 +31,16 @@ internal sealed class TechLab : PaintedStage
     Transform craneUpper, craneFore, mainGoo;
     Material face, padGlow, skyGlow, shaftGlow;
     Light sun, haze, white;
-    float cleanNow, age;
+    float cleanNow, age, thickNow; Color skyNow, groundNow, fogNow;
 
     internal void Build()
     {
         Load("Lab");
         var cast=Load("LabBots");
-        cast.name="Cast";
+        cast.name="Cast"; labRoot=transform.Find("Lab(Clone)");
+        halls[0]=Load("LabStore"); halls[1]=Load("LabWell"); halls[2]=Load("LabTrack"); halls[3]=Load("LabKit"); halls[3].gameObject.SetActive(false);
+        var magnet=Paint("LibMagnet"); magnet.SetFloat("_Spec",.45f); magnet.SetFloat("_Gloss",50); magnet.SetFloat("_Emit",.16f); var deck=Paint("LibTrackFloor"); deck.SetFloat("_Spec",.35f); deck.SetFloat("_Gloss",36); Paint("LibStoreFloor").SetFloat("_Spec",.12f);
+        foreach(var n in new[]{"StoreFloor","Hall","Store","Well","WellFog"}) Shadows(Find(n),false); Shadows(halls[2],false);
         faces=new Texture2D[10];
         for(int i=0;i<10;i++) faces[i]=Resources.Load<Texture2D>("LibFace"+i);
         view=View("Lab camera",66,60,"TechGrade");
@@ -44,9 +50,15 @@ internal sealed class TechLab : PaintedStage
         Slime();
         Lights();
         Machine();
+        Gathered();
         Effects();
         Tick(0);
     }
+
+    Transform labRoot, labParts; Vector3 hatchAt; readonly Vector3[] shutterAt=new Vector3[2]; readonly Transform[,] signs=new Transform[2,2];
+    /// 吸氣時往嘴裡飛的灰塵。
+    internal void Streak(Vector3 at,Vector3 v) { var e=new ParticleSystem.EmitParams{position=at,velocity=v,startLifetime=.7f,startSize=.14f}; smoke.Emit(e,1); }
+    internal void Puff(ParticleSystem p,Vector3 at,int n) { p.transform.position=at; p.Emit(n); }
 
     /// 模型裡叫 LibGoo 的面改用紫霧黏液。
     void Slime()
@@ -143,15 +155,28 @@ internal sealed class TechLab : PaintedStage
         }
         Lamp("Bench lamp",LightType.Point,new(-7.6f,2.0f,8.6f),new Color(1,.78f,.5f),1.4f,4.5f);
         Lamp("Door lamp",LightType.Point,new(0,2.9f,.2f),new Color(1,.72f,.45f),1.6f,6);
+        lamps[Room.Lab]=new List<Light>(GetComponentsInChildren<Light>());
+        Light In(Room room,Vector3 p,Color c,float power,float range,LightType type=LightType.Point) { if(!lamps.TryGetValue(room,out var l)) lamps[room]=l=new List<Light>(); var x=Lamp(room+" lamp",type,p,c,power,range); l.Add(x); return x; }
+        Color warm=new(1,.78f,.5f), cool=new(.86f,.93f,1);
+        foreach(float x in new[]{-10.9f,-13.7f,-16.2f}) In(Room.Hall,new(x,2.5f,5.5f),warm,5,7);
+        // 倉庫：天花板一盞大燈有影子，貨箱才看得出落在哪裡
+        var big=In(Room.Store,new(-26.5f,6.1f,-.4f),new Color(1,.84f,.60f),120,24,LightType.Spot); big.transform.localRotation=Quaternion.Euler(90,0,0); big.spotAngle=150; big.innerSpotAngle=110; Sharp(big);
+        foreach(float x in new[]{-21.2f,-26.2f,-31.2f}) foreach(float z in new[]{-3.6f,4.6f}) In(Room.Store,new(x,3.9f,z),warm,6,9);
+        In(Room.Store,new(-36.4f,4.6f,-4),new Color(.6f,.95f,1),8,8);
+        // 線圈井：底下的紫霧與銅線圈往上打光，上面幾盞工作燈
+        In(Room.Well,new(-47.5f,-3.6f,3),new Color(.62f,.24f,1),26,16); In(Room.Well,new(-52.5f,-2,9),new Color(.25f,.75f,1),18,14); In(Room.Well,new(-43,-2,-3),new Color(.25f,.75f,1),18,14);
+        foreach(var p in new Vector3[]{new(-42.6f,6.8f,1.6f),new(-52.2f,6.8f,8.4f),new(-47.5f,6.8f,-4.2f),new(-41,6.4f,12.2f)}) In(Room.Well,p,warm,14,13);
+        var top=In(Room.Well,new(-47,9.0f,4),new Color(.92f,.95f,1),190,24,LightType.Spot); top.transform.localRotation=Quaternion.Euler(90,0,0); top.spotAngle=140; top.innerSpotAngle=100; Sharp(top);
+        for(int i=0;i<6;i++) In(Room.Track,new(-36+i*4.7f,3.7f,11.6f),cool,8,8);
     }
 
     void Machine()
     {
         mainGoo=Take("MainGoo");
-        hatchL=Take("Hatch0"); hatchR=Take("Hatch1");
+        hatchL=Take("Hatch0"); hatchR=Take("Hatch1"); hatchAt=hatchL.localPosition;
         for(int i=0;i<3;i++) latches[i]=Take("Latch"+i);
         foreach(var n in new[]{"ReelLL","ReelLR","ReelRL","ReelRR"}) reels.Add(Take(n));
-        for(int i=0;i<2;i++) shutters[i]=Take("Shutter"+i);
+        for(int i=0;i<2;i++) { shutters[i]=Take("Shutter"+i); shutterAt[i]=shutters[i].localPosition; }
         craneUpper=Take("Crane_Upper"); craneFore=Take("Crane_Fore",craneUpper);
         padRing=Take("PadRing");
         padGlow=Skin(padRing,"LibGlow");
@@ -175,6 +200,17 @@ internal sealed class TechLab : PaintedStage
         // 掛在線圈前面的橘色線槽外側，不會被管子壓住。
         Poster("LibSafety",new(-3.7f,2.2f,4.83f),Quaternion.identity,new(.42f,.42f));
         Poster("LibSafety",new(3.7f,2.2f,4.83f),Quaternion.identity,new(.42f,.42f));
+        // 走廊牆上畫著規則：不同色吸過來，同色推出去
+ foreach(var (at,turn,size) in new[]{(new Vector3(-10.75f,1.62f,7.34f),0,new Vector2(1.5f,1.0f)),(new Vector3(-13.75f,1.95f,3.66f),180,new Vector2(1.35f,.9f))}) { Poster("LibPoles",at,Quaternion.Euler(0,turn,0),size); transform.GetChild(transform.childCount-1).SetParent(halls[0],true); }
+        // 最後一段巨核換極時，主機兩側翻出現在是哪一極
+        for(int i=0;i<2;i++) for(int p=0;p<2;p++) { var s=signs[i,p]=Copy(p==0?"CartPlateN":"CartPlateS",transform); s.localPosition=new(i==0?-2.32f:2.32f,3.05f,16.36f); s.localRotation=Quaternion.Euler(0,180,0); s.localScale=Vector3.one*.72f; s.gameObject.SetActive(false); }
+    }
+
+    /// 實驗室拆出來的零件收在一起，離開這間時整批關掉。
+    void Gathered()
+    {
+        labParts=Group("Lab parts",Vector3.zero); var keep=new HashSet<Transform>{labRoot,labParts,halls[0],halls[1],halls[2],halls[3],view.transform,shutters[0],shutters[1]}; var move=new List<Transform>();
+        foreach(Transform t in transform) if(!keep.Contains(t) && t.name!="Cast" && t.GetComponentInChildren<Renderer>(true)) move.Add(t); foreach(var t in move) t.SetParent(labParts,true);
     }
 
     void Poster(string name,Vector3 p,Quaternion turn,Vector2 size)
@@ -222,13 +258,18 @@ internal sealed class TechLab : PaintedStage
         Burst(sparks,transform.TransformPoint(new Vector3(Pillars[pillar].x,1.6f,Pillars[pillar].y)),40);
     }
 
-    internal void Clear()
+    /// 只開看得到的房間：自己這間，加上門開著的隔壁。
+    internal void Rooms(TugSim s)
     {
-        for(int i=0;i<3;i++) lit[i]=0;
-        clean=hatch=party=0;
-        mood=2;
-        foreach(var l in latches) l.localRotation=Quaternion.identity;
+        here=s.Here; var o=s.open; bool all=blaze>0;
+        void Set(Room r,bool on) { if(seen[(int)r]==on && age>.1f) return; seen[(int)r]=on; if(lamps.TryGetValue(r,out var l)) foreach(var x in l) x.enabled=on; }
+        bool lab=here is Room.Lab || here==Room.Hall&&o[0] || here==Room.Track&&o[5], hall=here is Room.Hall || here==Room.Lab&&o[0] || here==Room.Store&&o[6], store=here is Room.Store || here==Room.Hall&&o[2] || here==Room.Well&&o[7], well=here is Room.Well || here==Room.Store&&o[7]&&s.pos.Y>.9f || here==Room.Track&&o[8], track=here is Room.Track || here==Room.Well&&o[8] || here==Room.Lab&&o[5];
+        if(all) track=true;
+        Set(Room.Lab,lab); Set(Room.Hall,hall); Set(Room.Store,store); Set(Room.Well,well); Set(Room.Track,track);
+        Show(labRoot,lab); Show(labParts,lab); for(int i=0;i<2;i++) { Show(shutters[i],i==0?lab||hall:lab||track); for(int p=0;p<2;p++) Show(signs[i,p],s.phase==2&&!s.won&&s.core.pole==p); } Show(halls[0],hall||store); Show(halls[1],well); Show(halls[2],track); if(wellFog) Show(wellFog,well);
     }
+    static void Show(Transform t,bool on) { if(t && t.gameObject.activeSelf!=on) t.gameObject.SetActive(on); }
+    internal bool Seen(Room r) => seen[(int)r]; internal Transform wellFog;
 
     internal void Tick(float dt)
     {
@@ -239,15 +280,24 @@ internal sealed class TechLab : PaintedStage
         {
             litNow[i]=Mathf.MoveTowards(litNow[i],lit[i],dt*1.5f);
             float k=litNow[i], flick=k<1&&k>0?(Mathf.PerlinNoise(t*30,i)>.4f?1:.2f):1;
-            ring[i].intensity=11*k*flick;
+            ring[i].intensity=(11+blaze*14)*k*flick;
             lamp[i].SetFloat("_Emit",Mathf.Lerp(.05f,2.6f,k*flick));
             lamp[i].SetColor("_Tint",Color.Lerp(new Color(.4f,.4f,.5f),new Color(.92f,.97f,1),k));
             if(lit[i]>0) on++;
         }
         cleanNow=Mathf.MoveTowards(cleanNow,clean,dt*.5f);
         float w=on/3f*.5f+cleanNow*.5f;
-        Air(Color.Lerp(new Color(.17f,.21f,.31f),new Color(.40f,.44f,.50f),w),Color.Lerp(new Color(.12f,.09f,.14f),new Color(.26f,.23f,.24f),w),
-            Color.Lerp(new Color(.13f,.06f,.18f),new Color(.30f,.30f,.36f),w),Mathf.Lerp(.022f,.006f,w),new Color(.16f,.10f,.10f),0);
+        // 每個房間自己的空氣：環境光、地面反光、霧的顏色與濃度，走過門口時慢慢換
+        var (skyTo,groundTo,fogTo,thick)=here switch
+        {
+            Room.Hall => (new Color(.26f,.27f,.32f),new Color(.20f,.16f,.15f),new Color(.20f,.16f,.20f),.012f),
+            Room.Store => (new Color(.30f,.27f,.27f),new Color(.24f,.18f,.13f),new Color(.26f,.19f,.18f),.010f),
+            Room.Well => (new Color(.20f,.30f,.36f),new Color(.17f,.13f,.25f),new Color(.12f,.13f,.24f),.014f),
+            Room.Track => (new Color(.40f,.42f,.48f),new Color(.26f,.27f,.31f),new Color(.40f,.42f,.52f),.007f),
+            _ => (Color.Lerp(new Color(.17f,.21f,.31f),new Color(.40f,.44f,.50f),w),Color.Lerp(new Color(.12f,.09f,.14f),new Color(.26f,.23f,.24f),w),Color.Lerp(new Color(.13f,.06f,.18f),new Color(.30f,.30f,.36f),w),Mathf.Lerp(.022f,.006f,w))
+        };
+        float ease=dt<=0||age<.2f?1:1-Mathf.Exp(-3*dt); skyNow=Color.Lerp(skyNow,skyTo,ease); groundNow=Color.Lerp(groundNow,groundTo,ease); fogNow=Color.Lerp(fogNow,fogTo,ease); thickNow=Mathf.Lerp(thickNow,thick,ease);
+        Air(skyNow,groundNow,fogNow,thickNow,new Color(.16f,.10f,.10f),0);
         sun.intensity=Mathf.Lerp(1050,800,cleanNow)*(.95f+.05f*Mathf.PerlinNoise(t*.3f,1));
         haze.intensity=Mathf.Lerp(7*(.75f+.25f*Mathf.Sin(t*2.4f)),0,cleanNow);
         white.intensity=cleanNow*26;
@@ -263,7 +313,8 @@ internal sealed class TechLab : PaintedStage
         for(int i=0;i<4;i++)
         {
             coilFlash[i]=Mathf.MoveTowards(coilFlash[i],0,dt*1.4f);
-            float idle=.35f+.15f*Mathf.Sin(t*3+i);
+            float idle=.35f+.15f*Mathf.Sin(t*3+i); bool pole=sim!=null && sim.foe is Foe.Breath or Foe.Inhale;
+            if(pole) { coils[i].SetFloat("_Emit",3.2f+1.2f*Mathf.Sin(t*12)); coils[i].SetColor("_Tint",MagnetGun.Pole(sim.PillarPole(i))); continue; }
             coils[i].SetFloat("_Emit",idle+coilFlash[i]*6*(Mathf.PerlinNoise(t*40,i)>.4f?1:.2f));
             coils[i].SetColor("_Tint",Color.Lerp(new Color(.45f,.85f,1),new Color(1,.95f,.6f),coilFlash[i]));
         }
@@ -271,71 +322,15 @@ internal sealed class TechLab : PaintedStage
         padGlow.SetColor("_Tint",new Color(1,.78f,.32f));
         padRing.localRotation=Quaternion.Euler(0,t*40,0);
         face.SetTexture("_BaseMap",faces[mood]);
-        face.SetColor("_Color",Color.Lerp(new Color(1.3f,.45f,1.6f),new Color(.55f,1.3f,1.5f),cleanNow)*(.85f+.15f*Mathf.Sin(t*5)));
+        face.SetColor("_Color",Color.Lerp(sim!=null&&sim.phase==2&&!sim.won?MagnetGun.Pole(sim.core.pole)*1.5f:new Color(1.3f,.45f,1.6f),new Color(.55f,1.3f,1.5f),cleanNow)*(.85f+.15f*Mathf.Sin(t*5)));
         foreach(var r in reels) r.localRotation=Quaternion.Euler(0,0,t*(cleanNow>0?160:-40)*(r.name.Contains("LL")||r.name.Contains("RL")?1:-1.3f));
         float h=Mathf.SmoothStep(0,1,hatch);
-        hatchL.localPosition=new(-1.35f*h,0,0); hatchR.localPosition=new(1.35f*h,0,0);
+        hatchL.localPosition=hatchAt+Vector3.left*1.35f*h; hatchR.localPosition=hatchAt+Vector3.right*1.35f*h;
         float s0=Mathf.SmoothStep(0,1,shutterOpen0), s1=Mathf.SmoothStep(0,1,shutterOpen1);
-        shutters[0].localPosition=new(0,2.15f*s0,0); shutters[1].localPosition=new(0,2.15f*s1,0);
+        shutters[0].localPosition=shutterAt[0]+Vector3.up*2.02f*s0; shutters[1].localPosition=shutterAt[1]+Vector3.up*2.02f*s1;
         craneUpper.localRotation=Quaternion.Euler(4*Mathf.Sin(t*.5f)+party*12*Mathf.Sin(t*6),18*Mathf.Sin(t*.23f)+party*90*Mathf.Sin(t*2),0);
         craneFore.localRotation=Quaternion.Euler(8*Mathf.Sin(t*.37f+1)-party*20,0,0);
         if(party>0 && Random.value<dt*6) Burst(confetti,transform.TransformPoint(new Vector3(Random.Range(-5f,5f),5.5f,Random.Range(4f,14f))),30);
-    }
-
-    /// 擋住移動的東西：圓角牆、線圈柱、工作台、回收機與主機。回傳碰到的柱子編號，牆或其他是 9，沒碰到是 -1。
-    internal int Collide(ref Vector3 p,float r)
-    {
-        int hit=-1;
-        float x0=-8.6f+r, x1=8.6f-r, z0=-.35f+r, z1=16.0f-r;
-        if(p.x<x0||p.x>x1||p.z<z0||p.z>z1) hit=9;
-        p.x=Mathf.Clamp(p.x,x0,x1); p.z=Mathf.Clamp(p.z,z0,z1);
-        if(Mathf.Abs(p.x)>5.8f && p.z<2.2f)
-        {
-            var c=new Vector2(Mathf.Sign(p.x)*5.8f,2.2f); var d=new Vector2(p.x,p.z)-c;
-            if(d.magnitude>2.85f-r) { d=d.normalized*(2.85f-r); p.x=c.x+d.x; p.z=c.y+d.y; hit=9; }
-        }
-        for(int i=0;i<4;i++) if(Round(ref p,Pillars[i],.74f+r)) hit=i;
-        if(Round(ref p,new(GulpAt.x,GulpAt.z),1.0f+r)) hit=9;
-        if(Round(ref p,new(6.9f,10.2f),.66f+r)) hit=9;
-        if(Round(ref p,new(-6.4f,13.4f),.66f+r)) hit=9;
-        if(Round(ref p,new(8.1f,3.9f),.45f+r)) hit=9;
-        if(Round(ref p,new(-8.2f,13.4f),.42f+r)) hit=9;
-        foreach(var b in solids) if(Box(ref p,b,r)) hit=9;
-        return hit;
-    }
-
-    static readonly Rect[] solids={Rect.MinMaxRect(-8.7f,7.3f,-7.7f,9.9f),Rect.MinMaxRect(-7.0f,-.6f,-4.2f,.6f),Rect.MinMaxRect(4.1f,-.6f,7.1f,.6f),Rect.MinMaxRect(-8.2f,1.9f,-7.0f,3.2f),
-        Rect.MinMaxRect(7.1f,1.1f,8.6f,3.2f),Rect.MinMaxRect(-8.4f,13.8f,-7.4f,14.8f),Rect.MinMaxRect(6.5f,14.1f,8.6f,16.2f),Rect.MinMaxRect(-7.4f,14.4f,-6.4f,16.2f)};
-
-    static bool Round(ref Vector3 p,Vector2 c,float r)
-    {
-        var d=new Vector2(p.x-c.x,p.z-c.y);
-        if(d.sqrMagnitude>=r*r) return false;
-        d=d.sqrMagnitude<1e-6f?Vector2.right*r:d.normalized*r;
-        p.x=c.x+d.x; p.z=c.y+d.y;
-        return true;
-    }
-
-    static bool Box(ref Vector3 p,Rect b,float r)
-    {
-        float cx=Mathf.Clamp(p.x,b.xMin,b.xMax), cz=Mathf.Clamp(p.z,b.yMin,b.yMax), dx=p.x-cx, dz=p.z-cz, d=dx*dx+dz*dz;
-        if(d>=r*r) return false;
-        if(d>1e-6f) { d=Mathf.Sqrt(d); p.x=cx+dx/d*r; p.z=cz+dz/d*r; return true; }
-        float l=p.x-b.xMin, q=b.xMax-p.x, f=p.z-b.yMin, k=b.yMax-p.z, m=Mathf.Min(Mathf.Min(l,q),Mathf.Min(f,k));
-        if(m==l) p.x=b.xMin-r; else if(m==q) p.x=b.xMax+r; else if(m==f) p.z=b.yMin-r; else p.z=b.yMax+r;
-        return true;
-    }
-
-    /// 兩點之間是否被線圈柱擋住。
-    internal static bool Blocked(Vector3 a,Vector3 b)
-    {
-        foreach(var c in Pillars)
-        {
-            Vector2 p=new(a.x,a.z), q=new(b.x,b.z), d=q-p;
-            float t=Mathf.Clamp01(Vector2.Dot(c-p,d)/Mathf.Max(d.sqrMagnitude,1e-4f));
-            if((p+d*t-c).magnitude<.5f && t>.04f && t<.96f) return true;
-        }
-        return false;
     }
 }
 }

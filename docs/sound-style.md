@@ -19,7 +19,7 @@
 | 05 地板是紫霧 | 體育館：木地板、軟墊、磁磚、鐵櫃四種落腳，彈簧墊與繩帶、單槓、羽毛、籃網。觀眾不用人聲，全是幾百個小拍手 | footstep0x（木地板、鐵櫃）、footstep_carpet＋impactSoft（軟墊）、footstep_concrete（磁磚）、cloth（起跳、翻滾）、beltHandle（彈簧的餘震）、card-fan（籃網、羽毛）、impactPunch（撞擊、踩球）、card-place（拍手）、creak 放慢（大浪） |
 | 06 靜音金燈 | 夜裡的書庫：木地板、地毯、舊書、銅提燈。小聲和太大聲是兩種材質，不是同一個檔案調音量：踮腳是布鞋碰地毯，走路是鞋底踩木地板 | footstep_carpet＋cloth（踮腳）、footstep0x＋impactWood_medium（走路）、cards-pack-open（踩紙團）、bookFlip／bookPlace／card-slide（書）、metalLatch（燈）、creak＋doorOpen（畫像） |
 | 07 紙雕海關 | 紙和木頭做的櫃檯、木柄橡皮章、銅軸地球儀、老映像管 X 光機 | impactWood_heavy＋impactPlank＋bookPlace＋chop 對齊在同一瞬間（啪）、bookFlip／card-slide／card-place（證件）、chip-lay／die-throw（地球儀格子）、dice-shake 放慢（輸送帶）、switch（繼電器） |
-| 08 電磁拔河 | 鐵皮發條玩具、鋼地板、一條磁束。磁束是一口不停的鋼鐘，張力高時加上繩索吱嘎與接點劈啪 | impactBell_heavy_002（磁束）、creak（繩索）、metalClick／switch（接點、發條）、impactMetal／impactPlate／metalPot（機器人與撞擊）、footstep_concrete（走路） |
+| 08 電磁拔河 | 鐵皮發條玩具、鋼地板、一條磁束、滿屋子的鐵箱。磁束是一口不停的鋼鐘：紅 N 是 C，藍 S 是低四度的 G、比較空；推的時候多一層往外掃的風。張力高時加上繩索吱嘎與接點劈啪 | impactBell_heavy_002／004（磁束）、creak（繩索）、metalClick／switch（接點、發條、換極）、impactMetal／impactPlate／metalPot（機器人、貨箱、鐵橋與撞擊）、cloth（飛行、吸氣）、footstep_concrete（走路） |
 | 09 光纖衝浪 | 塑膠衝浪板在玻璃光纖上滑。數位世界可以唱歌，但每個音都先是一次真實的敲擊：青色是玻璃，橘色是鐵片，封包是塑膠籌碼，防火牆與核心是石頭、粗繩和大鐘 | drawKnife／card-slide（滑行）、impactGlass（青色、光點）、impactTin＋switch（橘色）、chips-collide（封包）、impactMining（防火牆、拳頭）、creak 放慢（核心咆哮）、cloth（風） |
 | 10 紙片大法庭 | 木造法庭、紙片角色、鐵絞盤。角色不用人聲，各用一種東西說話：審判長是老木頭、鷹川是按筆、鵝學長是木門吱嘎、狐小紅是玻璃、阿里是布、小熊是軟槌 | impactWood_heavy／impactPlank（法槌、拍桌）、card-fan／bookFlip（紙片動作）、metalClick／creak（絞盤與吊燈）、footstep_carpet／cloth（旁聽席騷動） |
 | 11 考場第 8 號 | 很安靜的階梯教室，沒有東西比時鐘大聲。紙、鉛筆、椅子、冷氣，窗外跟著時間換：蟬、雨、蟲。異常的聲音都很輕，當線索不當答案 | metalClick／metalLatch（時鐘）、card-slide 切碎（寫字）、creak（椅子）、footstep_concrete（磨石子地）、impactBell_heavy_002（下課鐘） |
@@ -108,6 +108,7 @@
 - 用一段真實的鐘聲切成小段重疊成循環，低通 1.5 kHz 以下，音高隨張力升到大約一個小七度，不必變大聲也聽得出變緊。
 - 危險不要只靠音量：過了安全範圍才加第二層（繩索吱嘎），快斷才加第三層（劈啪）。
 - 每格都呼叫 `Bed`，音高不要剛好給 1（給 1 會走慢速淡入）。
+- 磁束有紅藍兩極時，用兩條循環交叉淡化，不是改同一條的音高：張力已經用掉音高了，極性要靠音色分。切換那一下另外給往上（N）或往下（S）的兩個音。
 
 ## 跟著速度走的聲音，與兩種顏色
 

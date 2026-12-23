@@ -1,0 +1,188 @@
+{
+ "name": "pole_warn_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/switch12.ogg",
+   "gain_db": 0,
+   "start": 0.0038,
+   "length": 0.07,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/switch12.ogg",
+   "gain_db": 0,
+   "start": 0.0038,
+   "length": 0.07,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "at": [
+    0.11
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/switch12.ogg",
+   "gain_db": 0,
+   "start": 0.0038,
+   "length": 0.07,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "at": [
+    0.22
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/switch12.ogg",
+   "gain_db": 0,
+   "start": 0.0038,
+   "length": 0.07,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "at": [
+    0.33
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/switch12.ogg",
+   "gain_db": 0,
+   "start": 0.0038,
+   "length": 0.07,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3800
+    }
+   ],
+   "at": [
+    0.44
+   ]
+  },
+  {
+   "wave": "square",
+   "duty": 0.35,
+   "freq": [
+    [
+     0.0,
+     329.6275569128699
+    ],
+    [
+     0.088,
+     329.6275569128699
+    ]
+   ],
+   "gain_db": -13,
+   "env": {
+    "attack": 0.008,
+    "hold": 0.07,
+    "release": 0.05,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "at": [
+    0.0
+   ]
+  },
+  {
+   "wave": "square",
+   "duty": 0.35,
+   "freq": [
+    [
+     0.0,
+     391.99543598174927
+    ],
+    [
+     0.088,
+     391.99543598174927
+    ]
+   ],
+   "gain_db": -13,
+   "env": {
+    "attack": 0.008,
+    "hold": 0.07,
+    "release": 0.05,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "at": [
+    0.22
+   ]
+  },
+  {
+   "wave": "square",
+   "duty": 0.35,
+   "freq": [
+    [
+     0.0,
+     440.0
+    ],
+    [
+     0.088,
+     440.0
+    ]
+   ],
+   "gain_db": -13,
+   "env": {
+    "attack": 0.008,
+    "hold": 0.07,
+    "release": 0.05,
+    "curve": 1.6
+   },
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1300
+    }
+   ],
+   "at": [
+    0.44
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -28,
+  "peak_db": -4.5,
+  "highpass": 150,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.06,
+   "decay": 0.3
+  }
+ },
+ "description": "\u5feb\u8981\u63db\u6975\u7684\u9810\u544a"
+}

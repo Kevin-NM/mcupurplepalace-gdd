@@ -1,0 +1,91 @@
+{
+ "name": "repel_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPunch_medium_000.ogg",
+   "gain_db": 0,
+   "start": 0.006,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ]
+  },
+  {
+   "wave": "sine",
+   "freq": [
+    [
+     0,
+     330
+    ],
+    [
+     0.05,
+     220
+    ],
+    [
+     0.16,
+     130
+    ]
+   ],
+   "gain_db": -5,
+   "env": {
+    "attack": 0.003,
+    "hold": 0.05,
+    "release": 0.11,
+    "curve": 1.7
+   }
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/cloth4.ogg",
+   "gain_db": -4,
+   "start": 0.028,
+   "length": 0.28,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 220
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 2800
+    }
+   ],
+   "env": {
+    "attack": 0.01,
+    "hold": 0.1,
+    "release": 0.17,
+    "curve": 1.5
+   },
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_medium_000.ogg",
+   "gain_db": -10,
+   "length": 0.16,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2000
+    }
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -4.5,
+  "highpass": 70,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.08,
+   "decay": 0.4
+  }
+ },
+ "description": "\u540c\u6975\u76f8\u65a5\uff0c\u88ab\u63a8\u958b"
+}

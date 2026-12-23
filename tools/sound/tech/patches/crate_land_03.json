@@ -1,0 +1,72 @@
+{
+ "name": "crate_land_03",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/impactMetal_heavy_003.ogg",
+   "gain_db": 0,
+   "length": 0.34,
+   "freq": 0.72,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 2200
+    }
+   ],
+   "drive": 0.6
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_heavy_004.ogg",
+   "gain_db": -4,
+   "length": 0.4,
+   "freq": 0.9,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 1700
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_003.ogg",
+   "gain_db": -1,
+   "length": 0.34,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 230
+    }
+   ],
+   "drive": 1
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/chips-collide-2.ogg",
+   "gain_db": -14,
+   "start": 0.0302,
+   "length": 0.2,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3200
+    }
+   ],
+   "at": [
+    0.1
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -21,
+  "peak_db": -4.5,
+  "highpass": 42,
+  "limit_db": 9,
+  "reverb": {
+   "mix": 0.16,
+   "decay": 0.8
+  }
+ },
+ "description": "\u8ca8\u7bb1\u5f9e\u9ad8\u8655\u843d\u5730"
+}
