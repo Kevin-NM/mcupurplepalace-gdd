@@ -119,6 +119,7 @@ public sealed partial class MovingDayGame
     /// 掉了一箱：看它滾下去，畫面一暗，從這一段的起點再來。
     IEnumerator Spill()
     {
+        kept.spills++;
         sound.rolling=0; int side=ride.lean>0?1:-1; PackItem worst=null; foreach(var it in items) if(it.gameObject.activeSelf && (worst==null || it.goal.y*2+it.goal.x*side>worst.goal.y*2+worst.goal.x*side)) worst=it;
         if(rider) { rider.Pop(); rider=null; }
         if(worst) { worst.sway=0; worst.Adopt(home); worst.Toss(new V(side*2.9f,.05f,-.6f),0,()=>Settle(worst,1)); }
