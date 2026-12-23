@@ -1,0 +1,93 @@
+{
+ "name": "power_01",
+ "layers": [
+  {
+   "wave": "sample",
+   "file": "../kenney/switch12.ogg",
+   "gain_db": 0,
+   "start": 0.0038,
+   "length": 0.08,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 3600
+    }
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactPlate_heavy_001.ogg",
+   "gain_db": -5,
+   "length": 0.5,
+   "freq": 0.7,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 60
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 1500
+    }
+   ],
+   "at": [
+    0.02
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/impactSoft_heavy_001.ogg",
+   "gain_db": -3,
+   "length": 0.5,
+   "freq": 0.6,
+   "filters": [
+    {
+     "type": "lowpass",
+     "cutoff": 220
+    }
+   ],
+   "at": [
+    0.03
+   ]
+  },
+  {
+   "wave": "sample",
+   "file": "../kenney/creak2.ogg",
+   "gain_db": -12,
+   "start": 0.0273,
+   "length": 0.7,
+   "freq": 0.5,
+   "filters": [
+    {
+     "type": "highpass",
+     "cutoff": 90
+    },
+    {
+     "type": "lowpass",
+     "cutoff": 700
+    }
+   ],
+   "env": {
+    "attack": 0.02,
+    "hold": 0.2,
+    "release": 0.45,
+    "curve": 1.6
+   },
+   "at": [
+    0.12
+   ]
+  }
+ ],
+ "master": {
+  "lufs": -25,
+  "peak_db": -1.5,
+  "highpass": 45,
+  "limit_db": 6,
+  "reverb": {
+   "mix": 0.24,
+   "decay": 1.1
+  }
+ },
+ "description": "\u505c\u96fb"
+}

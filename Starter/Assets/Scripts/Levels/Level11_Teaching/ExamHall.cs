@@ -18,8 +18,7 @@ internal sealed class ExamHall : PaintedStage
         Sea=15, BigCat=16, Quit=17, Nap=18, Boba=19, Tongue=20, Chalky=21, Ceiling=22, Twin=23, Typo=24, Thirteen=25, Horns=26, Swap=27, Table=28, Strips=29, Creep=30, Guest=31, Count=32;
     internal static readonly string[] names={"時鐘倒轉","教授倒立","筆變香蕉","9999 分鐘","窗外紫眼","課桌飄浮","同學盯人","超大交卷箱","洋紅閃燈","偷看答案","快點翹課","全班紙箱","考卷龍捲風","紫霧影子","離譜氣溫",
         "窗外海底","窗外巨貓","海報放棄","安全門睡著","滅火珍奶","冷氣吐舌","粉筆求救","天花板同學","兩隻貓","期末烤","十三點","沒有羊角","換位子","全是期末考","紫色樓梯","教授靠近","多一個同學"};
-    /// 0 一眼看出，1 要找，2 要和正常的考場比較。多一個同學每次出現的難度不同，另外排。
-    internal static readonly int[] tier={1,0,1,0,0,0,1,0,0,1,0,0,0,1,1, 0,0,1,1,1,1,1,1,2,2,2,2,2,2,2,1,1};
+    internal static readonly int[] tier=ExamRun.tier;
     internal static readonly string[] reveal={
         "牆上的時鐘倒著狂轉","教授倒立在講台旁邊監考","大家手上的筆都變成了香蕉","黑板寫著「期末考 9999 分鐘」","窗外有一顆巨大的紫色眼睛在看你",
         "一張課桌飄在半空中自轉","貓同學轉過頭來一直盯著你","交卷箱變得比教授還大","日光燈一直閃洋紅色","黑板多了一行「你後面有人在偷看答案」",
@@ -33,7 +32,7 @@ internal sealed class ExamHall : PaintedStage
     internal const int Starer=1;
     static readonly Color TempInk=new(.98f,.94f,.66f), Chalk=new(.95f,.96f,.92f), Pink=new(1,.70f,.80f), Pinkish=new(1,.12f,.78f);
 
-    /// 一節課的時間與天氣。0 到 4 是五節課，5 是第三節之後的走廊。
+    /// 一節課的時間與天氣。0 到 4 是午後到入夜，5 是走廊，6 停電，7 樓梯間，8 最後一節。
     internal sealed class Day { internal string name, sky; internal int hour, minute; internal float emit, power, angle, tube, rain; internal V sunAt, sunTo; internal Color sun, up, down, lamp; }
     internal static readonly Day[] days={
         new(){name="午後",sky="LibDaySky",hour=14,minute=40,emit=.10f,sunAt=new(-19,15,12.5f),sunTo=new(-2.2f,.8f,8.6f),sun=new(1,.86f,.62f),power=5200,angle=34,up=new(.62f,.63f,.64f),down=new(.52f,.47f,.41f),lamp=new(.95f,.98f,1),tube=1.7f},
@@ -42,7 +41,12 @@ internal sealed class ExamHall : PaintedStage
         new(){name="黃昏",sky="LibExamSky3",hour=17,minute=50,emit=.62f,sunAt=new(-21,8.6f,10.2f),sunTo=new(4.5f,.6f,8.8f),sun=new(1,.52f,.20f),power=3600,angle=36,up=new(.42f,.33f,.40f),down=new(.38f,.26f,.22f),lamp=new(1,.88f,.70f),tube=1.1f},
         new(){name="入夜",sky="LibExamSky4",hour=19,minute=10,emit=.80f,sunAt=new(-19,14,10.5f),sunTo=new(-2.0f,.8f,8.4f),sun=new(.42f,.56f,1),power=420,angle=38,up=new(.19f,.21f,.34f),down=new(.15f,.15f,.23f),lamp=new(1,.93f,.78f),tube=3.0f},
         new(){name="走廊",sky="LibExamSky3",hour=17,minute=10,emit=.80f,sunAt=V.up,sunTo=V.zero,sun=Color.black,power=0,angle=30,up=new(.44f,.35f,.42f),down=new(.38f,.28f,.26f),lamp=new(1,.92f,.80f),tube=0},
+        new(){name="停電",sky="LibExamSky4",hour=18,minute=30,emit=.22f,sunAt=new(-19,13,11.5f),sunTo=new(0,.8f,8.6f),sun=new(.80f,.88f,1),power=5200,angle=58,up=new(.075f,.085f,.15f),down=new(.05f,.05f,.09f),lamp=new(.03f,.03f,.05f),tube=0,rain=1},
+        new(){name="樓梯間",sky="LibExamSky4",hour=18,minute=50,emit=.80f,sunAt=V.up,sunTo=V.zero,sun=Color.black,power=0,angle=30,up=new(.40f,.40f,.48f),down=new(.30f,.28f,.32f),lamp=new(1,.95f,.86f),tube=0},
+        new(){name="深夜",sky="LibExamSky4",hour=19,minute=55,emit=.80f,sunAt=new(-19,14,10.5f),sunTo=new(-2.0f,.8f,8.4f),sun=new(.62f,.42f,1),power=700,angle=38,up=new(.23f,.20f,.36f),down=new(.17f,.14f,.24f),lamp=new(1,.92f,.80f),tube=2.9f},
     };
+    /// 每一步是哪個時間。
+    internal static int HourOf(Step s) => s switch { Step.Learn => 0, Step.Easy => 1, Step.Plain => 2, Step.Hall => 5, Step.Roll => 3, Step.Dark => 6, Step.Stair => 7, Step.Hard => 4, _ => 8 };
 
     internal Camera view;
     internal int odd=-1, guestStage;
@@ -51,6 +55,7 @@ internal sealed class ExamHall : PaintedStage
     readonly Transform[] pencils=new Transform[7], bananas=new Transform[7], boxes=new Transform[7];
     internal readonly V[] tips=new V[7];
     internal Transform box, door, bell, floatDesk, shade;
+    internal TMP_Text boxLabel;
     Transform hour, minute, second, eyeIris, eyeWhite, face13, faceNormal, ceilingSeat, chalkStick, airFace, sillCat, pile, guestPencil, bigCat, bigHead, whale;
     readonly Transform[] legs=new Transform[4];
     readonly List<Transform> blades=new(), swirl=new(), fish=new();
@@ -61,7 +66,7 @@ internal sealed class ExamHall : PaintedStage
     Light sun;
     Material lampGlow, mistGlow, doorGlow, skyMat;
     readonly List<(Transform t,V home,float seed)> mist=new();
-    internal ParticleSystem sparkle, confetti, dust, rain;
+    internal ParticleSystem sparkle, confetti, dust, rain, smoke;
     TMP_FontAsset chalkFont;
     float age, clockSpin, creepWait, blackout;
     V irisHome, whiteHome;
@@ -103,6 +108,7 @@ internal sealed class ExamHall : PaintedStage
         Writing(temperature);
         Mist();
         sparkle=Puffs("Sparkle",new Color(1.4f,1.25f,.8f),1.0f,.10f,.6f,-.05f,"LibStar");
+        smoke=Puffs("Smoke",new Color(.50f,.22f,.80f),1.1f,.42f,1.1f,-.10f);
         dust=Puffs("Dust",new Color(.55f,.50f,.40f),6f,.03f,.05f,-.004f);
         confetti=Puffs("Confetti",new Color(.9f,.9f,1),4.5f,.12f,6,.35f);
         var c=confetti.main; c.startColor=new ParticleSystem.MinMaxGradient(new Color(1,.85f,.40f),new Color(.50f,.80f,1));
@@ -137,6 +143,7 @@ internal sealed class ExamHall : PaintedStage
         foreach(float z in new[]{3.6f,6.8f,10.0f,13.0f})
             foreach(float x in new[]{-3.6f,3.6f}) tubes.Add(Lamp("Tube",LightType.Point,new(x,5.45f,z),days[0].lamp,3.4f,8));
         tubes.Add(Lamp("Board light",LightType.Point,new(0,4.6f,12.6f),days[0].lamp,3.2f,7));
+        desk=Lamp("Desk torch",LightType.Point,new(-.45f,1.9f,11.3f),new Color(1,.80f,.50f),0,3.6f);   // 停電時講台上的手電筒，才找得到交卷箱
         skyMat=Skin(Find("Sky"),"LibDaySky");
         lampGlow=Skin(Find("Lamps"),"LibGlow"); Skin(Find("Exit"),"LibExitSign").SetFloat("_Emit",.55f); Skin(Find("Exit_Nap"),"LibExamPrint").SetFloat("_Emit",.55f);
         
@@ -151,7 +158,8 @@ internal sealed class ExamHall : PaintedStage
         hour=Take("Clock_Hour"); minute=Take("Clock_Minute"); second=Take("Clock_Second");
         foreach(var h in new[]{face,face13,hour,minute,second}) { h.localPosition=ClockAt; h.localScale=V.one*1.45f; } // 大時鐘，從最後面也看得到指針
         box=Take("Box"); box.localPosition=BoxAt;
-        Fit(Text3(box,new(0,.17f,-.178f),new(.30f,.12f),.95f,new Color(.12f,.10f,.10f),Quaternion.identity)).text="交卷處";
+        boxLabel=BoxLabel(box);
+        for(int i=0;i<2;i++) { boxes3[i]=Copy("Box",transform); labels3[i]=BoxLabel(boxes3[i]); }
         foreach(float x in new[]{-2.8f,2.8f})
         {
             Copy("Fan_Body",transform).localPosition=new(x,5.8f,8.2f);
@@ -162,13 +170,14 @@ internal sealed class ExamHall : PaintedStage
         sky=Find("Sky").gameObject; eyeSky=Find("Eye_Sky").gameObject; eyeWhite=Take("Eye_White"); eyeIris=Take("Eye_Iris");
         whiteHome=eyeWhite.localPosition+V.forward*(EyeAt.z-10.4f); irisHome=eyeIris.localPosition+V.forward*(EyeAt.z-10.4f); eyeWhite.localPosition=whiteHome; eyeIris.localPosition=irisHome; // 往前挪，16:10 的螢幕從座位也看得到
         GameObject G(string n) => Find(n).gameObject;
-        exitRun=G("Exit"); exitNap=G("Exit_Nap"); tableOk=G("Table"); tableOdd=G("Table_Odd"); luckOk=G("Luck"); luckOdd=G("Luck_Odd"); extinguisher=G("Extinguisher"); boba=G("Boba"); stripsOk=G("Strips"); stripsOdd=G("Strips_Odd"); umbrellas=G("Umbrellas");
+        exitRun=G("Exit"); exitNap=G("Exit_Nap"); tableOk=G("Table"); tableOdd=G("Table_Odd"); luckOk=G("Luck"); luckOdd=G("Luck_Odd"); roster=G("Roster"); rosterFull=G("Roster_Full"); extinguisher=G("Extinguisher"); boba=G("Boba"); stripsOk=G("Strips"); stripsOdd=G("Strips_Odd"); umbrellas=G("Umbrellas");
         airFace=Take("Air_Face"); chalkStick=Take("Chalk"); sillCat=Take("Cat_Nap"); sillCat.localPosition=SillAt; sillCat.localScale=V.one*1.35f; pile=Take("Paper_Pile"); pile.localPosition=new V(.70f,1.055f,11.84f);
         // 窗外的大東西：紙片畫在 xy 平面，轉成面向教室
         bigCat=Group("Big cat",V.zero); foreach(var n in new[]{"Big_Cat_Leg1","Big_Cat_Leg3","Big_Cat","Big_Cat_Leg0","Big_Cat_Leg2","Big_Cat_Head"}) { var p=Take(n,bigCat); if(n=="Big_Cat_Head") bigHead=p; else if(n.Contains("Leg")) legs[n[^1]-'0']=p; }
         whale=Take("Whale"); for(int i=0;i<7;i++) fish.Add(Copy("Fish"+i%3,transform)); Hide("Fish0","Fish1","Fish2");
         door=Take("Door_Leaf");
         bell=Take("Bell");
+        handIn=Card("Last paper",Sheet(new(-.105f,-.145f,0),new(.105f,-.145f,0),new(.105f,.145f,0),new(-.105f,.145f,0)),Paint("LibExam")).transform; handIn.GetComponent<MeshFilter>().sharedMesh.uv=new[]{new Vector2(.5f,.5f),new(1,.5f),new(1,1),new(.5f,1)};
         for(int i=0;i<24;i++) { var p=Copy("Plane",transform); p.gameObject.SetActive(false); planes.Add(p); }
         Hide("Plane");
         // 教授的影子：印在前牆上的墨色剪影，只有異常時出現。
@@ -213,7 +222,90 @@ internal sealed class ExamHall : PaintedStage
         prof.Build(this,"Prof",2,true);
         prof.transform.localPosition=ProfAt; prof.transform.localScale=V.one*1.22f; prof.proctor=true; prof.height=1.96f; prof.baseYaw=-8;
         Hide("Pencil","Banana","Kid_Box");
+        Disguises();
     }
+
+    // ---------------------------------------------------------------- 紫霧的偽裝：冒充同學、冒充教授、冒充交卷箱
+    internal static readonly string[] kidNames={"兔子","貓","狗","企鵝","青蛙","熊貓","倉鼠"};
+    internal static readonly string[] tellNames={"頭上冒出一縷紫煙","椅子旁邊露出紫色尾巴","手上的鉛筆是紫色的","桌上的考卷是紫色的","戴著紫色面具，眼睛會發亮"};
+    internal static readonly string[] faultNames={"頭上沒有羊角","領帶是紫色的","露出一條紫色尾巴","眼睛會發黃光","頭上冒出一縷紫煙"};
+    /// 三位教授的位置：左、中、右。中間那位站在講台前面。
+    internal static readonly V[] profSpots={new(-3.3f,0,12.3f),new(0,0,11.25f),new(3.3f,0,12.3f)};
+    internal static V BoxSpot(int i) => new(-.68f+.68f*i,1.055f,11.85f);
+    readonly Transform[] boxes3=new Transform[2]; readonly TMP_Text[] labels3=new TMP_Text[2]; internal readonly ExamStandee[] rogues=new ExamStandee[2];
+    readonly Transform[] tells=new Transform[5], faults=new Transform[5]; Transform handIn; GameObject roster, rosterFull; Material eyeGlow;
+    readonly ExamStandee[] profAt=new ExamStandee[3]; readonly Transform[] boxAt=new Transform[3]; internal int liar=-1, liarTell=-1; int trio; internal int bite=-1; internal float biting;
+    internal Transform HandIn => handIn;
+
+    TMP_Text BoxLabel(Transform b) { var t=Fit(Text3(b,new(0,.17f,-.178f),new(.31f,.13f),1.05f,new Color(.12f,.10f,.10f),Quaternion.identity)); t.text=ExamRun.TrueLabel; return t; }
+
+    void Disguises()
+    {
+        tells[0]=Copy("Fake_Curl",transform); tells[1]=Copy("Fake_Tail",transform); tells[4]=Copy("Fake_Eyes",transform);
+        tells[2]=Copy("Pencil",transform); tells[2].localScale=V.one*2.3f; var m=Skin(tells[2],"LibPlain"); m.SetColor("_Tint",new Color(.62f,.22f,1.5f)); m.SetFloat("_Emit",.25f);
+        var sheet=Sheet(new(-.13f,0,-.18f),new(.13f,0,-.18f),new(.13f,0,.18f),new(-.13f,0,.18f)); sheet.uv=new[]{new Vector2(.5f,.5f),new(1,.5f),new(1,1),new(.5f,1)};
+        tells[3]=Card("Fake paper",sheet,Paint("LibExam")).transform; var pm=Skin(tells[3],"LibExam"); pm.SetColor("_Tint",new Color(.66f,.32f,1.0f)); pm.SetFloat("_Emit",.30f);
+        faults[1]=Copy("Fake_PTie",transform); faults[2]=Copy("Fake_PTail",transform); faults[3]=Copy("Fake_PEyes",transform); faults[4]=Copy("Fake_PCurl",transform);
+        eyeGlow=Skin(tells[4],"LibGlow");
+        Hide("Fake_Curl","Fake_Tail","Fake_Eyes","Fake_PTie","Fake_PTail","Fake_PEyes","Fake_PCurl");
+        for(int i=0;i<2;i++) { rogues[i]=prof.Twin(transform); rogues[i].proctor=true; }
+        Undress();
+    }
+
+    static void Pin(Transform part,Transform parent) { part.SetParent(parent,false); part.localPosition=V.zero; part.localRotation=Quaternion.identity; part.gameObject.SetActive(true); }
+
+    void Undress()
+    {
+        liar=liarTell=-1; trio=0; bite=-1; biting=0;
+        foreach(var t in tells) t.gameObject.SetActive(false);
+        foreach(var f in faults) if(f) f.gameObject.SetActive(false);
+        for(int i=0;i<2;i++) { rogues[i].gameObject.SetActive(false); boxes3[i].gameObject.SetActive(false); }
+        box.localPosition=BoxAt; box.localRotation=Quaternion.identity; boxLabel.text=ExamRun.TrueLabel; handIn.gameObject.SetActive(false);
+        roster.SetActive(true); rosterFull.SetActive(false);
+        blocks.Clear(); blocks.Add(new Rect(profHome.x-.4f,profHome.z-.3f,.8f,.6f));
+    }
+
+    /// 第 kid 位同學是冒充的，露出 tell 這個破綻。
+    internal void Disguise(int kid,int tell)
+    {
+        liar=kid; liarTell=tell; var k=kids[kid]; var t=tells[tell]; k.asleep=k.stretching=false; if(sleeper==kid) zzz.gameObject.SetActive(false);
+        if(tell is 0 or 4) Pin(t,k.head); else if(tell==1) Pin(t,k.sheet);
+        else { t.gameObject.SetActive(true); t.localPosition=tell==2?tips[kid]:tips[kid]+new V(-.07f,.004f,.0f); if(tell==2) pencils[kid].gameObject.SetActive(false); else { pencils[kid].gameObject.SetActive(true); } }
+        if(tell==2) t.localPosition+=V.up*.01f;
+    }
+
+    /// 三位教授：-1 是真的，其他是破綻編號。
+    internal void Lineup(int[] fault)
+    {
+        trio=1; blocks.Clear(); int next=0;
+        for(int i=0;i<3;i++)
+        {
+            var p=fault[i]<0?prof:rogues[next++]; profAt[i]=p; p.gameObject.SetActive(true); p.Normal(); p.proctor=true; p.transform.localPosition=profSpots[i]; p.baseYaw=new[]{16f,0,-16f}[i];
+            blocks.Add(new Rect(profSpots[i].x-.42f,profSpots[i].z-.28f,.84f,.56f));
+            if(fault[i]==0) p.horns.gameObject.SetActive(false); else if(fault[i]>0) Pin(faults[fault[i]],fault[i]>=3?p.head:p.sheet);
+        }
+    }
+
+    internal void BoxTrio(string[] text)
+    {
+        trio=2; pile.gameObject.SetActive(false); int next=0;
+        for(int i=0;i<3;i++) { bool real=text[i]==ExamRun.TrueLabel; var b=real?box:boxes3[next]; var l=real?boxLabel:labels3[next++]; b.gameObject.SetActive(true); b.localPosition=BoxSpot(i); b.localRotation=Quaternion.identity; l.text=text[i]; boxAt[i]=b; }
+    }
+
+    internal V KidFocus(int i) => liar!=i || liarTell<0 || liarTell==4?kids[i].transform.localPosition+V.up*.72f:liarTell==0?kids[i].transform.localPosition+V.up*.98f:liarTell==1?kids[i].transform.localPosition+new V(-.42f,.34f,0):tips[i]+V.up*.06f;
+    /// 從走道上看得到那位同學的位置；眼睛要從教室前面看。
+    internal V KidFrom(int i) { if(liarTell==4) return new V(0,0,11.0f); var k=kids[i].transform.localPosition; var p=new V(Mathf.Sign(k.x)*.35f,0,liarTell is 2 or 3?k.z-.1f:k.z-1.1f); p.y=Ground(p); return p; }
+    internal V ProfFocus(int i,int fault) => profSpots[i]+(fault switch{0=>new V(0,2.15f,0),1=>new V(0,1.45f,0),2=>new V(.45f,.62f,0),3=>new V(0,1.98f,0),4=>new V(.15f,2.3f,0),_=>new V(0,1.75f,0)});
+
+    /// 拆穿：偽裝掉下來，紫色同學站在原地。
+    internal void Unmask(V at,float yaw,float size)
+    {
+        guest.gameObject.SetActive(true); guest.Normal(); guest.proctor=false; guest.transform.localPosition=at; guest.transform.localScale=V.one*size; guest.baseYaw=yaw; guest.staring=true; guest.Face(1);
+    }
+    internal void HideKid(int i) { kids[i].gameObject.SetActive(false); pencils[i].gameObject.SetActive(false); foreach(var t in tells) t.gameObject.SetActive(false); }
+    internal void HideProf(int i) => profAt[i].gameObject.SetActive(false);
+    internal void Register(bool full) { roster.SetActive(!full); rosterFull.SetActive(full); }
+    internal void Seat8() { var s=Seat(1,-1.8f); guest.transform.localPosition=s.seat; guest.transform.localScale=V.one; guest.baseYaw=180; }
 
     void Writing(float temperature)
     {
@@ -224,7 +316,7 @@ internal sealed class ExamHall : PaintedStage
         // 黑板分成互不重疊的框（左上節數、右上值日生與氣溫、中間標題、下方兩行），框內自動縮字，永遠不會蓋到別段或超出黑板。
         boardPeriod=Slot(new(-2.62f,2.98f),new(1.5f,.42f),3.0f,Chalk);
         boardMain=Slot(new(-.15f,2.30f),new(4.5f,.56f),4.6f,Chalk);
-        boardHint=Slot(new(-1.0f,1.76f),new(3.0f,.32f),2.5f,new Color(.90f,.92f,.86f)); boardHint.text="寫完的人請把考卷交到講台";
+        boardHint=Slot(new(-1.0f,1.76f),new(3.0f,.32f),2.5f,new Color(.90f,.92f,.86f)); boardHint.text=HintText;
         boardPeek=Slot(PeekAt,PeekSize,3.0f,Pink); boardPeek.text=PeekText;
         bool known=!float.IsNaN(temperature);
         tempText=known?$"今日氣溫 {temperature:0}°C":"";
@@ -264,15 +356,24 @@ internal sealed class ExamHall : PaintedStage
 
     internal void Period(int n) => boardPeriod.text=$"第 {n} 節";
 
+    /// 規則不同的一節，黑板的標題與第二行換成這一節的規則。
+    internal void Board(Step s)
+    {
+        Period(Mathf.Max(1,ExamRun.PeriodOf(s)));
+        (string main,string hint)=s switch { Step.Roll => ("點名　有人冒充","他身上會露出一點紫色"), Step.Dark => ("停電","等閃電亮了再看"), Step.Profs => ("誰是教授？","指出真的那一位"), Step.Eyes => ("他躲起來了","回頭找發亮的眼睛"), Step.Boxes => ("交卷","三個箱子只有一個是真的"), _ => (null,null) };
+        if(main!=null) boardMain.text=main; boardHint.text=hint??HintText;
+    }
+    const string HintText="寫完的人請把考卷交到講台";
+
     // ---------------------------------------------------------------- 每節正常會變的東西
-    /// 換時間：天色、陽光、日光燈、雨和時鐘。i 是 0 到 4，5 是走廊。
+    /// 換時間：天色、陽光、日光燈、雨和時鐘。i 是 days 的編號。
     internal void Hour(int i)
     {
         day=days[i];
         skyMat.SetTexture("_BaseMap",Resources.Load<Texture2D>(day.sky)); skyMat.SetFloat("_Emit",day.emit);
         sun.transform.localPosition=day.sunAt; sun.transform.localRotation=Quaternion.LookRotation(day.sunTo-day.sunAt); sun.color=day.sun; sun.spotAngle=day.angle; sun.innerSpotAngle=day.angle*.7f; sun.enabled=day.power>0;
         if(day.rain>0) { if(!rain.isPlaying) { var e=rain.emission; e.enabled=true; rain.Play(); rain.Simulate(1.2f,true,false); rain.Play(); } } else { rain.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear); }
-        umbrellas.SetActive(day.rain>0 || i==3);
+        umbrellas.SetActive(day.rain>0 || i==3); dark=i==6; bolt=0; boltAge=9; boltWait=1.6f;
     }
 
     static readonly (V at,float yaw)[] stands={(ProfAt,-8),(new V(-2.75f,0,12.8f),9),(new V(3.55f,0,12.9f),-12)};
@@ -280,10 +381,10 @@ internal sealed class ExamHall : PaintedStage
     /// 每節的日常：教授站的位置、誰在打瞌睡或伸懶腰、窗台的貓、講台上的考卷。plain 為真時教授站原位（要看清楚教授的異常用）。
     internal void Mood(int n,bool plain)
     {
-        var s=stands[n==0 || plain?0:Random.Range(0,stands.Length)]; profHome=s.at; profYaw=s.yaw; profBlock=new Rect(s.at.x-.4f,s.at.z-.3f,.8f,.6f);
+        var s=stands[n==0 || plain?0:Random.Range(0,stands.Length)]; profHome=s.at; profYaw=s.yaw; 
         sleeper=n>0 && Random.value<.6f?Random.Range(4,7):-1; stretcher=n>0 && Random.value<.5f?(sleeper==5?2:5):-1;
         catOnSill=n>0 && Random.value<.5f; sillCat.gameObject.SetActive(catOnSill);
-        pile.gameObject.SetActive(n>0); pile.localScale=new V(1,Mathf.Max(1,n),1);
+        pile.gameObject.SetActive(n>0); pile.localScale=new V(1,Mathf.Clamp(n,1,5),1);
         boardDuty.text="值日生　"+duty[n%duty.Length];
     }
     float profYaw=-8;
@@ -301,13 +402,13 @@ internal sealed class ExamHall : PaintedStage
     internal void Normal()
     {
         odd=-1; clockSpin=0; flash=0; blackout=0; creepStep=0; creepWait=0;
-        prof.Normal(); prof.proctor=true; prof.transform.localPosition=profHome; prof.baseYaw=profYaw;
+        prof.gameObject.SetActive(true); prof.Normal(); prof.proctor=true; prof.transform.localPosition=profHome; prof.baseYaw=profYaw;
         for(int i=0;i<kids.Length;i++)
         {
             kids[i].gameObject.SetActive(true); kids[i].Normal(); kids[i].asleep=i==sleeper; kids[i].stretching=i==stretcher; kids[i].transform.localPosition=Seat(seats[i].row,seats[i].x).seat;
             pencils[i].gameObject.SetActive(i!=sleeper); bananas[i].gameObject.SetActive(false); boxes[i].gameObject.SetActive(false);
         }
-        zzz.gameObject.SetActive(sleeper>=0);
+        zzz.gameObject.SetActive(sleeper>=0); boardHint.text=HintText; if(rogues[0]) Undress();
         guest.gameObject.SetActive(false); guestPencil.gameObject.SetActive(false); twin.gameObject.SetActive(false); ceilingSeat.gameObject.SetActive(false);
         floatDesk.gameObject.SetActive(false);
         sky.SetActive(true); eyeSky.SetActive(false); eyeWhite.gameObject.SetActive(false); eyeIris.gameObject.SetActive(false);
@@ -390,7 +491,7 @@ internal sealed class ExamHall : PaintedStage
         for(int i=0;i<7;i++) { On(kids[i].gameObject,pencils[i].gameObject,bananas[i].gameObject,boxes[i].gameObject); s.Append(kids[i].Pose).Append(kids[i].transform.localPosition.ToString("F1")); }
         s.Append('|'); On(floatDesk.gameObject,sky,eyeSky,eyeWhite.gameObject,eyeIris.gameObject,guest.gameObject,guestPencil.gameObject,twin.gameObject,ceilingSeat.gameObject,bigCat.gameObject,whale.gameObject,fish[0].gameObject,exitRun,exitNap,tableOk,tableOdd,luckOk,luckOdd,stripsOk,stripsOdd,extinguisher,boba,airFace.gameObject,chalkStick.gameObject,face13.gameObject,zzz.gameObject,boardPeek.gameObject,shade.gameObject,swirl[0].gameObject);
         s.Append('|').Append(box.localScale.ToString("F2")).Append(boardMain.text).Append(boardHint.gameObject.activeSelf).Append(boardPeek.transform.localPosition.ToString("F2")).Append(boardPeek.text).Append(sign.text).Append(boardTemp.text).Append(boardTemp.fontSizeMax).Append(boardTemp.color);
-        s.Append('|').Append(skyMat.GetTexture("_BaseMap").name).Append(skyMat.GetFloat("_Emit")).Append(lampGlow.GetColor("_Tint")).Append(odd).Append(blackout>0);
+        s.Append('|').Append(skyMat.GetTexture("_BaseMap").name).Append(skyMat.GetFloat("_Emit")).Append(lampGlow.GetColor("_Tint")).Append(odd).Append(blackout>0).Append(liar).Append(trio).Append(boxLabel.text).Append(boardHint.text).Append(roster.activeSelf).Append(rogues[0].gameObject.activeSelf); foreach(var t in tells) On(t.gameObject);
         return s.ToString();
     }
 
@@ -411,7 +512,7 @@ internal sealed class ExamHall : PaintedStage
 
     // ---------------------------------------------------------------- walking
     static readonly Rect[] walk={new(-5.8f,.45f,11.6f,1.88f),new(-.66f,2.2f,1.32f,8.8f),new(-5.8f,10.9f,11.6f,3.25f)};
-    static Rect profBlock=new(1.9f,12.6f,.8f,.6f);
+    static readonly List<Rect> blocks=new();
     static readonly Rect[] solids={new(-1.08f,11.5f,2.16f,1.06f),new(-1.95f,13.05f,.7f,.7f),new(5.2f,13.8f,.8f,.8f)};
 
     internal static float Ground(V p)
@@ -431,7 +532,7 @@ internal sealed class ExamHall : PaintedStage
         foreach(var r in walk) inside|=r.Contains(q);
         if(!inside) return false;
         foreach(var s in solids) if(s.Contains(q)) return false;
-        if(profBlock.Contains(q)) return false;
+        foreach(var b in blocks) if(b.Contains(q)) return false;
         return true;
     }
 
@@ -501,12 +602,15 @@ internal sealed class ExamHall : PaintedStage
         if(guest.gameObject.activeSelf) guest.Tick(dt,eye);
         if(guestPencil.gameObject.activeSelf) guestPencil.localRotation=Quaternion.Euler(-34+5*Mathf.Sin(age*7.5f),40,7*Mathf.Sin(age*5.1f));
         // 洋紅閃燈：每 1.5 秒閃一次。
+        Storm(dt);
         flash=odd==Magenta?Mathf.Clamp01(1.6f-(age%1.5f)/.45f):0;
         float dim=blackout>0?.06f:1;
         foreach(var l in tubes) { l.color=Color.Lerp(day.lamp,Pinkish,flash); l.intensity=(l.name=="Tube"?1:.95f)*day.tube*dim*(1+5f*flash)*(1+.5f*glory); }
+        if(desk) desk.intensity=dark?.55f:0;
         lampGlow.SetColor("_Tint",Color.Lerp(day.lamp*dim,new Color(1.6f,.2f,1.3f),flash));
         foreach(var k in kids) if(k.gameObject.activeSelf) k.Tick(dt,eye);
-        prof.Tick(dt,eye);
+        prof.Tick(dt,eye); foreach(var p in rogues) if(p.gameObject.activeSelf) p.Tick(dt,eye);
+        Pretend(dt);
         mistGlow.SetColor("_Color",new Color(.10f,.03f,.15f)*fog*(1+(day.hour-14)*.14f));
         foreach(var (t,home,seed) in mist)
         {
@@ -519,10 +623,26 @@ internal sealed class ExamHall : PaintedStage
         door.localRotation=Quaternion.Euler(0,doorOpen*100,0);
         beyond.SetActive(doorOpen>.01f);
         bell.localRotation=Quaternion.Euler(0,0,ring*7*Mathf.Sin(age*70));
-        sun.intensity=day.power*(1+.4f*glory)*dim;
-        var up=day.up*(1+.35f*glory); var down=day.down*(1+.35f*glory);
+        sun.intensity=day.power*(1+.4f*glory)*dim*(dark?bolt:1);
+        var up=day.up*(1+.35f*glory)+new Color(.42f,.48f,.60f)*bolt; var down=day.down*(1+.35f*glory)+new Color(.30f,.32f,.38f)*bolt;
         if(odd==Sea) { float w=.5f+.5f*Mathf.Sin(age*1.7f); up=Color.Lerp(up,new Color(.55f,.88f,.95f),.45f+.15f*w); down=Color.Lerp(down,new Color(.30f,.56f,.62f),.4f); }
         Air(Color.Lerp(up*dim,new Color(1.3f,.25f,1.0f),flash),Color.Lerp(down*dim,new Color(.9f,.2f,.7f),flash),day.up,.0015f,new Color(.12f,.11f,.10f)*dim,0);
+    }
+    /// 停電：閃電每三秒多亮一次，慢慢亮、停一下、慢慢暗，不會快速閃爍。lit 是回放時一直亮著。
+    internal bool dark, lit, struck; internal float bolt, boltEvery=3.1f; float boltAge=9, boltWait; Light desk;
+    void Storm(float dt)
+    {
+        if(!dark) { bolt=0; return; }
+        boltAge+=dt; boltWait-=dt; if(boltWait<=0) { boltWait=boltEvery*Random.Range(.9f,1.15f); boltAge=0; struck=true; }
+        float b=Mathf.Min(Mathf.SmoothStep(0,1,boltAge/.10f),1-Mathf.SmoothStep(0,1,(boltAge-.85f)/.75f)); bolt=lit?1:Mathf.Clamp01(b);
+        skyMat.SetFloat("_Emit",odd==Eye || odd==BigCat?day.emit+.5f+.4f*bolt:day.emit+1.1f*bolt);
+    }
+    /// 發亮的眼睛會眨，閃電亮的時候閉起來裝沒事；咬人的交卷箱會跳。
+    void Pretend(float dt)
+    {
+        if(liarTell==4) { float c=age%3.4f; float open=c<.22f?Mathf.Abs(c/.11f-1):1; if(dark && !lit && boltEvery>4) open=Mathf.Min(open,1-bolt); tells[4].localScale=new V(1,Mathf.Max(.02f,open),1); tells[4].localPosition=V.up*.26f*(1-tells[4].localScale.y); eyeGlow.SetFloat("_Emit",dark?2.4f:1.2f); }
+        if(liarTell==2) tells[2].localRotation=pencils[liar].localRotation;
+        if(biting>0 && bite>=0) { biting-=dt; float w=Mathf.Clamp01(biting)*Mathf.Sin(biting*26); boxAt[bite].localRotation=Quaternion.Euler(-14*Mathf.Abs(w),0,9*w); boxAt[bite].localScale=new V(1+.12f*Mathf.Abs(w),1+.3f*Mathf.Abs(w),1); if(biting<=0) { boxAt[bite].localRotation=Quaternion.identity; boxAt[bite].localScale=V.one; } }
     }
     internal bool hold; // 回放鏡頭自己決定視角
 

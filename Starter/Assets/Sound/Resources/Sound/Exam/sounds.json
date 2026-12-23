@@ -466,6 +466,81 @@
    "gain": 1.0,
    "gap": 2,
    "voices": 1
+  },
+  {
+   "name": "power",
+   "clips": [
+    "power_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 1,
+   "voices": 1
+  },
+  {
+   "name": "strike",
+   "clips": [
+    "strike_01",
+    "strike_02",
+    "strike_03"
+   ],
+   "bus": "Ambience",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 1.5,
+   "voices": 1
+  },
+  {
+   "name": "poof",
+   "clips": [
+    "poof_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 0,
+   "gap": 0.4,
+   "voices": 1
+  },
+  {
+   "name": "slip",
+   "clips": [
+    "slip_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.03,
+   "gain": 1.0,
+   "gap": 0.5,
+   "voices": 1
+  },
+  {
+   "name": "stamp",
+   "clips": [
+    "stamp_01"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0.02,
+   "gain": 1.0,
+   "gap": 0.3,
+   "voices": 1
+  },
+  {
+   "name": "glass",
+   "clips": [
+    "glass_01",
+    "glass_02"
+   ],
+   "bus": "Effects",
+   "volume": 1,
+   "pitch": 0,
+   "gain": 1.0,
+   "gap": 0.4,
+   "voices": 1
   }
  ]
 }

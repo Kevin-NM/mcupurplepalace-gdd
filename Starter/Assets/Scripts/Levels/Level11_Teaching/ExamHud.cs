@@ -4,15 +4,16 @@ using UnityEngine.UI;
 
 namespace MingChuan.Level11_Teaching
 {
-/// 考場介面：左上角小黑板（第幾節、五格進度）、準星、上方揭曉卡、開場標題與眨眼的眼皮。都縮在角落，不擋教室中央。
+/// 考場介面：左上角小黑板（第幾節、七格進度、圖鑑張數）、準星、上方揭曉卡、規則牌、紫色字條、圖鑑與眨眼的眼皮。都縮在角落，不擋教室中央。
 internal sealed class ExamHud : MonoBehaviour
 {
     internal static readonly Color Board=new(.10f,.22f,.18f,.96f), ChalkC=new(.96f,.96f,.90f), Yellow=new(1,.88f,.42f), Green=new(.56f,1,.66f), Red=new(1,.52f,.50f);
     internal StageHud hud;
     TMP_Text period, room, ringTag, revealTitle, revealBody, title, sub;
     Image chalk, dot, card, revealPlate, revealEdge, titlePlate, top, bottom;
-    readonly Image[] pips=new Image[5];
-    float revealAge=9, revealLife=1, titleAge=9, titleLife=1, lids, aimPulse, ringAge;
+    readonly Image[] pips=new Image[ExamRun.Periods];
+    TMP_Text count, slipText, slipSign, albumTitle; Image slip, album; readonly Image[] seals=new Image[ExamRun.Stamps]; readonly TMP_Text[] sealNames=new TMP_Text[ExamRun.Stamps];
+    float revealAge=9, revealLife=1, titleAge=99, titleLife=1, slipAge, lids, aimPulse, ringAge;
 
     internal void Build(string controls)
     {
@@ -20,11 +21,12 @@ internal sealed class ExamHud : MonoBehaviour
         hud.Build(Board,ChalkC,controls);
         hud.shoutHeight=150;
         var R=transform;
-        card=hud.Picture("LibCard",R,new(0,1),new(128,-50),new(224,74),Board);
-        room=hud.Text("EE-008　考場第 8 號",card.transform,new(.5f,1),new(0,-16),new(214,20),12.5f,new Color(.80f,.88f,.80f));
-        period=hud.Text("",card.transform,new(.5f,.5f),new(-38,-8),new(120,30),22,ChalkC);
+        card=hud.Picture("LibCard",R,new(0,1),new(136,-62),new(240,98),Board);
+        room=hud.Text("EE-008　考場第 8 號",card.transform,new(.5f,1),new(0,-17),new(228,20),12.5f,new Color(.80f,.88f,.80f));
+        period=hud.Text("",card.transform,new(.5f,.5f),new(-58,2),new(104,30),22,ChalkC);
         period.fontStyle=FontStyles.Bold;
-        for(int i=0;i<5;i++) pips[i]=hud.Picture("LibCard",card.transform,new(.5f,.5f),new(24+i*16,-8),new(12,12),new Color(1,1,1,.25f));
+        for(int i=0;i<pips.Length;i++) pips[i]=hud.Picture("LibCard",card.transform,new(.5f,.5f),new(8+i*16.5f,2),new(12,12),new Color(1,1,1,.25f));
+        count=hud.Text("",card.transform,new(.5f,0),new(0,18),new(228,22),13.5f,Yellow);
         dot=hud.Picture("LibCard",R,Vector2.one*.5f,Vector2.zero,new(8,8),new Color(1,1,1,.8f));
         StageHud.Drop(dot,1);
         chalk=hud.Picture("LibRing",R,Vector2.one*.5f,Vector2.zero,new(330,330),new Color(1,.55f,.50f,0)); ringTag=hud.Text("",R,Vector2.one*.5f,new(0,-196),new(300,40),26,ChalkC); ringTag.fontStyle=FontStyles.Bold; StageHud.Drop(ringTag,2);
@@ -34,10 +36,44 @@ internal sealed class ExamHud : MonoBehaviour
         revealBody=hud.Text("",revealPlate.transform,new(.5f,0),new(0,24),new(600,30),19,ChalkC);
         titlePlate=hud.Picture("LibCard",R,new(.5f,1),new(0,-96),new(520,104),Board);
         title=hud.Text("",titlePlate.transform,new(.5f,1),new(0,-34),new(500,40),30,ChalkC); title.fontStyle=FontStyles.Bold;
-        sub=hud.Text("",titlePlate.transform,new(.5f,0),new(0,24),new(500,26),17,new Color(.86f,.92f,.84f));
+                sub=hud.Text("",titlePlate.transform,new(.5f,0),new(0,28),new(500,30),20,new Color(.86f,.92f,.84f));
         top=Lid(true); bottom=Lid(false);
+        slip=hud.Picture("LibCard",R,Vector2.one*.5f,Vector2.zero,new(700,210),new Color(.95f,.92f,.98f,1),-2.5f);
+        var tag=hud.Text("撿到一張紫色的字條",slip.transform,new(.5f,1),new(0,-34),new(640,28),17,new Color(.42f,.34f,.52f)); tag.fontStyle=FontStyles.Bold;
+        slipText=hud.Text("",slip.transform,Vector2.one*.5f,new(0,2),new(640,60),29,new Color(.40f,.16f,.60f)); slipText.fontStyle=FontStyles.Bold;
+        slipSign=hud.Text("第 8 號",slip.transform,new(1,0),new(-90,32),new(140,30),21,new Color(.40f,.16f,.60f));
+        Album(); Show(slip,false);
         Show(revealPlate,false); Circle(null,false); Show(titlePlate,false);
     }
+
+    /// 圖鑑：抓到過的怪事蓋章，沒抓到的只有問號。
+    void Album()
+    {
+        album=hud.Picture("LibCard",transform,Vector2.one*.5f,Vector2.zero,new(1180,640),new Color(.07f,.16f,.13f,.98f));
+        albumTitle=hud.Text("",album.transform,new(.5f,1),new(0,-30),new(1100,36),25,Yellow); albumTitle.fontStyle=FontStyles.Bold;
+        for(int i=0;i<ExamRun.Stamps;i++)
+        {
+            var at=new Vector2(-516+(i%9)*129,226-(i/9)*95);
+            var cell=hud.Picture("LibCard",album.transform,Vector2.one*.5f,at,new(123,88),new Color(1,1,1,.07f)); seals[i]=hud.Picture("LibRing",cell.transform,Vector2.one*.5f,new(0,14),new(50,50),Color.clear,-14+(i*37)%28);
+            var n=hud.Text("",cell.transform,Vector2.one*.5f,new(0,-28),new(119,24),15,ChalkC); n.enableAutoSizing=true; n.fontSizeMax=15; n.fontSizeMin=10; n.enableWordWrapping=false; sealNames[i]=n;
+            var m=hud.Text("",cell.transform,Vector2.one*.5f,new(0,14),new(60,40),21,ChalkC); m.name="Mark"; m.fontStyle=FontStyles.Bold;
+        }
+        Show(album,false);
+    }
+    internal bool Reading => album.gameObject.activeSelf;
+    internal void Album(bool on,System.Collections.Generic.ICollection<int> have,System.Func<int,string> names)
+    {
+        Show(album,on); if(!on) return;
+        albumTitle.text=$"考場怪事圖鑑　{have.Count}／{ExamRun.Stamps}　　按 Tab 關閉";
+        for(int i=0;i<ExamRun.Stamps;i++)
+        {
+            bool got=have.Contains(i); seals[i].color=got?Red:Color.clear; var mark=seals[i].transform.parent.Find("Mark").GetComponent<TMP_Text>(); mark.text=got?"抓":"？"; mark.color=got?Red:new Color(1,1,1,.28f); sealNames[i].text=got?names(i):"還沒遇到"; sealNames[i].color=got?ChalkC:new Color(1,1,1,.38f);
+        }
+    }
+    internal void Count(int have) => count.text=$"圖鑑 {have}／{ExamRun.Stamps}　Tab 打開";
+
+    /// 閉著眼睛的時候看到的紫色字條；null 收起來。
+    internal void Slip(string text) { Show(slip,text!=null); if(text!=null) { slipText.text=text; slipAge=0; } }
 
     Image Lid(bool upper)
     {
@@ -50,11 +86,12 @@ internal sealed class ExamHud : MonoBehaviour
 
     void Show(Image plate,bool on) { plate.gameObject.SetActive(on); if(plate==revealPlate) revealEdge.gameObject.SetActive(on); }
 
-    internal void Period(int n,int passed,string hour)
+    /// n 是第幾節，0 是下課；passed 是已經考完幾節。
+    internal void Period(int n,int passed,string hour,string place)
     {
         period.text=n>0?$"第 {n} 節":"下課";
-        room.text=n>0?$"EE-008　考場第 8 號　{hour}":"走廊　找 EE-008";
-        for(int i=0;i<5;i++) pips[i].color=i<passed?Green:i==passed?new Color(1,1,1,.85f):new Color(1,1,1,.22f);
+        room.text=$"{place}　{hour}";
+        for(int i=0;i<pips.Length;i++) pips[i].color=i<passed?Green:i==passed && n>0?new Color(1,1,1,.85f):new Color(1,1,1,.22f);
     }
 
     internal void Aim(bool target) { dot.color=target?Yellow:new Color(1,1,1,.8f); if(target) aimPulse=Mathf.Min(1,aimPulse+.2f); }
@@ -70,7 +107,14 @@ internal sealed class ExamHud : MonoBehaviour
     }
     internal bool Revealing => revealAge<revealLife;
 
-    internal void Title(string big,string small,float seconds) { title.text=big; sub.text=small; titleAge=0; titleLife=seconds; Show(titlePlate,true); }
+    /// 上方的規則牌；wait 是等揭曉卡先收起來的秒數。
+    internal void Title(string big,string small,float seconds,float wait=0)
+    {
+        title.text=big; sub.text=small; titleAge=-wait; titleLife=seconds; Show(titlePlate,wait<=0);
+        float w=Mathf.Clamp(Mathf.Max(title.GetPreferredValues(big,1200,40).x,sub.GetPreferredValues(small,1200,30).x)+80,380,900); titlePlate.rectTransform.sizeDelta=new(w,108); title.rectTransform.sizeDelta=new(w-30,40); sub.rectTransform.sizeDelta=new(w-30,30);
+    }
+    internal bool Titling => titleAge<titleLife;
+    internal void NoTitle() { titleAge=99; Show(titlePlate,false); }
 
     /// 回放漏看的異常時，用粉筆圈起來；tag 是「剛才」或「原本」。null 收起來。
     internal void Circle(string tag,bool wrong)
@@ -96,7 +140,8 @@ internal sealed class ExamHud : MonoBehaviour
         revealPlate.rectTransform.localScale=revealEdge.rectTransform.localScale=Vector3.one*(1+.06f*Mathf.Exp(-revealAge*10));
         revealTitle.alpha=revealBody.alpha=a; revealPlate.color=new Color(.07f,.16f,.13f,a); var e=revealEdge.color; e.a=a; revealEdge.color=e;
         float b=Mathf.Clamp01(Mathf.Min(titleAge*4,(titleLife-titleAge)*2));
-        if(titleAge>titleLife) Show(titlePlate,false);
+        if(titleAge>titleLife) Show(titlePlate,false); else if(titleAge>0 && !titlePlate.gameObject.activeSelf) Show(titlePlate,true);
+        slipAge+=dt; if(slip.gameObject.activeSelf) { slip.rectTransform.localScale=Vector3.one*(1+.10f*Mathf.Exp(-slipAge*9)); slip.rectTransform.anchoredPosition=new(0,5*Mathf.Sin(slipAge*1.6f)); }
         title.alpha=sub.alpha=b; titlePlate.color=new Color(Board.r,Board.g,Board.b,Board.a*b);
         aimPulse=Mathf.MoveTowards(aimPulse,0,dt*2);
         dot.rectTransform.sizeDelta=Vector2.one*(8+5*aimPulse);

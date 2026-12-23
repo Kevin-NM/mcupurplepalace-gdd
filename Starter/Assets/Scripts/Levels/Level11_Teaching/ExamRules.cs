@@ -146,11 +146,12 @@ internal sealed class ExamRun
     internal bool Answer(int a)
     {
         if(step==Step.Won) return false;
-        if(step==Step.Stair && found.Contains(a)) return true;
+        if(step==Step.Stair && found.Contains(a) && found.Count<q.diffs.Length) return true;
         if(!q.Good(a))
         {
             if(step==Step.Stair) return false; // 摸錯東西不算錯，只說一聲
             misses++; tries[(int)step]++;
+            if(step==Step.Hall) return false; // 走廊開錯門只看到笑話，門不會重排
             var to=BackOf(step);
             // 重考的那幾節重新決定有沒有異常，不能用上一次的結果推。
             for(int i=(int)to;i<=(int)step;i++) if(i is (int)Step.Easy or (int)Step.Plain or (int)Step.Dark or (int)Step.Hard) plan[i]=dice.NextDouble()<.6;
@@ -161,7 +162,7 @@ internal sealed class ExamRun
             case Step.Roll: Stamp(StampTell+q.tell); break;
             case Step.Eyes: Stamp(StampTell+q.tell); break;
             case Step.Hall: for(int f=0;f<Features;f++) Stamp(StampDoor+f); break;
-            case Step.Stair: found.Add(a); Stamp(StampMirror+a); if(found.Count<q.diffs.Length) return true; break;
+            case Step.Stair: found.Add(a); foreach(int d in found) Stamp(StampMirror+d); if(found.Count<q.diffs.Length) return true; break;
             case Step.Profs: foreach(int f in q.faults) if(f>=0) Stamp(StampFault+f); break;
             case Step.Boxes: Stamp(StampEight); if(misses==0) Stamp(StampPerfect); break;
             default: if(q.odd>=0) { Stamp(q.odd); if(q.odd==Guest) guestSeen++; } break;
