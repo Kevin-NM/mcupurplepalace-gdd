@@ -67,7 +67,7 @@ internal sealed partial class CustomsStage : PaintedStage
         Load("Customs"); Load("CustomsSets");
         var cast=Load("Travelers");
         foreach(Transform t in cast) t.gameObject.SetActive(false);
-        view=View("Customs camera",50,90,"CustomsGrade");
+        view=View("Customs camera",50,90,"CustomsGrade"); if(!SystemInfo.usesReversedZBuffer) view.nearClipPlane=.15f;     // OpenGL ES 的深度精度差
         Lights();
         Signs();
         Sets();
@@ -100,6 +100,8 @@ internal sealed partial class CustomsStage : PaintedStage
         crowd=Keep(new RenderTexture(1024,400,24,RenderTextureFormat.ARGB32));
         booth.targetTexture=portrait;
         booth.enabled=false;
+        // 手機（OpenGL ES 上確認過）：沒有這組設定的鏡頭會多複製一次深度，照片裡的人就不見了，護照只剩藍底
+        if(Thumbs.On) { var d=booth.gameObject.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); d.requiresDepthOption=d.requiresColorOption=UnityEngine.Rendering.Universal.CameraOverrideOption.Off; d.renderPostProcessing=false; }
         for(int i=0;i<4;i++)
         {
             pets[i]=Keep(new RenderTexture(220,220,24,RenderTextureFormat.ARGB32));
@@ -134,7 +136,7 @@ internal sealed partial class CustomsStage : PaintedStage
 
     void Signs()
     {
-        board=Text3(boardRoot=Group("Board",Vector3.zero),new(4.40f,3.22f,7.88f),new(4.9f,1.50f),2.5f,new Color(1,.86f,.46f),Quaternion.identity,TextAlignmentOptions.Left);
+        board=Text3(boardRoot=Group("Board",Vector3.zero),new(4.40f,3.22f,7.88f),new(4.9f,1.50f),Thumbs.Pick(2.5f,3.05f),new Color(1,.86f,.46f),Quaternion.identity,TextAlignmentOptions.Left);
         board.lineSpacing=9;
         Text3(boardRoot,new(4.40f,4.14f,7.86f),new(5,.3f),2.5f,new Color(.16f,.14f,.24f),Quaternion.identity).text="今日規定　TODAY";
         Find("Departures").SetParent(boardRoot,true); rods=Find("BoardRods"); rods.SetParent(boardRoot,true); balloons=Find("BoardBalloons"); balloons.SetParent(boardRoot,true);
@@ -211,7 +213,7 @@ internal sealed partial class CustomsStage : PaintedStage
     {
         boardFlip=0;
         board.text=party>0?"<size=130%><color=#5CFFB0>全部準時起飛</color></size>\n<color=#9FD8FF>謝謝你，蓋章的小熊！</color>\n \n "
-            :$"<size=130%><color=#FFD866>{notice}</color></size>\n<color=#9FD8FF>{reason}</color>\n<size=96%>{checks}</size>\n<size=88%>{departed} </size>";
+            :$"<size=130%><color=#FFD866>{notice}</color></size>\n<color=#9FD8FF>{reason}</color>\n<size=96%>{checks}</size>"+(Thumbs.On?"":$"\n<size=88%>{departed} </size>");
     }
 
     internal void Celebrate() { party=.01f; Board(); }

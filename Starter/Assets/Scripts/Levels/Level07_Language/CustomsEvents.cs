@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using V = UnityEngine.Vector3;
 
@@ -119,7 +120,7 @@ public sealed partial class GlobeCustomsGame
 
     void Snatch(Ray ray,Vector2 pointer,float unit)
     {
-        Bag best=null; float near=108;
+        Bag best=null; float near=108*Reach;
         foreach(var b in bags)
         {
             if(!b.body || b.caught || b.age>b.life) continue;
@@ -148,7 +149,7 @@ public sealed partial class GlobeCustomsGame
             hud.Shout("停電了！",new Color(.70f,.78f,1),1.4f);
             yield return Wait(.8f);
             sound.Play("torch");
-            Note("手電筒跟著游標走",2.4f);
+            Note(Thumbs.Say("手電筒跟著游標走","手指按在哪裡，手電筒就照哪裡"),2.4f);
             yield return Wait(.9f);
         }
         else
@@ -310,7 +311,7 @@ public sealed partial class GlobeCustomsGame
     void Swat(Ray ray,Vector2 pointer,float unit)
     {
         float gap=Vector2.Distance((Vector2)view.WorldToScreenPoint(boss.Center)*unit,pointer);
-        bool got=gap<118 && boss.dizzyTime<=0 && boss.goal.y>0 && (boss.transform.localPosition-boss.goal).magnitude<1.1f;
+        bool got=gap<118*Reach && boss.dizzyTime<=0 && boss.goal.y>0 && (boss.transform.localPosition-boss.goal).magnitude<1.1f;
         bool friend=!got && row.Count>0 && Vector2.Distance((Vector2)view.WorldToScreenPoint(row[0].transform.position+V.up*1.8f)*unit,pointer)<105;
         V at=got?transform.InverseTransformPoint(boss.Center)+V.back*.42f:Float(ray,out _);
         hand.Slam(at,V.back,()=>
