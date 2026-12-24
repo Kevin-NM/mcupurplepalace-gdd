@@ -30,6 +30,11 @@ internal sealed class StampHand : MonoBehaviour
         }
     }
 
+    /// 觸控：兩顆印章在畫面上疊在一起，看手指離哪一顆的握把近。
+    internal int Closer(Camera view,Vector2 at)
+    {
+        int best=-1; float near=1e9f; for(int i=0;i<2;i++) { if(i==held) continue; float d=((Vector2)view.WorldToScreenPoint(transform.TransformPoint(rest[i]+Vector3.up*.56f))-at).sqrMagnitude; if(d<near) { near=d; best=i; } } return best;
+    }
     internal int Index(Transform t) => t==stamps[0]?0:t==stamps[1]?1:-1;
 
     internal void Hold(int i)

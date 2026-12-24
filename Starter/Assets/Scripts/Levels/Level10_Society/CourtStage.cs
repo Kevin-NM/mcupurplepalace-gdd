@@ -69,7 +69,7 @@ internal sealed class CourtStage : PaintedStage
         foreach(Transform t in cast) t.gameObject.SetActive(false);
         foreach(var n in new[]{"Panes","Carpet","Banners"}) Shadows(Find(n),false);
         Slime();
-        view=View("Court camera",38,80,"CourtGrade");
+        view=View("Court camera",38,80,"CourtGrade"); if(!SystemInfo.usesReversedZBuffer) view.nearClipPlane=.12f;     // OpenGL ES 的深度精度差
         Lights();
         Props();
         Signs(dateText);

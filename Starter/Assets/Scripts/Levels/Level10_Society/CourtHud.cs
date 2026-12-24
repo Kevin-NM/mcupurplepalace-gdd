@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -55,7 +56,7 @@ internal sealed class CourtHud : MonoBehaviour
         title=hud.Text("",titlePlate.transform,Vector2.one*.5f,new(0,1),new(440,34),20,Gold);
         for(int i=0;i<dots.Length;i++) dots[i]=hud.Picture("LibCard",titlePlate.transform,new(.5f,0),new(0,-12),new(12,12),Color.gray);
         trustPlate=hud.Picture("LibCard",R,new(0,1),new(158,-36),new(276,54),Navy);
-        hud.Text("信賴度",trustPlate.transform,new(0,.5f),new(36,0),new(64,24),14,Gold);
+        trustWord=hud.Text("信賴度",trustPlate.transform,new(0,.5f),new(36,0),new(64,24),14,Gold);
         for(int i=0;i<5;i++) gavels[i]=hud.Picture("LibGavelIcon",trustPlate.transform,new(0,.5f),new(92+i*40,0),new(40,40),Gold);
         press=Btn(R,new(.5f,0),new(30,212),new(140,46),"追問　Q",20,new Color(.10f,.26f,.56f,.96f));
         open=Btn(R,new(.5f,0),new(192,212),new(168,46),"法庭記錄　Tab",18,Navy);
@@ -69,8 +70,22 @@ internal sealed class CourtHud : MonoBehaviour
         bubble=hud.Picture("LibObjection",R,Vector2.one*.5f,new(0,40),new(880,448),new Color(1,1,1,0));
         stamp=hud.Picture("LibInnocent",R,Vector2.one*.5f,new(0,70),new(620,349),new Color(1,1,1,0));
         cry=hud.Text("",R,new(.5f,0),new(0,150),new(1180,80),46,Gold); cry.fontStyle=FontStyles.Bold; StageHud.Drop(cry,4); Cry("");
+        if(Thumbs.On) Roomy();
         Cross(false); Trust(false); ShowBox(false); Tip(""); Title("");
     }
+
+    /// 觸控：按鈕與字放大，左上讓給暫停鍵，右上讓給記錄與對話。
+    void Roomy()
+    {
+        edge=Thumbs.Edge; void Set(Button10 b,Vector2 p,Vector2 size,float points,string text=null) { b.plate.rectTransform.anchoredPosition=p; b.plate.rectTransform.sizeDelta=size; b.label.rectTransform.sizeDelta=size-new Vector2(10,4); b.label.fontSize=points; if(text!=null) b.label.text=text; }
+        Set(prev,new(-528,106),new(88,124),40); Set(nextBtn,new(528,106),new(88,124),40); Set(press,new(56,228),new(148,70),25,"追問"); Set(open,new(228,228),new(176,70),23,"法庭記錄"); Set(present,new(424,230),new(196,76),25);
+        trustPlate.rectTransform.anchoredPosition=new(edge.x+252,-46); trustWord.fontSize=18; body.fontSize=27; nameText.fontSize=22; tip.fontSize=20; tipPlate.rectTransform.anchoredPosition=new(-466,228);
+        info.rectTransform.sizeDelta=new(384,300); info.rectTransform.anchoredPosition=new(-216-edge.z,92); infoName.fontSize=26; foreach(var t in new[]{infoAbout,infoClue}) { t.fontSize=22; t.rectTransform.sizeDelta=new(350,110); } infoAbout.rectTransform.anchoredPosition=new(0,-108); infoClue.rectTransform.anchoredPosition=new(0,-228);
+        Set(back,new(-216-edge.z,-104),new(220,66),25,"放回"); question.fontSize=27; foreach(var p in picks) p.label.fontSize=25;
+        Set(tabItems,new(104,-40),new(150,56),24); Set(tabPeople,new(264,-40),new(150,56),24); Set(view,new(150,46),new(230,68),24,"拿起來看"); Set(confirm,new(426,46),new(290,70),26); Set(close,new(-44,-42),new(76,70),28); recKeys.gameObject.SetActive(false); foreach(var s in slots) s.label.fontSize=19; recAbout.fontSize=recClue.fontSize=22; recAbout.rectTransform.anchoredPosition=new(0,-258);
+        logText.fontSize=21; logKeys.fontSize=19; logKeys.text="上下滑動 往前往後　點一下 關閉"; place.fontSize=28; place.rectTransform.anchoredPosition=new(330+edge.x,268); giftSub.fontSize=20; foreach(var m in markers) m.label.fontSize=22;
+    }
+    Vector4 edge; TMP_Text trustWord; static string Key(string pc) => Thumbs.Say(pc,"");
 
     Button10 Btn(Transform parent,Vector2 anchor,Vector2 p,Vector2 size,string text,float points,Color c)
     {
@@ -85,7 +100,7 @@ internal sealed class CourtHud : MonoBehaviour
     internal void Cross(bool on,bool aim=false)
     {
         prev.On=nextBtn.On=press.On=open.On=present.On=on;
-        present.label.text=aim?"指給大家看　E":"出示證物　E";
+        present.label.text=(aim?"指給大家看":"出示證物")+Key("　E");
         if(!on) foreach(var d in dots) d.gameObject.SetActive(false);
     }
     internal void Trust(bool on) => trustPlate.gameObject.SetActive(on);
@@ -103,7 +118,7 @@ internal sealed class CourtHud : MonoBehaviour
         tipPlate.gameObject.SetActive(text.Length>0);
         if(tip.text==text) return;
         tip.text=text;
-        float w=Mathf.Min(430,tip.GetPreferredValues(text).x+36);
+        float w=Mathf.Min(Thumbs.Pick(430,620),tip.GetPreferredValues(text).x+36);
         tipPlate.rectTransform.sizeDelta=new(w,36); tip.rectTransform.sizeDelta=new(w-16,30);
     }
     /// 從法庭記錄拿起證物細看時，先把對話框、信賴度和詰問按鈕收起來。只改透明度，放回去就是原樣。
@@ -116,7 +131,7 @@ internal sealed class CourtHud : MonoBehaviour
     /// 說明框左邊留給證物的空位，用畫面比例表示。quiet 是其他介面都收起來的時候。
     internal Rect Room(bool quiet)
     {
-        var s=root.rect.size; return Rect.MinMaxRect(36/s.x,(quiet?44:258)/s.y,(s.x-396)/s.x,1-(quiet?36:62)/s.y);
+        var s=root.rect.size; return Rect.MinMaxRect((36+edge.x)/s.x,(quiet?44:258)/s.y,(s.x-Thumbs.Pick(396,436)-edge.z)/s.x,1-(quiet?36:62)/s.y);
     }
     internal bool Boxed => box.gameObject.activeSelf;
     internal void ShowBox(bool on) { box.gameObject.SetActive(on); under.gameObject.SetActive(on); border.gameObject.SetActive(on); }
@@ -211,7 +226,7 @@ internal sealed class CourtHud : MonoBehaviour
         if(people) { var (name,about)=f.script.people[f.met[at]][f.people[f.met[at]]]; recName.text=name; recAbout.text=about; recClue.text=""; }
         else { var e=f.script.items[f.items[at]]; recName.text=e.name; recAbout.text=e.about; recClue.text=f.turned.Contains(e.id) || !Hides(e.id)?e.clue:"<color=#9AA0B8>還有一面沒看清楚。</color>"; }
         recAsk.text=ask ?? "法庭記錄"; view.On=canView && !people; confirm.On=presenting; tabItems.On=!must || !people; tabPeople.On=!must || people; close.On=!must;
-        confirm.label.text=people?"就是這個人！　E":"就是這個！　E";
+        confirm.label.text=(people?"就是這個人！":"就是這個！")+Key("　E");
         recKeys.text=must?"方向鍵 選擇　E 出示":presenting?"方向鍵 選擇　E 出示　Tab 返回":"方向鍵 選擇　Q 證物／人物　Tab 關閉";
     }
     /// 開庭前要自己找線索的三件，沒找到之前不寫出來。
@@ -252,7 +267,7 @@ internal sealed class CourtHud : MonoBehaviour
         float unit=1/root.lossyScale.x; for(int i=0;i<markers.Count;i++)
         {
             bool on=at!=null && i<at.Count && at[i].z>0; markers[i].dot.gameObject.SetActive(on); markers[i].plate.gameObject.SetActive(on && i==near); if(!on) continue;
-            var p=new Vector2(at[i].x*unit,at[i].y*unit+4*Mathf.Sin(Time.time*4+i)); markers[i].dot.rectTransform.anchoredPosition=p; markers[i].dot.color=i==near?Gold:seen[i]?new Color(.7f,.72f,.85f,.45f):new Color(1,.80f,.36f,.92f); markers[i].dot.rectTransform.localScale=Vector3.one*(i==near?1.35f:seen[i]?.75f:1);
+            var p=new Vector2(at[i].x*unit,at[i].y*unit+4*Mathf.Sin(Time.time*4+i)); markers[i].dot.rectTransform.anchoredPosition=p; markers[i].dot.color=i==near?Gold:seen[i]?new Color(.7f,.72f,.85f,.45f):new Color(1,.80f,.36f,.92f); markers[i].dot.rectTransform.localScale=Vector3.one*(i==near?1.35f:seen[i]?.75f:1)*Thumbs.Pick(1,1.5f);
             if(i!=near) continue; markers[i].label.text=names[i]; float w=markers[i].label.GetPreferredValues(names[i]).x+36; markers[i].plate.rectTransform.sizeDelta=new(w,36); markers[i].label.rectTransform.sizeDelta=new(w-8,30); markers[i].plate.rectTransform.anchoredPosition=p+new Vector2(0,36);
         }
     }
@@ -270,6 +285,7 @@ internal sealed class CourtHud : MonoBehaviour
     internal void Tick(float dt,int trust,int line,int lines)
     {
         hud.Tick(dt);
+        if(Thumbs.On) { bool low=!Boxed && !present.plate.gameObject.activeSelf && !(info && info.gameObject.activeSelf); tipPlate.rectTransform.anchoredPosition=low?new(-tipPlate.rectTransform.sizeDelta.x*.5f,40):new(-466,228); }      // 走動時左下是搖桿，提示改放下面中間
         cryAge+=dt; cry.rectTransform.localScale=Vector3.one*(cryAge<.14f?Mathf.Lerp(1.5f,.97f,cryAge/.14f):1);
         bubbleAge+=dt; stampAge+=dt; bandAge+=dt; placeAge+=dt; giftAge+=dt;
         float pop=bubbleAge<.10f?Mathf.Lerp(1.8f,.95f,bubbleAge/.10f):Mathf.Lerp(.95f,1,(bubbleAge-.10f)*8);

@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using V = UnityEngine.Vector3;
 
@@ -8,8 +9,13 @@ namespace MingChuan.Level07_Language
 {
 /// 07 觀光語文大樓《紙雕海關：地球蓋章台》。四個班次加一位貴賓：聽、轉地球儀、比對兩份證件，再「啪」一聲蓋章。
 /// 規則在 CustomsRules、CustomsPlan、CustomsSim（純 C#），這裡只負責演出。
-public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel, IKeepsake
+public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
+    // 觸控：手指就是滑鼠，不需要別的鍵。按住證件先看會蓋在哪裡，放開才蓋。右邊的數字只在觸控時用。
+    static readonly ThumbPlan hands=new(){ pointer=true };
+    ThumbPlan IThumbs.Thumbs => ended?null:hands;
+    static float Patient => Thumbs.Pick(1,1.3f); static float Calmer => Thumbs.Pick(1,.82f); static float Reach => Thumbs.Pick(1,1.3f); static float Slop => Thumbs.Pick(6,14);
+
     enum Mode { Intro, Walk, Inspect, Judge, Swap, Luggage, Lineup, Hunt, Chase, Crush, Rest, Lost, Won }
     static readonly V deskEye=new(0,3.15f,-2.75f), deskLook=new(0,2.33f,0), wideEye=new(0,4.3f,-7.0f), wideLook=new(0,2.35f,3), boardEye=new(2.62f,3.32f,.55f), boardLook=new(2.78f,3.24f,3.6f);
 
@@ -40,7 +46,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel, IKeepsake
     public void Begin(Action<bool> finish)
     {
         done=finish;
-        transform.position=new V(5200,110,0);
+        transform.position=PaintedStage.Anchor(new V(5200,110,0));
         stage=gameObject.AddComponent<CustomsStage>();
         stage.Build();
         view=stage.view;
@@ -62,6 +68,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel, IKeepsake
         seen=eye=wideEye; faced=look=wideLook;
         sim=kept ??= new CustomsSim(Seed!=0?Seed:Environment.TickCount,DateTime.Today.Month);
         if(Free.On) { sim.shift=Free.Num("from",0); sim.full=Free.Num("hearts",CustomsSim.Hearts); sim.leisure=Free.Times(Free.Limit); sim.rush=Free.Times("rush"); sim.calm=Free.Safe; }
+        if(Thumbs.On) { sim.leisure=(Free.On?Free.Times(Free.Limit):1)*Patient; sim.rush=(Free.On?Free.Times("rush"):1)*Calmer; }
         sim.kind=(WeatherRuleHub.Instance?.Latest?.weather ?? "").Contains("雨")?5:0;
         globe.northWinter=new World{month=DateTime.Today.Month}.NorthWinter;
         StartShift(sim.shift,true);

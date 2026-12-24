@@ -59,12 +59,18 @@ Shader "Library/FoldActor"
             #pragma target 4.5
             #pragma vertex Vert
             #pragma fragment Frag
+            // the define is a number on some platforms and only a flag on others
+            #if UNITY_REVERSED_Z
+            #define FOLD_BACK 1
+            #else
+            #define FOLD_BACK -1
+            #endif
             float4 Vert(Attributes v, out float fog : TEXCOORD0, out float4 at : TEXCOORD1) : SV_POSITION
             {
                 float far, k; float3 w = FoldPress(TransformObjectToWorld(v.position), far, k); float4 c = TransformWorldToHClip(w); float3 n = TransformObjectToWorldNormal(v.normal);
                 float2 s = mul((float3x3)UNITY_MATRIX_V, n).xy; s /= max(length(s), .25);
                 c.xy += s * float2(UNITY_MATRIX_P._m00, UNITY_MATRIX_P._m11) * _Wide * lerp(.62, 1, k);
-                c = FoldLift(c, w, _Lift * k); c.z -= (UNITY_REVERSED_Z ? 1 : -1) * lerp(.00012, .0009, k) * c.w; fog = (1 - exp(-distance(w, _WorldSpaceCameraPos) * _LibFog.a)) * (1 - k); at = float4(w, k); return c;
+                c = FoldLift(c, w, _Lift * k); c.z -= FOLD_BACK * lerp(.00012, .0009, k) * c.w; fog = (1 - exp(-distance(w, _WorldSpaceCameraPos) * _LibFog.a)) * (1 - k); at = float4(w, k); return c;
             }
             half4 Frag(float4 p : SV_POSITION, float fog : TEXCOORD0, float4 at : TEXCOORD1) : SV_Target { FoldVeil(at.xyz, p.xy, _Veil, at.w); return half4(lerp(_Rim.rgb, _LibFog.rgb, fog), 1); }
             ENDHLSL

@@ -106,7 +106,7 @@ internal sealed class GlobeDesk : MonoBehaviour
 
     internal int Pick(Camera view,Vector2 pointer)
     {
-        int best=-1; float near=50*Screen.height/720f;
+        int best=-1; float near=Thumbs.Pick(50,68)*Screen.height/720f;
         for(int i=0;i<8;i++)
         {
             if(!Facing(i,view)) continue;

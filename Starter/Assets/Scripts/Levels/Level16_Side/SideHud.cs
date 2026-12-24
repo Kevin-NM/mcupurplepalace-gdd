@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -27,13 +28,15 @@ internal sealed class SideHud : MonoBehaviour
         side=hud.Picture("LibCard",null,new(1,1),new(-112,-118),new(180,52),Cream); var q=hud.Text("Q 側面壓",side.transform,mid,Vector2.zero,new(164,40),21,Ink); q.fontStyle=FontStyles.Bold;
         chase=hud.Picture("LibCard",null,new(.5f,1),new(0,-44),new(470,50),new Color(.36f,.17f,.60f,.95f)); fill=hud.Picture("LibCard",chase.transform,mid,new(86,0),new(260,18),Gold); fill.type=Image.Type.Filled; fill.fillMethod=Image.FillMethod.Horizontal; meters=hud.Text("",chase.transform,mid,new(-140,0),new(170,40),21,Cream); meters.fontStyle=FontStyles.Bold; chase.gameObject.SetActive(false); side.gameObject.SetActive(false);
         plate=hud.Picture("LibCard",null,new(.5f,1),new(0,-128),new(400,120),new Color(.11f,.15f,.33f,.93f));
-        big=hud.Text("",plate.transform,mid,new(0,22),new(1100,70),50,Cream); big.fontStyle=FontStyles.Bold; small=hud.Text("",plate.transform,mid,new(0,-30),new(1100,40),26,Gold); Show(false);
+        big=hud.Text("",plate.transform,mid,new(0,22),new(1100,70),50,Cream); big.fontStyle=FontStyles.Bold; small=hud.Text("",plate.transform,mid,new(0,-30),new(1100,40),26,Gold);
+        if(Thumbs.On) { shift=Thumbs.Edge.x+100; hud.TipCard.rectTransform.anchoredPosition=new(-34,48); chase.rectTransform.anchoredPosition=new(56,-44); }      // 左上讓給暫停鍵，右上的翻頁牌子不用，鍵上就寫了
+        Show(false);
     }
-    internal void Show(bool on) { shown=on; side.gameObject.SetActive(on && sideways); if(!on) chase.gameObject.SetActive(false); card.gameObject.SetActive(on); badge.gameObject.SetActive(on); keys.gameObject.SetActive(on); bar.gameObject.SetActive(on); }
-    bool sideways; internal void Side(bool on) { sideways=on; side.gameObject.SetActive(on && shown); }
+    float shift; internal void Show(bool on) { shown=on; side.gameObject.SetActive(on && sideways && !Thumbs.On); if(!on) chase.gameObject.SetActive(false); card.gameObject.SetActive(on); badge.gameObject.SetActive(on && !Thumbs.On); keys.gameObject.SetActive(on && !Thumbs.On); bar.gameObject.SetActive(on && !Thumbs.On); }
+    bool sideways; internal void Side(bool on) { sideways=on; side.gameObject.SetActive(on && shown && !Thumbs.On); }
     internal void Total(int s,int c) { starsAll=s; cranesAll=c; }
     /// 只有第一頁用得到鑰匙，別的頁不佔位置。
-    internal void Lock(bool used,bool held) { key.gameObject.SetActive(used); card.rectTransform.sizeDelta=new(used?364:296,58); card.rectTransform.anchoredPosition=new(used?204:170,-44); float move=used?0:34; star.rectTransform.anchoredPosition=new(-154+move,0); count.rectTransform.anchoredPosition=new(-86+move,0); crane.rectTransform.anchoredPosition=new(-8+move,0); birds.rectTransform.anchoredPosition=new(48+move,0); Key(held); }
+    internal void Lock(bool used,bool held) { key.gameObject.SetActive(used); card.rectTransform.sizeDelta=new(used?364:296,58); card.rectTransform.anchoredPosition=new((used?204:170)+shift,-44); float move=used?0:34; star.rectTransform.anchoredPosition=new(-154+move,0); count.rectTransform.anchoredPosition=new(-86+move,0); crane.rectTransform.anchoredPosition=new(-8+move,0); birds.rectTransform.anchoredPosition=new(48+move,0); Key(held); }
     /// 捲紙的霧離多遠，-1 是沒有在追。
     internal void Chase(float gap) { bool on=gap>=0 && shown; if(chase.gameObject.activeSelf!=on) chase.gameObject.SetActive(on); if(!on) return; fill.fillAmount=Mathf.Clamp01(gap/14); fill.color=gap<4?Coral:Gold; if(Mathf.RoundToInt(gap)!=Mathf.RoundToInt(gapNow)) { gapNow=gap; meters.text=$"霧在 {Mathf.RoundToInt(gap)} 公尺"; } }
     /// 深藍底板配淺字，不論後面是哪一種顏色的紙都讀得到。只有小字時底板縮成一行。

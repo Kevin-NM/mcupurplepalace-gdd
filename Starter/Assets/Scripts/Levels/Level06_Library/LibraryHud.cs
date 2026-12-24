@@ -60,22 +60,32 @@ internal sealed class LibraryHud : MonoBehaviour
 
         for(int i=0;i<slots.Length;i++) { slots[i]=Add<Image>("Book",transform,Vector2.one,new(-272+i*46,-48),new(46,46)); slots[i].sprite=book; slots[i].rectTransform.localRotation=Quaternion.Euler(0,0,(i-2.5f)*-3); }
         paperIcon=Add<Image>("Paper",transform,Vector2.one,new(-186,-98),new(30,30)); paperIcon.sprite=Cut("LibWingPaper"); paperText=Text("Papers",transform,Vector2.one,new(-146,-98),new(52,28),18,cream,TextAlignmentOptions.Left);
-        var stamp=Add<Image>("Plate",transform,Vector2.one,new(-96,-98),new(30,30)); stamp.sprite=Cut("LibWingPlate"); plateText=Text("Plates",transform,Vector2.one,new(-48,-98),new(66,28),18,cream,TextAlignmentOptions.Left);
+        var stamp=plateIcon=Add<Image>("Plate",transform,Vector2.one,new(-96,-98),new(30,30)); stamp.sprite=Cut("LibWingPlate"); plateText=Text("Plates",transform,Vector2.one,new(-48,-98),new(66,28),18,cream,TextAlignmentOptions.Left);
 
         speech=Box("Speech",transform,new(.5f,1),new(0,-62),new(620,66),.84f); speechFade=speech.gameObject.AddComponent<CanvasGroup>(); speechFade.alpha=0; talker=Add<RawImage>("Talker",speech.transform,new(0,.5f),new(2,0),new(74,74)); says=Text("Says",speech.transform,Vector2.one*.5f,new(18,0),new(560,60),22,cream);
         cover=Box("Cover",transform,new(.5f,1),new(0,-128),new(250,42),.82f); coverFade=cover.gameObject.AddComponent<CanvasGroup>(); coverFade.alpha=0; coverText=Text("Cover text",cover.transform,Vector2.one*.5f,new(0,5),new(240,26),18,warm); coverBar=Add<Image>("Cover bar",cover.transform,new(.5f,0),new(0,8),new(210,5)); coverBar.color=warm;
-        note=Box("Card",transform,new(1,.5f),new(-136,60),new(236,116),1); note.color=new(.98f,.92f,.76f,.96f); noteFade=note.gameObject.AddComponent<CanvasGroup>(); noteFade.alpha=0; noteMark=Add<Image>("Mark",note.transform,new(0,.5f),new(48,-10),new(68,68)); noteText=Text("Card text",note.transform,Vector2.one*.5f,new(42,-10),new(140,80),21,new(.30f,.14f,.22f)); noteText.GetComponent<Shadow>().enabled=false; var head=Text("Card head",note.transform,new(.5f,1),new(0,-17),new(200,24),15,new(.55f,.16f,.24f)); head.GetComponent<Shadow>().enabled=false; head.text="索　書　號";
+        note=Box("Card",transform,new(1,.5f),new(-136,60),new(236,116),1); note.color=new(.98f,.92f,.76f,.96f); noteFade=note.gameObject.AddComponent<CanvasGroup>(); noteFade.alpha=0; noteMark=Add<Image>("Mark",note.transform,new(0,.5f),new(48,-10),new(68,68)); noteText=Text("Card text",note.transform,Vector2.one*.5f,new(42,-10),new(140,80),21,new(.30f,.14f,.22f)); noteText.GetComponent<Shadow>().enabled=false; var head=cardHead=Text("Card head",note.transform,new(.5f,1),new(0,-17),new(200,24),15,new(.55f,.16f,.24f)); head.GetComponent<Shadow>().enabled=false; head.text="索　書　號";
 
         for(int i=0;i<ring.Length;i++) { float a=(90-360f*i/ring.Length)*Mathf.Deg2Rad; ring[i]=Add<Image>("Progress",transform,Vector2.one*.5f,new Vector2(Mathf.Cos(a),Mathf.Sin(a))*25,new(4,8)); ring[i].rectTransform.localRotation=Quaternion.Euler(0,0,a*Mathf.Rad2Deg-90); }
         dot=Add<Image>("Aim",transform,Vector2.one*.5f,Vector2.zero,new(7,7)); dot.sprite=round;
         card=Box("Tip card",transform,new(.5f,0),new(0,64),new(520,46),.78f); tip=Text("Tip",card.transform,Vector2.one*.5f,new(0,1),new(1100,44),22,cream);
-        keys=Text("Keys",transform,new(.5f,0),new(0,24),new(1200,26),15,new(.86f,.89f,1,.72f)); keys.text="WASD 移動　Shift 踮腳　按住左鍵 / 空白鍵 聚光　E 拿取　F 丟紙團　R 回到這一區入口　Esc 暫停";
+        keys=Text("Keys",transform,new(.5f,0),new(0,24),new(1200,26),15,new(.86f,.89f,1,.72f)); keys.text=Thumbs.On?"":"WASD 移動　Shift 踮腳　按住左鍵 / 空白鍵 聚光　E 拿取　F 丟紙團　R 回到這一區入口　Esc 暫停";
         shout=Text("Shout",transform,Vector2.one*.5f,new(0,130),new(1200,180),96,new(1,.86f,.50f)); shout.fontStyle=FontStyles.Bold;
         title=Text("Title",transform,Vector2.one*.5f,new(0,-165),new(1200,200),52,cream);
         // 過關字放在書桌前緣的底板上，不擋館長和歸位的書。
         plate=Box("Ending",transform,new(.5f,0),new(0,96),new(600,142),.88f); last=Text("Ending text",plate.transform,Vector2.one*.5f,new(0,1),new(580,134),44,cream); plate.gameObject.AddComponent<CanvasGroup>().alpha=0;
         veil=Add<Image>("Veil",transform,Vector2.one*.5f,Vector2.zero,new(6000,6000)); veil.color=new(.02f,.015f,.06f,1); title.transform.SetAsLastSibling(); shout.transform.SetAsLastSibling(); Say("");
+        if(Thumbs.On) Roomy(corner);
     }
+    /// 觸控：左上角讓給暫停鍵，字放大，瀏海避開，提示讓出右下的鍵。
+    void Roomy(RectTransform corner)
+    {
+        var e=Thumbs.Edge; corner.anchoredPosition=new(e.x+226,-92); under.rectTransform.anchoredPosition=new(e.x+226,-190); under.rectTransform.sizeDelta=new(232,62); who.rectTransform.sizeDelta=step.rectTransform.sizeDelta=new(228,28); who.fontSize=20; step.fontSize=18; who.rectTransform.anchoredPosition=new(0,13); step.rectTransform.anchoredPosition=new(0,-13);
+        foreach(var g in new Graphic[]{slots[0],slots[1],slots[2],slots[3],slots[4],slots[5],paperIcon,paperText,plateIcon,plateText,note}) g.rectTransform.anchoredPosition+=new Vector2(-e.z,0); paperText.fontSize=plateText.fontSize=22; paperText.rectTransform.sizeDelta=new(60,30); plateText.rectTransform.sizeDelta=new(76,30);
+        coverText.fontSize=22; coverText.rectTransform.sizeDelta=new(290,30); cover.rectTransform.sizeDelta=new(300,48); says.fontSize=24; tip.fontSize=24; tip.textWrappingMode=TextWrappingModes.Normal;
+        note.rectTransform.anchoredPosition+=new Vector2(-14,46); note.rectTransform.sizeDelta=new(264,124); cardHead.fontSize=18; noteText.rectTransform.sizeDelta=new(170,84);
+    }
+    Image plateIcon; TMP_Text cardHead;
 
     internal void Title(string text,float seconds) { title.text=text; titleTime=seconds; }
     internal void Ending(string text,string line) { last.text=text+"\n<size=23>"+line+"</size>"; endAge=0; }
@@ -89,7 +99,7 @@ internal sealed class LibraryHud : MonoBehaviour
 
     internal void Say(string text)
     {
-        if(current==text) return; current=text; tip.text=text; card.gameObject.SetActive(text.Length>0); card.rectTransform.sizeDelta=new(tip.GetPreferredValues(text,1100,44).x+58,46); card.rectTransform.localScale=Vector3.one*1.08f;
+        if(current==text) return; current=text; tip.text=text; card.gameObject.SetActive(text.Length>0); float wide=tip.GetPreferredValues(text,1100,44).x; card.rectTransform.sizeDelta=new(wide+58,46); if(Thumbs.On) { bool two=wide>540; wide=two?Mathf.Max(300,wide*.5f+44):wide; tip.rectTransform.sizeDelta=new(wide+8,two?70:44); card.rectTransform.sizeDelta=new(wide+54,two?78:50); card.rectTransform.anchoredPosition=new(-22,two?66:52); } card.rectTransform.localScale=Vector3.one*1.08f;
     }
 
     static string Kind(Listener e) => e==null || e.kind==EarKind.Owl?"owl":e.kind==EarKind.Worm?"worm":"guard";
@@ -126,7 +136,7 @@ internal sealed class LibraryHud : MonoBehaviour
 
         bool covered=sim.Masked && sim.scold<=0; coverFade.alpha=Mathf.MoveTowards(coverFade.alpha,covered?1:0,dt*6); if(covered) { coverText.text=sim.chase?"天快亮了，可以跑！":sim.Room==Hall.Maze?"書架在滑，可以跑":"雷聲蓋過去了，快走"; coverBar.rectTransform.sizeDelta=new(210*(sim.chase?1:sim.Room==Hall.Maze?sim.SlideLeft:sim.ThunderPart),5); }
         cover.rectTransform.anchoredPosition=new(0,speechFade.alpha>.05f?-128:-52);
-        bool cards=sim.cardRead && sim.Room==Hall.Maze && sim.carrying!=(int)Tome.Index && !sim.returned[(int)Tome.Index]; noteFade.alpha=Mathf.MoveTowards(noteFade.alpha,cards?1:0,dt*4); if(cards) { var f=sim.map.finds[sim.answer]; noteMark.sprite=signs[f.mark]; noteText.text=$"第{"一二三四"[f.row]}排\n<size=17>{(f.side>0?"靠大廳那一面":"靠裡面那一面")}</size>"; noteText.fontSize=24; note.rectTransform.localScale=Vector3.one*(1+.25f*Mathf.Clamp01(sim.cardShow-5)); }
+        bool cards=sim.cardRead && sim.Room==Hall.Maze && sim.carrying!=(int)Tome.Index && !sim.returned[(int)Tome.Index]; noteFade.alpha=Mathf.MoveTowards(noteFade.alpha,cards?1:0,dt*4); if(cards) { var f=sim.map.finds[sim.answer]; noteMark.sprite=signs[f.mark]; noteText.text=$"第{"一二三四"[f.row]}排\n<size={Thumbs.Pick(17,19)}>{(f.side>0?"靠大廳那一面":"靠裡面那一面")}</size>"; noteText.fontSize=24; note.rectTransform.localScale=Vector3.one*(1+.25f*Mathf.Clamp01(sim.cardShow-5)); }
 
         for(int i=0;i<ring.Length;i++) { ring[i].enabled=progress>0; ring[i].color=i<progress*ring.Length?new Color(1,.84f,.42f):new Color(1,1,1,.18f); }
         dot.color=target?new Color(1,.84f,.42f):new Color(1,1,1,.55f); card.rectTransform.localScale=Vector3.Lerp(card.rectTransform.localScale,Vector3.one,1-Mathf.Exp(-12*dt));

@@ -19,12 +19,18 @@ public static class Trial
         ZoneId.Design,
         ZoneId.Dining,
         ZoneId.Soccer,
+        ZoneId.Gym,
+        ZoneId.Library,
+        ZoneId.Tourism,
         ZoneId.Technology,
         ZoneId.Network,
+        ZoneId.Society,
         ZoneId.Teaching,
         ZoneId.Dorm,
         ZoneId.Housing,
         ZoneId.Garden,
+        ZoneId.Stop,
+        ZoneId.Side,
         ZoneId.Gate,
     };
 

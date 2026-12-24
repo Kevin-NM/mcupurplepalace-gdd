@@ -1,4 +1,5 @@
 using System;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -8,8 +9,20 @@ namespace MingChuan.Level16_Side
 /// 16 側門《紙片摺疊：2D／3D 翻轉》。側門外的街道是一座紙板舞台，Tab 隨時把它壓成一張插畫，再按一次撐開。
 /// 2D 沒有遠近：看起來相連就是相連，看起來擋住就是擋住；3D 有遠近：牆只有一張紙厚，後面還藏著東西。
 /// 整關是一本立體書：紙板街、夜市、公寓剖面、屋頂與高架，最後翻回側門。規則都在 FoldTrip，這裡管操作、鏡頭與演出。
-public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
+public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
+    // 觸控：左手搖桿，右手跳與翻頁。右邊的數字只在觸控時用：燈籠看多久才算看到、捲紙的霧多快
+    static float Patient => Thumbs.Pick(1,1.35f); static float Slower => Thumbs.Pick(1,.88f);
+    static SideGateGame me;
+    static readonly ThumbPlan hands=new(){ pad=ThumbPlan.Pad.Stick, look=true, buttons=new[]
+    {
+        new ThumbPlan.Button("跳",Key.Space,114,114,150), new ThumbPlan.Button("翻頁",Key.Tab,276,146,138),
+        new ThumbPlan.Button(() => me && me.mode==Mode.Play && me.trip.plan.side==1 && !me.body.flat?"側面":null,Key.Q,164,292,120).Quiet, new ThumbPlan.Button("回旗子",Key.R,-60,548,92)
+    }}, needle=new(){ buttons=new[]{ new ThumbPlan.Button("翻頁",Key.Tab,170,170,180) } }, skip=new(){ tap=Key.Space };
+    ThumbPlan IThumbs.Thumbs => done==null?null:mode switch { Mode.Intro or Mode.Win=>skip, Mode.Sew=>needle, _=>hands };
+    /// 提示裡的按鍵換成觸控的說法。
+    static string Told(string s) => !Thumbs.On?s:s.Replace("WASD 走路，空白鍵跳過盆栽","左邊搖桿走路，按「跳」跳過盆栽").Replace("按 Tab（或滑鼠右鍵）","按「翻頁」").Replace("按 Tab","按「翻頁」").Replace("按 Q","按「側面」").Replace("按一次 Q","按一次「側面」").Replace("（Tab）","（翻頁）").Replace("（Q）","（側面）");
+    Vector2 held; float carry;      // 翻頁那一刻搖桿推著的方向：推著不放就保留原本的意思
     internal enum Mode { Intro, Play, Fall, Turn, Sew, Win }
     const float ToFlat=.42f, ToDeep=.40f;
     internal static readonly V Spot=new(600,120,-600), Gate=new(194,-3.4f,2.2f);
@@ -34,7 +47,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
         book=JsonUtility.FromJson<FoldBook>(Resources.Load<TextAsset>("SideLayout").text); foreach(var c in book.chapters) { c.Tidy(); starsAll+=c.stars.Length; cranesAll+=c.cranes.Length; }
         stage=gameObject.AddComponent<SideStage>(); stage.Build(); lens=stage.lens;
         sound=new GameObject("Sounds").AddComponent<SideSounds>(); sound.transform.SetParent(transform,false); sound.Build();
-        hud=new GameObject("Side HUD",typeof(RectTransform)).AddComponent<SideHud>(); hud.transform.SetParent(transform,false); hud.Build("WASD 移動　滑鼠 轉視角　空白鍵 跳　Tab／右鍵 翻頁　R 回旗子　Esc 暫停"); page=SidePage.Make(hud.transform);
+        hud=new GameObject("Side HUD",typeof(RectTransform)).AddComponent<SideHud>(); hud.transform.SetParent(transform,false); hud.Build(Thumbs.Say("WASD 移動　滑鼠 轉視角　空白鍵 跳　Tab／右鍵 翻頁　R 回旗子　Esc 暫停","")); me=this; page=SidePage.Make(hud.transform);
         transform.position=Spot;
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false;
         hud.Total(starsAll,cranesAll);
@@ -48,7 +61,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
     }
 
     /// 新的一章，帶著自由模式的調整。
-    FoldTrip Trip(int n) => new(book.chapters[n]){patience=Free.Times("eye"),haste=Free.Times("roll"),safe=Free.Safe};
+    FoldTrip Trip(int n) => new(book.chapters[n]){patience=Free.Times("eye")*Patient,haste=Free.Times("roll")*Slower,safe=Free.Safe};
     /// 把某一章攤開來。
     void Open(FoldTrip t)
     {
@@ -104,9 +117,18 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
         if(mouseIdle>1.4f && body.vx>2.5f) { lens.turn=Mathf.MoveTowards(lens.turn,0,dt*34); lens.tilt=Mathf.MoveTowards(lens.tilt,21,dt*14); }
     }
 
+    /// 搖桿換成街道方向。攤平時左右就是左右；往上推也算往前，從 3D 一路推著翻頁不會停下來。
+    Vector2 Lean(Vector2 p)
+    {
+        if(p.sqrMagnitude<.01f || carry!=0 && Vector2.Angle(p,held)>38) carry=0;
+        if(body.flat) return new(Mathf.Clamp(Mathf.Abs(p.x)>.35f*p.magnitude?Mathf.Sign(p.x)*Mathf.Min(1,p.magnitude):p.y,-1,1),0);
+        if(carry!=0) return new(carry*p.magnitude,0);
+        float t=Mathf.Abs(lens.turn)<14?0:lens.turn*Mathf.Deg2Rad; return Vector2.ClampMagnitude(new Vector2(Mathf.Cos(t),-Mathf.Sin(t))*p.y+new Vector2(-Mathf.Sin(t),-Mathf.Cos(t))*p.x,1);
+    }
     /// 按鍵換成街道方向。翻頁時按著不放的方向鍵保留原本的意思，放開才換成新視角的。
     Vector2 Steer(Keyboard k)
     {
+        if(Thumbs.On) return Lean(Thumbs.Walk);
         if(k==null) return Vector2.zero;
         bool w=k.wKey.isPressed || k.upArrowKey.isPressed, s=k.sKey.isPressed || k.downArrowKey.isPressed, a=k.aKey.isPressed || k.leftArrowKey.isPressed, d=k.dKey.isPressed || k.rightArrowKey.isPressed;
         carryA&=a; carryD&=d;
@@ -202,7 +224,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
         slip+=from-At; if(raw>=1) { if(stage.aside) slip.x=0; else slip.z=0; } was=At;
         flips++; combo=sinceFlip<1.9f?combo+1:0; sinceFlip=0; goal=body.flat?1:0; bonk=1; warnClock=noFloor=0; if(body.flat) stage.aside=body.aside; hud.Page(body.flat,body.aside); sound.Turn(body.flat,combo);
         if(body.flat) { punch=-1; if(raw<=0) { side=body.aside?(Mathf.Cos(yaw*Mathf.Deg2Rad)<-.2f?1:Mathf.Cos(yaw*Mathf.Deg2Rad)>.2f?-1:1):body.vx<-.2f || Mathf.Abs(body.vx)<=.2f && Mathf.Sin(yaw*Mathf.Deg2Rad)<-.2f?-1:1; Aim(0,true); } }
-        else if(k!=null) { carryA=k.aKey.isPressed || k.leftArrowKey.isPressed; carryD=k.dKey.isPressed || k.rightArrowKey.isPressed; if(raw>=1) { lens.turn=0; yaw=stage.aside?90+side*90:side*90; } }
+        else if(k!=null) { held=Thumbs.Walk; carry=held.magnitude>.3f && Mathf.Abs(held.x)>.35f*held.magnitude?Mathf.Sign(held.x):0; carryA=k.aKey.isPressed || k.leftArrowKey.isPressed; carryD=k.dKey.isPressed || k.rightArrowKey.isPressed; if(raw>=1) { lens.turn=0; yaw=stage.aside?90+side*90:side*90; } }
         PaintedStage.Burst(stage.dust,World(from+V.up*.6f),6);
     }
 
@@ -210,7 +232,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
     void Stand(int i)
     {
         trip.notes.Clear(); trip.over=false; trip.Stand(i); trip.notes.Clear();
-        was=shown=At; slip=V.zero; acc=0; ground=body.y; yaw=90; side=1; lens.turn=0; lens.tilt=21; wantJump=carryA=carryD=waiting=false; stage.aside=false; hud.Page(false,false);
+        was=shown=At; slip=V.zero; acc=0; ground=body.y; yaw=90; side=1; lens.turn=0; lens.tilt=21; wantJump=carryA=carryD=waiting=false; carry=0; stage.aside=false; hud.Page(false,false);
     }
     void Drop(bool fell)
     {
@@ -229,7 +251,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
     {
         warnClock-=dt; noFloor-=dt; if(warnClock>0) { hud.hud.Say(dangerous?"紙人或紙輪就在這裡，壓下去會撞在一起。等它走開":"這張紙太大，壓不下去。往空的地方走一步"); return; } if(noFloor>0) { hud.hud.Say("腳下只是影子，底下沒有地。先走到有邊框的紙上再撐開"); return; }
         if(trip.hunting) { hud.hud.Say(""); return; }
-        bool plain; string t=chapter is 0 or 4?Hint(out plain):SideHints.For(trip,chapter,stay,sectionFalls,out plain); if(t!=tip) { tip=t; said=0; } said+=dt; hud.hud.Say(said<11 || plain?t:"");
+        bool plain; string t=chapter is 0 or 4?Hint(out plain):SideHints.For(trip,chapter,stay,sectionFalls,out plain); t=Told(t); if(t!=tip) { tip=t; said=0; } said+=dt; hud.hud.Say(said<11 || plain?t:"");
     }
     string Hint(out bool plain)
     {
@@ -269,7 +291,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake
         if(!skipped && modeClock>1.1f) { skipped=true; hud.hud.Flash(new Color(1,.97f,.89f,1)); trip.body.Place(188.6f,-3.4f,.4f); was=shown=At; slip=V.zero; raw=goal=0; stage.aside=false; yaw=95; Aim(0,true); sound.Play("flag",.5f); modeClock=1.2f; }
         if(!skipped) return;
         body.vx=body.vz=0; body.flat=goal>0; yaw=Mathf.LerpAngle(yaw,95,dt*5); snap=Mathf.Max(0,snap-dt);
-        if(modeClock>1.6f && sewn==0 && snapped==0) hud.hud.Say("六片都回來了！按 Tab 翻頁，一針一針把裂縫縫起來"); else if(sewn>0) hud.hud.Say(snap>0?"":sewn<6?(snapped>0?$"摺摺壓住了，繼續縫　{sewn}／6":$"再翻一次，線就穿過去了　{sewn}／6"):"");
+        if(modeClock>1.6f && sewn==0 && snapped==0) hud.hud.Say(Thumbs.Say("六片都回來了！按 Tab 翻頁，一針一針把裂縫縫起來","六片都回來了！按「翻頁」，一針一針把裂縫縫起來")); else if(sewn>0) hud.hud.Say(snap>0?"":sewn<6?(snapped>0?$"摺摺壓住了，繼續縫　{sewn}／6":$"再翻一次，線就穿過去了　{sewn}／6"):"");
         wantTurn=turn && modeClock>1.3f && snap<=0 || wantTurn;
         if(sewn==4 && snapped==0 && raw==goal && sinceFlip>.6f)
         {
