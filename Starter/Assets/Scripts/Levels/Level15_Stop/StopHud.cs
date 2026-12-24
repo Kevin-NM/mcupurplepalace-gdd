@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -41,8 +42,15 @@ internal sealed class StopHud : MonoBehaviour
         for(int i=0;i<4;i++) { var b=new Bubble{edge=hud.Picture("LibCard",null,Mid,Vector2.zero,new(100,46),Ink)}; hud.Picture("LibCard",b.edge.transform,Mid,Vector2.zero,new(94,40),Color.white); b.body=hud.Picture("LibCard",b.edge.transform,Mid,Vector2.zero,new(94,40),Color.white); b.text=hud.Text("",b.body.transform,Mid,new(0,1),new(84,34),22,Ink); b.text.fontStyle=FontStyles.Bold; b.text.enableWordWrapping=false; b.edge.gameObject.SetActive(false); boxes.Add(("對話",b.text,b.body.rectTransform)); bubbles.Add(b); }
         // 黑幕要蓋住所有卡片
         for(int i=transform.childCount-1;i>=0;i--) { var im=transform.GetChild(i).GetComponent<Image>(); if(im && im.color==Color.black && im.rectTransform.sizeDelta.x>5000) { transform.GetChild(i).SetAsLastSibling(); break; } }
+        if(Thumbs.On)
+        {
+            // 觸控：滑鼠的圖換成字，下面那排按鍵說明收掉，提示往上讓出兩顆大鍵
+            strip.gameObject.SetActive(false); hud.TipCard.rectTransform.anchoredPosition=new(0,40); tune.edge.rectTransform.anchoredPosition=new(206,-128); tuneFoot.fontSizeMax=20; menuL.gameObject.SetActive(false); menuR.gameObject.SetActive(false); menuGo.rectTransform.anchoredPosition=new(-134,2); menuAgain.rectTransform.anchoredPosition=new(144,2); menuGo.rectTransform.sizeDelta=menuAgain.rectTransform.sizeDelta=new(260,40); menuGo.alignment=menuAgain.alignment=TextAlignmentOptions.Center;
+            for(int i=0;i<8;i++) { word[i]=hud.Text("",cell[i].transform,Mid,new(0,1),new(66,60),25,Ink); word[i].fontStyle=FontStyles.Bold; word[i].enableWordWrapping=false; }
+        }
         Hide(); Road(-1);
     }
+    readonly TMP_Text[] word=new TMP_Text[8];
 
     internal void Hide() { lesson.Show(false); tune.Show(false); menu.Show(false); result.Show(false); }
     internal void Road(float t) { road.gameObject.SetActive(t>=0); if(t<0) return; t=Mathf.Clamp01(t); done.rectTransform.sizeDelta=new(Mathf.Max(8,300*t),8); head.rectTransform.anchoredPosition=new(300*t,0); }
@@ -52,7 +60,7 @@ internal sealed class StopHud : MonoBehaviour
     {
         Hide(); lesson.Show(true); lessonName.text=title; lessonHint.text=hint; for(int i=0;i<8;i++) { string n=null; bool half=false; var c=Dim; void Mark(List<Tone> list,string icon,Color col) { foreach(var t in list) if(Mathf.FloorToInt(t.b)==i) { n=icon; c=col; half|=t.b%1>.1f; } }
             Mark(p.horns,"LibBusHead"+(p.kind==Kind.Mask?(i<2?0:4):p.kind),Dim); Mark(p.chimes,"LibStopBell",new Color(1,.86f,.46f)); if(!p.hold) Mark(p.waves,"LibMouseL",new Color(1,.66f,.52f)); else if(Mathf.FloorToInt(p.waves[0].b)==i) { n="LibCross"; c=new Color(1,.62f,.56f); } Mark(p.taps,"LibMouseR",new Color(.56f,.84f,.70f));
-            cell[i].gameObject.SetActive(i<p.length); cell[i].color=c; mark[i].gameObject.SetActive(n!=null); if(n!=null) mark[i].sprite=hud.Icon(n); mark[i].rectTransform.sizeDelta=n is "LibCross" or "LibStopBell"?new(38,38):new(54,54); Twin(i,half); }
+            cell[i].gameObject.SetActive(i<p.length); cell[i].color=c; mark[i].gameObject.SetActive(n!=null); if(n!=null) mark[i].sprite=hud.Icon(n); mark[i].rectTransform.sizeDelta=n is "LibCross" or "LibStopBell"?new(38,38):new(54,54); Twin(i,half); if(Thumbs.On) { bool mine=n is "LibMouseL" or "LibMouseR"; word[i].text=!mine?"":n=="LibMouseL"?"招手":half?"嗶嗶":"嗶"; if(mine) { mark[i].gameObject.SetActive(false); twin[i].gameObject.SetActive(false); } } }
         lit=-1; pop=1;
     }
     readonly Image[] twin=new Image[8];
@@ -61,7 +69,7 @@ internal sealed class StopHud : MonoBehaviour
     internal void Lit(double b) => lit=b<0 || b>=8?-1:(int)b;
 
     internal void Tune(string title,string body,string note,int filled) { if(!tune.edge.gameObject.activeSelf) { Hide(); tune.Show(true); } tuneTitle.text=title; tuneBody.text=body; tuneFoot.text=note; for(int i=0;i<8;i++) { var c=i<filled?Orange:Dim; if(dots[i].color!=c && i<filled) dots[i].rectTransform.localScale=Vector3.one*1.5f; dots[i].color=c; } }
-    internal void Menu() { Hide(); menu.Show(true); menuTitle.text="末班車要來了，準備好了嗎？"; menuGo.text="直接上場"; menuAgain.text="再練一次"; menuTune.text="覺得按了對不上？按 C 重新校正"; }
+    internal void Menu() { Hide(); menu.Show(true); menuTitle.text="末班車要來了，準備好了嗎？"; menuGo.text=Thumbs.Say("直接上場","左邊　直接上場"); menuAgain.text=Thumbs.Say("再練一次","右邊　再練一次"); if(Thumbs.On) menuTune.fontSizeMax=20; menuTune.text=Thumbs.Say("覺得按了對不上？按 C 重新校正","覺得按了對不上？按右上角「校正」"); }
     internal void Result(string title,float score,string say,string counts,string next,bool won) { Hide(); result.Show(true); var size=won?new Vector2(520,304):new Vector2(680,304); result.edge.rectTransform.anchorMin=result.edge.rectTransform.anchorMax=won?new(0,.5f):new(.5f,1); result.edge.rectTransform.anchoredPosition=won?new(292,10):new(0,-172); result.edge.rectTransform.sizeDelta=size+Vector2.one*10; foreach(Transform t in result.edge.transform) ((RectTransform)t).sizeDelta=size; foreach(var t in new[]{rank,percent,remark,tally,foot}) t.rectTransform.sizeDelta=new(size.x-60,t.rectTransform.sizeDelta.y);
         rank.text=title; rank.color=won?Orange:Red; result.edge.color=won?Orange:Red; percent.text=$"合拍度 {Mathf.RoundToInt(score*100)}%"; remark.text=say; tally.text=counts; foot.text=next; rankPop=1; }
     internal bool ShowsResult => result.edge.gameObject.activeSelf;
