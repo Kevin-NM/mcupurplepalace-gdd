@@ -21,7 +21,7 @@ public sealed class CupPilot
     {
         plans++; Plan best=default; int tries=h.careful?90:60; float rush=s.limit>0?.5f:1; for(int i=0;i<tries;i++)
         {
-            bool fire=s.part==Part.Warm && s.task>=3 || i%3==2; var p=new Plan{wait=(float)r.NextDouble()*(s.blocks.Length>0?.9f:.2f)*rush,hold=(fire?1.07f:.45f+.35f*(float)r.NextDouble())/(s.part==Part.Rush?1.5f:1),bend=i<8?0:(float)r.NextDouble()*2-1,v=.6f+2.1f*(float)r.NextDouble(),u=((float)r.NextDouble()*2-1)*s.reach*.95f}; if(s.part is Part.Warm or Part.Save) { foreach(var m in s.marks) if(!m.done) { p.u=(m.x-s.aimX)*s.aimRX+(m.z-s.aimZ)*s.aimRZ+((float)r.NextDouble()-.5f)*.5f; p.v=m.y; } } if(s.part==Part.Storm) { int k=r.Next(s.marks.Length); if(s.marks[k].done) continue; p.u=s.marks[k].x-s.aimX+((float)r.NextDouble()*2-1)*3.2f; p.v=s.marks[k].y; }
+            bool fire=s.part==Part.Warm && s.task>=3 || i%3==2; var p=new Plan{wait=(float)r.NextDouble()*(s.blocks.Length>0?.9f:.2f)*rush,hold=(fire?1.07f:.45f+.35f*(float)r.NextDouble())/(s.part==Part.Rush?1.5f:1)/s.draw,bend=i<8?0:(float)r.NextDouble()*2-1,v=.6f+2.1f*(float)r.NextDouble(),u=((float)r.NextDouble()*2-1)*s.reach*.95f}; if(s.part is Part.Warm or Part.Save) { foreach(var m in s.marks) if(!m.done) { p.u=(m.x-s.aimX)*s.aimRX+(m.z-s.aimZ)*s.aimRZ+((float)r.NextDouble()-.5f)*.5f; p.v=m.y; } } if(s.part==Part.Storm) { int k=r.Next(s.marks.Length); if(s.marks[k].done) continue; p.u=s.marks[k].x-s.aimX+((float)r.NextDouble()*2-1)*3.2f; p.v=s.marks[k].y; }
             if(!Try(p)) continue; p.ok=true; int good=0; const int around=6; for(int k=0;k<around;k++) { var q=p; q.u+=((k&1)==0?1:-1)*.30f*(k<2?1:0); q.v+=((k&1)==0?1:-1)*.25f*(k is 2 or 3?1:0); q.bend+=((k&1)==0?1:-1)*.12f*(k>3?1:0); if(Try(q)) good++; } p.share=good/(float)around; if(!best.ok || p.share>best.share) best=p; if(p.share>=(h.careful?.99f:.6f)) break;
         }
         return best;
@@ -31,7 +31,7 @@ public sealed class CupPilot
         const float dt=CupSim.Step; t+=dt; rest-=dt; switch(s.mode)
         {
             case Mode.Aim: case Mode.Finale:
-                if(s.kicks!=shots) { shots=s.kicks; ready=false; rest=h.think*(.7f+.6f*(float)r.NextDouble())*(s.limit>0?.45f:1); } if(rest>0 && !ready) return new CupPad{u=0,v=1.5f}; if(!ready) { if(s.mode==Mode.Finale) plan=new Plan{hold=1.2f,u=.5f,v=1.8f,bend=.6f,ok=true}; else plan=Search(); if(!plan.ok) { blind++; plan=new Plan{hold=.8f,u=0,v=1.6f,bend=.5f}; } plan.u+=h.aim*Gauss()*(s.far?1.1f:1); plan.v=Math.Max(.4f,plan.v+h.aim*.7f*Gauss()); plan.bend=Math.Clamp(plan.bend+h.bend*Gauss(),-1,1); plan.hold=Math.Max(.2f,plan.hold+h.time*Gauss()); t=0; ready=true; }
+                if(s.kicks!=shots) { shots=s.kicks; ready=false; rest=h.think*(.7f+.6f*(float)r.NextDouble())*(s.limit>0?.45f:1); } if(rest>0 && !ready) return new CupPad{u=0,v=1.5f}; if(!ready) { if(s.mode==Mode.Finale) plan=new Plan{hold=1.2f/s.draw,u=.5f,v=1.8f,bend=.6f,ok=true}; else plan=Search(); if(!plan.ok) { blind++; plan=new Plan{hold=.8f/s.draw,u=0,v=1.6f,bend=.5f}; } plan.u+=h.aim*Gauss()*(s.far?1.1f:1); plan.v=Math.Max(.4f,plan.v+h.aim*.7f*Gauss()); plan.bend=Math.Clamp(plan.bend+h.bend*Gauss(),-1,1); plan.hold=Math.Max(.2f,plan.hold+h.time*Gauss()); t=0; ready=true; }
                 if(t>plan.wait+plan.hold+.6f) ready=false; return Hold(plan,t);
             case Mode.Run: ready=false; return Rush();
             case Mode.Guard: ready=false; return Save();

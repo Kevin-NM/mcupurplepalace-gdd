@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -9,18 +10,20 @@ namespace MingChuan.Level04_Soccer
 {
 /// 04 中央足球場《曲球破防》：一場從下午踢到晚上的校園曲球盃。七場比賽，每場換位置、鏡頭與弧線的用法，最後對上章魚王。
 /// 一場裡失誤用完只重來那一場；中途離開，同一次遊戲裡會從那一場接著踢。
-public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake
+public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode2 { Intro, Ready, Play, Over, Outro }
     [Kept] static int keptPart, keptTries, keptScore, keptPhase, keptBest, keptCorners, keptBananas, keptAgain; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => keptPart=keptTries=keptScore=keptPhase=keptBest=keptCorners=keptBananas=keptAgain=0;
     Action<bool> done; internal CupSim sim; internal CupStage stage; internal CupHud hud; internal SoundBoard sound; PalaceMusic music; internal Mode2 mode; internal bool finished; internal static Func<CupPad> Driver; internal static int Seed;      // 測試用：操作與抽籤
     float owed, freeze, slow, sayLeft, clock, bendKey, pressX, thunder=3; string saying; bool pressing, held; Vector2 locked; CupPad pad; readonly HashSet<string> told=new(); int note; float lastStep;
+    /// 觸控放寬：對手慢一點、倒數長一點、蓄力條跑慢一點、踢回去的時機與守門的站位寬一點。
+    static float Calmer => Thumbs.Pick(1,.85f); static float Longer => Thumbs.Pick(1,1.5f); static float Draw => Thumbs.Pick(1,.8f); static float Grace => Thumbs.Pick(1,1.45f); static float Wide => Thumbs.Pick(1,1.2f);
     static readonly string[] Bodies={"瞄準、蓄力、放開。按住後往旁邊拉，球就會轉彎","企鵝擋在近門柱，把球從外面彎進球門","繞過去、等牠們跳、或踢火焰球撞飛","跑到圈圈裡接球，趁空中把球彎過防守","風會把球吹歪，看風向袋，用弧線抵回來","看清楚球往哪邊彎，圈圈縮到時按下去踢回去","躲紫球，把金球踢回去，趁牠頭暈射門"};
     static readonly Color Win=new(1,.72f,.16f), Bad=new(1,.42f,.36f);
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; sim=new CupSim{foe=Free.Times("foe"),gust=Free.Times("wind"),count=Free.Times(Free.Limit),extra=Free.Num("hearts",0),calm=Free.Safe}; if(Free.On) keptPart=Free.Num("from",0); sim.Begin((Part)keptPart,Dice(),keptTries,keptPhase); sim.frozen=true; sound=SoundBoard.Open(transform,"Soccer"); stage=gameObject.AddComponent<CupStage>(); stage.Build(sim); hud=new GameObject("Cup HUD",typeof(RectTransform)).AddComponent<CupHud>(); hud.transform.SetParent(transform,false); hud.Build("滑鼠瞄準　按住左鍵蓄力、放開射門　往旁邊拉（或 A／D）是弧線　WASD 跑　空白鍵 反擊　Esc 暫停");
+        done=finish; sim=new CupSim{foe=Free.Times("foe")*Calmer,draw=Draw,grace=Grace,wide=Wide,gust=Free.Times("wind"),count=Free.Times(Free.Limit)*Longer,extra=Free.Num("hearts",0),calm=Free.Safe}; if(Free.On) keptPart=Free.Num("from",0); sim.Begin((Part)keptPart,Dice(),keptTries,keptPhase); sim.frozen=true; sound=SoundBoard.Open(transform,"Soccer"); stage=gameObject.AddComponent<CupStage>(); stage.Build(sim); hud=new GameObject("Cup HUD",typeof(RectTransform)).AddComponent<CupHud>(); hud.transform.SetParent(transform,false); hud.Build(Thumbs.Say("滑鼠瞄準　按住左鍵蓄力、放開射門　往旁邊拉（或 A／D）是弧線　WASD 跑　空白鍵 反擊　Esc 暫停",""));
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Confined; Cursor.visible=false; sound.Bed("crowd",.35f); StartCoroutine(Intro());
     }
     int Dice() => Seed!=0?Seed+keptPart*97+keptTries*13:Environment.TickCount&0xffff;
@@ -117,9 +120,29 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake
     internal const int Gold=6200; (int,int) IKeepsake.Gathered => (sum,Gold); bool IKeepsake.Feat => steady; bool IKeepsake.Patchy => keptPart>0;
 
     // ---------------------------------------------------------------- 操作
+    /// 觸控：左手在畫面上拖曳準星（直接點球門就跳過去），右手按住射門、往旁邊滑是弧線、放開踢出。跑步的段落左手換成搖桿。
+    Vector2 mark, finger; float pull; bool aimed, dragging;
+    CupPad Fingers(Keyboard k,Mouse m)
+    {
+        var p=new CupPad{act=k.spaceKey.wasPressedThisFrame}; bool on=k.spaceKey.isPressed; if(p.act) pressing=true; if(!on) pressing=false; bool aim=sim.mode is Mode.Aim or Mode.Finale;
+        if(!aim) { aimed=dragging=false; float way=sim.part==Part.Save?-1:1; p.x=Thumbs.Walk.x*way; p.z=Thumbs.Walk.y*way; return p; }
+        if(!aimed) { aimed=true; mark=Guess(); pull=0; } bool touch=m!=null && m.leftButton.isPressed; if(touch) { var at=m.position.ReadValue(); var q=stage.Point(at); if(dragging) mark+=q-stage.Point(finger); else if(Mathf.Abs(q.x)<sim.reach+.5f && q.y>-.1f && q.y<4.2f) mark=q; finger=at; mark=new(Mathf.Clamp(mark.x,-sim.reach,sim.reach),Mathf.Clamp(mark.y,.28f,3.6f)); } dragging=touch;
+        if(p.act) pull=0; if(pressing) { float s=Thumbs.Slide.x; pull=Mathf.Clamp((s-Mathf.Sign(s)*Mathf.Min(10,Mathf.Abs(s)))/90,-1,1); } p.u=mark.x; p.v=mark.y; p.bend=pull; p.down=p.act; p.hold=pressing; return p;
+    }
+    /// 準星先放在還沒打中的目標上；沒有目標就放在守門員不在的那一邊。第二題留在中間，讓人學會拖曳。
+    Vector2 Guess()
+    {
+        if(sim.part==Part.Warm && sim.task==1) return new(0,1.5f); float near=99; Vector2 best=default; foreach(var t in sim.marks) { if(t.done || t.kind==MarkKind.Ring) continue; float u=(t.x-sim.aimX)*sim.aimRX+(t.z-sim.aimZ)*sim.aimRZ; if(Mathf.Abs(u)<near) { near=Mathf.Abs(u); best=new(u,t.y); } } if(near<99) return best;
+        float side=0; foreach(var b in sim.blocks) if(b.kind is BlockKind.Keeper or BlockKind.Glove) side+=(b.x-sim.aimX)*sim.aimRX; return new(side>0?-1.9f:1.9f,1.4f);
+    }
+
+    static CupGame me; bool Kicks => sim.mode is Mode.Aim or Mode.Finale or Mode.Fly or Mode.Won || !sim.runs;
+    static readonly ThumbPlan shoot=new() { pointer=true, buttons=new[]{ new ThumbPlan.Button("射門",Key.Space,190,126,150).Aim } }, runs=new() { pad=ThumbPlan.Pad.Stick, buttons=new ThumbPlan.Button[]{ new(() => me && (me.sim.mode==Mode.Guard || me.sim.gold)?"踢回去":null,Key.Space,130,126,160) } }, skip=new() { tap=Key.Space };
+    ThumbPlan IThumbs.Thumbs { get { me=this; return finished || mode==Mode2.Outro || mode==Mode2.Over && !hud.Failing?null:mode==Mode2.Play?Kicks?shoot:runs:skip; } }
+
     CupPad Read(Keyboard k,Mouse m,float dt)
     {
-        var p=new CupPad(); float ax=(k.dKey.isPressed||k.rightArrowKey.isPressed?1:0)-(k.aKey.isPressed||k.leftArrowKey.isPressed?1:0), az=(k.wKey.isPressed||k.upArrowKey.isPressed?1:0)-(k.sKey.isPressed||k.downArrowKey.isPressed?1:0); bool aim=sim.mode is Mode.Aim or Mode.Finale; bool turned=sim.part==Part.Save; if(!aim) { p.x=turned?-ax:ax; p.z=turned?-az:az; } bool down=k.spaceKey.wasPressedThisFrame || m!=null && m.leftButton.wasPressedThisFrame, on=k.spaceKey.isPressed || m!=null && m.leftButton.isPressed; if(down) pressing=true; if(!on) pressing=false; p.act=down;
+        if(Thumbs.On) return Fingers(k,m); var p=new CupPad(); float ax=(k.dKey.isPressed||k.rightArrowKey.isPressed?1:0)-(k.aKey.isPressed||k.leftArrowKey.isPressed?1:0), az=(k.wKey.isPressed||k.upArrowKey.isPressed?1:0)-(k.sKey.isPressed||k.downArrowKey.isPressed?1:0); bool aim=sim.mode is Mode.Aim or Mode.Finale; bool turned=sim.part==Part.Save; if(!aim) { p.x=turned?-ax:ax; p.z=turned?-az:az; } bool down=k.spaceKey.wasPressedThisFrame || m!=null && m.leftButton.wasPressedThisFrame, on=k.spaceKey.isPressed || m!=null && m.leftButton.isPressed; if(down) pressing=true; if(!on) pressing=false; p.act=down;
         if(aim) { var at=m!=null?m.position.ReadValue():new Vector2(Screen.width*.5f,Screen.height*.55f); var q=stage.Point(at); bendKey=Mathf.Clamp(bendKey+ax*2.0f*dt,-1,1); if(down) { held=true; locked=new(Mathf.Clamp(q.x,-sim.reach,sim.reach),Mathf.Clamp(q.y,.28f,3.6f)); pressX=at.x; } if(held && pressing) { p.u=locked.x; p.v=locked.y; p.bend=Mathf.Clamp(bendKey+(at.x-pressX)/(Screen.height*.17f),-1,1); } else if(held) { p.u=pad.u; p.v=pad.v; p.bend=pad.bend; held=false; } else { p.u=q.x; p.v=q.y; p.bend=bendKey; } p.down=down; p.hold=pressing; } else held=false; return p;
     }
 
@@ -128,10 +151,10 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake
     {
         clock+=dt; if(hud.Busy) { hud.hud.Say(""); return; } sayLeft-=dt; if(sayLeft>0) { hud.hud.Say(saying); return; } hud.hud.Say(""); if(sim.mode==Mode.Aim && !sim.holding) switch(sim.part)
         {
-            case Part.Warm: if(sim.task==0) Once("aim","滑鼠指著星盾，按住左鍵，差不多了就放開",4); else if(sim.task==2) Once("bend","按住後往旁邊拉，看著虛線繞過錐塔",5); else if(sim.task==3) Once("fire","鐵盾要火焰球：等蓄力條跑到橘色再放開",5); else if(sim.task==4) Once("both","兩招一起：火焰球也能轉彎",4); break; case Part.Corner: Once("corner","虛線要從企鵝外面繞過去，再彎進球門",4.5f); if(sim.task>0) Once("star","穿過星星圈再進球，加分",3); break;
+            case Part.Warm: if(sim.task==0) Once("aim",Thumbs.Say("滑鼠指著星盾，按住左鍵，差不多了就放開","右手按住「射門」，蓄力條有了就放開"),Thumbs.Pick(4,5)); else if(sim.task==1 && Thumbs.On) Once("drag","左手在畫面上拖曳，把準星移到星盾上",5); else if(sim.task==2) Once("bend",Thumbs.Say("按住後往旁邊拉，看著虛線繞過錐塔","按住「射門」往旁邊滑，讓虛線繞過錐塔"),5); else if(sim.task==3) Once("fire","鐵盾要火焰球：等蓄力條跑到橘色再放開",5); else if(sim.task==4) Once("both","兩招一起：火焰球也能轉彎",4); break; case Part.Corner: Once("corner","虛線要從企鵝外面繞過去，再彎進球門",4.5f); if(sim.task>0) Once("star","穿過星星圈再進球，加分",3); break;
             case Part.Wall: Once("wall","企鵝跳起來的時候，下面是空的",3.6f); break; case Part.Storm: Once("storm","虛線後半段看不到，風會繼續吹",4); break;
         }
-        else if(sim.mode==Mode.Run) Once("run","WASD 跑到金色圈圈裡等球，小心滑過來的企鵝",4.5f); else if(sim.mode==Mode.Guard) Once("guard","A／D 跑到紅圈的位置，圈圈縮到時按左鍵或空白鍵",4.5f); else if(sim.mode==Mode.Fight) Once("dodge","WASD 躲開紫球，等牠丟出金球",4);
+        else if(sim.mode==Mode.Run) Once("run",Thumbs.Say("WASD ","左手")+"跑到金色圈圈裡等球，小心滑過來的企鵝",4.5f); else if(sim.mode==Mode.Guard) Once("guard",Thumbs.Say("A／D 跑到紅圈的位置，圈圈縮到時按左鍵或空白鍵","左手跑到紅圈的位置，圈圈縮到時按「踢回去」"),4.5f); else if(sim.mode==Mode.Fight) Once("dodge",Thumbs.Say("WASD ","左手")+"躲開紫球，等牠丟出金球",4);
     }
 
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
@@ -143,7 +166,7 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake
         float real=Mathf.Min(Time.deltaTime,.10f), dt=real; var k=Keyboard.current; if(k==null || finished) return; freeze-=real; slow-=real; if(freeze>0) dt=0; else if(slow>0) dt*=.38f;
         if(mode==Mode2.Play && real>0)
         {
-            if(Driver==null) { pad=Read(k,Mouse.current,real); if(dt>0) sim.Advance(dt,pad); else if(pad.down||pad.act) sim.Advance(1e-5f,pad); } else for(owed+=dt;owed>=CupSim.Step && mode==Mode2.Play;owed-=CupSim.Step) { pad=Driver(); sim.Advance(CupSim.Step*1.0001f,pad); } News(); if(mode==Mode2.Play) { Coach(real); Status(); }
+            if(Driver==null) { pad=Read(k,Mouse.current,real); if(dt>0) sim.Advance(dt,pad); else if(pad.down||pad.act) sim.Advance(1e-5f,pad); } else for(owed+=dt;owed>=CupSim.Step && mode==Mode2.Play;owed-=CupSim.Step) { pad=Driver(); sim.Advance(CupSim.Step*1.0001f,pad); } News(); if(mode==Mode2.Play) { Coach(real); Status(); } hud.Rail(mode==Mode2.Play && sim.mode is Mode.Aim or Mode.Finale && Thumbs.On);
             if(sim.runs && sim.mode is Mode.Run or Mode.Fight or Mode.Guard && Mathf.Abs(sim.bvx)+Mathf.Abs(sim.bvz)>2) { lastStep-=real*(Mathf.Abs(sim.bvx)+Mathf.Abs(sim.bvz)); if(lastStep<0) { lastStep=1.5f; sound.Play("step"); PaintedStage.Burst(stage.grass,stage.World(sim.bx,.05f,sim.bz),1); } }
         }
         if(sim.part==Part.Storm && mode is Mode2.Play or Mode2.Ready) { thunder-=real; float f=Mathf.Clamp01(.35f-Mathf.Abs(thunder+.2f))*3; if(thunder<0) stage.Flash(f*1.2f); if(thunder<-.7f) { thunder=UnityEngine.Random.Range(5f,9f); sound.Play("thunder"); stage.Flash(0); } }
