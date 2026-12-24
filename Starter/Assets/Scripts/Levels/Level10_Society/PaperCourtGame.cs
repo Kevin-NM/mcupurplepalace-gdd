@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using V = UnityEngine.Vector3;
 using C = MingChuan.Level10_Society.CourtStage;
@@ -10,7 +11,7 @@ namespace MingChuan.Level10_Society
 /// 10 BB 社會科學大樓《紙片大法庭：異議阿里》。三章、八段詰問、兩次休庭調查，劇本在 CourtScript.txt。
 /// 這個檔案是流程：照劇本一步一步演、詰問、出示證物、選擇題、信賴度與接續點。
 /// 說話與鏡頭在 PaperCourtView.cs，走動調查在 CourtSearch.cs，指出吊燈與結尾在 CourtFinale.cs。
-public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake
+public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     enum Mode { Busy, Talk, Cross, Inspect, Choose, Walk, Spots, Aim, Fit, Gavel, Menu, Lost, Won }
     public event Action OnLevelCleared, OnLevelExited;
@@ -30,8 +31,9 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake
     public void Begin(Action<bool> finish)
     {
         done=finish;
-        transform.position=new V(7600,120,0);
-        script=CourtScript.Parse(Resources.Load<TextAsset>("CourtScript").text);
+        me=this; transform.position=PaintedStage.Anchor(new V(7600,120,0));
+        string play=Resources.Load<TextAsset>("CourtScript").text; if(Thumbs.On) play=play.Replace("隨時按 Tab，就可以翻開來看","隨時點「記錄」，就可以翻開來看").Replace("好。按 E，把它","好。點紅色的鍵，把它");
+        script=CourtScript.Parse(play);
         var w=WeatherRuleHub.Instance;
         bool wet=(w?.Latest?.weather ?? "").Contains("雨"), hot=w && w.Latest!=null && w.Latest.temperature>=w.hotThreshold;
         var today=DateTime.Today;
@@ -235,7 +237,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake
             if(count==ids.Length && viewer.open==null) break;
             bool holding=viewer.open!=null; hud.Info(holding?script.items[viewer.open]:null,holding && file.turned.Contains(viewer.open));
             string over=holding?null:viewer.Hover(view.ScreenPointToRay(input.pointer)); if(over!=null && Array.IndexOf(ids,over)<0) over=null;
-            Hint(!holding?over!=null?$"「{script.items[over].name}」　點一下拿起來":$"點桌上的證物，或按 1 2 3 拿起來　{count} / {ids.Length}":file.turned.Contains(viewer.open)?"找到了！按 Q 或右鍵放回，看下一件":"按住左鍵拖曳來轉動，點一下發光的地方");
+            Hint(!holding?over!=null?$"「{script.items[over].name}」　點一下拿起來":Thumbs.Say("點桌上的證物，或按 1 2 3 拿起來","點桌上的證物，拿起來看")+$"　{count} / {ids.Length}":file.turned.Contains(viewer.open)?Thumbs.Say("找到了！按 Q 或右鍵放回，看下一件","找到了！點「放回」，看下一件"):Thumbs.Say("按住左鍵拖曳來轉動，點一下發光的地方","手指拖曳來轉動，點一下發光的地方"));
             if(!holding)
             {
                 string pick=input.digit>=0 && input.digit<ids.Length?ids[input.digit]:input.click?over:null;
@@ -435,7 +437,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake
         hud.ShowBox(false); Cut(C.Wide); StartCoroutine(Bang(1)); yield return Wait(.25f);
         hud.Stamp("LibGuilty"); shake=.8f; sound.Play("stamp"); sound.Play("lose"); bear.Hurt(); yield return Wait(1.7f);
         yield return Line(new Node{who=Who.Ali,face="哭",text="嗚嗚……律師，我們可以再講一次嗎？這次我會更認真聽。"},true);
-        hud.ShowBox(false); mode=Mode.Lost; yield return Wait(.6f); Hint("信賴度用完了。按空白鍵，從這段證詞重來");
+        hud.ShowBox(false); mode=Mode.Lost; yield return Wait(.6f); Hint(Thumbs.Say("信賴度用完了。按空白鍵，從這段證詞重來","信賴度用完了。點一下，從這段證詞重來"));
         while(!input.go && !input.r) yield return null;
         Restart(chapter,point,true);
     }

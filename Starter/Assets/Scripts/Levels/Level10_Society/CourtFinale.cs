@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -56,7 +57,7 @@ public sealed partial class PaperCourtGame
     string Pointing()
     {
         var f=view.transform.forward; string best="wall"; float top=1;
-        foreach(var (id,at,size) in targets) { var d=transform.TransformPoint(at)-view.transform.position; float r=V.Angle(f,d)*Mathf.Deg2Rad*d.magnitude/size; if(r<top) { top=r; best=id; } }
+        foreach(var (id,at,size) in targets) { var d=transform.TransformPoint(at)-view.transform.position; float r=V.Angle(f,d)*Mathf.Deg2Rad*d.magnitude/size/Thumbs.Pick(1,1.35f); if(r<top) { top=r; best=id; } }
         return best;
     }
 
@@ -71,7 +72,7 @@ public sealed partial class PaperCourtGame
             float kx=k==null?0:(k.dKey.isPressed||k.rightArrowKey.isPressed?1:0)-(k.aKey.isPressed||k.leftArrowKey.isPressed?1:0), ky=k==null?0:(k.wKey.isPressed||k.upArrowKey.isPressed?1:0)-(k.sKey.isPressed||k.downArrowKey.isPressed?1:0);
             aimYaw+=d.x*.09f+kx*70*dt; aimPitch=Mathf.Clamp(aimPitch+d.y*.09f+ky*55*dt,-30,72);
             var way=Quaternion.Euler(-aimPitch,aimYaw,0)*V.forward; target=new Shot(EyeAt,EyeAt+way*6,50); ease=18; string at=Pointing(); hud.Aim(true,at!="wall");
-            Hint("你看到哪裡不對勁？對準它，按空白鍵或左鍵"); yield return null;
+            Hint(Thumbs.Say("你看到哪裡不對勁？對準它，按空白鍵或左鍵","你看到哪裡不對勁？滑動轉過去對準它，按「就是它」")); yield return null;
             if(input.back || input.q) break;
             if(input.go) { pick=Pointing(); break; }
         }
@@ -121,7 +122,7 @@ public sealed partial class PaperCourtGame
             float side=hit%2==0?1:-1; V hinge=fogAt+new V(3.22f*side,1.5f,-.3f);
             void Swing(float a) { g.localPosition=hinge; g.localRotation=Quaternion.Euler(0,0,a*side)*Quaternion.Euler(0,side>0?180:0,0)*Quaternion.Euler(90*side,0,0); }
             sound.Play("rise"); for(float t=0;t<1;t+=Time.deltaTime/.55f) { Swing(Mathf.Lerp(-110,-42,Mathf.SmoothStep(0,1,t))); yield return null; }
-            mode=Mode.Gavel; hud.Cry(cry[hit]); Hint("按空白鍵或左鍵，敲下法槌！"); float wobble=0;
+            mode=Mode.Gavel; hud.Cry(cry[hit]); Hint(Thumbs.Say("按空白鍵或左鍵，敲下法槌！","點一下，敲下法槌！")); float wobble=0;
             while(true) { wobble+=Time.deltaTime; Swing(-42-5*Mathf.Sin(wobble*5)); if(wobble>.35f && input.go) break; yield return null; }
             mode=Mode.Busy; hud.Tip(""); hud.Cry("");
             for(float t=0;t<1;t+=Time.deltaTime/.1f) { Swing(Mathf.Lerp(-52,3,t*t)); yield return null; }

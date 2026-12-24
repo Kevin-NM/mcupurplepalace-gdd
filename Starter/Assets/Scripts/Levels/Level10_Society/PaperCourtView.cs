@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Text;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -22,6 +23,20 @@ public sealed partial class PaperCourtGame
 
     static Color ColorOf(Who w) => w switch { Who.Judge=>new Color(1,.80f,.36f), Who.Eagle=>new Color(.86f,.56f,.92f), Who.Ali=>new Color(1,.86f,.42f), Who.Goose=>new Color(.82f,.90f,1),
         Who.Fox=>new Color(1,.62f,.36f), Who.Bear=>new Color(.50f,.86f,1), Who.Fog=>new Color(.78f,.50f,1), Who.Crowd=>new Color(.74f,.80f,.86f), _=>Color.white };
+
+    // ---------------------------------------------------------------- 觸控：手指直接點與拖，走動時左手是搖桿，抬頭找東西時滑動轉視角
+    static PaperCourtGame me; bool known;
+    static bool Free1 => me && !me.ended && me.overlay==Overlay.None;
+    static string Zooming(string word) => me && me.viewer && me.viewer.open!=null && !me.viewer.fitting && me.mode!=Mode.Talk?word:null;
+    static readonly ThumbPlan.Button record=new ThumbPlan.Button(() => Free1 && me.mode is Mode.Talk or Mode.Walk && me.file.items.Count>0?"記錄":null,K.Tab,60,662,92).Calm;
+    static readonly ThumbPlan desk=new(){ pointer=true, buttons=new[]
+    {
+        record, new ThumbPlan.Button(() => Free1 && me.mode is Mode.Talk or Mode.Cross && me.history.Count>1?"對話":null,K.H,164,662,92).Calm, new ThumbPlan.Button(() => Free1 && me.mode==Mode.Talk && me.known?"快轉":null,K.LeftShift,268,662,92).Calm,
+        new ThumbPlan.Button(() => Zooming("拉近"),K.PageUp,304,122,104).Calm, new ThumbPlan.Button(() => Zooming("拉遠"),K.PageDown,180,122,104).Calm
+    }};
+    static readonly ThumbPlan stroll=new(){ pad=ThumbPlan.Pad.Stick, pointer=true, buttons=new[]{ record, new ThumbPlan.Button(() => Free1 && me.mode==Mode.Walk?me.closeBy:null,K.E,124,122,140) } };
+    static readonly ThumbPlan search=new(){ look=true, buttons=new[]{ new ThumbPlan.Button("就是它",K.Space,128,126,150), new ThumbPlan.Button("再想想",K.Q,300,104,112) } };
+    ThumbPlan IThumbs.Thumbs => ended?null:mode==Mode.Aim?search:mode==Mode.Walk && overlay==Overlay.None?stroll:desk;
 
     // ---------------------------------------------------------------- 鏡頭
     /// 直接換鏡頭。協程比 Update 晚跑，所以這裡就把鏡頭擺好，不然會慢一格。
@@ -131,7 +146,7 @@ public sealed partial class PaperCourtGame
         hud.ShowBox(true); hud.Speaker(CourtScript.NameOf(n.who),ColorOf(n.who));
         string text=n.thought?"（"+n.text+"）":n.text; Compose(text,statement?CourtHud.Mint:n.thought?CourtHud.Thought:CourtHud.Cream);
         hud.next.gameObject.SetActive(false); typed=0; consumed=Time.frameCount;
-        bool known=CourtProgress.Read(n.text); CourtProgress.Mark(n.text);
+        known=CourtProgress.Read(n.text); CourtProgress.Mark(n.text);
         history.Add($"<color=#{ColorUtility.ToHtmlStringRGB(ColorOf(n.who))}>{CourtScript.NameOf(n.who)}</color>　{hud.body.text}"); if(history.Count>240) history.RemoveAt(0);
         float pace=Pace(n.who)*(n.thought?1.15f:1);
         while(true)
@@ -196,6 +211,13 @@ public sealed partial class PaperCourtGame
         }
         if(overlay==Overlay.Log)
         {
+            // 觸控：上下滑動翻看，點一下關閉
+            if(Thumbs.On)
+            {
+                var m=Mouse.current; if(input.click) { flick=true; pressAt=lastAt=input.pointer; dragged=0; } float unit=720f/Mathf.Max(1,Screen.height);
+                if(flick) { dragged=Mathf.Max(dragged,Vector2.Distance(input.pointer,pressAt)*unit); if(dragged>14) input.wheel=(lastAt.y-input.pointer.y)*unit/60; lastAt=input.pointer; }
+                bool lifted=flick && (m==null || !m.leftButton.isPressed); if(lifted) flick=false; input.click=lifted && dragged<=14;
+            }
             float to=Mathf.Clamp(logAt-input.wheel*2-(input.up?1:0)+(input.down?1:0),Mathf.Min(5,history.Count-1),history.Count-1); if((int)to!=(int)logAt) hud.Log(history,(int)to); logAt=to;
             if(input.log || input.tab || input.back || input.click || input.enter) { overlay=Overlay.None; hud.Log(null,0); sound.Play("page",.7f); consumed=Time.frameCount; }
             return;
@@ -209,7 +231,7 @@ public sealed partial class PaperCourtGame
         int n=recPeople?file.met.Count:file.items.Count, was=recAt; bool people=recPeople;
         if(input.left) recAt=(recAt+n-1)%n; if(input.right) recAt=(recAt+1)%n; if(input.up || input.down) { int to=recAt+(input.up?-4:4); if(to>=0 && to<n) recAt=to; }
         if(input.digit>=0 && input.digit<n) recAt=input.digit;
-        bool chosen=false; if(input.click) for(int i=0;i<n;i++) if(hud.slots[i].Hit(input.pointer)) { chosen=recAt==i && was==i; recAt=i; }
+        bool chosen=false; if(input.click) for(int i=0;i<n;i++) if(hud.slots[i].Hit(input.pointer)) { chosen=recAt==i && was==i && !Thumbs.On; recAt=i; }      // 觸控時一律按紅色的鍵才出示，點圖只是看
         if(!must && (input.q || input.click && (recPeople?hud.tabItems:hud.tabPeople).Hit(input.pointer))) { recPeople=!recPeople; recAt=0; }
         if(recAt!=was || people!=recPeople) { sound.Play("tick",.8f); Draw(); }
         bool offer=presenting && (must || !recPeople);
@@ -247,7 +269,7 @@ public sealed partial class PaperCourtGame
             float ax=k==null?0:(k.dKey.isPressed||k.rightArrowKey.isPressed?1:0)-(k.aKey.isPressed||k.leftArrowKey.isPressed?1:0);
             float ay=k==null?0:(k.wKey.isPressed||k.upArrowKey.isPressed?1:0)-(k.sKey.isPressed||k.downArrowKey.isPressed?1:0);
             viewer.Keys(new Vector2(ax,ay),real);
-            viewer.Zoom(input.wheel);
+            viewer.Zoom(input.wheel); if(Thumbs.On && k!=null) viewer.Zoom(((k.pageUpKey.isPressed?1:0)-(k.pageDownKey.isPressed?1:0))*real*4.5f);
             if(!dragging) { var p=new Vector2(input.pointer.x/Screen.width,input.pointer.y/Screen.height)-viewer.room.center; var half=viewer.room.size*.5f; viewer.look=new(Mathf.Clamp(p.x/half.x,-1,1),Mathf.Clamp(p.y/half.y,-1,1)); }
         }
         beamAge+=dt; if(beamAge<5) stage.beamTilt=Mathf.Sin(beamAge*7)*18*Mathf.Exp(-beamAge*1.2f);
@@ -263,7 +285,7 @@ public sealed partial class PaperCourtGame
         stage.near=Mathf.MoveTowards(stage.near,close?.75f:0,real*3);
         stage.Tick(dt,view.transform.position);
         noteTime-=real; hud.Tick(real,trust,run?.at??0,run!=null&&mode==Mode.Cross?run.seen.Count:0);
-        hud.controls.text=overlay==Overlay.Holding?"拖曳或 WASD 轉動　滾輪 遠近　右鍵 放回　Esc 暫停":overlay!=Overlay.None?"":mode switch
+        hud.controls.text=Thumbs.On?"":overlay==Overlay.Holding?"拖曳或 WASD 轉動　滾輪 遠近　右鍵 放回　Esc 暫停":overlay!=Overlay.None?"":mode switch
         {
             Mode.Cross=>"空白鍵／D 下一句　A 上一句　Q 追問　E 出示　Tab 法庭記錄　H 對話紀錄　Esc 暫停",
             Mode.Talk=>"空白鍵／左鍵 往下　按住 Shift 快轉看過的　Tab 法庭記錄　H 對話紀錄　Esc 暫停",
@@ -300,14 +322,14 @@ public sealed partial class PaperCourtGame
             if(dragging)
             {
                 var d=(p-lastAt)*unit; lastAt=p; dragged=Mathf.Max(dragged,Vector2.Distance(p,pressAt)*unit);
-                if(dragged>5) { viewer.Drag(d,real); twist+=d.x; }
-                if(!m.leftButton.isPressed) { dragging=false; if(dragged<=5) input.tap=true; }
+                if(dragged>Slop) { viewer.Drag(d,real); twist+=d.x; }
+                if(!m.leftButton.isPressed) { dragging=false; if(dragged<=Slop) input.tap=true; }
             }
         }
         else dragging=false;
         input.go=input.enter || input.click && !onButton;
     }
-    float twist;
+    float twist; static float Slop => Thumbs.Pick(5,14); bool flick;
 
     void Aim(float real)
     {

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -18,8 +19,10 @@ public sealed partial class PaperCourtGame
         ["window"]=new("窗戶",new(-9.7f,3.4f,-1.5f),new(-8.5f,0,-1.5f)), ["curtain"]=new("窗簾",new(-9.6f,2.4f,5.55f),new(-8.3f,0,5.1f)), ["clock"]=new("時鐘",new(9.7f,5.6f,-1.5f),new(8.5f,0,-1.5f)), ["crowd"]=new("旁聽席",new(-3.2f,1.6f,-5.3f),new(-2.9f,0,-2.85f)),
     };
     static readonly V GooseBreak=new(2.7f,0,1.1f), FoxBreak=new(1.35f,0,.35f);
-    bool walking; float bearRun, bearYaw; V goal; bool heading;
+    bool walking; float bearRun, bearYaw; V goal; bool heading; string closeBy;      // 觸控的動作鍵要寫什麼
 
+    /// 觸控的範圍大，兩個標記可能同時碰到，取離手指最近的。
+    int Closest(List<V> marks) { int best=0; float near=1e9f; for(int i=0;i<marks.Count;i++) { if(marks[i].z<=0) continue; float d=((Vector2)marks[i]-input.pointer).sqrMagnitude; if(d<near) { near=d; best=i; } } return best; }
     IEnumerator Search(Search s)
     {
         mode=Mode.Busy; hud.ShowBox(false); music.Play("recess"); walking=true;
@@ -43,11 +46,13 @@ public sealed partial class PaperCourtGame
                 var id=s.spots[i].id; var p=places[id]; float d=(p.stand-pos).magnitude; if(d<best) { best=d; near=i; }
                 marks.Add(view.WorldToScreenPoint(transform.TransformPoint(p.mark))); names.Add(ready && id=="ali"?"阿里　回到辯方席":p.name); seen.Add(visits[id]>0 && !(ready && id=="ali"));
             }
-            int over=-1; for(int i=0;i<marks.Count;i++) if(marks[i].z>0 && ((Vector2)marks[i]-input.pointer).magnitude<34*Screen.height/720f) over=i;
+            int over=-1; for(int i=0;i<marks.Count;i++) if(marks[i].z>0 && ((Vector2)marks[i]-input.pointer).magnitude<Thumbs.Pick(34,60)*Screen.height/720f && (!Thumbs.On || input.click)) over=i;
+            if(Thumbs.On && over>=0) over=Closest(marks);
+            closeBy=near<0?null:ready && s.spots[near].id=="ali"?"開庭":s.spots[near].id is "ali" or "goose" or "fox" or "judge" or "eagle" or "crowd"?"問話":"調查";
             hud.Markers(marks,names,seen,over>=0?over:near);
             Hint(ready?"線索都找到了，回辯方席找阿里就能開庭":$"線索　{have} / {s.goal.Length}　　走到發亮的地方看看");
             int go=-1; if(input.click && over>=0) go=over; else if((input.e || input.enter) && near>=0) go=near; if(go<0) continue;
-            hud.Markers(null,null,null,-1); hud.Tip("");
+            closeBy=null; hud.Markers(null,null,null,-1); hud.Tip("");
             var spot=s.spots[go];
             yield return Approach(places[spot.id]);
             if(ready && spot.id=="ali") { yield return Choose("要繼續開庭了嗎？",new List<string>{"開庭吧","再找一下"}); if(hud.picked==0) break; Follow(true); continue; }
@@ -79,6 +84,7 @@ public sealed partial class PaperCourtGame
     {
         var k=Keyboard.current; V way=V.zero; var pos=bear.transform.localPosition;
         if(auto) { way=goal-pos; way.y=0; if(way.magnitude<.08f) { heading=false; bear.transform.localPosition=goal; } }
+        else if(Thumbs.On) way=new V(Thumbs.Walk.x,0,Thumbs.Walk.y);
         else if(k!=null) way=new V((k.dKey.isPressed||k.rightArrowKey.isPressed?1:0)-(k.aKey.isPressed||k.leftArrowKey.isPressed?1:0),0,(k.wKey.isPressed||k.upArrowKey.isPressed?1:0)-(k.sKey.isPressed||k.downArrowKey.isPressed?1:0));
         float dt=Mathf.Min(Time.deltaTime,.05f); bearRun=Mathf.MoveTowards(bearRun,way.sqrMagnitude>.001f?.85f:0,dt*6);
         if(way.sqrMagnitude>.001f)
@@ -125,7 +131,8 @@ public sealed partial class PaperCourtGame
         {
             mode=Mode.Spots; hud.ShowBox(false); Hint("把絞盤上發亮的地方都看一遍"); yield return null; if(overlay!=Overlay.None) continue;
             var marks=new List<V>(); var names=new List<string>(); var old=new List<bool>(); foreach(var p in parts) { marks.Add(view.WorldToScreenPoint(transform.TransformPoint(at[p]))); names.Add(title[p]); old.Add(seen.Contains(p)); }
-            int over=-1; for(int i=0;i<parts.Length;i++) if(((Vector2)marks[i]-input.pointer).magnitude<40*Screen.height/720f) over=i;
+            int over=-1; for(int i=0;i<parts.Length;i++) if(((Vector2)marks[i]-input.pointer).magnitude<Thumbs.Pick(40,66)*Screen.height/720f) over=i;
+            if(Thumbs.On) over=over<0 || !input.click?-1:Closest(marks); if(over>=0) pick=over;
             if(input.moved && over>=0) pick=over; if(input.left || input.up) pick=(pick+parts.Length-1)%parts.Length; if(input.right || input.down) pick=(pick+1)%parts.Length;
             hud.Markers(marks,names,old,pick);
             if(!(input.enter || input.e || input.click && over>=0)) continue;
@@ -146,7 +153,7 @@ public sealed partial class PaperCourtGame
             yield return null; var k=Keyboard.current;
             float turn=(k==null?0:(k.aKey.isPressed||k.leftArrowKey.isPressed?1:0)-(k.dKey.isPressed||k.rightArrowKey.isPressed?1:0))*95*Time.deltaTime-twist*.45f; twist=0;
             float was=viewer.angle; bool fits=viewer.Twist(turn); if((int)(was/15)!=(int)(viewer.angle/15) && Time.time>tick) { tick=Time.time+.07f; sound.Play("tick",.7f); }
-            Hint("按 A、D 或左右拖曳，轉動碎角"); if(fits) break;
+            Hint(Thumbs.Say("按 A、D 或左右拖曳，轉動碎角","手指左右拖曳，轉動碎角")); if(fits) break;
         }
         viewer.Snap(); hud.Title(""); hud.Tip(""); sound.Play("snap"); mode=Mode.Busy;
         while(!viewer.Joined) yield return null;

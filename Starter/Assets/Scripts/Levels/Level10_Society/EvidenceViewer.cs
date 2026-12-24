@@ -107,7 +107,7 @@ internal sealed class EvidenceViewer : MonoBehaviour
         if(open==null || blend<.9f) return Pick.None;
         var it=stage.items[open]; var k=kinds[open];
         if(!Physics.Raycast(ray,out var hit,4) || hit.transform!=it) return Pick.None;
-        return (it.InverseTransformPoint(hit.point)-k.at).magnitude<k.radius && Facing>.25f?Pick.Clue:Pick.Item;
+        return (it.InverseTransformPoint(hit.point)-k.at).magnitude<k.radius*CampusCore.Thumbs.Pick(1,1.5f) && Facing>.25f?Pick.Clue:Pick.Item;
     }
 
     /// 桌上的證物，滑鼠指著哪一件。
