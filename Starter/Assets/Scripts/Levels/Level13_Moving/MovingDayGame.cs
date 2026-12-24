@@ -572,7 +572,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake, IT
         if(sayClock>0) return;
         string s="";
         if(tutorial==0) s="點墊子上的一件家當，把它拿起來";
-        else if(tutorial==1) s=over?(drop.Ok?"綠色格子就是它會停的地方，"+Thumbs.Say("點一下放進去","用手指拖到想放的格子，按「放下」"):Reason(true)):Thumbs.Say("移","拖")+"到紙箱上方，看看它會落在哪裡";
+        else if(tutorial==1) s=over?(drop.Ok?Thumbs.Say("綠色格子就是它會停的地方，點一下放進去","拖到想放的格子，綠色就能按「放下」"):Reason(true)):Thumbs.Say("移","拖")+"到紙箱上方，看看它會落在哪裡";
         else if(tutorial==2)
         {
             if(placedCount>=4) tutorial=3;
