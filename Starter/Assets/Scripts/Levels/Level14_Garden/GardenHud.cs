@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -26,21 +27,34 @@ internal sealed class GardenHud : MonoBehaviour
         board=hud.Picture("LibCard",null,new(.5f,1),new(0,-154),new(640,150),Color.clear); big=hud.Text("",null,new(.5f,1),new(0,-132),new(1100,96),62,Color.white); big.fontStyle=FontStyles.Bold; small=hud.Text("",null,new(.5f,1),new(0,-194),new(1100,44),26,Color.white);
         // 操作列往左挪一點，不壓在轉盤上
         float w=keys.GetPreferredValues(controls,1200,26).x; strip=hud.Picture("LibCard",null,new(.5f,0),new(-54,20),new(w+34,27),Dark); strip.transform.SetSiblingIndex(keys.transform.GetSiblingIndex()); keys.rectTransform.anchoredPosition=new(-54,20.5f); keys.color=Color.white; foreach(var s in keys.GetComponents<Shadow>()) s.enabled=false; hud.TipCard.rectTransform.anchoredPosition=new(-54,64);
-        blue=hud.Picture("LibCard",null,Vector2.one*.5f,Vector2.zero,new(6000,6000),Color.clear); blue.transform.SetSiblingIndex(0); Press(0,GardenSim.Presses); Lamp(-1,0); Show(false);
+        blue=hud.Picture("LibCard",null,Vector2.one*.5f,Vector2.zero,new(6000,6000),Color.clear); blue.transform.SetSiblingIndex(0); if(Thumbs.On) Roomy(); Press(0,GardenSim.Presses); Lamp(-1,0); Show(false);
     }
-    internal void Show(bool on) { shown=on; card.gameObject.SetActive(on); side.gameObject.SetActive(on); aim.gameObject.SetActive(on); keys.gameObject.SetActive(on); strip.gameObject.SetActive(on); }
+    // ---------------------------------------------------------------- 觸控：四季轉盤畫在右下，順時針是春夏秋冬
+    internal const float SeasonSize=100; static readonly Vector2 Hub=new(140,144); internal static readonly Vector2[] Seasons={Hub+Vector2.up*84,Hub-Vector2.right*84,Hub-Vector2.up*84,Hub+Vector2.right*84};
+    RectTransform wheel; readonly Image[] slice=new Image[4], glyph=new Image[4]; readonly TMP_Text[] season=new TMP_Text[4]; float right;
+    void Roomy()
+    {
+        var e=Thumbs.Edge; right=e.z; card.rectTransform.localScale=Vector3.one*1.1f; card.rectTransform.anchoredPosition=new(e.x+306,-46); strip.enabled=false;
+        var back=hud.Picture("LibCard",null,new(1,0),new(-e.z-Hub.x,e.y+Hub.y),new(150,150),Dark,45); wheel=back.rectTransform; for(int i=0;i<4;i++) { slice[i]=hud.Picture("LibCard",null,new(1,0),new(-e.z-Seasons[i].x,e.y+Seasons[i].y),new(SeasonSize,SeasonSize),Tone[i]); glyph[i]=hud.Picture("LibSeason"+i,slice[i].transform,Vector2.one*.5f,new(0,12),new(52,52),Color.white); season[i]=hud.Text(SeasonClock.Names[i],slice[i].transform,Vector2.one*.5f,new(0,-31),new(90,30),24,Color.white); season[i].fontStyle=FontStyles.Bold; StageHud.Drop(season[i],2); }
+    }
+    /// 現在（或馬上要轉到）的那一季亮著、大一點。
+    internal void Dial(int now,float dt)
+    {
+        if(!wheel) return; for(int i=0;i<4;i++) { bool on=i==now; var c=Color.Lerp(Tone[i],on?Color.white:Ink,on?.12f:.38f); c.a=on?1:.86f; slice[i].color=Color.Lerp(slice[i].color,c,1-Mathf.Exp(-14*dt)); slice[i].rectTransform.localScale=Vector3.Lerp(slice[i].rectTransform.localScale,Vector3.one*(on?1.12f:.94f),1-Mathf.Exp(-16*dt)); }
+    }
+    internal void Show(bool on) { shown=on; card.gameObject.SetActive(on); side.gameObject.SetActive(on); aim.gameObject.SetActive(on); keys.gameObject.SetActive(on); strip.gameObject.SetActive(on); if(wheel) { wheel.gameObject.SetActive(on); foreach(var s in slice) s.gameObject.SetActive(on); } }
     internal void Title(string a,string b,float seconds) { big.text=a; small.text=b; titleAge=0; titleLife=seconds; wide=Mathf.Max(big.GetPreferredValues(a,1100,96).x,small.GetPreferredValues(b,1100,44).x)+90; board.rectTransform.sizeDelta=new(wide,b==""?100:138); board.rectTransform.anchoredPosition=new(0,b==""?-134:-154); }
     /// 0 還沒找到、1 帶在身上、2 已插回樹上。
     internal void Item(int k,int now) { if(state[k]==now) return; state[k]=now; pop[k]=1; var c=k<4?Tone[k]:new Color(.86f,.36f,.50f); icon[k].color=now==0?Empty:c; ring[k].color=now==2?new Color(c.r,c.g,c.b,.28f):Well; }
     internal void Press(int n,int all) { if(n==pressed) return; if(pressed>=0 && n>pressed) pressPop=1; pressed=n; count.text=$"{n}/{all}"; }
     /// -1 還沒有燈籠；0 拿在手上；1 放在地上，顏色是它留住的季節。
-    internal void Lamp(int now,int season) { int v=now<=0?now:10+season; if(v==lampState) return; lampState=v; lamp.gameObject.SetActive(now>=0); lampRing.gameObject.SetActive(now>=0); key.gameObject.SetActive(now>=0); side.rectTransform.sizeDelta=new(now>=0?192:124,58); side.rectTransform.anchoredPosition=new(now>=0?-116:-82,-44); float dx=now>=0?0:34; for(int i=0;i<2;i++) { var r=(RectTransform)side.transform.GetChild(i); r.anchoredPosition=new((i==0?-68:-16)+dx,0); } lamp.color=now==1?Tone[season]:new Color(.86f,.56f,.22f); lampRing.color=now==1?new Color(Tone[season].r,Tone[season].g,Tone[season].b,.28f):Well; }
+    internal void Lamp(int now,int season) { int v=now<=0?now:10+season; if(v==lampState) return; lampState=v; lamp.gameObject.SetActive(now>=0); lampRing.gameObject.SetActive(now>=0); key.gameObject.SetActive(now>=0 && !Thumbs.On); side.rectTransform.sizeDelta=new(now>=0?192:124,58); side.rectTransform.anchoredPosition=new((now>=0?-116:-82)-right,-44); float dx=now>=0?0:34; for(int i=0;i<2;i++) { var r=(RectTransform)side.transform.GetChild(i); r.anchoredPosition=new((i==0?-68:-16)+dx,0); } lamp.color=now==1?Tone[season]:new Color(.86f,.56f,.22f); lampRing.color=now==1?new Color(Tone[season].r,Tone[season].g,Tone[season].b,.28f):Well; }
     internal void Under(float k) => blue.color=new Color(.30f,.74f,.84f,k*.72f);
     internal void Violet(float k) { if(k>0) blue.color=new Color(.42f,.20f,.62f,k*.70f); }
     internal void Tick(float dt)
     {
         // 長句的提示往左靠，不伸到轉盤上
-        hud.Tick(dt); hud.TipCard.rectTransform.anchoredPosition=new(Mathf.Min(-54,240-hud.TipCard.rectTransform.sizeDelta.x*.5f),64); titleAge+=dt; float a=Mathf.Clamp01(titleAge*3)*Mathf.Clamp01((titleLife-titleAge)*2); big.alpha=small.alpha=a; big.rectTransform.localScale=Vector3.one*(1+.10f*Mathf.Exp(-titleAge*7)); board.color=new Color(Dark.r,Dark.g,Dark.b,Dark.a*a);
+        hud.Tick(dt); hud.TipCard.rectTransform.anchoredPosition=new(Mathf.Min(-54,240-hud.TipCard.rectTransform.sizeDelta.x*.5f),64); if(Thumbs.On) { var r=hud.TipCard.rectTransform; r.anchorMin=r.anchorMax=new(.5f,1); r.anchoredPosition=new(0,Titling?-262:-116); } titleAge+=dt; float a=Mathf.Clamp01(titleAge*3)*Mathf.Clamp01((titleLife-titleAge)*2); big.alpha=small.alpha=a; big.rectTransform.localScale=Vector3.one*(1+.10f*Mathf.Exp(-titleAge*7)); board.color=new Color(Dark.r,Dark.g,Dark.b,Dark.a*a);
         for(int i=0;i<7;i++) { pop[i]=Mathf.Max(0,pop[i]-dt*1.6f); icon[i].rectTransform.localScale=Vector3.one*(1+.8f*pop[i]*Mathf.Abs(Mathf.Sin(pop[i]*9))); } pressPop=Mathf.Max(0,pressPop-dt*1.6f); count.rectTransform.localScale=Vector3.one*(1+.6f*pressPop);
     }
     internal bool Titling => titleAge<titleLife;
