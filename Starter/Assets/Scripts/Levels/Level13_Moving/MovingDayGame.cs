@@ -590,7 +590,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake, IT
     static MovingDayGame me; Vector2 spot, finger, began; bool touching, dragsItem, fresh;
     static readonly ThumbPlan packing=new() { pointer=true, buttons=new ThumbPlan.Button[]{
         ThumbPlan.Button.Bare(Key.Q,PackHud.Turns[0].x,PackHud.Turns[0].y,PackHud.TurnSize,() => me && me.held), ThumbPlan.Button.Bare(Key.W,PackHud.Turns[1].x,PackHud.Turns[1].y,PackHud.TurnSize,() => me && me.held), ThumbPlan.Button.Bare(Key.A,PackHud.Turns[2].x,PackHud.Turns[2].y,PackHud.TurnSize,() => me && me.held),
-        new(() => me && me.held?me.overBasket?"送出":me.over && me.drop.Ok?"放下":null:null,Key.Enter,116,122,156), new ThumbPlan.Button(() => me && me.held?"放回":null,Key.Backspace,276,92,104).Quiet, new ThumbPlan.Button(() => me && !me.held?"提示":null,Key.H,76,86,104).Quiet, new ThumbPlan.Button(() => me && !me.held?"重來":null,Key.R,194,86,104).Quiet } },
+        new(() => me && me.held?me.overBasket?me.held.thing.keep?"送出":null:me.over && me.drop.Ok?"放下":null:null,Key.Enter,116,122,156), new ThumbPlan.Button(() => me && me.held?"放回":null,Key.Backspace,276,92,104).Quiet, new ThumbPlan.Button(() => me && !me.held?"提示":null,Key.H,76,86,104).Quiet, new ThumbPlan.Button(() => me && !me.held?"重來":null,Key.R,194,86,104).Quiet } },
         driving=new() { buttons=new ThumbPlan.Button[]{ new("往左",Key.A,-140,130,180), new("往右",Key.D,140,130,180) } }, skipping=new() { tap=Key.Space };
     ThumbPlan IThumbs.Thumbs { get { me=this; return finished?null:mode==Mode.Pack?packing:mode==Mode.Ride?driving:skipping; } }
     /// 紙箱中央在畫面上的位置：家當點一下就先飄到這裡。
