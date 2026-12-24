@@ -186,6 +186,13 @@ public class PlayerMotor : MonoBehaviour, IPlayerMotion
             IsMoving = input.sqrMagnitude > 0.01f;
             IsRunning = IsMoving && keyboard.shiftKey.isPressed;
         }
+        // 觸控搖桿的方向不只八個，力道也有大小；電腦上永遠是零
+        var thumb = MingChuan.CampusCore.Thumbs.Walk;
+        if (thumb != Vector2.zero)
+        {
+            input = new Vector3(thumb.x, 0f, thumb.y);
+            IsMoving = true;
+        }
 
 #if UNITY_EDITOR || UNITY_STANDALONE_WIN
         ApplyTextTap(keyboard, ref input);

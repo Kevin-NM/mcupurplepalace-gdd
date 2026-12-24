@@ -10,7 +10,10 @@ using UnityEngine.UI;
 /// 拿到新章時，等淨化演出結束，左上角跳一張小卡。
 public sealed class AlbumBook : MonoBehaviour
 {
-    const int PerPage=3, Spreads=1+(Album.Zones+PerPage*2-1)/(PerPage*2);
+    const int PerPage=3;
+    /// 一面放幾關。手機的字要大，一面只放兩關。
+    static int Each => Thumbs.On?2:PerPage*2;
+    static int Spreads => 1+(Album.Zones+Each)/Each;
     static readonly Color Soft=new Color32(120,98,136,255), Faint=new(.36f,.26f,.50f,.62f);
     static readonly string[] Kinds={"過關","收集","挑戰"};
     static readonly Color[] Tints={MenuPaper.Mint,new Color32(214,132,16,255),MenuPaper.Rose};
@@ -57,6 +60,7 @@ public sealed class AlbumBook : MonoBehaviour
         if(m==null) return;
         int over=-1; var at=m.position.ReadValue();
         for(int i=0;i<picks.Count && over<0;i++) if(!picks[i].off && RectTransformUtility.RectangleContainsScreenPoint(picks[i].area,at)) over=i;
+        if(Thumbs.On && !m.leftButton.isPressed) over=-1;       // 手指離開就沒有停在上面這回事
         if(over!=hover) { hover=over; if(over>=0) DisplaySettingsMenu.Cue("move"); }
         if(over>=0 && m.leftButton.wasPressedThisFrame) picks[over].press();
     }
@@ -93,26 +97,28 @@ public sealed class AlbumBook : MonoBehaviour
         picks.Clear(); pops.Clear(); hover=-1; age=0;
         sheet=paper.Group(null,"Album "+spread); MenuPaper.Fill(sheet);
         paper.Veil(sheet,new Color(.13f,.08f,.22f,.62f));
-        book=paper.Group(sheet,"Book",new(0,18),new(1083,625));
-        paper.Box(book,Vector2.zero,new(1083,625),Color.white,"LibMenuSpread");
+        bool single=Thumbs.On && spread>0; book=paper.Group(sheet,"Book",new(0,Thumbs.Pick(18,34)),new(1083,625));
+        if(single) { paper.Box(book,new(5,-8),new(900,612),new Color(.06f,.02f,.13f,.45f)); paper.Box(book,Vector2.zero,new(900,612),MenuPaper.Cream); }
+        else paper.Box(book,Vector2.zero,new(1083,625),Color.white,"LibMenuSpread");
         if(spread==0) { Cover(); Overview(); }
-        else for(int i=0;i<PerPage*2;i++)
+        else for(int i=0;i<Each;i++)
         {
-            int zone=(spread-1)*PerPage*2+i+1;
-            if(zone<=Album.Zones) Zone((ZoneId)zone,new(i<PerPage?-266:266,168-172*(i%PerPage)),i);
-            else if(zone==Album.Zones+1) Closing(new(266,168-172*(i%PerPage)));
+            int zone=(spread-1)*Each+i+1; var at=single?new Vector2(0,148-300*i):new Vector2(i<PerPage?-266:266,168-172*(i%PerPage));
+            if(zone<=Album.Zones) Zone((ZoneId)zone,at,i);
+            else if(zone==Album.Zones+1) Closing(at);
         }
         leaf=paper.Group(book,"Leaf",Vector2.zero,new(500,590)); leaf.pivot=new(0,.5f); leaf.anchoredPosition=Vector2.zero;
         leafFace=paper.Box(leaf,Vector2.zero,new(500,590),MenuPaper.Cream);
-        Tag(new(-396,-334),"←　上一面",spread>0,()=>Flip(-1));
-        Tag(new(0,-334),"收起　Esc",true,()=>{ if(!closing) StartCoroutine(Close()); });
-        Tag(new(396,-334),"下一面　→",spread<Spreads-1,()=>Flip(1));
+        float low=Thumbs.Pick(-334,-318);
+        Tag(new(-396,low),"←　上一面",spread>0,()=>Flip(-1));
+        Tag(new(0,low),Thumbs.Say("收起　Esc","收起"),true,()=>{ if(!closing) StartCoroutine(Close()); });
+        Tag(new(396,low),"下一面　→",spread<Spreads-1,()=>Flip(1));
         Animate(0);
     }
 
     void Tag(Vector2 at,string text,bool on,System.Action go)
     {
-        var (p,label)=paper.Tag(sheet,at,new(210,42),text,null,go,17,0);
+        var (p,label)=paper.Tag(sheet,at,new(Thumbs.Pick(210,236),Thumbs.Pick(42,70)),text,null,go,Thumbs.Pick(17,24),0);
         p.off=!on; if(!on) label.color=new Color(.45f,.38f,.52f,.55f); picks.Add(p);
     }
 
@@ -178,7 +184,7 @@ public sealed class AlbumBook : MonoBehaviour
         }
         for(int i=0;i<Album.Zones;i++)
         {
-            var id=(ZoneId)(i+1); int marks=Album.Marks(id), page=1+i/(PerPage*2);
+            var id=(ZoneId)(i+1); int marks=Album.Marks(id), page=1+i/Each;
             var g=paper.Group(book,"Jump "+id,new(76+76*(i%6),40-96*(i/6)),new(70,88));
             var back=paper.Box(g,Vector2.zero,new(70,88),Color.clear);
             paper.Box(g,new(0,10),Vector2.one*52,(marks&1)!=0?Color.white:new Color(.55f,.48f,.62f,.34f),"LibCampIcon"+(i+1));
@@ -193,7 +199,7 @@ public sealed class AlbumBook : MonoBehaviour
     {
         var e=Album.Of(id); var about=Album.About(id); int marks=Album.Marks(id), total=Album.Total(id);
         var registry=CampusZoneRegistry.Instance; var z=registry.Get(id);
-        var g=paper.Group(book,"Zone "+id,at,new(484,166));
+        var g=paper.Group(book,"Zone "+id,at,new(484,166)); if(Thumbs.On) g.localScale=Vector3.one*1.72f;
         paper.Box(g,new(0,71),new(478,30),new Color(.93f,.86f,.72f,.75f));
         paper.Box(g,new(-216,71),new(28,28),Color.white,"LibCampIcon"+(int)id);
         Line(g,z.name,new(-88,71),new(216,28),18,MenuPaper.Ink,TextAlignmentOptions.Left);
@@ -250,7 +256,7 @@ public sealed class AlbumBook : MonoBehaviour
         {
             card.gameObject.SetActive(free); if(!free) return;       // 對話、關卡、演出時先收起來，回來接著顯示
             cardAge+=dt; float inn=1-Mathf.Pow(1-Mathf.Clamp01(cardAge/.35f),3), outt=Mathf.Clamp01((cardLife-cardAge)/.30f);
-            card.anchoredPosition=new(Mathf.Lerp(-400,196,inn*outt),-172); card.localRotation=Quaternion.Euler(0,0,Mathf.Lerp(-7,-1.2f,inn));
+            card.anchoredPosition=new(Mathf.Lerp(-400,196+Thumbs.Edge.x,inn*outt),-172); card.localRotation=Quaternion.Euler(0,0,Mathf.Lerp(-7,-1.2f,inn));
             for(int i=0;i<confetti.Count;i++)
             {
                 var (box,v,spin)=confetti[i]; float t=cardAge-.30f; box.gameObject.SetActive(t>0 && t<2.4f); if(t<=0) continue;
@@ -272,7 +278,7 @@ public sealed class AlbumBook : MonoBehaviour
         paper.Box(card,new(-118,50),new(84,24),MenuPaper.Gold,"LibMenuTape",-5);
         Line(card,head,new(58,24),new(212,30),20,MenuPaper.Ink,TextAlignmentOptions.Left);
         Line(card,body,new(58,-4),new(212,26),16,MenuPaper.Plum,TextAlignmentOptions.Left);
-        paper.Text(card,"按 B 看校園紀念冊",new(58,-32),new(212,24),14,Soft,TextAlignmentOptions.Left);
+        paper.Text(card,Thumbs.Say("按 B 看校園紀念冊","右上角可以翻紀念冊"),new(58,-32),new(212,24),Thumbs.Pick(14,17),Soft,TextAlignmentOptions.Left);
     }
 
     void Earned(ZoneId zone,int kinds)

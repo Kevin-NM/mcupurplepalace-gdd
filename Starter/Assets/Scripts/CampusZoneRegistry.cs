@@ -100,6 +100,8 @@ namespace MingChuan.CampusCore
         GameObject session;
         bool crosshair;
         internal bool InChallenge=>session;
+        /// 現在這一關自己要的觸控鍵；沒有就是 null。
+        internal IThumbs Hands { get; private set; }
         internal bool Restoring { get; private set; }
 
         void Awake()
@@ -112,7 +114,7 @@ namespace MingChuan.CampusCore
         IEnumerator Start()
         {
             yield return null;
-            Font=TMP_FontAsset.CreateFontAsset("Microsoft JhengHei","Regular",60);
+            Font=SystemFont.Create("Microsoft JhengHei","Regular",60);
             Letters.Begin(gameObject,Font);
             var plan=CampusPlan.Load();
             foreach(var z in zones)
@@ -212,6 +214,7 @@ namespace MingChuan.CampusCore
         /// 走到門口。全部淨化之後，先看自由模式的調整頁。
         public void Knock(ZoneRuntimeData z)
         {
+            if (!Trial.Open(z.id)) { map.Notify(Trial.Sorry(z.name)); return; }
             if (!FreePage.Unlocked || !free) { Enter(z); return; }
             PurificationDirector.Skip();
             free.Open(z);
@@ -223,6 +226,7 @@ namespace MingChuan.CampusCore
             PurificationDirector.Skip();
             if (!map || PlayerContext.PanelOpen || session) return;
             if (z.state==ZoneState.Locked) { map.Notify(Reason(z)); return; }
+            if (!Trial.Open(z.id)) { map.Notify(Trial.Sorry(z.name)); return; }
             PlayerContext.PanelOpen=true;
             var sight=GetComponent<ClickSelector>().crosshair;
             crosshair=sight && sight.enabled;
@@ -243,6 +247,7 @@ namespace MingChuan.CampusCore
                 session.SetActive(false);
                 Destroy(session);
                 session=null;
+                Hands=null;
                 Free.Stop();
                 if (music) music.SetChallenge(null);
                 view.enabled=true;
@@ -280,6 +285,7 @@ namespace MingChuan.CampusCore
             }
             // Esc 先問要不要離開。所有從這裡進去的關卡都用同一個畫面
             Fidelity.Prepare(z.id,session);
+            Hands=session.GetComponent<IThumbs>();
             foreach(var part in session.GetComponents<MonoBehaviour>())
                 if (part is ILevel) { session.AddComponent<LevelPause>().Bind(part,z.state==ZoneState.Purified); break; }
         }

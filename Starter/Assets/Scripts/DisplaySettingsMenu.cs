@@ -230,9 +230,10 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         latest = Newest();
         if (!cover.Live) cover.Show(latest?.mask ?? 0);
         var s = Fresh(Page.Title, at);
-        var side = paper.Group(s, "Side"); side.anchorMin = side.anchorMax = new(1, .5f); side.anchoredPosition = new(-292, 0);
-        logo = paper.Box(side, new(0, 186), new(560, 321), Color.white, "LibMenuLogo").rectTransform;
+        var side = paper.Group(s, "Side"); side.anchorMin = side.anchorMax = new(1, .5f); side.anchoredPosition = new(-292 - Thumbs.Edge.z, 0);
+        logo = paper.Box(side, new(0, LogoY), Thumbs.On ? new(446, 256) : new(560, 321), Color.white, "LibMenuLogo").rectTransform;
         if (latest != null && global::Album.Filled(latest.album, latest.mask)) paper.Box(side, new(236, 286), new(112, 112), Color.white, "LibSealAll", 9);     // 紀念冊集滿的人，封面多一張貼紙
+        if (Thumbs.On) { TouchTitle(side); return; }
         float y = latest != null ? 2 : -18;
         if (latest != null)
         {
@@ -253,6 +254,24 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
     }
     RectTransform logo;
     TextMeshProUGUI newLabel;
+    static float LogoY => Thumbs.On ? 218 : 186;
+
+    /// 觸控的封面：鍵放大、間隔拉開。手機沒有「離開遊戲」，順序和電腦版相同，返回時的焦點才對得上。
+    void TouchTitle(Transform side)
+    {
+        float y = latest != null ? 38 : 16;
+        if (latest != null)
+        {
+            var label = Add(side, new(0, y), new(430, 94), "繼續遊戲", "Play", Continue, 30, -22);
+            label.rectTransform.anchoredPosition += new Vector2(0, 14);
+            paper.Text(label.transform.parent, $"{latest.area}　{latest.count}/17", new(label.rectTransform.anchoredPosition.x, -23), new(label.rectTransform.sizeDelta.x, 30), 20, new Color32(112, 86, 138, 255), TextAlignmentOptions.Left).enableAutoSizing = false;
+            y -= 96;
+        }
+        newLabel = Add(side, new(8, y), new(414, 82), "新遊戲", "New", NewGame, 27, -22);
+        Add(side, new(8, y - 88), new(414, 82), "讀取進度", "Book", () => Browse(false), 27, -22);
+        Add(side, new(8, y - 176), new(414, 82), "設定", "Gear", OpenSettings, 27, -22);
+        askNew = false;
+    }
 
     static SaveData Newest()
     {
@@ -302,9 +321,9 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
     /// 封面底下的一句提醒。
     void Whisper(string text)
     {
-        var note = paper.Group(sheet, "Note"); note.anchorMin = note.anchorMax = new(1, 0); note.anchoredPosition = new(-292, 30);
-        paper.Box(note, Vector2.zero, new(470, 34), MenuPaper.Rose);
-        paper.Text(note, text, Vector2.zero, new(456, 28), 15, MenuPaper.Cream);
+        var note = paper.Group(sheet, "Note"); note.anchorMin = note.anchorMax = new(1, 0); note.anchoredPosition = new(-292 - Thumbs.Edge.z, 30);
+        paper.Box(note, Vector2.zero, new(Thumbs.Pick(470, 540), Thumbs.Pick(34, 42)), MenuPaper.Rose);
+        paper.Text(note, text, Vector2.zero, new(Thumbs.Pick(456, 528), Thumbs.Pick(28, 36)), Thumbs.Pick(15, 21), MenuPaper.Cream);
     }
 
     // ---------------------------------------------------------------- 開場漫畫
@@ -316,13 +335,15 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         paper.Box(frame, new(4, -9), new(1120, 640), new Color(.04f, .01f, .10f, .55f));
         paper.Box(frame, Vector2.zero, new(1112, 632), MenuPaper.Cream);
         picture = paper.Photo(frame, Vector2.zero, new(1088, 612), Resources.Load<Texture2D>("LibStory" + (beat + 1)));
-        var strip = paper.Group(s, "Caption", new(0, -262), new(1010, 76));
-        paper.Box(strip, new(3, -6), new(1010, 76), new Color(.04f, .01f, .10f, .5f));
-        paper.Box(strip, Vector2.zero, new(1010, 76), MenuPaper.Cream);
-        caption = paper.Text(strip, Story[beat], Vector2.zero, new(960, 66), 24, MenuPaper.Ink);
+        var band = Thumbs.On ? new Vector2(760, 96) : new Vector2(1010, 76);
+        var strip = paper.Group(s, "Caption", new(0, -262), band);
+        paper.Box(strip, new(3, -6), band, new Color(.04f, .01f, .10f, .5f));
+        paper.Box(strip, Vector2.zero, band, MenuPaper.Cream);
+        caption = paper.Text(strip, Story[beat], Vector2.zero, band - new Vector2(50, 10), Thumbs.Pick(24, 28), MenuPaper.Ink, TextAlignmentOptions.Center, Thumbs.On);
         for (int i = 0; i < Story.Length; i++) paper.Box(s, new((i - 1.5f) * 26, -330), Vector2.one * (i == beat ? 17 : 12), i <= beat ? MenuPaper.Gold : new Color(1, 1, 1, .35f));
-        Add(s, new(-500, -330), new(190, 42), "跳過　Esc", null, Begin, 17, 0);
-        Add(s, new(500, -330), new(190, 42), beat == Story.Length - 1 ? "出發！" : "下一頁", null, Advance, 18, 0);
+        var size = Thumbs.On ? new Vector2(206, 88) : new Vector2(190, 42); float low = Thumbs.Pick(-330, -290);
+        Add(s, new(-500, low), size, Thumbs.Say("跳過　Esc", "跳過"), null, Begin, Thumbs.Pick(17, 25), 0);
+        Add(s, new(500, low), size, beat == Story.Length - 1 ? "出發！" : "下一頁", null, Advance, Thumbs.Pick(18, 26), 0);
     }
     TextMeshProUGUI caption;
 
@@ -364,14 +385,14 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         }
         paper.Text(book, $"{count} / 17　" + (count == 17 ? "全校晴朗" : registry && registry.Remaining > 0 ? $"正門還差 {registry.Remaining} 區" : "正門已開放") + $"　　紀念章 {Stamped}", new(-262, -232), new(430, 30), 17, MenuPaper.Plum);
         paper.Text(book, "休息一下", new(262, 222), new(380, 40), 26, MenuPaper.Ink);
-        float y = 142; var size = new Vector2(372, 56);
-        Add(book, new(262, y), size, "繼續遊戲", "Play", Close);
-        Add(book, new(262, y -= 72), size, "儲存進度", "Save", () => Browse(true));
-        Add(book, new(262, y -= 72), size, "讀取進度", "Book", () => Browse(false));
-        Add(book, new(262, y -= 72), size, "設定", "Gear", OpenSettings);
-        homeLabel = Add(book, new(262, y -= 72), size, "回到封面", "Home", ToTitle);
+        float y = Thumbs.Pick(142, 156), gap = Thumbs.Pick(72, 80), points = Thumbs.Pick(22, 26); var size = new Vector2(372, Thumbs.Pick(56, 74));
+        Add(book, new(262, y), size, "繼續遊戲", "Play", Close, points);
+        Add(book, new(262, y -= gap), size, "儲存進度", "Save", () => Browse(true), points);
+        Add(book, new(262, y -= gap), size, "讀取進度", "Book", () => Browse(false), points);
+        Add(book, new(262, y -= gap), size, "設定", "Gear", OpenSettings, points);
+        homeLabel = Add(book, new(262, y -= gap), size, "回到封面", "Home", ToTitle, points);
         askTitle = false;
-        pauseNote = paper.Text(book, "Esc 繼續　　F10 設定　　B 校園紀念冊", new(262, -232), new(400, 28), 15, new Color32(120, 98, 136, 255));
+        pauseNote = paper.Text(book, Thumbs.Say("Esc 繼續　　F10 設定　　B 校園紀念冊", ""), new(262, -232), new(400, 28), Thumbs.Pick(15, 20), new Color32(120, 98, 136, 255));
     }
     TextMeshProUGUI homeLabel, pauseNote;
     /// 存讀檔頁也叫 Album，這裡要指名紀念冊。
@@ -428,12 +449,13 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         fill = paper.Box(bar, Vector2.zero, new(388, 16), MenuPaper.Plum); fill.rectTransform.pivot = new(0, .5f); fill.rectTransform.anchorMin = fill.rectTransform.anchorMax = new(0, .5f); fill.rectTransform.anchoredPosition = Vector2.zero;
         knob = paper.Box(bar, Vector2.zero, new(46, 46), MenuPaper.Rose, "LibMenuPaw"); knob.rectTransform.anchorMin = knob.rectTransform.anchorMax = new(0, .5f);
         picks.Add(new MenuPaper.Pick { area = bar, look = on => knob.rectTransform.localScale = Vector3.one * (on ? 1.18f : 1) });
-        paper.Text(book, "← → 調整，會馬上聽到", new(-262, 36), new(388, 28), 15, new Color32(120, 98, 136, 255));
+        paper.Text(book, Thumbs.Say("← → 調整，會馬上聽到", "拖曳爪子，會馬上聽到"), new(-262, 36), new(388, 28), Thumbs.Pick(15, 18), new Color32(120, 98, 136, 255));
         paper.Text(book, "操作", new(-262, -30), new(380, 36), 22, MenuPaper.Ink);
         string[] keys = { "WASD　走路", "Shift　跑步", "滑鼠　看四周", "E／左鍵　進門", "M　地圖　B　紀念冊", "Esc　暫停" };
+        if (Thumbs.On) keys = new[] { "左下搖桿　走路", "推到底　跑步", "右邊拖曳　看四周", "黃色大鍵　進門", "右上角　地圖", "左上角　暫停" };
         for (int i = 0; i < keys.Length; i++) paper.Text(book, keys[i], new(-358 + 200 * (i % 2), -80 - 38 * (i / 2)), new(186, 30), 17, MenuPaper.Ink, TextAlignmentOptions.Left);
         flips = RideFlips;
-        var ride = paper.Group(book, "鏡頭翻轉", new(-262, -214), new(388, 44)); var rideFace = paper.Box(ride, Vector2.zero, new(388, 42), MenuPaper.Kraft);
+        var ride = paper.Group(book, "鏡頭翻轉", new(-262, -214), new(388, Thumbs.Pick(44, 58))); var rideFace = paper.Box(ride, Vector2.zero, new(388, Thumbs.Pick(42, 56)), MenuPaper.Kraft);
         flipDot = paper.Box(ride, new(-166, 0), new(20, 20), MenuPaper.Plum); flipText = paper.Text(ride, "", new(18, 0), new(316, 36), 17, MenuPaper.Ink, TextAlignmentOptions.Left);
         paper.Text(book, "畫面", new(262, 222), new(380, 40), 26, MenuPaper.Ink);
         screenText = paper.Text(book, "", new(262, 184), new(380, 28), 15, new Color32(120, 98, 136, 255));
@@ -446,14 +468,26 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
             picks.Add(new MenuPaper.Pick { area = row, press = () => selection = width, look = on => modes[me].face.color = on ? MenuPaper.Gold : MenuPaper.Kraft });
             y -= 48;
         }
-        Mode(0, "全螢幕");
-        foreach (int w in Widths) if (w <= MaxWidth) Mode(w, $"視窗　{w} × {w * 9 / 16}");
-        var look = paper.Group(book, "畫質", new(262, -150), new(372, 44)); var lookFace = paper.Box(look, Vector2.zero, new(372, 42), MenuPaper.Kraft);
-        paper.Text(look, "畫質　" + PictureWord + "　›", Vector2.zero, new(350, 36), 18, MenuPaper.Ink);
+        // 手機沒有視窗大小，那一塊改放轉視角的速度
+        if (Thumbs.On)
+        {
+            var fast = paper.Group(book, "轉視角速度", new(262, 18), new(372, 80)); var fastFace = paper.Box(fast, Vector2.zero, new(372, 78), MenuPaper.Kraft); var word = paper.Text(fast, "", Vector2.zero, new(350, 50), 24, MenuPaper.Ink);
+            void Tell() => word.text = "轉視角　" + Thumbs.Speeds[Thumbs.Speed] + "　›"; Tell();
+            picks.Add(new MenuPaper.Pick { area = fast, press = () => { Thumbs.Speed++; Tell(); }, look = on => fastFace.color = on ? MenuPaper.Gold : MenuPaper.Kraft });
+        }
+        else
+        {
+            Mode(0, "全螢幕");
+            foreach (int w in Widths) if (w <= MaxWidth) Mode(w, $"視窗　{w} × {w * 9 / 16}");
+        }
+        float tall = Thumbs.Pick(44, 80);
+        var look = paper.Group(book, "畫質", new(262, Thumbs.Pick(-150, 112)), new(372, tall)); var lookFace = paper.Box(look, Vector2.zero, new(372, tall - 2), MenuPaper.Kraft);
+        paper.Text(look, "畫質　" + PictureWord + "　›", Vector2.zero, new(350, tall - 8), Thumbs.Pick(18, 24), MenuPaper.Ink);
         picks.Add(new MenuPaper.Pick { area = look, press = OpenPicture, look = on => lookFace.color = on ? MenuPaper.Gold : MenuPaper.Kraft });
         picks.Add(new MenuPaper.Pick { area = ride, press = () => flips = !flips, look = on => rideFace.color = on ? MenuPaper.Gold : MenuPaper.Kraft });
-        Add(book, new(168, -200), new(184, 50), "返回　Esc", null, LeaveSettings, 18, 0);
-        Add(book, new(356, -200), new(184, 50), "套用", null, SaveSettings, 20, 0);
+        float foot = Thumbs.Pick(-200, -178), deep = Thumbs.Pick(50, 78);
+        Add(book, new(168, foot), new(184, deep), Thumbs.Say("返回　Esc", "返回"), null, LeaveSettings, Thumbs.Pick(18, 25), 0);
+        Add(book, new(356, foot), new(184, deep), "套用", null, SaveSettings, Thumbs.Pick(20, 25), 0);
     }
 
     void LeaveSettings()
@@ -491,7 +525,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         if (!Open)
         {
             bool free = !PlayerContext.PanelOpen && !DebugWeatherToggle.Visible && !PurificationDirector.Playing;
-            hint.gameObject.SetActive(free);
+            hint.gameObject.SetActive(free && !Thumbs.On);
             if (!free || keys == null || !(keys.f10Key.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame)) return;
             Hold(true);
             title = false;
@@ -517,7 +551,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         if (page == Page.Title && logo)
         {
             float k = Mathf.Clamp01(age / .5f); k = 1 - Mathf.Pow(1 - k, 3);
-            logo.anchoredPosition = new(0, 186 + 5 * Mathf.Sin(Time.unscaledTime * 1.1f) + 60 * (1 - k)); logo.localRotation = Quaternion.Euler(0, 0, .8f * Mathf.Sin(Time.unscaledTime * .8f)); logo.localScale = Vector3.one * (.92f + .08f * k);
+            logo.anchoredPosition = new(0, LogoY + 5 * Mathf.Sin(Time.unscaledTime * 1.1f) + 60 * (1 - k)); logo.localRotation = Quaternion.Euler(0, 0, .8f * Mathf.Sin(Time.unscaledTime * .8f)); logo.localScale = Vector3.one * (.92f + .08f * k);
         }
         if (page == Page.Story && picture)
         {
@@ -606,7 +640,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         {
             if (!mouse.leftButton.isPressed) dragging = false;
             RectTransformUtility.ScreenPointToLocalPointInRectangle(bar, at, null, out var local);
-            if (mouse.leftButton.wasPressedThisFrame && Mathf.Abs(local.y) < 28 && Mathf.Abs(local.x) < 215) { dragging = true; focus = 0; }
+            if (mouse.leftButton.wasPressedThisFrame && Mathf.Abs(local.y) < Thumbs.Pick(28, 44) && Mathf.Abs(local.x) < Thumbs.Pick(215, 230)) { dragging = true; focus = 0; }
             if (dragging) { volume = Mathf.RoundToInt(100 * Mathf.Clamp01(local.x / 388 + .5f)); return; }
         }
         bool click = mouse.leftButton.wasPressedThisFrame, moved = mouse.delta.ReadValue().sqrMagnitude > 0;
@@ -618,6 +652,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
             if (click && picks[i].press != null) Press();
             return;
         }
+        if (click && Thumbs.On && page == Page.Story) Advance();      // 漫畫點哪裡都能翻
     }
 
     /// 測試用：目前頁面有沒有字超出框。

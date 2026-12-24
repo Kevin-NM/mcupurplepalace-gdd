@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -12,7 +13,7 @@ namespace MingChuan.Level01_Info
 /// 01 資訊大樓《語法改寫室》。紫霧把大樓的說明稿改亂了，小熊在稿紙上推字塊，把句子改對。
 /// 「主詞＋是＋屬性」排成一直線就成立，橫的直的都算；六頁題目，一頁教一件事，最後一頁連「我」是誰都換掉。
 /// Z 可以一直退，R 整頁重來（也能用 Z 退回去），沒有時間限制，也不會失敗。
-public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake
+public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode { Intro, Play, Clear, Outro }
     const float Walk=.150f, Shove=.185f, Rewind=.070f;
@@ -37,7 +38,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake
         room=gameObject.AddComponent<WordRoom>(); room.Build();
         sound=SoundBoard.Open(transform,"Info");
         hud=new GameObject("Grammar HUD",typeof(RectTransform)).AddComponent<WordHud>(); hud.transform.SetParent(transform,false);
-        hud.Build("WASD／方向鍵 走路推字　Z 退一步　R 整頁重來　H 提示　Esc 暫停");
+        hud.Build(Thumbs.Say("WASD／方向鍵 走路推字　Z 退一步　R 整頁重來　H 提示　Esc 暫停",""));
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.None; Cursor.visible=false;
         if(reached>=WordPuzzles.All.Length) reached=0; if(reached==0) alone=shortest=asking=0; if(Free.On) reached=Free.Num("from",0);
         room.SkipFog(reached); room.Face(Mood(reached),true); StartCoroutine(Intro());
@@ -47,7 +48,9 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake
     static IEnumerator Wait(float s) { for(float t=0;t<s;t+=Time.deltaTime) yield return null; }
     static int Mood(int pages) => pages<2?0:pages<4?1:pages<6?2:3;
     void Wide(float speed) => room.Frame(new V(0,4.0f,6.6f),21,8,0,40,speed);
-    void Desk(float speed) => room.Frame(new V(0,.1f,-.20f),13.1f+.5f*Mathf.Max(0,rules.h-5),65,0,32,speed);
+    /// 觸控時左右下角有鍵、左上有頁卡，鏡頭退後一點，整張紙留在中間；螢幕越寬越不用退。
+    static float Back => Thumbs.On?Mathf.Lerp(1.24f,1.10f,Mathf.InverseLerp(1.77f,2.2f,(float)Screen.width/Mathf.Max(1,Screen.height))):1;
+    void Desk(float speed) => room.Frame(new V(0,.1f,Thumbs.On?.10f:-.20f),(13.1f+.5f*Mathf.Max(0,rules.h-5))*Back,65,0,32,speed);
 
     IEnumerator Intro()
     {
@@ -118,7 +121,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake
         if(same) { sound.Play("deny",.4f); busy=.12f; return; }
         resets++; history.Push((byte[])rules.at.Clone()); rules.Restore(first); steps=0; fair=true; busy=.26f;
         for(int i=0;i<actors.Count;i++) actors[i].Go(WordRoom.At(first[i],rules.w,rules.h),-1,.24f,.35f,false);
-        sound.Play("restart"); Refresh(true,false); Status(); Tell("整頁重來。按 Z 還可以退回剛才的樣子",2.4f);
+        sound.Play("restart"); Refresh(true,false); Status(); Tell(Thumbs.Say("整頁重來。按 Z 還可以退回剛才的樣子","整頁重來。按「退一步」還可以退回剛才的樣子"),2.4f);
     }
 
     /// 這一步走完：字塊停好，再看哪些句子成立、哪些散掉。
@@ -177,8 +180,8 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake
     void Answer()
     {
         if(thinking==null || !thinking.IsCompleted) return; var c=thinking.IsFaulted?new Clue{lost=true,back=1}:thinking.Result; thinking=null; room.friendTalk=1.4f; room.friendHop=.5f; var z=WordPuzzles.All[number];
-        if(c.lost) { hud.Bubble($"這樣推不回來了。按 Z 退 {c.back} 步，就還有救",7); return; }
-        if(asked<z.hints.Length) { hud.Bubble(z.hints[asked]+(asked==z.hints.Length-1?"。再按一次 H，我直接指路":""),8); asked++; return; }
+        if(c.lost) { hud.Bubble(Thumbs.Say($"這樣推不回來了。按 Z 退 {c.back} 步，就還有救",$"這樣推不回來了。按「退一步」{c.back} 次，就還有救"),7); return; }
+        if(asked<z.hints.Length) { hud.Bubble(z.hints[asked]+(asked==z.hints.Length-1?Thumbs.Say("。再按一次 H，我直接指路","。再按一次「提示」，我直接指路"):""),8); asked++; return; }
         foreach(var a in actors) if((a.power&Power.Me)!=0 && !a.piece.Word) { var (x,y)=WordRules.Ways[c.way]; room.Arrow(a.Home+new V(x,.85f,-y),c.way); break; }
         hud.Bubble("往箭頭走一步",4);
     }
@@ -234,8 +237,8 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake
     void Coach(float dt)
     {
         sayClock-=dt; idle+=dt; if(hud.IsLost) return; if(sayClock>0) return; string s="";
-        if(number==0) s=steps==0 && undos==0?"按 WASD 或方向鍵走走看":rules.Is(Fogged(),Power.Stop)?"走過去撞字塊，就能推它":"霧摺平了，走進門裡";
-        else if(idle>45) s="卡住的話，按 H 問問旁邊的「我」";
+        if(number==0) s=steps==0 && undos==0?Thumbs.Say("按 WASD 或方向鍵走走看","按左下的方向鍵走走看"):rules.Is(Fogged(),Power.Stop)?"走過去撞字塊，就能推它":"霧摺平了，走進門裡";
+        else if(idle>45) s=Thumbs.Say("卡住的話，按 H 問問旁邊的「我」","卡住的話，按「提示」問問旁邊的「我」");
         hud.hud.Say(s);
     }
     int Fogged() { for(int i=0;i<rules.pieces.Length;i++) if(rules.pieces[i].kind==Kind.Fog) return i; return 0; }
@@ -257,6 +260,10 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake
     }
     /// 動作還沒播完就按了退回：先把這一步收好。
     void Catch() { if(busy<=0) return; busy=0; foreach(var a in actors) a.Finish(); if(mode==Mode.Play) Settle(); }
+
+    // ---------------------------------------------------------------- 觸控
+    static readonly ThumbPlan hands=new() { pad=ThumbPlan.Pad.Cross, buttons=new ThumbPlan.Button[]{ new("退一步",Key.Z,84,88,128), new("重來",Key.R,214,68,92), new("提示",Key.H,68,216,92) } }, skip=new() { tap=Key.Space };
+    ThumbPlan IThumbs.Thumbs => finished || mode==Mode.Outro?null:mode==Mode.Intro && !page?skip:hands;
 
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished;

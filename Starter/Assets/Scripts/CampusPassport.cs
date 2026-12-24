@@ -57,7 +57,7 @@ public sealed class CampusPassport : MonoBehaviour
             !selector || !selector.isActiveAndEnabled) return;
         if (label == null)
         {
-            font = Font.CreateDynamicFontFromOSFont(new[] { "Microsoft JhengHei", "PingFang TC", "Noto Sans CJK TC" }, 28);
+            font = Font.CreateDynamicFontFromOSFont(MingChuan.CampusCore.SystemFont.Names, 28);
             label = new GUIStyle(GUI.skin.label) { font = font, alignment = TextAnchor.MiddleCenter };
         }
         var saved = GUI.matrix;
@@ -83,17 +83,22 @@ public sealed class CampusPassport : MonoBehaviour
             GUI.matrix = saved;
             return;
         }
-        Pill(new Rect(20,20,212,44), Ink);
-        Caption(new Rect(20,20,104,40), $"淨化 {count}/17", 18, Cream);
-        Pill(new Rect(126,37,90,8), new Color(.42f,.34f,.5f));
-        if (count > 0) Pill(new Rect(126,37,Mathf.Max(8,90*count/17f),8), Mint);
-        Pill(new Rect(242,20,128,44), Ink);
-        Caption(new Rect(242,20,128,44), $"紀念章 {Album.Stamps}/{Album.Most}", 17, Cream);
-        Pill(new Rect(20,72,212,34), Ink);
-        Caption(new Rect(20,72,212,34), "M　地圖　　B　紀念冊", 16, Cream);
+        // 觸控的暫停鍵在左上角，這一排往右讓開
+        var edge = MingChuan.CampusCore.Thumbs.Edge; float left = MingChuan.CampusCore.Thumbs.On ? edge.x + 106 : 20;
+        Pill(new Rect(left,20,212,44), Ink);
+        Caption(new Rect(left,20,104,40), $"淨化 {count}/17", 18, Cream);
+        Pill(new Rect(left+106,37,90,8), new Color(.42f,.34f,.5f));
+        if (count > 0) Pill(new Rect(left+106,37,Mathf.Max(8,90*count/17f),8), Mint);
+        Pill(new Rect(left+222,20,128,44), Ink);
+        Caption(new Rect(left+222,20,128,44), $"紀念章 {Album.Stamps}/{Album.Most}", 17, Cream);
+        if (!MingChuan.CampusCore.Thumbs.On)
+        {
+            Pill(new Rect(20,72,212,34), Ink);
+            Caption(new Rect(20,72,212,34), "M　地圖　　B　紀念冊", 16, Cream);
+        }
         float t = Time.time - finishTime;
         if (t < 6) Finale(cx, t);
-        if (selector.Hovered != null)
+        if (selector.Hovered != null && !MingChuan.CampusCore.Thumbs.On)
         {
             string action = selector.Hovered switch
             {

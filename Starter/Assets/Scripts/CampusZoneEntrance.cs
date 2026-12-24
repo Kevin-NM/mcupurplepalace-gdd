@@ -8,11 +8,11 @@ namespace MingChuan.CampusCore
         CampusZoneRegistry registry;
         ZoneRuntimeData zone;
         public bool CanClick=>!PlayerContext.PanelOpen && !PurificationDirector.Playing;
-        public string Prompt=>zone.state==ZoneState.Locked ? "查看封鎖" :
+        public string Prompt=>!Trial.Open(zone.id) ? zone.name+"　還沒開放" : zone.state==ZoneState.Locked ? "查看封鎖" :
             (FreePage.Unlocked ? "自由模式　" : zone.state==ZoneState.Purified ? "重玩　" : "挑戰　")+zone.name;
         public void OnClick(Vector3 point)
         {
-            CampusStage.Instance?.sound.Play(zone.state==ZoneState.Locked?"locked":"door");
+            CampusStage.Instance?.sound.Play(zone.state==ZoneState.Locked || !Trial.Open(zone.id)?"locked":"door");
             registry.Knock(zone);
         }
 

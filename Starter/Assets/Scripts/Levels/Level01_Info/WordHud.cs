@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -19,10 +20,10 @@ internal sealed class WordHud : MonoBehaviour
     {
         hud=gameObject.AddComponent<StageHud>(); hud.Build(new Color(1,.98f,.92f,.97f),Ink,controls); hud.shoutHeight=150;
         var R=transform; var mid=Vector2.one*.5f;
-        var strip=hud.Picture("LibCard",R,new(.5f,0),new(0,20),new(640,25),new Color(.08f,.16f,.20f,.66f)); strip.transform.SetSiblingIndex(1);
+        var strip=hud.Picture("LibCard",R,new(.5f,0),new(0,20),new(640,25),new Color(.08f,.16f,.20f,.66f)); strip.transform.SetSiblingIndex(1); strip.enabled=!Thumbs.On;
         var atlas=Resources.Load<Texture2D>("LibWordChip"); float s=atlas.width/3f;
         for(int k=0;k<9;k++) tiles[k]=Sprite.Create(atlas,new Rect(k%3*s+3,atlas.height-(k/3+1)*s+3,s-6,s-6),mid,100,0,SpriteMeshType.FullRect);
-        page=hud.Picture("LibCard",R,new(0,1),new(126,-58),new(228,92),Paper);
+        page=hud.Picture("LibCard",R,new(0,1),Thumbs.On?new(Thumbs.Edge.x+232,-62):new(126,-58),new(228,92),Paper); page.rectTransform.localScale=Vector3.one*Thumbs.Pick(1,1.12f);
         pageHead=hud.Text("",page.transform,new(.5f,1),new(0,-17),new(204,18),13,Soft); pageName=hud.Text("",page.transform,mid,new(0,3),new(204,30),21,Ink); pageName.fontStyle=FontStyles.Bold; pageSteps=hud.Text("",page.transform,new(1,0),new(-52,17),new(84,18),13,Soft,TextAlignmentOptions.Right);
         for(int i=0;i<6;i++) dots.Add(hud.Picture("LibCard",page.transform,new(0,0),new(26+i*16,17),new(10,10),Soft));
         rules=hud.Picture("LibCard",R,new(1,1),new(-84,-100),new(136,180),Paper); rulesHead=hud.Text("現在的規則",rules.transform,new(.5f,1),new(0,-16),new(120,18),13,Soft);
@@ -32,7 +33,7 @@ internal sealed class WordHud : MonoBehaviour
             for(int k=0;k<3;k++) { c[k]=new GameObject("Tile",typeof(RectTransform)).AddComponent<Image>(); var r=c[k].rectTransform; r.SetParent(row,false); r.sizeDelta=new(30,30); r.anchoredPosition=new((k-1)*34,0); c[k].raycastTarget=false; }
             rows.Add((row,c,new float[1])); row.gameObject.SetActive(false);
         }
-        lost=hud.Picture("LibCard",R,new(.5f,0),new(0,68),new(400,62),Red); lostText=hud.Text("現在沒有人是「我」",lost.transform,mid,new(0,11),new(370,26),19,Color.white); lostText.fontStyle=FontStyles.Bold; lostKeys=hud.Text("按 Z 退一步，或按 R 整頁重來",lost.transform,mid,new(0,-13),new(370,22),15,new Color(1,.93f,.86f));
+        lost=hud.Picture("LibCard",R,new(.5f,0),new(0,68),new(400,62),Red); lostText=hud.Text("現在沒有人是「我」",lost.transform,mid,new(0,11),new(370,26),19,Color.white); lostText.fontStyle=FontStyles.Bold; lostKeys=hud.Text(Thumbs.Say("按 Z 退一步，或按 R 整頁重來","按「退一步」，或按「重來」整頁重來"),lost.transform,mid,new(0,-13),new(370,22),15,new Color(1,.93f,.86f));
         bubble=hud.Picture("LibCard",R,mid,Vector2.zero,new(260,64),Paper); bubbleText=hud.Text("",bubble.transform,mid,new(0,1),new(230,54),16,Ink); bubbleText.enableWordWrapping=true;
         titleEdge=hud.Picture("LibCard",R,new(.5f,1),new(0,-92),new(572,112),Teal); titlePlate=hud.Picture("LibCard",R,new(.5f,1),new(0,-92),new(560,100),new Color(1,.98f,.92f,1));
         titleText=hud.Text("",titlePlate.transform,new(.5f,1),new(0,-32),new(520,42),28,Teal); titleText.fontStyle=FontStyles.Bold; titleBody=hud.Text("",titlePlate.transform,new(.5f,0),new(0,26),new(520,28),17,Ink);
@@ -60,7 +61,7 @@ internal sealed class WordHud : MonoBehaviour
             cells[0].sprite=tiles[s.noun]; cells[1].sprite=tiles[4]; cells[2].sprite=tiles[5+WordRules.Index(s.power)]; if(!shown.Contains(s.Text)) pop[0]=1; k++;
         }
         int used=k; for(;k<rows.Count;k++) rows[k].row.gameObject.SetActive(false);
-        float h=used==0?64:34+used*35; rules.rectTransform.sizeDelta=new(136,h); rules.rectTransform.anchoredPosition=new(-84,-12-h*.5f); rulesHead.text=used==0?"沒有規則":"現在的規則"; shown.Clear(); shown.AddRange(now);
+        float h=used==0?64:34+used*35; rules.rectTransform.sizeDelta=new(136,h); float big=Thumbs.Pick(1,1.3f); rules.rectTransform.localScale=Vector3.one*big; rules.rectTransform.anchoredPosition=new(-84*big-Thumbs.Edge.z,(-12-h*.5f)*big); rulesHead.text=used==0?"沒有規則":"現在的規則"; shown.Clear(); shown.AddRange(now);
     }
     internal int RuleRows { get { int n=0; foreach(var r in rows) if(r.row.gameObject.activeSelf) n++; return n; } }
 
@@ -90,8 +91,8 @@ internal sealed class WordHud : MonoBehaviour
         if(bubbleLeft>0)
         {
             bubbleLeft-=dt; if(bubbleLeft<=0) bubble.gameObject.SetActive(false);
-            var size=((RectTransform)transform).rect.size; var b=bubble.rectTransform.sizeDelta; var p=new Vector2((speaker.x/Screen.width-.5f)*size.x,(speaker.y/Screen.height-.5f)*size.y+b.y*.5f+8);
-            p.x=Mathf.Clamp(p.x,-size.x*.5f+b.x*.5f+10,size.x*.5f-b.x*.5f-12); float roof=playing?size.y*.5f-24-rules.rectTransform.sizeDelta.y-b.y*.5f:size.y*.5f-b.y*.5f-12; p.y=Mathf.Clamp(p.y,-size.y*.5f+110,Mathf.Max(-size.y*.5f+110,roof)); bubble.rectTransform.anchoredPosition=p;
+            var size=((RectTransform)transform).rect.size; float big=Thumbs.Pick(1,1.35f); bubble.rectTransform.localScale=Vector3.one*big; var b=bubble.rectTransform.sizeDelta*big; var p=new Vector2((speaker.x/Screen.width-.5f)*size.x,(speaker.y/Screen.height-.5f)*size.y+b.y*.5f+8);
+            p.x=Mathf.Clamp(p.x,-size.x*.5f+b.x*.5f+10,size.x*.5f-b.x*.5f-12); float roof=playing?size.y*.5f-24-rules.rectTransform.sizeDelta.y*Thumbs.Pick(1,1.3f)-b.y*.5f:size.y*.5f-b.y*.5f-12; p.y=Mathf.Clamp(p.y,-size.y*.5f+110,Mathf.Max(-size.y*.5f+110,roof)); bubble.rectTransform.anchoredPosition=p;
         }
         float a=Mathf.Clamp01(Mathf.Min(titleAge*6,(titleLife-titleAge)*4)); if(titleAge>titleLife && titlePlate.gameObject.activeSelf) Show(false);
         titlePlate.rectTransform.localScale=titleEdge.rectTransform.localScale=Vector3.one*(1+.08f*Mathf.Exp(-titleAge*10)); titleText.alpha=titleBody.alpha=a; var q=titlePlate.color; q.a=a; titlePlate.color=q; q=titleEdge.color; q.a=a; titleEdge.color=q;

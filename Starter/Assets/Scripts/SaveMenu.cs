@@ -69,7 +69,7 @@ public sealed partial class DisplaySettingsMenu
                 look = on => { face.color = on ? new Color32(255, 222, 140, 255) : Color.white; card.localScale = Vector3.Lerp(card.localScale, Vector3.one * (on ? 1.02f : 1), .3f); stamp.gameObject.SetActive(confirm == me); }
             });
         }
-        Add(s, new(0, -330), new(240, 46), "返回　Esc", null, LeaveAlbum, 18, 0);
+        Add(s, new(0, Thumbs.Pick(-330, -322)), new(240, Thumbs.Pick(46, 66)), Thumbs.Say("返回　Esc", "返回"), null, LeaveAlbum, Thumbs.Pick(18, 24), 0);
     }
 
     void Tell(string text) { feedback = text; if (feedbackText) feedbackText.text = text; }

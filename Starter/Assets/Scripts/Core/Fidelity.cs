@@ -60,7 +60,7 @@ public static class Fidelity
         var pipe=UniversalRenderPipeline.asset; if(!pipe) return; int shadow=Value(Item.Shadow);
         pipe.renderScale=scales[Value(Item.Scale)]; pipe.mainLightShadowmapResolution=shadow>=2?2048:1024; pipe.shadowCascadeCount=shadow>=3?4:2; Reach=asked;
         QualitySettings.globalTextureMipmapLimit=Value(Item.Texture)==0?1:0;
-        if(!Application.isBatchMode) { QualitySettings.vSyncCount=Value(Item.Sync); Application.targetFrameRate=Value(Item.Frames) switch{0=>30,1=>60,2=>120,_=>-1}; }
+        if(!Application.isBatchMode) { QualitySettings.vSyncCount=Value(Item.Sync); Application.targetFrameRate=Value(Item.Frames) switch{0=>30,1=>60,2=>120,_=>Thumbs.On?Mathf.Max(60,Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value)):-1}; }      // 手機的 -1 是每秒 30 幀，要填螢幕自己的更新率
         if(!hooked) { hooked=true; RenderPipelineManager.beginCameraRendering+=Before; }
         if(!calm)
         {

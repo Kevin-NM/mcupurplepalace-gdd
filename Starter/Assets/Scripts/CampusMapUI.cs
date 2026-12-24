@@ -32,6 +32,7 @@ namespace MingChuan.CampusCore
         float until,pop;
         bool travel,open,loud,slip;
         int pick;
+        RectTransform quit;
         Vector2 lastMouse;
         const float High=694;
         float Scale=>High/atlas.h;
@@ -129,17 +130,22 @@ namespace MingChuan.CampusCore
             title=Text(card,"",new(122,34),new(354,32),20,plum,TextAlignmentOptions.Left);
             stampPlate=Box(card,new(4,-16),new(112,36),plum); stampText=Text(stampPlate.transform,"",Vector2.zero,new(104,32),18,cream);
             state=Text(card,"",new(122,-56),new(354,30),17,ink,TextAlignmentOptions.Left);
-            var go=Box(card,new(122,-97),new(354,38),new Color32(240,176,60,255)).transform; Text(go,"Enter 或點一下，走到門口",Vector2.zero,new(340,34),18,ink);
+            var go=Box(card,new(122,-97),new(354,38),new Color32(240,176,60,255)).transform; if(Thumbs.On) ((RectTransform)go).sizeDelta=new(354,56); Text(go,Thumbs.Say("Enter 或點一下，走到門口","點這裡，走到門口"),Vector2.zero,new(340,34),Thumbs.Pick(18,24),ink);
 
             for(int i=0;i<17;i++)
             {
                 int col=i/6,row=i%6;
-                lines[i]=Box(page,new(-211+211*col,-14-46*row),new(203,40),paper); rows[i]=lines[i].rectTransform;
+                lines[i]=Box(page,Thumbs.On?new(-211+211*col,-22-55*row):new(-211+211*col,-14-46*row),new(203,Thumbs.Pick(40,51)),paper); rows[i]=lines[i].rectTransform;
                 Box(rows[i],new(-81,0),new(33,33),Color.white,"LibCampIcon"+(i+1));
-                Text(rows[i],Short[i],new(8,0),new(134,32),17,ink,TextAlignmentOptions.Left);
+                Text(rows[i],Short[i],new(8,0),new(134,32),Thumbs.Pick(17,20),ink,TextAlignmentOptions.Left);
                 marks[i]=Box(rows[i],new(84,0),new(22,22),Color.white,"LibCampBadge1");
             }
-            Text(page,"滑鼠或方向鍵選擇　　M／Esc 收起　　B 校園紀念冊　　紅色箭頭是你",new(0,-318),new(626,28),16,new Color32(120,98,136,255));
+            if(Thumbs.On)
+            {
+                // 清單第三欄的空位剛好放收起
+                var shut=Box(page,new(211,-22-55*5),new(203,51),plum); quit=shut.rectTransform; Text(quit,"收起",Vector2.zero,new(180,40),23,cream);
+            }
+            else Text(page,"滑鼠或方向鍵選擇　　M／Esc 收起　　B 校園紀念冊　　紅色箭頭是你",new(0,-318),new(626,28),16,new Color32(120,98,136,255));
             panel.gameObject.SetActive(false);
 
             toast=Box(root,new(0,212),new(620,64),cream);
@@ -264,7 +270,9 @@ namespace MingChuan.CampusCore
                 bool click=mouse.leftButton.wasPressedThisFrame;
                 if(over>=0 && over!=pick && ((at-lastMouse).sqrMagnitude>4||click)) { Pick(over); DisplaySettingsMenu.Cue("move"); }
                 lastMouse=at;
-                go|=click && (over>=0 || Hit(detail));
+                if(click && quit && Hit(quit)) { StartCoroutine(Close()); return; }
+                // 手指先選再確認，免得點歪就走錯地方
+                go|=click && (over>=0 && !Thumbs.On || Hit(detail));
             }
             if(go) StartCoroutine(Travel(registry.zones[pick]));
         }

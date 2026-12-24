@@ -72,7 +72,8 @@ internal sealed class WordRoom : PaintedStage
         confetti=Solid("Confetti",Color.white,3.4f,.46f,7.5f,.42f,"LibStar"); var cm=confetti.main; var g=new Gradient{mode=GradientMode.Fixed};
         g.SetKeys(new[]{new GradientColorKey(new Color(1,.42f,.40f),.2f),new GradientColorKey(new Color(1,.80f,.24f),.4f),new GradientColorKey(new Color(.30f,.90f,.82f),.6f),new GradientColorKey(new Color(.34f,.68f,.96f),.8f),new GradientColorKey(new Color(.78f,.54f,.95f),1)},new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(1,1)});
         cm.startColor=new ParticleSystem.MinMaxGradient(g){mode=ParticleSystemGradientMode.RandomColor};
-        view=View("Editor view",32,120,"WordGrade"); view.backgroundColor=new Color(.80f,.88f,.90f);
+        view=View("Editor view",32,120,"WordGrade"); if(!SystemInfo.usesReversedZBuffer) view.nearClipPlane=1;      // OpenGL ES 的深度精度差，近裁面太近時格線與字會輸給底下的紙
+        view.backgroundColor=new Color(.80f,.88f,.90f);
     }
 
     /// 稿紙：四周留白，中間是格子。
