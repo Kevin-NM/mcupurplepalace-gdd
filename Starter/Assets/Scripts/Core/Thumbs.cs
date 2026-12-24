@@ -167,10 +167,11 @@ public sealed class Thumbs : MonoBehaviour
     void Take(Finger f)
     {
         f.role=Role.Nothing;
-        if(inMenu || plan==null) { if(inMenu) f.role=Role.Mouse; return; }
+        if(inMenu) { f.role=Role.Mouse; return; }
         var p=Local(f.at); int best=-1; float least=float.MaxValue;
         for(int i=0;i<faces.Count;i++) { if(!faces[i].root.gameObject.activeSelf) continue; var d=p-faces[i].at; float reach=Mathf.Max(Mathf.Abs(d.x)-faces[i].half.x,Mathf.Abs(d.y)-faces[i].half.y); if(reach<16 && reach<least) { least=reach; best=i; } }
         if(best>=0) { f.role=Role.Button; f.button=faces[best].index; if(f.button<0) { f.role=Role.Nothing; once.Add(faces[best].key); } return; }
+        if(plan==null) return;                                    // 演出中只有暫停可以按
         if(plan.pad==ThumbPlan.Pad.Cross && (p-crossAt).magnitude<Arm*2.05f) { f.role=Role.Pad; return; }
         if(Two && Mathf.Abs(Along(p-crossAt))<Wing+84 && Mathf.Abs(Across(p-crossAt))<92) { f.role=Role.Pad; return; }
         if(plan.pad==ThumbPlan.Pad.Stick && p.x<size.x*.42f && p.y<size.y*.78f && !Busy(Role.Pad)) { f.role=Role.Pad; stickAt=new(Mathf.Max(p.x,Edge.x+Ring*.7f),Mathf.Max(p.y,Edge.y+Ring*.7f)); return; }
