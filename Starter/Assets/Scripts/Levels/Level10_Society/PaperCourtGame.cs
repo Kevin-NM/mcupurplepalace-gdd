@@ -237,6 +237,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
             if(count==ids.Length && viewer.open==null) break;
             bool holding=viewer.open!=null; hud.Info(holding?script.items[viewer.open]:null,holding && file.turned.Contains(viewer.open));
             string over=holding?null:viewer.Hover(view.ScreenPointToRay(input.pointer)); if(over!=null && Array.IndexOf(ids,over)<0) over=null;
+            if(Thumbs.On && over==null && !holding) over=viewer.Closest(ids,input.pointer,70*Screen.height/720f);
             Hint(!holding?over!=null?$"「{script.items[over].name}」　點一下拿起來":Thumbs.Say("點桌上的證物，或按 1 2 3 拿起來","點桌上的證物，拿起來看")+$"　{count} / {ids.Length}":file.turned.Contains(viewer.open)?Thumbs.Say("找到了！按 Q 或右鍵放回，看下一件","找到了！點「放回」，看下一件"):Thumbs.Say("按住左鍵拖曳來轉動，點一下發光的地方","手指拖曳來轉動，點一下發光的地方"));
             if(!holding)
             {
@@ -251,7 +252,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
                 if(r==EvidenceViewer.Pick.Clue && file.turned.Add(viewer.open))
                 {
                     var e=script.items[viewer.open]; sound.Play("evidence"); PaintedStage.Burst(stage.glitter,stage.items[viewer.open].position,30); hud.hud.Shout("發現線索！",CourtHud.Gold,1.1f); hud.Info(e,true);
-                    yield return Line(new Node{who=Who.Bear,thought=true,text=Found(viewer.open)},true); hud.ShowBox(false);
+                    yield return Line(new Node{who=Who.Bear,thought=true,text=Found(viewer.open)},true); hud.ShowBox(false); if(Thumbs.On) Cut(C.Desk);      // 手指要點得到剩下的證物，鏡頭回到桌面
                 }
                 else if(r==EvidenceViewer.Pick.Item) { sound.Play("tick"); Note(file.turned.Contains(viewer.open)?"這件已經看清楚了。":"這一面沒什麼特別的，轉到別的角度看看。"); }
             }

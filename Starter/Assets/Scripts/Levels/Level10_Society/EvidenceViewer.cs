@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using V = UnityEngine.Vector3;
 
@@ -79,6 +80,9 @@ internal sealed class EvidenceViewer : MonoBehaviour
         }
         return d;
     }
+    readonly Dictionary<string,V> full=new(); float shrink=1;
+    /// 證物原本的大小（上一層沒有縮放）。
+    V Full(string id,Transform it) { if(!Thumbs.On) return it.lossyScale; if(!full.TryGetValue(id,out var s)) full[id]=s=it.localScale; return s; }
     internal void Close() { open=null; fitting=false; }
 
     /// 拖曳量以 720p 像素計。
@@ -110,6 +114,11 @@ internal sealed class EvidenceViewer : MonoBehaviour
         return (it.InverseTransformPoint(hit.point)-k.at).magnitude<k.radius*CampusCore.Thumbs.Pick(1,1.5f) && Facing>.25f?Pick.Clue:Pick.Item;
     }
 
+    /// 觸控：桌上的證物很小，取手指附近最近的一件。
+    internal string Closest(string[] ids,Vector2 at,float reach)
+    {
+        string best=null; foreach(var id in ids) { float d=((Vector2)cam.WorldToScreenPoint(stage.items[id].GetComponentInChildren<Renderer>().bounds.center)-at).magnitude; if(d<reach) { reach=d; best=id; } } return best;
+    }
     /// 桌上的證物，滑鼠指著哪一件。
     internal string Hover(Ray ray)
     {
@@ -148,10 +157,12 @@ internal sealed class EvidenceViewer : MonoBehaviour
         foreach(var (id,it) in stage.items)
         {
             if(fitting && id=="Corner") continue;
-            if(id!=last || blend<=0) { it.localPosition=stage.itemHome[id]; it.localRotation=stage.itemTurn[id]; continue; }
+            if(id!=last || blend<=0) { if(full.TryGetValue(id,out var whole)) it.localScale=whole; it.localPosition=stage.itemHome[id]; it.localRotation=stage.itemTurn[id]; continue; }
             // 轉到比較寬的角度時馬上退開，轉回來再慢慢靠近，畫面才不會一直抽動。
-            float need=fitting?0:Fit(turn,it.lossyScale,lo,hi); away=need>away?need:Mathf.Lerp(need,away,Mathf.Exp(-2*dt));
+            float need=fitting?0:Fit(turn,Full(id,it),lo,hi); away=need>away?need:Mathf.Lerp(need,away,Mathf.Exp(-2*dt));
             float d=Mathf.Max(kinds[id].distance*(fitting?1.12f:1),away)*zoom;
+            // 太長的東西要退很遠才放得下，會退到背板後面看不見。觸控時改成停在背板前面、等比例縮小，看起來一樣大。
+            shrink=Thumbs.On && !fitting && d>.76f?Mathf.Lerp(1,.76f/d,s):1; if(Thumbs.On) { if(shrink<1) d=Mathf.Lerp(d,.76f,s); it.localScale=Full(id,it)*shrink; }
             V front=ct.position+ct.rotation*new V(at.x*d,at.y*d,d), home=stage.transform.TransformPoint(stage.itemHome[id]);
             it.position=V.Lerp(home,front,s)+V.up*Mathf.Sin(s*Mathf.PI)*.25f;
             it.rotation=Quaternion.Slerp(stage.transform.rotation*stage.itemTurn[id],ct.rotation*turn,s);
@@ -172,7 +183,7 @@ internal sealed class EvidenceViewer : MonoBehaviour
         float f=Mathf.Clamp01(Facing); bool found=done(last);
         glint.position=item.TransformPoint(k.at)+n*.012f+(ct.position-item.position).normalized*.02f;
         glint.rotation=ct.rotation;
-        glint.localScale=V.one*k.radius*2.6f;
+        glint.localScale=V.one*k.radius*2.6f*shrink;
         glintGlow.SetColor("_Color",found?Color.black:new Color(.9f,.65f,.18f)*f*f*(.55f+.45f*Mathf.Sin(age*6)));
         if(!found && f>.6f && Random.value<dt*6) PaintedStage.Burst(stage.glitter,glint.position+Random.insideUnitSphere*k.radius*.7f,1);
     }

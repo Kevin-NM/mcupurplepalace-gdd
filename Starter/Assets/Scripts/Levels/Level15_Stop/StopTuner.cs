@@ -16,7 +16,7 @@ internal sealed class StopTuner
     internal static double Latency { get => Saved?PlayerPrefs.GetFloat(Key)/1000.0:Guess; set { PlayerPrefs.SetFloat(Key,(float)(value*1000)); PlayerPrefs.Save(); } }
     internal static bool Practiced { get => PlayerPrefs.GetInt(Slot+"Practiced",0)==1; set { PlayerPrefs.SetInt(Slot+"Practiced",value?1:0); PlayerPrefs.Save(); } }
     /// 沒校正過就用緩衝區長度估計。
-    internal static double Guess { get { AudioSettings.GetDSPBufferSize(out int n,out int k); return n*(k-1.0)/AudioSettings.outputSampleRate+(Thumbs.On?.08:.015); } }
+    internal static double Guess { get { AudioSettings.GetDSPBufferSize(out int n,out int k); return n*(k-1.0)/AudioSettings.outputSampleRate+(Thumbs.On?.15:.015); } }
     internal int Heard { get; private set; }
     internal double At(int i) => start+i*Gap;
 
