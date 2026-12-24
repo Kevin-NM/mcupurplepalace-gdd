@@ -8,7 +8,7 @@ public static class Trial
 #else
     public const bool On=false;
 #endif
-    public static bool Open(ZoneId id) => !On || id is ZoneId.Info or ZoneId.Teaching;
+    public static bool Open(ZoneId id) => !On || id is ZoneId.Info or ZoneId.Teaching or ZoneId.Design;
     public static string Sorry(string place) => place+"還沒放進試玩版，先去 S 資訊大樓玩吧";
 }
 }

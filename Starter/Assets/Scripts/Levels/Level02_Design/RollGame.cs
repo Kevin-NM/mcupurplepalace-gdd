@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -11,21 +12,23 @@ namespace MingChuan.Level02_Design
 /// 02 設計大樓《靈感滾雪球》。狐狸被紫霧縮成一點點大，推著一顆紙球從桌面出發，黏到什麼就長多大：
 /// 桌面 → 工作室與畫廊 → 前庭，全在同一個空間裡。最後大到把前庭的紫霧雕塑也捲走。
 /// 時間到只重來這一段；中途離開，同一次遊戲裡會從這一段接著滾。
-public sealed class RollGame : MonoBehaviour, ILevel, IKeepsake
+public sealed class RollGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode { Intro, Play, Late, Outro }
     [Kept] static RollSave kept; [Kept] static int keptTries;              // 這次開遊戲以來滾到哪一段
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { kept=null; keptTries=0; }
     internal static readonly string[] Places={"桌面","工作室與畫廊","前庭"};
     Action<bool> done; internal RollSim sim; internal RollPlace place; internal RollHud hud; internal SoundBoard sound; PalaceMusic music; internal Mode mode; internal bool finished; internal int tries, retries; RollSave save;
+    /// 觸控放寬：拇指推球沒有鍵盤俐落，每一段的時間多給一些。
+    static float MoreTime => Thumbs.Pick(1,1.25f);
     float saidClock, sayHold, chain, lastPick, ground, mouseRest=9, told, clock; int chainStep, milestone; bool openSaid, moved, turned; readonly HashSet<string> met=new();
     static readonly float[] Marks={.05f,.10f,.25f,.50f,1f,2f,3f,4f};
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; sim=new RollSim(new RollWorld(RollPlace.Layout()),Environment.TickCount){grow=Free.Times("grow"),rush=Free.Times("dash"),limit=Free.Times(Free.Limit),calm=Free.Safe}; sim.left*=sim.limit; if(kept!=null) { sim.Load(kept); tries=keptTries; } save=sim.Save();
+        done=finish; sim=new RollSim(new RollWorld(RollPlace.Layout()),Environment.TickCount){grow=Free.Times("grow"),rush=Free.Times("dash"),limit=Free.Times(Free.Limit)*MoreTime,calm=Free.Safe}; sim.left*=sim.limit; if(kept!=null) { sim.Load(kept); tries=keptTries; } save=sim.Save();
         sound=SoundBoard.Open(transform,"Design"); place=gameObject.AddComponent<RollPlace>(); place.Build(sim); sound.transform.SetParent(transform,false);
-        hud=new GameObject("Roll HUD",typeof(RectTransform)).AddComponent<RollHud>(); hud.transform.SetParent(transform,false); hud.Build("WASD／方向鍵 推球　滑鼠或 Q、E 轉視角　空白鍵 衝刺　Esc 暫停");
+        hud=new GameObject("Roll HUD",typeof(RectTransform)).AddComponent<RollHud>(); hud.transform.SetParent(transform,false); hud.Build(Thumbs.Say("WASD／方向鍵 推球　滑鼠或 Q、E 轉視角　空白鍵 衝刺　Esc 暫停",""));
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false; while(milestone<Marks.Length && sim.Size>=Marks[milestone]) milestone++; StartCoroutine(Intro());
     }
 
@@ -129,7 +132,7 @@ public sealed class RollGame : MonoBehaviour, ILevel, IKeepsake
     internal static N2 Stick(Keyboard k) { float x=(k.dKey.isPressed||k.rightArrowKey.isPressed?1:0)-(k.aKey.isPressed||k.leftArrowKey.isPressed?1:0), y=(k.wKey.isPressed||k.upArrowKey.isPressed?1:0)-(k.sKey.isPressed||k.downArrowKey.isPressed?1:0); return new(x,y); }
     void Drive(Keyboard k,Mouse m,float dt)
     {
-        var s=Stick(k); if(s.LengthSquared()>1) s=N2.Normalize(s); moved|=s.LengthSquared()>0; mouseRest+=dt; float turn=(k.eKey.isPressed?1:0)-(k.qKey.isPressed?1:0); if(turn!=0) { place.Look(turn*120*dt,0); mouseRest=0; turned=true; }
+        var s=Stick(k); if(Thumbs.Walk!=Vector2.zero) s=new(Thumbs.Walk.x,Thumbs.Walk.y); if(s.LengthSquared()>1) s=N2.Normalize(s); moved|=s.LengthSquared()>0; mouseRest+=dt; float turn=(k.eKey.isPressed?1:0)-(k.qKey.isPressed?1:0); if(turn!=0) { place.Look(turn*120*dt,0); mouseRest=0; turned=true; }
         if(m!=null) { var d=m.delta.ReadValue(); if(d.sqrMagnitude>.01f) { place.Look(Mathf.Clamp(d.x*.11f,-24,24),Mathf.Clamp(-d.y*.07f,-10,10)); mouseRest=0; turned=true; } }
         // 沒動滑鼠時，往旁邊推鏡頭會慢慢跟過去，只用鍵盤也能一直往前滾
         if(mouseRest>.6f && s.X!=0 && s.Y>-.2f) place.yawGoal+=s.X*62*dt; var q=Quaternion.Euler(0,place.yaw,0)*new V(s.X,0,s.Y); sim.Advance(dt,new(q.x,q.z),k.spaceKey.wasPressedThisFrame);
@@ -138,12 +141,16 @@ public sealed class RollGame : MonoBehaviour, ILevel, IKeepsake
     void Coach(float dt)
     {
         clock+=dt; sayHold-=dt; bool open=sim.Open && sim.stage<2 || sim.stage==2 && sim.Open; place.arrowShow=open?1:0; if(open && !openSaid) { openSaid=true; sound.Play("open"); place.fox.Cheer(1.6f); } if(sayHold>0) return; string s="";
-        if(open) s=sim.stage==0?"夠大了！撞開書牆，從斜坡滾下去":sim.stage==1?"夠大了！往大門滾出去":"夠大了！去把紫霧雕塑捲走"; else if(sim.stage==0 && sim.count<3) s=moved?"碰到比球小的東西就會黏住":"按 WASD 推球"; else if(sim.stage==0 && sim.count<14 && !turned) s="動滑鼠可以轉視角"; else if(sim.stage==1 && clock<14 && clock>3.2f) s="滾大一點再去找大門："+RollHud.Metric(sim.Goal); else if(sim.stage==2 && clock<14 && clock>3.2f) s="紫霧雕塑要 "+RollHud.Metric(sim.Goal)+" 才捲得動"; hud.hud.Say(s);
+        if(open) s=sim.stage==0?"夠大了！撞開書牆，從斜坡滾下去":sim.stage==1?"夠大了！往大門滾出去":"夠大了！去把紫霧雕塑捲走"; else if(sim.stage==0 && sim.count<3) s=moved?"碰到比球小的東西就會黏住":Thumbs.Say("按 WASD 推球","用左邊的搖桿推球"); else if(sim.stage==0 && sim.count<14 && !turned) s=Thumbs.Say("動滑鼠可以轉視角","在右邊滑動可以轉視角"); else if(sim.stage==1 && clock<14 && clock>3.2f) s="滾大一點再去找大門："+RollHud.Metric(sim.Goal); else if(sim.stage==2 && clock<14 && clock>3.2f) s="紫霧雕塑要 "+RollHud.Metric(sim.Goal)+" 才捲得動"; hud.hud.Say(s);
     }
     void Rumble()
     {
         float v=sim.vel.Length()/RollSim.Pace(sim.Size); ground=Mathf.Lerp(ground,mode==Mode.Play && sim.grounded && !sim.Hopping?Mathf.Clamp01(v*1.05f-.06f):0,1-Mathf.Exp(-9*Time.deltaTime)); float big=Mathf.InverseLerp(Mathf.Log(.12f),Mathf.Log(1.6f),Mathf.Log(sim.Size)), pitch=Mathf.Lerp(1.25f,.72f,Mathf.InverseLerp(Mathf.Log(.04f),Mathf.Log(4.5f),Mathf.Log(sim.Size)))*(.78f+.34f*Mathf.Min(1.3f,v)); sound.Bed("roll_small",ground*(1-big),pitch); sound.Bed("roll_big",ground*big,pitch*1.12f);
     }
+
+    // ---------------------------------------------------------------- 觸控
+    static readonly ThumbPlan hands=new() { pad=ThumbPlan.Pad.Stick, look=true, buttons=new ThumbPlan.Button[]{ new("衝刺",Key.Space,112,120,144) } }, skip=new() { tap=Key.Space };
+    ThumbPlan IThumbs.Thumbs => finished || mode==Mode.Outro?null:mode==Mode.Play?hands:mode==Mode.Late && !hud.Failing?null:skip;
 
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished; bool ILevel.Cleared => sim!=null && sim.won;
