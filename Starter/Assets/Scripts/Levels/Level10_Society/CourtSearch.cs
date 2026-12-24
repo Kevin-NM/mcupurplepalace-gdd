@@ -131,6 +131,8 @@ public sealed partial class PaperCourtGame
         {
             mode=Mode.Spots; hud.ShowBox(false); Hint("把絞盤上發亮的地方都看一遍"); yield return null; if(overlay!=Overlay.None) continue;
             var marks=new List<V>(); var names=new List<string>(); var old=new List<bool>(); foreach(var p in parts) { marks.Add(view.WorldToScreenPoint(transform.TransformPoint(at[p]))); names.Add(title[p]); old.Add(seen.Contains(p)); }
+            // 觸控只能點：鋼索那一點在畫面上緣外面，拉回標題下方才點得到
+            if(Thumbs.On) for(int i=0;i<marks.Count;i++) { var q=marks[i]; q.x=Mathf.Clamp(q.x,Screen.width*.08f,Screen.width*.92f); q.y=Mathf.Clamp(q.y,Screen.height*.14f,Screen.height*.86f); marks[i]=q; }
             int over=-1; for(int i=0;i<parts.Length;i++) if(((Vector2)marks[i]-input.pointer).magnitude<Thumbs.Pick(40,66)*Screen.height/720f) over=i;
             if(Thumbs.On) over=over<0 || !input.click?-1:Closest(marks); if(over>=0) pick=over;
             if(input.moved && over>=0) pick=over; if(input.left || input.up) pick=(pick+parts.Length-1)%parts.Length; if(input.right || input.down) pick=(pick+1)%parts.Length;
