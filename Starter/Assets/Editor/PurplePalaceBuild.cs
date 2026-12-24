@@ -44,4 +44,42 @@ public static class PurplePalaceBuild
             throw new BuildFailedException($"Windows build {report.summary.result}, {report.summary.totalErrors} errors.");
         Debug.Log($"Purple Palace release ready at {exe}");
     }
+
+    /// Android 試玩版：封面、校園與 01。用 Unity 的除錯簽章，只給自己的裝置或模擬器試。
+    /// 命令列可以加 -apk 路徑；加 -qa 會打開每幀時間的量測，加 -profile 是開發版。
+    [MenuItem("Purple Palace/Build Android Trial")]
+    public static void AndroidTrial()
+    {
+        if (File.Exists(Path.Combine(Application.streamingAssetsPath, "cwa_api_key.txt")))
+            throw new BuildFailedException("請先將 cwa_api_key.txt 移出 StreamingAssets，以免打包金鑰。");
+        CheckMusic(Path.Combine(Application.streamingAssetsPath, "Music"));
+
+        var android = NamedBuildTarget.Android;
+        PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
+        PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
+        PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+        PlayerSettings.Android.useCustomKeystore = false;
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.AutoRotation;
+        PlayerSettings.allowedAutorotateToPortrait = PlayerSettings.allowedAutorotateToPortraitUpsideDown = false;
+        PlayerSettings.allowedAutorotateToLandscapeLeft = PlayerSettings.allowedAutorotateToLandscapeRight = true;
+        PlayerSettings.Android.targetSdkVersion = AndroidSdkVersions.AndroidApiLevel34;     // 35 起系統會改掉返回鍵與全螢幕的行為，上架前再處理
+        EditorUserBuildSettings.buildAppBundle = false;
+
+        var args = Environment.GetCommandLineArgs();
+        PlayerSettings.enableFrameTimingStats = Array.IndexOf(args, "-qa") >= 0;
+        int at = Array.IndexOf(args, "-apk");
+        var apk = Path.GetFullPath(at >= 0 && at + 1 < args.Length ? args[at + 1] : Path.Combine(Application.dataPath, "..", "..", "local_test", "PurplePalace-trial.apk"));
+        Directory.CreateDirectory(Path.GetDirectoryName(apk));
+        var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
+        {
+            scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray(),
+            locationPathName = apk,
+            target = BuildTarget.Android,
+            extraScriptingDefines = new[] { "PALACE_TRIAL" },
+            options = Array.IndexOf(args, "-profile") >= 0 ? BuildOptions.Development : BuildOptions.CompressWithLz4HC
+        });
+        if (report.summary.result != BuildResult.Succeeded || !File.Exists(apk))
+            throw new BuildFailedException($"Android build {report.summary.result}, {report.summary.totalErrors} errors.");
+        Debug.Log($"ANDROID BUILD ok {new FileInfo(apk).Length / 1048576f:F1} MB, {report.summary.totalTime.TotalSeconds:F0} s, {apk}");
+    }
 }
