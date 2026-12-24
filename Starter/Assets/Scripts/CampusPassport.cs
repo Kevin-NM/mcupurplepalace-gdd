@@ -78,7 +78,7 @@ public sealed class CampusPassport : MonoBehaviour
                 Pill(new Rect(cx-246,y-6,492,96), Ink);
                 Pill(new Rect(cx-240,y,480,84), Cream);
                 Caption(new Rect(cx-230,y+4,460,46), zone.name+"　淨化！", 28, Ink);
-                Caption(new Rect(cx-230,y+46,460,30), MingChuan.CampusCore.Trial.On ? "門口的紫霧全散了" : $"紫霧散了 {Mathf.Max(count,1)} / {registry.zones.Length}", 18, Ink);
+                Caption(new Rect(cx-230,y+46,460,30), MingChuan.CampusCore.Trial.On ? MingChuan.CampusCore.Trial.Progress(count) : $"紫霧散了 {Mathf.Max(count,1)} / {registry.zones.Length}", 18, Ink);
             }
             GUI.matrix = saved;
             return;
@@ -98,9 +98,9 @@ public sealed class CampusPassport : MonoBehaviour
         }
         if (MingChuan.CampusCore.Trial.On && registry.Next != null)
         {
-            // 試玩版還沒過 01 時，一直看得到要去哪裡
-            Pill(new Rect(left,70,318,38), Ink);
-            Caption(new Rect(left,70,318,38), "目標　" + registry.Next.name + "　" + MingChuan.CampusCore.Thumbs.Say("按 M 開地圖", "點「地圖」過去"), 18, Mint);
+            // 試玩版還有地方可以玩時，一直看得到要去哪裡
+            Pill(new Rect(left,70,356,38), Ink);
+            Caption(new Rect(left,70,356,38), "目標　" + registry.Next.name + "　" + MingChuan.CampusCore.Thumbs.Say("按 M 開地圖", "點「地圖」過去"), 18, Mint);
         }
         float t = Time.time - finishTime;
         if (t < 6) Finale(cx, t);

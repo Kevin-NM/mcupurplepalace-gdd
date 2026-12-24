@@ -1,6 +1,8 @@
+using System;
+
 namespace MingChuan.CampusCore
 {
-/// 試玩版只開放一部分地方。只有打包時加了 PALACE_TRIAL 才有作用，正式的電腦版全部開放。
+/// 試玩版只開放一部分地方。只有打包時加了 PALACE_TRIAL 才有作用，正式版全部開放。
 public static class Trial
 {
 #if PALACE_TRIAL
@@ -8,12 +10,21 @@ public static class Trial
 #else
     public const bool On=false;
 #endif
-    public static bool Open(ZoneId id) => !On || id==ZoneId.Info;
-    public static string Sorry(string place) => place+"還沒開放，試玩版先玩 S 資訊大樓";
+    /// 已經做好觸控、可以玩的地方。做完一關就加進來，第一個是新遊戲的第一站。
+    /// 地圖標示、下一站、進度與結束卡都讀這一份。
+    static readonly ZoneId[] ready=
+    {
+        ZoneId.Info,
+    };
+
+    public static ZoneId First => ready[0];
+    public static bool Open(ZoneId id) => !On || Array.IndexOf(ready,id)>=0;
     /// 這一版總共有幾區、幾枚章可以拿。進度都照這個寫，不提拿不到的數字。
-    public static int Zones => On?1:17;
+    public static int Zones => On?ready.Length:17;
     public static int Stamps => Zones*3;
     /// 地圖與暫停畫面的進度那一行。
-    public static string Progress(int clean) => clean>0?"試玩版　S 資訊大樓已淨化":"試玩版　先去 S 資訊大樓";
+    public static string Progress(int clean) => clean<Zones?$"試玩版　淨化 {clean} / {Zones}":"試玩版　能玩的都淨化了";
+    /// 點到還沒開放的門。next 是建議先去的地方，沒有就是 null。
+    public static string Sorry(string place,string next) => place+"還沒開放"+(next==null?"，謝謝你想進去看看":"，先去"+(next[0]<128?" ":"")+next+"吧");
 }
 }

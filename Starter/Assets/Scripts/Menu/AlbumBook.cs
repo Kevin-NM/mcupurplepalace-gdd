@@ -191,7 +191,7 @@ public sealed class AlbumBook : MonoBehaviour
             for(int k=0;k<3;k++) paper.Box(g,new(-17+17*k,-30),new(13,13),(marks>>k&1)!=0?Tints[k]:new Color(.36f,.26f,.50f,.20f));
             picks.Add(new MenuPaper.Pick{area=g,press=()=>Go(page),look=on=>back.color=on?new Color(1,.80f,.34f,.55f):Color.clear});
         }
-        paper.Text(book,Trial.On?"試玩版只有 S 資訊大樓拿得到章":"點一個地方，翻到那一頁",new(266,-250),new(420,28),15,Soft);
+        paper.Text(book,Trial.On?$"試玩版有 {Trial.Zones} 區拿得到章":"點一個地方，翻到那一頁",new(266,-250),new(420,28),15,Soft);
     }
 
     // ---------------------------------------------------------------- 一關

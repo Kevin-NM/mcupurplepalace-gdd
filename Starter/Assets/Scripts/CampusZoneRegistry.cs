@@ -160,7 +160,8 @@ namespace MingChuan.CampusCore
             if (saveProgress) StartCoroutine(AutoSave());
             OnZoneStateChanged?.Invoke(z);
             bool opened=Unlock();
-            if (!Trial.On) { if (advising!=null) StopCoroutine(advising); advising=StartCoroutine(Advise(z,opened)); }
+            if (advising!=null) StopCoroutine(advising);
+            advising=StartCoroutine(Advise(z,opened));
             // 正門先打完、後來才補滿十七區時，也要有一次完整的慶祝。正門自己的結局由 Enter 觸發。
             if (id!=ZoneId.Gate && GetPurifiedCount()==zones.Length) GameEvents.RaiseAllPurified();
         }
@@ -169,13 +170,12 @@ namespace MingChuan.CampusCore
         ZoneRuntimeData next;
         Coroutine advising;
         /// 建議的下一站：還有紫霧、離得最近的一區，正門留到最後。只是建議，每一區都照樣可以直接去。
-        /// 還沒淨化任何一區、或全部淨化時沒有建議；試玩版固定是 S 資訊大樓。
+        /// 還沒淨化任何一區、或全部淨化時沒有建議。試玩版只從開放的地方挑，一開始就指著第一站。
         internal ZoneRuntimeData Next
         {
             get
             {
-                if (Trial.On) return Get(ZoneId.Info).state==ZoneState.Infected ? Get(ZoneId.Info) : null;
-                if (GetPurifiedCount()==0) return null;
+                if (GetPurifiedCount()==0) return Trial.On ? Get(Trial.First) : null;
                 if (next==null || next.state!=ZoneState.Infected)
                     next=Nearest(PlayerContext.Root ? PlayerContext.Root.position : zones[0].spawn);
                 return next;
@@ -186,10 +186,10 @@ namespace MingChuan.CampusCore
         {
             ZoneRuntimeData best=null;
             foreach(var z in zones)
-                if (z.state==ZoneState.Infected && z.id!=ZoneId.Gate &&
+                if (z.state==ZoneState.Infected && z.id!=ZoneId.Gate && Trial.Open(z.id) &&
                     (best==null || (z.spawn-from).sqrMagnitude<(best.spawn-from).sqrMagnitude)) best=z;
             var gate=Get(ZoneId.Gate);
-            return best ?? (gate.state==ZoneState.Infected ? gate : null);
+            return best ?? (gate.state==ZoneState.Infected && Trial.Open(gate.id) ? gate : null);
         }
 
         /// 淨化之後的那兩行：下一站、怎麼去、正門開了沒有。
@@ -199,7 +199,7 @@ namespace MingChuan.CampusCore
             string open=Thumbs.Say("按 M 開地圖","點「地圖」");
             if (next.id==ZoneId.Gate) return $"只剩正門了，最後的考試在等你\n<size=84%>{open}就能過去</size>";
             var gate=Get(ZoneId.Gate);
-            string after=gate.state==ZoneState.Purified ? $"還有 {zones.Length-GetPurifiedCount()} 區有紫霧" :
+            string after=!Trial.Open(gate.id) ? $"試玩版還有 {Trial.Zones-GetPurifiedCount()} 區可以玩" : gate.state==ZoneState.Purified ? $"還有 {zones.Length-GetPurifiedCount()} 區有紫霧" :
                 Remaining>0 ? $"再淨化 {Remaining} 區，正門就會打開" : opened ? "正門打開了，也可以直接去" : "正門開著，隨時可以去";
             return $"下一站可以去　{next.name}\n<size=84%>{open}　｜　{after}</size>";
         }
@@ -281,7 +281,7 @@ namespace MingChuan.CampusCore
         /// 走到門口。全部淨化之後，先看自由模式的調整頁。
         public void Knock(ZoneRuntimeData z)
         {
-            if (!Trial.Open(z.id)) { map.Notify(Trial.Sorry(z.name)); return; }
+            if (!Trial.Open(z.id)) { map.Notify(Trial.Sorry(z.name,Next?.name)); return; }
             if (!FreePage.Unlocked || !free) { Enter(z); return; }
             PurificationDirector.Skip();
             free.Open(z);
@@ -293,7 +293,7 @@ namespace MingChuan.CampusCore
             PurificationDirector.Skip();
             if (!map || PlayerContext.PanelOpen || session) return;
             if (z.state==ZoneState.Locked) { map.Notify(Reason(z)); return; }
-            if (!Trial.Open(z.id)) { map.Notify(Trial.Sorry(z.name)); return; }
+            if (!Trial.Open(z.id)) { map.Notify(Trial.Sorry(z.name,Next?.name)); return; }
             PlayerContext.PanelOpen=true;
             var sight=GetComponent<ClickSelector>().crosshair;
             crosshair=sight && sight.enabled;
@@ -327,7 +327,7 @@ namespace MingChuan.CampusCore
                     MarkPurified(z.id);
                     if (z.id==ZoneId.Gate) GameEvents.RaiseAllPurified();
                 }
-                if (won && end) end.Ask();
+                if (won && end && Next==null) end.Ask(z);      // 開放的都淨化了才說試玩版到這裡
                 StartCoroutine(Resume());
             }
             if (tune!=null) Free.Start(z.id,tune,Game(z.id));
