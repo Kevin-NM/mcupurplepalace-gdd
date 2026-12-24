@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -10,7 +11,7 @@ namespace MingChuan.Level14_Garden
 {
 /// 14 明園《四季轉盤：跨季紙雕園》。第一人稱，一鍵把整座園子翻成另一個季節。
 /// 規則全在 GardenSim；這裡只管按鍵、鏡頭、對話、聲音與演出。
-public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake
+public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode { Intro, Play, Bloom }
     static readonly V Tree=GardenSim.Tree; [Kept] static GardenSim.Memory kept;             // 同一次遊戲離開再進來，從這裡接著玩
@@ -23,13 +24,13 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; transform.position=new V(2400,200,0); T Read<T>(string n) => JsonUtility.FromJson<T>(Resources.Load<TextAsset>(n).text);
-        sim=new GardenSim(Read<GardenLayout>("GardenLayout"),Read<GardenWilds>("GardenWilds")){cool=GardenSim.Cooldown*Free.Times("turn"),glow=GardenSim.LampRadius*Free.Times("lamp"),haste=Free.Times("fog"),calm=Free.Safe}; if(kept!=null) { sim.Load(kept); resumed=true; } else hugged=false; before=who.pos;
+        done=finish; transform.position=PaintedStage.Anchor(new V(2400,200,0)); T Read<T>(string n) => JsonUtility.FromJson<T>(Resources.Load<TextAsset>(n).text);
+        sim=new GardenSim(Read<GardenLayout>("GardenLayout"),Read<GardenWilds>("GardenWilds")){cool=GardenSim.Cooldown*Free.Times("turn"),glow=GardenSim.LampRadius*Free.Times("lamp"),haste=Free.Times("fog")*Calmer,calm=Free.Safe}; if(kept!=null) { sim.Load(kept); resumed=true; } else hugged=false; before=who.pos;
         stage=gameObject.AddComponent<GardenStage>(); stage.Build(clock,sim.ground); eye=stage.view; yard=new GardenYard(stage,sim); folk=new GardenFolk(stage,sim);
         dial=new GameObject("Dial").AddComponent<SeasonDial>(); dial.transform.SetParent(transform,false); dial.Build(stage,eye.transform,sim.season); dial.away=true;
         heron=new GameObject("Heron").AddComponent<Heron>(); heron.transform.SetParent(transform,false); heron.Build(stage,clock);
         sound=new GameObject("Sounds").AddComponent<GardenSounds>(); sound.transform.SetParent(transform,false); sound.Build();
-        hud=new GameObject("Garden HUD",typeof(RectTransform)).AddComponent<GardenHud>(); hud.transform.SetParent(transform,false); hud.Build("WASD 移動　空白鍵 跳　1–4 換季　E 互動　F 燈籠　H 問阿鷺　R 重來這一段　Esc 暫停");
+        hud=new GameObject("Garden HUD",typeof(RectTransform)).AddComponent<GardenHud>(); hud.transform.SetParent(transform,false); hud.Build(Thumbs.Say("WASD 移動　空白鍵 跳　1–4 換季　E 互動　F 燈籠　H 問阿鷺　R 重來這一段　Esc 暫停"," "));      // 介面用這段文字認出操作列，不能是空的
         Hooks(); music=FindFirstObjectByType<PalaceMusic>(); if(music) music.Duck(.8f);
         stage.haze=1-sim.Placed/7f; Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false; Blossom(0); stage.Push(); StartCoroutine(Intro());
     }
@@ -48,9 +49,9 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake
     float Pan(V p) { var d=World(p)-eye.transform.position; return V.Dot(d.normalized,eye.transform.right)*.7f; }
     float Fade(V p) => Mathf.Clamp(7/(5+(p-who.pos).magnitude),.12f,1);
     void Cast(string n,V p,float volume=1) => sound.Play(n,volume*Fade(p),Pan(p));
-    void Tell(string text,float seconds) { said=text; sayClock=seconds; lines.Clear(); }
+    void Tell(string text,float seconds) { said=Touch(text); sayClock=seconds; lines.Clear(); }
     /// 阿鷺的台詞：一句接一句，不會互相蓋掉。
-    void Chat(params string[] all) { heron.Talk(); Cast("croak",heron.At); lines.Clear(); sayClock=0; foreach(var t in all) lines.Enqueue(("阿鷺："+t,Mathf.Clamp(1.4f+t.Length*.13f,2.6f,5.2f))); }
+    void Chat(params string[] all) { heron.Talk(); Cast("croak",heron.At); lines.Clear(); sayClock=0; foreach(var t in all) lines.Enqueue(("阿鷺："+Touch(t),Mathf.Clamp(1.4f+t.Length*.13f,2.6f,5.2f))); }
     bool Once(string key,string text,float seconds) { if(!told.Add(key)) return false; Tell(text,seconds); return true; }
     bool OnceChat(string key,params string[] all) { if(!told.Add(key)) return false; Chat(all); return true; }
     void Leafy(int k,V p,int n) => PaintedStage.Burst(stage.bits[k],World(p),n);
@@ -64,7 +65,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake
             case "splash": sound.Play("splash",1); PaintedStage.Burst(stage.splash,World(new V(at.x,at.y+.15f,at.z)),36); return;
             case "back": sound.Play("back",.8f); PaintedStage.Burst(stage.splash,World(who.pos+V.up*.3f),12); before=who.pos; if(sim.zone!=Zone.Chase) Tell("噗通！阿鷺把你撈回岸邊",2.4f); return;
             case "boing": folk.Boing(at); sound.Play("boing",1); shake=.15f; return;
-            case "turn": { int s=sim.season; stage.Sweep(s); dial.Turn(s); sound.Play("turn_"+s,1); punch=1; Leafy(s,who.pos+Quaternion.Euler(0,who.yaw,0)*V.forward*1.6f,26); if(lesson==0) { lesson=1; Tell("一轉就換季！1 春　2 夏　3 秋　4 冬，滾輪也能轉",5.5f); } return; }
+            case "turn": { int s=sim.season; stage.Sweep(s); dial.Turn(s); sound.Play("turn_"+s,1); punch=1; Leafy(s,who.pos+Quaternion.Euler(0,who.yaw,0)*V.forward*1.6f,26); if(lesson==0) { lesson=1; Tell(Thumbs.Say("一轉就換季！1 春　2 夏　3 秋　4 冬，滾輪也能轉","一轉就換季！想要哪一季，就按轉盤上的那一格"),5.5f); } return; }
             case "lift": if((at-who.pos).magnitude<18) { Cast("lift",at); PaintedStage.Burst(stage.splash,World(at),20); } return;
             case "gust": sound.Play("whoosh",.9f,Pan(at)); Leafy(2,at+V.up*.6f,70); return;
             case "restart": hud.hud.Flash(new Color(1,.92f,.96f,1)); sound.Play("back",.8f); before=who.pos; Tell(sim.zone==Zone.Home?"回到櫻花樹。花瓣都還在":"這一段重新來過",2.2f); return;
@@ -137,7 +138,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake
             if(!resumed && t>2.2f && !titled) { titled=true; hud.Title("明園","四季轉盤：跨季紙雕園",3.2f); }
             float s=Mathf.SmoothStep(0,1,t/span); eye.transform.localPosition=V.Lerp(a,b,s); eye.transform.localRotation=Quaternion.Euler(Mathf.Lerp(1.5f,0,s),who.yaw,0); yield return null;
         }
-        dial.away=false; mode=Mode.Play; hud.Show(true); lesson=resumed?2:0; if(resumed) { foreach(var t in sim.items) hud.Item(t.id,t.state==Treasure.State.Set?2:t.state==Treasure.State.Held?1:0); foreach(var z in new[]{"west","z1","z2","z3"}) if(sim.Petals>0) told.Add(z); Tell("接著上次的地方繼續",2.6f); }
+        dial.away=Thumbs.On; mode=Mode.Play; hud.Show(true); lesson=resumed?2:0; if(resumed) { foreach(var t in sim.items) hud.Item(t.id,t.state==Treasure.State.Set?2:t.state==Treasure.State.Held?1:0); foreach(var z in new[]{"west","z1","z2","z3"}) if(sim.Petals>0) told.Add(z); Tell("接著上次的地方繼續",2.6f); }
     }
 
     IEnumerator Bloom()
@@ -206,13 +207,28 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake
     void ILevel.Leave() { bool won=((ILevel)this).Cleared; if(!won && mode==Mode.Play) kept=sim.Save(); finished=true; done(won); }
     (int,int) IKeepsake.Gathered => (sim.Pressed,GardenSim.Presses); bool IKeepsake.Feat => !hugged;
 
+    // ---------------------------------------------------------------- 觸控：左手走路，右手滑動轉頭；四季是右下的一個轉盤，要哪一季就按哪一格
+    /// 放寬：紫霧追得慢一點。
+    static float Calmer => Thumbs.Pick(1,.82f); static SeasonGardenGame me;
+    string Doing => mode!=Mode.Play || scene>0?null:sim.prompt switch{Prompt.Offer=>"放上去",Prompt.Plant=>"種下",Prompt.Lantern=>"拿燈籠",Prompt.Bolt=>"拉門閂",Prompt.BoltShut=>null,_=>NearHeron && sim.zone<Zone.Chase?"問阿鷺":null};
+    static ThumbPlan.Button Quarter(int s,Key key) => ThumbPlan.Button.Bare(key,GardenHud.Seasons[s].x,GardenHud.Seasons[s].y,GardenHud.SeasonSize);
+    static readonly ThumbPlan hands=new() { pad=ThumbPlan.Pad.Stick, look=true, buttons=new ThumbPlan.Button[]{ Quarter(0,Key.Digit1), Quarter(1,Key.Digit2), Quarter(2,Key.Digit3), Quarter(3,Key.Digit4), new("跳",Key.Space,342,98,118),
+        new(() => me?me.Doing:null,Key.E,342,238,126), new ThumbPlan.Button(() => me && me.sim.owned && me.scene<=0?me.sim.placed?"收燈籠":"放燈籠":null,Key.F,112,350,108).Quiet, new("阿鷺",Key.H,62,590,84), new("重來",Key.R,158,590,84) } }, skip=new() { tap=Key.Space };
+    ThumbPlan IThumbs.Thumbs { get { me=this; return finished || mode==Mode.Bloom?null:mode==Mode.Intro?skip:hands; } }
+    /// 說明與阿鷺的話裡的鍵盤，在觸控時換成轉盤和按鈕的說法。
+    static string Touch(string s)
+    {
+        if(!Thumbs.On) return s; s=s.Replace("依序按 1、2、3","依序轉到春、夏、秋").Replace("照 1、2、3 的順序","照春、夏、秋的順序").Replace("再按 F 收回來","再按一次收回來").Replace("在石板旁按 F 放下燈籠","在石板旁放下燈籠").Replace("按 F","按「放燈籠」").Replace("先按「放燈籠」收回來","先按「收燈籠」").Replace("。按 E","").Replace("按 E ","").Replace("按 H 問阿鷺","按「阿鷺」").Replace("按 R ","按「重來」");
+        for(int i=0;i<4;i++) s=s.Replace($"按 {i+1}",$"轉到{SeasonClock.Names[i]}天"); return s;
+    }
+
     // ---------------------------------------------------------------- 每一格：按鍵先收好，再用固定的小步推進規則
     void Update()
     {
         float dt=Mathf.Min(Time.deltaTime,.10f); var k=Keyboard.current; if(k==null || finished) return; time+=dt; var mouse=Mouse.current; bool play=mode==Mode.Play;
         if(play)
         {
-            var look=scene>0?Vector2.zero:mouse?.delta.ReadValue()??Vector2.zero; who.yaw+=look.x*.11f; who.pitch=Mathf.Clamp(who.pitch-look.y*.11f,-75,75); var i=new GardenInput{season=-1,move=new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue()+k.rightArrowKey.ReadValue()-k.leftArrowKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue()+k.upArrowKey.ReadValue()-k.downArrowKey.ReadValue())};
+            var look=scene>0?Vector2.zero:mouse?.delta.ReadValue()??Vector2.zero; who.yaw+=look.x*.11f; who.pitch=Mathf.Clamp(who.pitch-look.y*.11f,-75,75); var i=new GardenInput{season=-1,move=new Vector2(k.dKey.ReadValue()-k.aKey.ReadValue()+k.rightArrowKey.ReadValue()-k.leftArrowKey.ReadValue(),k.wKey.ReadValue()-k.sKey.ReadValue()+k.upArrowKey.ReadValue()-k.downArrowKey.ReadValue())}; if(Thumbs.On) i.move=Thumbs.Walk;
             if(k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame) i.season=0; if(k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame) i.season=1; if(k.digit3Key.wasPressedThisFrame || k.numpad3Key.wasPressedThisFrame) i.season=2; if(k.digit4Key.wasPressedThisFrame || k.numpad4Key.wasPressedThisFrame) i.season=3;
             float wheel=mouse?.scroll.ReadValue().y??0; if(i.season<0 && Mathf.Abs(wheel)>.01f && sim.wait<=Mathf.Max(0,sim.cool-.18f)) i.season=((sim.queued>=0?sim.queued:sim.season)+(wheel>0?1:3))%4;
             i.jump=k.spaceKey.wasPressedThisFrame; i.lamp=k.fKey.wasPressedThisFrame; i.restart=k.rKey.wasPressedThisFrame; bool use=k.eKey.wasPressedThisFrame || mouse?.leftButton.wasPressedThisFrame==true, bird=NearHeron; i.use=use; if(k.hKey.wasPressedThisFrame || use && bird && sim.prompt==Prompt.None) Hint(); idle=i.move.sqrMagnitude>.01f?0:idle+dt;
@@ -226,7 +242,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake
         var head=eye.transform.localPosition; yard.Tick(dt,time); yard.Cull(head); folk.Tick(dt,time,head,play); foreach(var s in yard.vines) {} Sprout();
         punch=Mathf.MoveTowards(punch,0,dt*2.6f); float fast=who.Flying?10:0; whiff=Mathf.Lerp(whiff,fast,1-Mathf.Exp(-6*dt)); if(mode!=Mode.Bloom) eye.fieldOfView=66+7*Mathf.Sin(Mathf.PI*punch*punch)+whiff;
         V hand=transform.InverseTransformPoint(dial.Tip); foreach(var t in yard.items) t.Tick(dt,time,hand); Blossom(dt); hud.Under(who.sink>0?Mathf.Clamp01((.55f-who.sink)*4):0); fogFlash=Mathf.MoveTowards(fogFlash,0,dt*1.5f); float close=play && sim.zone==Zone.Chase && scene<=0?.42f*Mathf.Clamp01((6-sim.fog.gap)/5):0; hud.Violet(Mathf.Max(fogFlash,close));
-        if(play) { bool dark=sim.zone>=Zone.Chase; stage.haze=Mathf.MoveTowards(stage.haze,1-sim.Placed/7f,dt*.3f); stage.murk=Mathf.MoveTowards(stage.murk,dark?sim.fog.stage<4?.75f:0:0,dt*.5f); Birds(dt,head); Speak(dt); hud.Press(sim.Pressed,GardenSim.Presses); hud.Lamp(!sim.owned?-1:sim.placed?1:0,clock.lamp.season); if(music) music.Duck(dark?1:.8f); }
+        if(play) { bool dark=sim.zone>=Zone.Chase; stage.haze=Mathf.MoveTowards(stage.haze,1-sim.Placed/7f,dt*.3f); stage.murk=Mathf.MoveTowards(stage.murk,dark?sim.fog.stage<4?.75f:0:0,dt*.5f); Birds(dt,head); Speak(dt); hud.Press(sim.Pressed,GardenSim.Presses); hud.Lamp(!sim.owned?-1:sim.placed?1:0,clock.lamp.season); hud.Dial(sim.queued>=0?sim.queued:sim.season,dt); if(music) music.Duck(dark?1:.8f); }
         heron.Tick(dt,time,head,mode==Mode.Bloom); dial.Tick(dt,who.stride,Mathf.DeltaAngle(lastYaw,who.yaw)); lastYaw=who.yaw; stage.Tick(dt,eye.transform.position); sound.Mood(clock.Lit(who.pos+V.up*.5f)?clock.lamp.season:clock.to,Water(),sim.zone==Zone.Chase || sim.zone==Zone.Finale && sim.fog.stage<4?Mathf.Clamp01(1.3f-(sim.fog.pos-who.pos).magnitude/16):0,dt); hud.Tick(dt);
     }
     /// 紫霧醒來的兩秒多：時間停住，鏡頭先看牠從望遠鏡冒出來，再轉向後門。
@@ -248,7 +264,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake
     {
         if(mode!=Mode.Play) return; sayClock-=dt; if(sayClock<=0 && lines.Count>0) { var (t,s)=lines.Dequeue(); said=t; sayClock=s; }
         string tip=sim.prompt switch{Prompt.Offer=>"按 E 放上櫻花樹",Prompt.Plant=>"按 E 種下南瓜籽",Prompt.Lantern=>"按 E 拿起燈籠",Prompt.Bolt=>"按 E 拉開門閂",Prompt.BoltShut=>"門閂在另一邊",_=>""}; bool act=tip!="" && sim.prompt!=Prompt.BoltShut; if(tip=="" && NearHeron && sim.zone<Zone.Chase) tip="按 E 問阿鷺";
-        if(lesson==0) tip="按 1，把冬天轉成春天"; else if(tip=="" && sayClock<=0 && lesson==1) { lesson=2; Tell("找回四片花瓣，放回左前方的櫻花樹",5); } else if(tip=="" && sayClock<=0 && idle>22) tip="卡住了嗎？按 H 問阿鷺";
+        if(Thumbs.On) tip=Touch(tip); if(lesson==0) tip=Thumbs.Say("按 1，把冬天轉成春天","按轉盤上的「春」，把冬天轉成春天"); else if(tip=="" && sayClock<=0 && lesson==1) { lesson=2; Tell("找回四片花瓣，放回左前方的櫻花樹",5); } else if(tip=="" && sayClock<=0 && idle>22) tip=Thumbs.Say("卡住了嗎？按 H 問阿鷺","卡住了嗎？按右上角的「阿鷺」");
         hud.hud.Say(sayClock>0 && lesson>0 && !act?said:tip);
     }
 

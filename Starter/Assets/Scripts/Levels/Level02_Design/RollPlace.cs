@@ -64,7 +64,8 @@ internal sealed class RollPlace : PaintedStage
         arrowSkin=Guide(2,new Color(1,.36f,.66f,1),Resources.Load<Texture2D>("LibWordArrow")); arrowSkin.SetFloat("_ZTest",8); arrowSkin.renderQueue=3100; arrow=Card("Arrow",Square(1),arrowSkin,root).transform; arrow.gameObject.SetActive(false);
         dust=Puff("Dust",new Color(1,.96f,.88f,.75f),"LibSoft",-.02f); sparks=Puff("Sparks",new Color(1,.62f,.82f,1),"LibStar",.10f); mist=Puff("Mist",new Color(.62f,.30f,.92f,.7f),"LibSoft",-.05f); confetti=Puff("Confetti",Color.white,"LibStar",.30f);
         var main=confetti.main; var gr=new Gradient{mode=GradientMode.Fixed}; gr.SetKeys(new[]{new GradientColorKey(new Color(.95f,.25f,.58f),.25f),new GradientColorKey(new Color(1,.62f,.80f),.45f),new GradientColorKey(new Color(1,.80f,.24f),.65f),new GradientColorKey(new Color(.30f,.84f,.80f),.82f),new GradientColorKey(Color.white,1)},new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(1,1)}); main.startColor=new ParticleSystem.MinMaxGradient(gr){mode=ParticleSystemGradientMode.RandomColor};
-        view=View("Roll view",50,6000,"RollGrade"); view.backgroundColor=new Color(.72f,.86f,.94f); view.nearClipPlane=.08f; Snap(); Tick(0);
+        view=View("Roll view",50,6000,"RollGrade"); view.backgroundColor=new Color(.72f,.86f,.94f); view.nearClipPlane=SystemInfo.usesReversedZBuffer?.08f:.3f;      // OpenGL ES 的深度精度差；球在畫面上永遠是半公尺到一公尺大，鏡頭不會更近
+        Snap(); Tick(0);
     }
     Material skySkin;
 

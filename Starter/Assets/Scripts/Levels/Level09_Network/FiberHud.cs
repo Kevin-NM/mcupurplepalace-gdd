@@ -1,3 +1,4 @@
+using MingChuan.CampusCore;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,7 +23,7 @@ internal sealed class FiberHud : MonoBehaviour
     internal void Build()
     {
         hud=gameObject.AddComponent<StageHud>();
-        hud.Build(ink,cream,"A / D 切道　空白鍵 跳躍　左鍵或 Shift 切換相位　R 從檢查點重來　Esc 暫停");
+        hud.Build(ink,cream,Thumbs.Say("A / D 切道　空白鍵 跳躍　左鍵或 Shift 切換相位　R 從檢查點重來　Esc 暫停",""));
         hud.shoutHeight=170;
         var plate=hud.Picture("LibCard",null,new(0,1),new(112,-38),new(196,52),ink);
         for(int i=0;i<4;i++) shields[i]=hud.Picture("LibHexOn",plate.transform,Vector2.one*.5f,new(-66+i*44,0),new(36,36),Color.white);
@@ -55,6 +56,17 @@ internal sealed class FiberHud : MonoBehaviour
         pop=hud.Text("",null,Vector2.one*.5f,new(0,200),new(900,70),46,Color.white);
         pop.fontStyle=FontStyles.Bold|FontStyles.Italic;
         StageHud.Drop(pop,4);
+        if(Thumbs.On) Roomy(plate,r);
+    }
+
+    /// 觸控：相位牌變成右手的一顆大鍵，在「跳」的上面；其他字放大，左上讓給暫停鍵。位置從右下角量起。
+    internal static readonly Vector2 JumpAt=new(112,116), PhaseAt=new(106,284); internal const float PhaseSize=140; internal bool phaseKey=true;
+    void Roomy(Image plate,Image speed)
+    {
+        var e=Thumbs.Edge; plate.rectTransform.localScale=speed.rectTransform.localScale=Vector3.one*1.25f; plate.rectTransform.anchoredPosition=new(e.x+226,-46); combo.rectTransform.anchoredPosition=new(e.x+226,-96); combo.fontSize=21;
+        speed.rectTransform.anchoredPosition=new(-e.z-126,-48); rateLabel.fontSize=15; badge.rectTransform.anchoredPosition=new(-e.z-156,-102); badge.fontSize=18; foePlate.rectTransform.localScale=Vector3.one*1.25f; foeHint.fontSize=15;
+        var p=phasePlate.rectTransform; p.sizeDelta=Vector2.one*PhaseSize; p.anchoredPosition=new(-e.z-PhaseAt.x,e.y+PhaseAt.y); var i=phaseIcon.rectTransform; i.anchorMin=i.anchorMax=Vector2.one*.5f; i.anchoredPosition=new(0,16); i.sizeDelta=new(74,74);
+        var n=phaseName.rectTransform; n.anchorMin=n.anchorMax=new(.5f,0); n.anchoredPosition=new(0,26); n.sizeDelta=new(130,30); phaseName.fontSize=22; phaseName.fontStyle=FontStyles.Bold;
     }
 
     internal void Badge(string text) => badge.text=text;
@@ -67,7 +79,7 @@ internal sealed class FiberHud : MonoBehaviour
     {
         inFight=on;
         foeShown=Mathf.MoveTowards(foeShown,on?1:0,dt*3);
-        foePlate.gameObject.SetActive(foeShown>0); foePlate.rectTransform.anchoredPosition=new(0,Mathf.Lerp(50,-40,Mathf.SmoothStep(0,1,foeShown)));
+        foePlate.gameObject.SetActive(foeShown>0); foePlate.rectTransform.anchoredPosition=new(0,Mathf.Lerp(50,Thumbs.Pick(-40,-50),Mathf.SmoothStep(0,1,foeShown)));
         if(resultShown>0) resultShown=Mathf.MoveTowards(resultShown,1,dt*3.5f);
         resultPlate.gameObject.SetActive(resultShown>0); resultPlate.rectTransform.localScale=Vector3.one*(resultShown<1?Mathf.Lerp(.6f,1,1-(1-resultShown)*(1-resultShown)):1);
         if(!on) return;
@@ -107,7 +119,7 @@ internal sealed class FiberHud : MonoBehaviour
         float s=popAge<.1f?Mathf.Lerp(1.6f,.95f,popAge/.1f):Mathf.Lerp(.95f,1,(popAge-.1f)*8);
         pop.rectTransform.localScale=Vector3.one*s;
         pop.alpha=Mathf.Clamp01((popLife-popAge)*5);
-        SetVisible(visible);
+        SetVisible(visible); if(Thumbs.On) phasePlate.gameObject.SetActive(visible && phaseKey);
         bar.gameObject.SetActive(visible && !inFight);
         hud.Tick(dt);
     }

@@ -1,5 +1,6 @@
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using V = UnityEngine.Vector3;
 using Q = UnityEngine.Quaternion;
@@ -80,9 +81,9 @@ public sealed partial class FinalExamGame
             while(true)
             {
                 yield return When(()=>ball!=Ball.Coming); if(mode==Mode.Dead) yield break; if(grade==Grade.Miss) { miss++; guard=0; yield return .9f; break; }
-                bool good=AimOff(OpenFace)<FaceNear, hand=guard!=0 && !good && AimOff(beast.HandPoint(guard>0?1:0))<150; bool smash=grade==Grade.Perfect;
+                bool side=Thumbs.On && guard!=0, good=side?pick==-guard:AimOff(OpenFace)<FaceNear, hand=guard!=0 && !good && (side || AimOff(beast.HandPoint(guard>0?1:0))<150); bool smash=grade==Grade.Perfect;
                 ballTo=good||hand&&smash?OpenFace+V.back*.2f:hand?beast.HandPoint(guard>0?1:0)+V.back:AimPoint(15); ballArc=1.2f; ballFrom=ballAt; yield return When(()=>ball==Ball.None);
-                if(!good && !(hand && smash)) { guard=0; if(hand) { sound.Play("slap",1); beast.mood=Mood.Smug; hint="牠用手擋住了，瞄準沒擋住的那一邊"; hintAge=0; SwatBack(turn++,speed); continue; } beast.mood=Mood.Laugh; sound.Play("laugh",.8f); hint="滑鼠把準星移到巨獸臉上，再揮筆"; hintAge=0; yield return 1.1f; break; }
+                if(!good && !(hand && smash)) { guard=0; if(hand) { sound.Play("slap",1); beast.mood=Mood.Smug; hint=Thumbs.Say("牠用手擋住了，瞄準沒擋住的那一邊","牠用手擋住了，往另一邊揮"); hintAge=0; SwatBack(turn++,speed); continue; } beast.mood=Mood.Laugh; sound.Play("laugh",.8f); hint=Thumbs.Say("滑鼠把準星移到巨獸臉上，再揮筆","等金球飛近，再按「揮筆」"); hintAge=0; yield return 1.1f; break; }
                 if(grade==Grade.Pass) { beast.mood=Mood.Smug; hint="揮得太早，等外圈縮到白圈再揮"; hintAge=0; SwatBack(turn++,speed); continue; }
                 left-=smash?2:1; if(left<=0) { rallyWon=true; FaceHit(); break; }
                 beast.mood=Mood.Strain; SwatBack(turn++,speed); hud.hud.Shout("又來了！",GateHud.Rose,.6f); if(need>=2 && left==1) guard=R.value<.5f?-1:1;
@@ -116,7 +117,7 @@ public sealed partial class FinalExamGame
         while(true)
         {
             var book=Duel.Book[0]; Taunt(); yield return Attack(book[round<book.Length?round:1+(round-1)%3]);
-            if(round==0) { hint="金色的球可以打回去！準星對著巨獸的臉"; hintAge=-1.5f; } beast.idle=1; yield return .4f; beast.idle=0; yield return Rally(round==0?1:round==1?2:3,1+Mathf.Min(round,3)*.07f);
+            if(round==0) { hint=Thumbs.Say("金色的球可以打回去！準星對著巨獸的臉","金色的球可以打回去！看準時機揮筆"); hintAge=-1.5f; } beast.idle=1; yield return .4f; beast.idle=0; yield return Rally(round==0?1:round==1?2:3,1+Mathf.Min(round,3)*.07f);
             if(rallyWon) { wins++; yield return .5f; yield return Open(false,5.6f,.235f); if(hp<=0) { Over(1); yield break; } yield return Rise(hp<.5f?"「你…你有在讀書？！」":null); }
             else { beast.mood=Mood.Laugh; beast.idle=1; Taunt(); yield return 1.0f; beast.idle=0; }
             round++;
@@ -141,7 +142,7 @@ public sealed partial class FinalExamGame
             lampCall=lampNext; lampNext=1-lampNext; stage.lamps[lampCall].levelGoal=.35f; sound.At("lampon",stage.lamps[lampCall].side*9,.7f,1.3f); float wait=0; float bother=4.5f;
             while(true)
             {
-                wait+=dt; if(NearLamp && (kb?.eKey.wasPressedThisFrame==true)) break;
+                wait+=dt; if(NearLamp && (kb?.eKey.wasPressedThisFrame==true || climb)) { climb=false; break; }
                 if((bother-=dt)<0) { bother=5.5f; beast.Perform(Move.Toss,3); beast.mood=Mood.Laugh; duel.Play(Move.Toss,3); } yield return null;
             }
             Climb(); yield return When(()=>exposure>=1); hint="";
@@ -154,7 +155,7 @@ public sealed partial class FinalExamGame
     void Climb()
     {
         manned=stage.lamps[lampCall]; lampCall=-1; duel.Clear(); beast.move=null; mode=Mode.Lamp; seek=true; beast.ghost=1; exposure=0; litTime=0; beast.veil=1; throwIn=round==0?4.2f:3.0f; moveIn2=2.6f; stunLight=0; goldTurn=round>0; manned.levelGoal=1; manned.yaw=0; manned.pitch=9; manned.yawV=manned.pitchV=0; stage.lamps[manned==stage.lamps[0]?1:0].levelGoal=0; sound.Play("lampon",1); sound.Step("arrive",1,4,.8f,manned.side*.6f);
-        hud.Keys("滑鼠（或 A / D）推動探照燈　左鍵 打回金球　R 重試這一階段　Esc 暫停"); spotIndex=R.Range(0,2)*5; Hide(true); for(int i=0;i<Mathf.Min(round,2);i++) Fake(i);
+        hud.Keys(Thumbs.Say("滑鼠（或 A / D）推動探照燈　左鍵 打回金球　R 重試這一階段　Esc 暫停","")); spotIndex=R.Range(0,2)*5; Hide(true); for(int i=0;i<Mathf.Min(round,2);i++) Fake(i);
         hint="找出紫霧裡的那雙眼睛，把光留在牠身上"; hintAge=-1.6f;
     }
     void Fake(int i)
@@ -167,8 +168,8 @@ public sealed partial class FinalExamGame
     void Seeking()
     {
         if(manned==null || dt<=0) return; float key=(kb!=null?(kb.dKey.isPressed||kb.rightArrowKey.isPressed?1:0)-(kb.aKey.isPressed||kb.leftArrowKey.isPressed?1:0):0), up=(kb!=null?(kb.wKey.isPressed||kb.upArrowKey.isPressed?1:0)-(kb.sKey.isPressed||kb.downArrowKey.isPressed?1:0):0);
-        lampTurn=manned.Push(new Vector2(drag.x*.52f+key*250*dt,drag.y*.34f+up*130*dt),dt); float off=Mathf.Min(manned.Off(beast.FacePoint),manned.Off(beast.At(0,6,-3))); lit=off<Searchlight.Half*.92f && manned.level>.6f;
-        float need=round==0?3.0f:3.4f; stunLight-=dt; if(lit) { exposure=Mathf.Min(1,exposure+dt/need); litTime+=dt; beast.mood=stunLight>0?Mood.Dizzy:Mood.Scared; burn-=dt; if(burn<0) { burn=.28f; sound.At("burn",beast.place.x,.45f,1+exposure*.5f); stage.Burst(stage.embers,beast.At(R.Range(-2f,2f),R.Range(5f,10f),-4),8,1); beast.Struck(.12f); } }
+        lampTurn=manned.Push(new Vector2(drag.x*.52f+key*250*dt,drag.y*.34f+up*130*dt),dt); float off=Mathf.Min(manned.Off(beast.FacePoint),manned.Off(beast.At(0,6,-3))); lit=off<Searchlight.Half*.92f*Thumbs.Pick(1,1.2f) && manned.level>.6f;
+        float need=(round==0?3.0f:3.4f)/Shine; stunLight-=dt; if(lit) { exposure=Mathf.Min(1,exposure+dt/need); litTime+=dt; beast.mood=stunLight>0?Mood.Dizzy:Mood.Scared; burn-=dt; if(burn<0) { burn=.28f; sound.At("burn",beast.place.x,.45f,1+exposure*.5f); stage.Burst(stage.embers,beast.At(R.Range(-2f,2f),R.Range(5f,10f),-4),8,1); beast.Struck(.12f); } }
         else { exposure=Mathf.Max(0,exposure-dt*.05f); if(stunLight<=0 && beast.mood==Mood.Scared) beast.mood=Mood.Smug; }
         beast.idle=lit?5:0; moveIn2-=stunLight>0?0:dt;
         // 被照久了會嚇得換位置，沒被照到也會自己亂跑
@@ -209,15 +210,16 @@ public sealed partial class FinalExamGame
     /// 封條亮起來：按住右鍵掃過去鎖定，放開就齊射。
     IEnumerator Command(int count,bool fog)
     {
-        seals=count; foggy=fog; for(int i=0;i<7;i++) { sealUp[i]=i<count; taken[i]=false; } Wax(); crewFold=1; command=true; hud.Keys("按住右鍵 掃過封條鎖定　放開右鍵 齊射　WASD 移動　空白鍵 跳　左鍵 揮筆　R 重試"); stage.mistGoal=fog?.75f:.12f; beast.veil=fog?.9f:0; if(fog) { foreach(var l in stage.lamps) l.levelGoal=1; sound.Play("lampon",1); Speak("「躲進霧裡就沒事了吧！」",2.2f); } else Speak("「我有封條護體！」",2.2f);
-        hint=fog?"按住右鍵，燈會跟著準星走，照到的封條才鎖得住":"按住右鍵掃過封條，放開右鍵下令齊射！"; hintAge=-1.8f; crew.cheer=.5f; beast.mood=Mood.Smug; side.Run(Harass());
+        seals=count; foggy=fog; for(int i=0;i<7;i++) { sealUp[i]=i<count; taken[i]=false; } Wax(); crewFold=1; command=true; hud.Keys(Thumbs.Say("按住右鍵 掃過封條鎖定　放開右鍵 齊射　WASD 移動　空白鍵 跳　左鍵 揮筆　R 重試","")); stage.mistGoal=fog?.75f:.12f; beast.veil=fog?.9f:0; if(fog) { foreach(var l in stage.lamps) l.levelGoal=1; sound.Play("lampon",1); Speak("「躲進霧裡就沒事了吧！」",2.2f); } else Speak("「我有封條護體！」",2.2f);
+        hint=Thumbs.On?fog?"手指在畫面上滑，燈會跟著走，照到的封條才鎖得住":"手指按住畫面，一次劃過封條，放開就齊射！":fog?"按住右鍵，燈會跟著準星走，照到的封條才鎖得住":"按住右鍵掃過封條，放開右鍵下令齊射！"; hintAge=-1.8f; crew.cheer=.5f; beast.mood=Mood.Smug; side.Run(Harass());
         yield return When(()=>{ for(int i=0;i<count;i++) if(sealUp[i]) return false; return true; });
         command=false; side.Run(null); paint=false; duel.Clear(); hud.Keys(Controls); beast.veil=0; stage.mistGoal=.12f; foreach(var l in stage.lamps) l.levelGoal=0; beast.move=null; beast.mood=Mood.Shock; beast.Struck(1.6f); beast.LoseCap(); stage.Burst(stage.scraps,beast.At(0,6,-4),110,4); stage.Burst(stage.sparks,beast.At(0,6,-4),80,4); freeze=.16f; slow=.8f; slowTo=.35f; shake=1; sound.Play("break",1.1f); sound.Play("facehit",1); hud.hud.Shout("封條全破！",GateHud.Gold,1.1f); crew.cheer=1; yield return .4f;
     }
     IEnumerator Harass()
     {
-        yield return 1.6f; var kinds=new[]{(Move.Toss,3),(Move.Slam,1),(Move.Stamp,1),(Move.Roll,1),(Move.Alarm,1)}; int i=R.Range(0,5);
-        while(true) { var (m,n)=kinds[i++%kinds.Length]; beast.mood=Mood.Angry; beast.Perform(m,n); sound.Play("inhale",.6f); yield return duel.Play(m,n); yield return When(()=>duel.Quiet); beast.mood=Mood.Smug; yield return foggy?1.5f:1.2f; }
+        // 觸控時右手忙著劃封條，只出左手跑開就躲得掉的招，間隔也長一點
+        yield return Thumbs.Pick(1.6f,3.0f); var kinds=Thumbs.On?new[]{(Move.Toss,2),(Move.Stamp,1),(Move.Toss,3)}:new[]{(Move.Toss,3),(Move.Slam,1),(Move.Stamp,1),(Move.Roll,1),(Move.Alarm,1)}; int i=R.Range(0,5);
+        while(true) { var (m,n)=kinds[i++%kinds.Length]; beast.mood=Mood.Angry; beast.Perform(m,n); sound.Play("inhale",.6f); yield return duel.Play(m,n); yield return When(()=>duel.Quiet); beast.mood=Mood.Smug; yield return (foggy?1.5f:1.2f)+Thumbs.Pick(0,1.3f); }
     }
     void Wax()
     {
@@ -231,7 +233,7 @@ public sealed partial class FinalExamGame
         {
             wax[i].gameObject.SetActive(sealUp[i]); if(!sealUp[i]) { hud.Lock(i,false); continue; } V p=beast.Seal(i); wax[i].localPosition=p+(view.transform.localPosition-p).normalized*.45f; wax[i].rotation=view.transform.rotation; wax[i].localScale=V.one*(1.75f+.12f*Mathf.Sin(clock*4+i));
             var s=OnScreen(p); bool bright=!foggy || Mathf.Min(stage.lamps[0].Off(p),stage.lamps[1].Off(p))<Searchlight.Half; wax[i].gameObject.SetActive(!foggy || bright || taken[i]);
-            if(paint && crewFold>=1 && bright && !taken[i] && Vector2.Distance(s,aim)<66) { taken[i]=true; sound.Step("lock",Taken,7); crew.cheer=Mathf.Max(crew.cheer,.25f); } if(!paint) taken[i]=false; if(taken[i]) have++; hud.Lock(i,bright||taken[i],s,taken[i]);
+            if(paint && crewFold>=1 && bright && !taken[i] && Vector2.Distance(s,aim)<LockOn) { taken[i]=true; sound.Step("lock",Taken,7); crew.cheer=Mathf.Max(crew.cheer,.25f); } if(!paint) taken[i]=false; if(taken[i]) have++; hud.Lock(i,bright||taken[i],s,taken[i]);
         }
     }
     /// 放開右鍵：每個鎖定的封條都會飛來一隊紙飛機，來的朋友越多，一隊越大。
@@ -252,10 +254,10 @@ public sealed partial class FinalExamGame
     // ---------------- 提示 ----------------
     string Tip()
     {
-        if(manned!=null) return ball==Ball.Coming?"金球來了！外圈縮到白圈時按左鍵":shots.Count>0?"用光照住紫紙球，把它燒掉":lit?"照到了！跟著牠，別讓光離開":"左右掃過霧裡，找那雙會眨的眼睛";
-        if(whackable) return atHeart?"衝過去，連按左鍵打牠的心！":"衝過去，連按左鍵批改牠！"; if(ball==Ball.Coming) return ballLeft<.62f?"外圈縮到白圈，揮！":"準星對著巨獸，準備揮筆"; if(ball==Ball.Held) return guard==0?"金球要來了，準星移到牠的臉上":"瞄準沒被手擋住的那一邊";
-        if(command) return crewFold<1?"大家正在摺紙飛機，先躲開攻擊":paint?Taken>0?"放開右鍵，齊射！":"準星掃過封條":foggy?"按住右鍵打燈找封條，放開右鍵齊射":"按住右鍵掃過封條，放開右鍵齊射"; if(lampCall>=0) return NearLamp?"按 E 爬上探照燈":"跑去亮起來的那座探照燈";
-        if(beast.move is Move m && round<2) return m switch { Move.Slam or Move.Twin=>"牠要捶地了，紙浪來時按空白鍵跳過", Move.Toss=>"紅圈是落點，離開紅圈", Move.Stamp=>"大印章會跟著你，圈圈鎖定後再跑開", Move.Roll=>"鉛筆滾過來，跳過去或站旁邊", Move.Line=>"死線掃過來了，跳！", Move.Rain=>"考卷雨，站到紅圈之間", _=>"鬧鐘響一聲跳一次" }; return "";
+        if(manned!=null) return ball==Ball.Coming?"金球來了！外圈縮到白圈時"+Thumbs.Say("按左鍵","按「揮筆」"):shots.Count>0?"用光照住紫紙球，把它燒掉":lit?"照到了！跟著牠，別讓光離開":Thumbs.Say("左右掃過霧裡，找那雙會眨的眼睛","手指左右滑動推燈，找那雙會眨的眼睛");
+        if(whackable) return "衝過去，連按"+Thumbs.Say("左鍵","「揮筆」")+(atHeart?"打牠的心！":"批改牠！"); if(ball==Ball.Coming) return ballLeft<.62f?Thumbs.On && guard!=0?"看牠擋哪一邊，揮另一邊！":"外圈縮到白圈，揮！":Thumbs.Say("準星對著巨獸，準備揮筆","金球來了，準備揮筆"); if(ball==Ball.Held) return guard==0?Thumbs.Say("金球要來了，準星移到牠的臉上","金球要來了，看準時機揮筆"):Thumbs.Say("瞄準沒被手擋住的那一邊","往沒被手擋住的那一邊揮");
+        if(command) return crewFold<1?"大家正在摺紙飛機，先躲開攻擊":paint?Taken>0?Thumbs.Say("放開右鍵，齊射！","放開手指，齊射！"):Thumbs.Say("準星掃過封條","手指劃過封條"):foggy?Thumbs.Say("按住右鍵打燈找封條，放開右鍵齊射","手指滑動打燈找封條，放開就齊射"):Thumbs.Say("按住右鍵掃過封條，放開右鍵齊射","手指劃過封條，放開就齊射"); if(lampCall>=0) return NearLamp?Thumbs.Say("按 E 爬上探照燈","按「上燈」爬上探照燈"):"跑去亮起來的那座探照燈";
+        if(beast.move is Move m && round<2) return m switch { Move.Slam or Move.Twin=>"牠要捶地了，紙浪來時"+Thumbs.Say("按空白鍵跳過","按「跳」"), Move.Toss=>"紅圈是落點，離開紅圈", Move.Stamp=>"大印章會跟著你，圈圈鎖定後再跑開", Move.Roll=>"鉛筆滾過來，跳過去或站旁邊", Move.Line=>"死線掃過來了，跳！", Move.Rain=>"考卷雨，站到紅圈之間", _=>"鬧鐘響一聲跳一次" }; return "";
     }
 }
 }

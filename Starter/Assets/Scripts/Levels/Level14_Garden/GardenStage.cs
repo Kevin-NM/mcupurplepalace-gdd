@@ -110,7 +110,7 @@ internal sealed class GardenStage : PaintedStage
         foreach(var r in sky.GetComponentsInChildren<Renderer>()) r.receiveShadows=false;
         leafCount=GardenFoliage.Build(this,ground);
 
-        view=View("Garden view",66,600,"GardenGrade0"); if(view.TryGetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(out var wet)) wet.requiresDepthTexture=wet.requiresColorTexture=true;      // 只有這裡的水面要看到水底
+        view=View("Garden view",66,600,"GardenGrade0"); if(!SystemInfo.usesReversedZBuffer) view.nearClipPlane=.12f; if(view.TryGetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(out var wet)) wet.requiresDepthTexture=wet.requiresColorTexture=true;      // 只有這裡的水面要看到水底
         grades[0]=GetComponentInChildren<Volume>();
         for(int i=1;i<4;i++) { var v=new GameObject("Grade "+i).AddComponent<Volume>(); v.transform.SetParent(transform,false); v.priority=100+i; v.sharedProfile=Resources.Load<VolumeProfile>("GardenGrade"+i); grades[i]=v; }
 

@@ -18,6 +18,7 @@ internal sealed class StageHud : MonoBehaviour
     internal bool dark;
     internal float shoutHeight=96, shoutSide;
     internal bool tipTop;      // 下面排滿東西的關卡把提示放到畫面最上面
+    internal float tipDrop=34;
     internal Image TipCard => tipCard;
 
     internal Sprite Icon(string name)
@@ -113,7 +114,7 @@ internal sealed class StageHud : MonoBehaviour
         shout.alpha=Mathf.Clamp01((shoutLife-shoutAge)*5);
         shout.rectTransform.localRotation=Quaternion.Euler(0,0,3);
         var c=flash.color; c.a=Mathf.MoveTowards(c.a,0,dt*3.2f); flash.color=c;
-        if(tipTop) { tipCard.rectTransform.anchorMin=tipCard.rectTransform.anchorMax=new(.5f,1); tipCard.rectTransform.anchoredPosition=new(0,-34); }
+        if(tipTop) { tipCard.rectTransform.anchorMin=tipCard.rectTransform.anchorMax=new(.5f,1); tipCard.rectTransform.anchoredPosition=new(0,-tipDrop); }
         tipCard.rectTransform.localScale=Vector3.Lerp(tipCard.rectTransform.localScale,Vector3.one,1-Mathf.Exp(-12*dt));
         fade=Mathf.MoveTowards(fade,dark?1:0,dt*1.8f);
         veil.color=new Color(.03f,.02f,.08f,fade);

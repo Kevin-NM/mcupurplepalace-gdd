@@ -99,7 +99,7 @@ internal sealed class MovingYard : PaintedStage
         var m=confetti.main; var g=new Gradient{mode=GradientMode.Fixed};
         g.SetKeys(new[]{new GradientColorKey(new Color(1,.42f,.40f),.2f),new GradientColorKey(new Color(1,.80f,.24f),.4f),new GradientColorKey(new Color(.36f,.80f,.56f),.6f),new GradientColorKey(new Color(.34f,.68f,.96f),.8f),new GradientColorKey(new Color(.78f,.54f,.95f),1)},new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(1,1)});
         m.startColor=new ParticleSystem.MinMaxGradient(g){mode=ParticleSystemGradientMode.RandomColor};
-        view=View("Yard view",36,120,"MovingGrade");
+        view=View("Yard view",36,120,"MovingGrade"); if(!SystemInfo.usesReversedZBuffer) view.nearClipPlane=.3f;      // OpenGL ES 的深度精度差
         view.backgroundColor=new Color(.55f,.78f,.96f);
     }
 
@@ -148,8 +148,8 @@ internal sealed class MovingYard : PaintedStage
         const float L=24; swing=Mathf.Lerp(swing,-bend*7,1-Mathf.Exp(-2.4f*Time.deltaTime)); road.localRotation=Quaternion.Euler(0,swing,0);
         foreach(var (kind,copy,t) in chunks)
         {
-            // 第 n 段路是哪一種街景：看它落在哪一段旅程裡
-            bool on=false; for(int n=Mathf.FloorToInt((gone-20)/L);n<=Mathf.FloorToInt((gone+64)/L);n++) { if(((n%3)+3)%3!=copy) continue; float mid=n*L; int k=mid<RideSim.Length[0]?0:mid<RideSim.Length[0]+RideSim.Length[1]?1:2; if(k!=kind) continue; t.localPosition=new V(0,0,mid-gone); on=true; }
+            // 第 n 段路是哪一種街景：看它落在哪一段旅程裡。同一塊會輪到前後兩個位置，要讓近的贏，不然腳下會破一個洞；已經開過去的不算
+            bool on=false; for(int n=Mathf.FloorToInt((gone-20)/L);n<=Mathf.FloorToInt((gone+64)/L);n++) { if(((n%3)+3)%3!=copy) continue; float mid=n*L; int k=mid<RideSim.Length[0]?0:mid<RideSim.Length[0]+RideSim.Length[1]?1:2; if(k!=kind || mid-gone<-18) continue; t.localPosition=new V(0,0,mid-gone); on=true; break; }
             t.gameObject.SetActive(on);
         }
         for(int k=0;k<2;k++) { float z=(k==0?RideSim.Length[0]:RideSim.Length[0]+RideSim.Length[1])-gone; stops[k].localPosition=new V(0,0,z); stops[k].gameObject.SetActive(z>-12 && z<50); }

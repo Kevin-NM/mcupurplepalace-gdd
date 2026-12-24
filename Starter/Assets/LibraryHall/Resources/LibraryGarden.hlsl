@@ -4,6 +4,13 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
 #include "LibraryCommon.hlsl"
+#if defined(SHADER_API_GLES3) || defined(SHADER_API_VULKAN)
+// the phone path goes through FXC, which crashes on min16 numbers in these long functions ("Incompatible min precision type"); full floats compile
+#define half float
+#define half2 float2
+#define half3 float3
+#define half4 float4
+#endif
 float4 _GardenWave;   // centre, radius
 float4 _GardenTurn;   // season before, season after (4 = each quarter keeps its own), metres per second, unused
 float4 _GardenHeart;  // where the four quarters meet, wind strength

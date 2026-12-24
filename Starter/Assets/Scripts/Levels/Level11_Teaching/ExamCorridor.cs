@@ -51,7 +51,8 @@ internal sealed class ExamCorridor : PaintedStage
         for(int d=0;d<5;d++) for(int k=0;k<3;k++)
         {
             var mat=Copy("Hall_Mat"+k,d<4?transform:mini); var cur=Copy("Hall_Curtain"+k,d<4?transform:mini); var sign=Copy("Hall_Sign"+k,d<4?transform:mini);
-            var at=d<4?new V(1.7f,0,DoorZ[d]):V.zero; mat.localPosition=at+new V(-.44f,0,0); cur.localPosition=at+new V(-.012f,1.55f,-.14f); sign.localPosition=at+new V(-.022f,1.12f,-.02f);
+            var at=d<4?new V(1.7f,0,DoorZ[d]):V.zero; mat.localPosition=at+new V(-.44f,0,0); cur.localPosition=at+new V(d==4 && CampusCore.Thumbs.On?-.045f:-.012f,1.55f,-.14f);      // 布告上的小窗簾縮小後會陷進玻璃，只剩幾條線，手機上看不出顏色
+            sign.localPosition=at+new V(-.022f,1.12f,-.02f);
             if(d<4) { cur.SetParent(leaves[d],true); sign.SetParent(leaves[d],true); }
             else { mat.SetParent(transform,false); mat.localScale=V.one*.5f; mat.localPosition=Easel+new V(0,.33f,-.02f); mat.localRotation=Quaternion.LookRotation(V.right,V.back); }
             foreach(var t in new[]{mat,cur,sign}) ExamHall.Lift(this,t,.42f,bright);

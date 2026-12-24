@@ -37,6 +37,8 @@ internal sealed class TugSim
     internal readonly TugSlider[] sliders; internal readonly bool[] open=new bool[9]; internal readonly TugCart[] carts=new TugCart[5];
     /// 自由模式的調整：拉力、磁力線耐力、腳步；calm 是線不會斷、撞到不會飛。
     internal float might=1, tough=1, brisk=1; internal bool calm;
+    /// 觸控的放寬：準星吸得到多遠、接上之後視線跟得多緊。電腦版都是 1。
+    internal float grasp=1, steady=1;
     readonly Random dice;
 
     internal V pos, vel, input; internal float fall, yaw, pitch, dash, dashCool, knock, age, saveAge, slow=1, slowFor; internal bool air, control;
@@ -188,7 +190,7 @@ internal sealed class TugSim
     internal bool Near(V p,float range,float radius,out float miss)
     {
         var d=p-EyeAt; float along=V.Dot(d,Fwd); miss=(d-Fwd*along).Length();
-        return along>.5f && along<range && miss<radius+along*.03f;
+        return along>.5f && along<range && miss<(radius+along*.03f)*grasp;
     }
     /// 準星附近最近的東西。畫面用同一個函式決定要標示哪一個。
     internal bool Aim(out object what,out V at)
@@ -795,7 +797,7 @@ internal sealed class TugSim
     /// 接著磁束時，視線會被往目標拉。
     void Pull(float dt)
     {
-        if(hooked==null || scene>=0) return; V g=hooked.Grip-EyeAt; float a=1-MathF.Exp(-2.2f*dt*(.5f+tension)), b=1-MathF.Exp(-1.6f*dt);
+        if(hooked==null || scene>=0) return; V g=hooked.Grip-EyeAt; float a=1-MathF.Exp(-2.2f*dt*(.5f+tension)*steady), b=1-MathF.Exp(-1.6f*dt*steady);
         yaw=Wrap(yaw+Wrap(M.YawOf(g)-yaw)*a); pitch+=(-MathF.Atan2(g.Y,M.Flat(g))*57.29578f-pitch)*b;
     }
 

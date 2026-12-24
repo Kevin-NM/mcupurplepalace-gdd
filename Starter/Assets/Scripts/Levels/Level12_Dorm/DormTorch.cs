@@ -8,6 +8,8 @@ namespace MingChuan.Level12_Dorm
 internal sealed class DormTorch : MonoBehaviour
 {
     internal const float Half=15, FlashHalf=42;
+    /// 觸控：光圈照得寬一點，手指不必瞄得那麼準。
+    static float Reach => CampusCore.Thumbs.Pick(1,1.3f);
     internal float Beam { get; private set; }
     Light hot, spill;
     Transform hand, cone;
@@ -72,7 +74,7 @@ internal sealed class DormTorch : MonoBehaviour
         flash=Mathf.MoveTowards(flash,0,dt*3.2f);
         float flicker=battery<.15f && on?(Mathf.PerlinNoise(age*18,0)>.35f?1:.45f):1;
         float b=Beam*flicker;
-        hot.spotAngle=Mathf.Lerp(34,90,flash); hot.innerSpotAngle=Mathf.Lerp(6,40,flash);
+        hot.spotAngle=Mathf.Lerp(34*Reach,90,flash); hot.innerSpotAngle=Mathf.Lerp(6,40,flash);
         // a soft warm pool, not a white-out: the paper ghosts must stay readable in the middle of it
         hot.intensity=b*11*close+flash*60;
         spill.intensity=b*2.6f*Mathf.Lerp(.5f,1,close)+flash*14;
@@ -102,7 +104,7 @@ internal sealed class DormTorch : MonoBehaviour
         var d=world-transform.position; float dist=d.magnitude;
         if(dist<.05f) return true;
         float extra=Mathf.Atan2(radius,dist)*Mathf.Rad2Deg;
-        return V.Angle(transform.forward,d)<half+extra;
+        return V.Angle(transform.forward,d)<half*(half<FlashHalf?Reach:1)+extra;
     }
 
     void OnDestroy() { if(coneMesh) Destroy(coneMesh); }

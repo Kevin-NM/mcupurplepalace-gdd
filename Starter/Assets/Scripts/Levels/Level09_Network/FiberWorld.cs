@@ -115,7 +115,7 @@ internal sealed partial class FiberWorld : PaintedStage
     {
         sim=rules;
         Load("Fiber"); Load("FiberCity"); Load("FiberFoe");
-        view=View("Fiber camera",62,1250,"FiberGrade");
+        view=View("Fiber camera",62,1250,"FiberGrade"); if(!SystemInfo.usesReversedZBuffer) view.nearClipPlane=.8f;      // OpenGL ES 的深度精度差，遠處大樓的窗才不會破洞
         view.backgroundColor=new Color(.008f,.01f,.035f);
         var profile=Keep(GetComponentInChildren<Volume>().profile);
         foreach(var c in profile.components) Keep(c);

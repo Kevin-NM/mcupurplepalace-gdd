@@ -16,7 +16,16 @@ public static class Trial
     static readonly ZoneId[] ready=
     {
         ZoneId.Info,
+        ZoneId.Design,
+        ZoneId.Dining,
+        ZoneId.Soccer,
+        ZoneId.Technology,
+        ZoneId.Network,
         ZoneId.Teaching,
+        ZoneId.Dorm,
+        ZoneId.Housing,
+        ZoneId.Garden,
+        ZoneId.Gate,
     };
 
     public static ZoneId First => ready[0];

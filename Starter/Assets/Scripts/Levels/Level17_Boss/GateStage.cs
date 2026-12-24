@@ -70,7 +70,7 @@ internal sealed class GateStage : PaintedStage
         Bring("BeastProps"); 
         for(int i=0;i<2;i++) { lamps[i]=new GameObject("Searchlight").AddComponent<Searchlight>(); lamps[i].transform.SetParent(transform,false); lamps[i].Build(this,i); }
         Name(); Mist();
-        view=View("Gate camera",50,420,"GateGrade"); view.nearClipPlane=.12f;
+        view=View("Gate camera",50,420,"GateGrade"); view.nearClipPlane=SystemInfo.usesReversedZBuffer?.12f:.3f;      // OpenGL ES 的深度精度差
         sparks=Bits("Sparks",11,new Color(2.2f,1.4f,.4f),.5f,.55f,11,.9f); dust=Bits("Dust",3,new Color(.62f,.58f,.50f,.55f),1.1f,3.0f,3.2f,-.03f); puff=Bits("Puff",3,new Color(.44f,.22f,.62f,.75f),1.2f,3.4f,4.2f,-.04f); embers=Bits("Embers",11,new Color(1.7f,.35f,1.9f),1.6f,.42f,2.2f,-.15f);
         stars=Bits("Stars",0,new Color(1.5f,1.15f,.35f,1),.7f,.75f,8,.9f,"LibStar");
         scraps=Papers("Scraps",new[]{"Scrap0","Scrap1","Scrap2","Scrap3"},1.0f,2.6f,9,.75f); confetti=Papers("Confetti",new[]{"Plane","Plane","Plane","Plane"},.75f,5.5f,12,.22f); birds=Papers("Birds",new[]{"Scrap0","Scrap2","Scrap1","Scrap3"},1.1f,7,15,.05f);

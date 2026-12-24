@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -11,7 +12,7 @@ namespace MingChuan.Level12_Dorm
 /// 12 N 第一宿舍《手電筒守夜：怪談防線》。坐在下舖床尾不能走，只能轉頭。
 /// 聽聲音判斷紙鬼從哪裡來（前面陽台窗、左邊木門、右邊衣櫃、背後上舖），轉過去用手電筒照住它，它會僵住、發抖、縮回去。
 /// 手電筒按住才亮、會耗電；強光閃一次嚇退但很耗電。分三段撐到早上六點，天亮紫霧就散了。
-public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
+public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode { Tutorial, Watch, Between, Fail, Dawn }
     internal sealed class Pace
@@ -25,11 +26,13 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
         new(){title="02:00　夜半",intro="背後的上舖開始嘎吱作響",hour=2,events=10,maxActive=2,spots=new[]{Spot.Door,Spot.Window,Spot.Bunk},approach=2.3f,peek=2.6f,creep=2.1f,windup=.65f,gapMin=3.0f,gapMax=4.2f,fake=.35f,cats=.3f,expect=56},
         new(){title="04:00　天亮前",intro="連右邊的衣櫃都不安分了",hour=4,events=13,maxActive=2,spots=new[]{Spot.Door,Spot.Window,Spot.Closet,Spot.Bunk},approach=2.1f,peek=2.3f,creep=1.9f,windup=.6f,gapMin=2.4f,gapMax=3.4f,fake=.35f,cats=.25f,expect=64},
     };
+    /// 觸控放寬：紙鬼慢兩成、手電筒省電、手指滑一下轉得比較多（光圈也比較寬，見 DormTorch.Reach）。
+    static float Slower => Thumbs.Pick(1,.8f); static float Thrift => Thumbs.Pick(1,.8f); static float Swing => Thumbs.Pick(1,1.45f);
     /// 自由模式照倍率另外做一份時間表，原本的不動。
-    readonly Pace[] night=Scaled(); readonly float thirst=Free.Times("drain");
+    readonly Pace[] night=Scaled(); readonly float thirst=Free.Times("drain")*Thrift;
     static Pace[] Scaled()
     {
-        float foe=Free.Times("foe"), many=Free.Times("many"); if(foe==1 && many==1) return Paces;
+        float foe=Free.Times("foe")*Slower, many=Free.Times("many"); if(foe==1 && many==1) return Paces;
         var a=new Pace[Paces.Length]; for(int i=1;i<a.Length;i++) { var p=Paces[i]; a[i]=new(){title=p.title,intro=p.intro,hour=p.hour,maxActive=p.maxActive,spots=p.spots,fake=p.fake,cats=p.cats,events=Mathf.Max(3,Mathf.RoundToInt(p.events*many)),approach=p.approach/foe,peek=p.peek/foe,creep=p.creep/foe,windup=p.windup/foe,gapMin=p.gapMin/foe,gapMax=p.gapMax/foe,expect=p.expect*many/foe}; }
         return a;
     }
@@ -59,7 +62,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
     public void Begin(Action<bool> finish)
     {
         done=finish;
-        transform.position=new V(10500,140,0);
+        transform.position=PaintedStage.Anchor(new V(10500,140,0));
         room=gameObject.AddComponent<DormRoom>();
         room.Build();
         eye=room.view;
@@ -71,7 +74,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
         cat=new Haunt(Spot.Window,room.cat){cat=true};
         sound=new GameObject("Sounds").AddComponent<DormSounds>(); sound.transform.SetParent(transform,false); sound.Build(); sound.Begin();
         hud=new GameObject("Dorm HUD",typeof(RectTransform)).AddComponent<DormHud>(); hud.transform.SetParent(transform,false);
-        hud.Build("滑鼠或 A/D 轉頭　左鍵／空白鍵 手電筒　右鍵／F 強光閃　R 這一段重來　Esc 暫停");
+        hud.Build(Thumbs.Say("滑鼠或 A/D 轉頭　左鍵／空白鍵 手電筒　右鍵／F 強光閃　R 這一段重來　Esc 暫停",""));
         music=FindFirstObjectByType<PalaceMusic>();
         if(music) music.Duck(.18f); // 守夜要聽聲辨位：配樂壓到很低，腳步、敲窗、嘎吱聲才是主角
         Cursor.lockState=CursorLockMode.Locked;
@@ -167,12 +170,12 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
         switch(tut)
         {
             case 0:
-                hud.Say(tutClock>1.2f?"按住左鍵或空白鍵打開手電筒":"");
+                hud.Say(tutClock>1.2f?Thumbs.Say("按住左鍵或空白鍵打開手電筒","左手按住「手電筒」把燈打開"):"");
                 if(tutClock>1.5f && lightOnFor>.5f) Next();
                 break;
             case 1:
                 if(!launched && tutClock>1.0f) { Launch(door,night[1],true); launched=true; }
-                hud.Say(door.stage==Stage.Retreat?"照住它就會僵住、縮回去！":door.Visible?"照住門口的紙鬼，照到它縮回去為止":"左邊的門外有腳步聲……轉頭看門口");
+                hud.Say(door.stage==Stage.Retreat?"照住它就會僵住、縮回去！":door.Visible?"照住門口的紙鬼，照到它縮回去為止":Thumbs.Say("左邊的門外有腳步聲……轉頭看門口","左邊的門外有腳步聲……右手滑動，轉頭看門口"));
                 if(launched && !door.Busy) Next();
                 break;
             case 2:
@@ -181,7 +184,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
                 if(launched && !win.Busy) Next();
                 break;
             default:
-                hud.Say("手電筒會耗電：嚇退就放開讓它充電。快來不及就按右鍵或 F 強光閃");
+                hud.Say(Thumbs.Say("手電筒會耗電：嚇退就放開讓它充電。快來不及就按右鍵或 F 強光閃","手電筒會耗電：嚇退就放開充電。快來不及就按「強光」"));
                 if(tutClock>5.5f) { hud.Say(""); StartSegment(1); }
                 break;
         }
@@ -365,7 +368,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
         fails++; mode=Mode.Fail; failAge=0;
         foreach(var x in haunts) if(x.Busy) { x.Enter(Stage.Idle,0); x.o=x.hint=0; }
         cat.Enter(Stage.Idle,0); room.Calm();
-        hud.Fail("被紙鬼嚇破膽了！","三顆膽量都用完了，再撐一次",$"按 R 從 {Paces[segment].hour:00}:00 重來");
+        hud.Fail("被紙鬼嚇破膽了！","三顆膽量都用完了，再撐一次",Thumbs.Say("按 R ","點一下，")+$"從 {Paces[segment].hour:00}:00 重來");
         hud.Say("");
     }
 
@@ -444,6 +447,11 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
         }
     }
 
+    // ---------------------------------------------------------------- 觸控：左手按住手電筒，右手滑動轉頭、點強光
+    static NightWatchGame me;
+    static readonly ThumbPlan hands=new() { look=true, buttons=new ThumbPlan.Button[]{ new("手電筒",Key.Space,-122,122,168), new(() => me && (me.segment>0 || me.tut>=3) && me.battery>=FlashCost?"強光":null,Key.F,108,112,132) } }, again=new() { tap=Key.R };
+    ThumbPlan IThumbs.Thumbs { get { me=this; return finished || mode==Mode.Dawn?null:mode==Mode.Fail?(failAge>.6f?again:null):hands; } }
+
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished;
     bool ILevel.Cleared => mode==Mode.Dawn;
@@ -464,8 +472,8 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake
             Vector2 mouse=m?.delta.ReadValue()??Vector2.zero;
             float turn=(k.dKey.ReadValue()+k.rightArrowKey.ReadValue()-k.aKey.ReadValue()-k.leftArrowKey.ReadValue())*150;
             float tilt=(k.wKey.ReadValue()+k.upArrowKey.ReadValue()-k.sKey.ReadValue()-k.downArrowKey.ReadValue())*90;
-            yaw=Mathf.Repeat(yaw+mouse.x*.11f+turn*dt+180,360)-180;
-            pitch=Mathf.Clamp(pitch-mouse.y*.11f-tilt*dt,-72,62);
+            yaw=Mathf.Repeat(yaw+mouse.x*.11f*Swing+turn*dt+180,360)-180;
+            pitch=Mathf.Clamp(pitch-mouse.y*.11f*Swing-tilt*dt,-72,62);
         }
         Look(dt);
         Torch(k,m,dt);

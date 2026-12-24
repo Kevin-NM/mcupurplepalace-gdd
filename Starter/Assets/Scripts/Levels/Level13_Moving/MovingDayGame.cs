@@ -2,6 +2,7 @@ using System;
 using System.Collections;
 using System.Collections.Generic;
 using System.Threading.Tasks;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -14,7 +15,7 @@ namespace MingChuan.Level13_Moving
 /// 滑鼠拿起與放下，Q/E、W/S、A/D 是三個軸各 90 度的翻轉；家當從箱口直直落下，停在碰到的第一個東西上。
 /// 五箱各有一個新點子：基本操作、壓扁、宿貓與送人、送貨順序、會躲的紫霧；中間開一小段車，最後壓住蓋子。
 /// 沒有時間限制，失敗只重來那一段，過場可以快轉。這個檔案是流程、裝箱與操作；開車與收場在 MovingActs.cs。
-public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake
+public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode { Intro, Pack, Seal, Ride, Press, Outro }
     internal enum Act { Box, Ride, Press, End }
@@ -64,7 +65,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake
     public void Begin(Action<bool> finish)
     {
         done=finish; day=kept; if(Free.On) kept.step=Free.Num("from",0);
-        transform.position=new V(12000,150,0);
+        transform.position=PaintedStage.Anchor(new V(12000,150,0));
         yard=gameObject.AddComponent<MovingYard>(); yard.Build();
         home=yard.Group("Belongings",V.zero);
         guide=new GameObject("Guide").AddComponent<PackGuide>(); guide.transform.SetParent(transform,false); guide.Build(yard);
@@ -284,7 +285,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake
         switch(drop.stop)
         {
             case Stop.TooLong: return full?$"「{n}」這樣太長，放不進箱子，換個方向轉轉看":"太長了，換個方向";
-            case Stop.TooHigh: return PackGrid.Size(held.shape).y>grid.H?(full?$"「{n}」這樣太高，蓋子蓋不起來，按 W 或 A 把它放倒":"太高了，把它放倒"):full?"疊在這裡會凸出箱口，蓋子蓋不起來":"會凸出箱口";
+            case Stop.TooHigh: return PackGrid.Size(held.shape).y>grid.H?(full?$"「{n}」這樣太高，蓋子蓋不起來，{Lay}":"太高了，把它放倒"):full?"疊在這裡會凸出箱口，蓋子蓋不起來":"會凸出箱口";
             case Stop.Fragile: return full?$"「{boxes[number].things[drop.blocker].name}」是易碎品，上面不能壓東西！":$"會壓破{boxes[number].things[drop.blocker].name}！";
             case Stop.Cat: return full?"宿貓在睡覺！不能壓到牠，留一格給牠呼吸":"宿貓在睡覺！";
             case Stop.Fog: return full?"紫霧佔著這一格，上面放不下。東西放在牠旁邊，牠就會讓開":"紫霧佔著這一格";
@@ -379,7 +380,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake
         }
         else if(c.give) { foreach(var it in items) if(it.thing.keep) it.Glow(.4f); Tell("先從發亮的三件裡挑一件，放進後面的送人籃",6); }
         else if(c.remove>=0) { items[c.remove].Glow(.45f); items[c.remove].Shake(); Tell($"這樣會裝不完，先把「{boxes[number].things[c.remove].name}」拿出來",6); }
-        else Tell("這樣會裝不完，多拿幾件出來，或按 R 重來",6);
+        else Tell("這樣會裝不完，多拿幾件出來，或按"+Thumbs.Say(" R 重來","「重來」"),6);
     }
 
     // ---------------------------------------------------------------- 封箱、搬走
@@ -571,20 +572,61 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake
         if(sayClock>0) return;
         string s="";
         if(tutorial==0) s="點墊子上的一件家當，把它拿起來";
-        else if(tutorial==1) s=over?(drop.Ok?"綠色格子就是它會停的地方，點一下放進去":Reason(true)):"移到紙箱上方，看看它會落在哪裡";
+        else if(tutorial==1) s=over?(drop.Ok?Thumbs.Say("綠色格子就是它會停的地方，點一下放進去","拖到想放的格子，綠色就能按「放下」"):Reason(true)):Thumbs.Say("移","拖")+"到紙箱上方，看看它會落在哪裡";
         else if(tutorial==2)
         {
             if(placedCount>=4) tutorial=3;
-            s=held?PackGrid.Size(held.shape).y>grid.H?$"「{held.thing.name}」太高了，按 W 或 A 把它放倒":rotations==0?"放不進去就轉一轉：Q E 水平轉，W S A D 翻倒":!turnedBox?"看不清楚裡面？用 ← → 或右鍵拖曳轉紙箱":"":"放錯了也沒關係，箱子裡的家當可以再拿起來";
+            s=held?PackGrid.Size(held.shape).y>grid.H?$"「{held.thing.name}」太高了，{Lay}":rotations==0?Thumbs.Say("放不進去就轉一轉：Q E 水平轉，W S A D 翻倒","放不進去就轉一轉：左下角的平轉、前翻、側倒"):!turnedBox?Thumbs.Say("看不清楚裡面？用 ← → 或右鍵拖曳轉紙箱","看不清楚裡面？在旁邊的空白處滑動，轉紙箱"):"":"放錯了也沒關係，箱子裡的家當可以再拿起來";
         }
         else if(ruleClock>0) s=boxes[number].rule;
         else if(held && over && !drop.Ok) s=Reason(true);
-        else if(idle>25) s="卡住了嗎？按 H 看一個提示";
+        else if(idle>25) s=Thumbs.Say("卡住了嗎？按 H 看一個提示","卡住了嗎？按「提示」看下一件放哪裡");
         hud.Say(s);
+    }
+
+    static string Lay => Thumbs.Say("按 W 或 A 把它放倒","按「前翻」或「側倒」把它放倒");
+
+    // ---------------------------------------------------------------- 觸控：手指拖家當，放開手指不會掉，看準了再按「放下」；在旁邊的空白處滑動是轉紙箱
+    static MovingDayGame me; Vector2 spot, finger, began; bool touching, dragsItem, fresh;
+    static readonly ThumbPlan packing=new() { pointer=true, buttons=new ThumbPlan.Button[]{
+        ThumbPlan.Button.Bare(Key.Q,PackHud.Turns[0].x,PackHud.Turns[0].y,PackHud.TurnSize,() => me && me.held), ThumbPlan.Button.Bare(Key.W,PackHud.Turns[1].x,PackHud.Turns[1].y,PackHud.TurnSize,() => me && me.held), ThumbPlan.Button.Bare(Key.A,PackHud.Turns[2].x,PackHud.Turns[2].y,PackHud.TurnSize,() => me && me.held),
+        new(() => me && me.held?me.overBasket?me.held.thing.keep?"送出":null:me.over && me.drop.Ok?"放下":null:null,Key.Enter,116,122,156), new ThumbPlan.Button(() => me && me.held?"放回":null,Key.Backspace,276,92,104).Quiet, new ThumbPlan.Button(() => me && !me.held?"提示":null,Key.H,76,86,104).Quiet, new ThumbPlan.Button(() => me && !me.held?"重來":null,Key.R,194,86,104).Quiet } },
+        driving=new() { buttons=new ThumbPlan.Button[]{ new("往左",Key.A,-140,130,180), new("往右",Key.D,140,130,180) } }, skipping=new() { tap=Key.Space };
+    ThumbPlan IThumbs.Thumbs { get { me=this; return finished?null:mode==Mode.Pack?packing:mode==Mode.Ride?driving:skipping; } }
+    /// 紙箱中央在畫面上的位置：家當點一下就先飄到這裡。
+    Vector2 BoxSpot => yard.view.WorldToScreenPoint(carton.transform.TransformPoint(V.up*(grid.H*K*.5f)));
+    PackItem Under(Vector2 at)
+    {
+        // 手指比滑鼠粗：正中間沒有東西時，往旁邊一圈找最近的
+        float unit=Screen.height/720f; for(int ring=0;ring<3;ring++) for(int i=0;i<(ring==0?1:8);i++)
+        {
+            var q=at+(Vector2)(Quaternion.Euler(0,0,45*i)*V.right)*(ring*15*unit); var l=yard.Pointer(q); var ray=new Ray(transform.TransformPoint(l.origin),transform.TransformDirection(l.direction)); PackItem near=null; float best=float.MaxValue; foreach(var it in items) if(it.Hit(ray,out float s) && s<best) { best=s; near=it; } if(near) return near;
+        }
+        return null;
+    }
+    void Fingers(Keyboard k,Mouse m)
+    {
+        if(k.rKey.wasPressedThisFrame) { Restart(); return; } if(k.hKey.wasPressedThisFrame) Hint();
+        if(held) { if(k.qKey.wasPressedThisFrame) Rotate(0); if(k.wKey.wasPressedThisFrame) Rotate(1); if(k.aKey.wasPressedThisFrame) Rotate(3); if(k.backspaceKey.wasPressedThisFrame) PutBack(); }
+        float unit=Screen.height/720f; bool on=m!=null && m.leftButton.isPressed; var at=on?m.position.ReadValue():finger;
+        if(on && !touching)
+        {
+            began=finger=at; fresh=false; dragging=false; dragTurn=0; dragsItem=held && ((at-spot).magnitude<130*unit || (at-BoxSpot).magnitude<200*unit);
+            if(!held) { var it=Under(at); if(it) { Pick(it); if(held) { dragsItem=fresh=true; spot=at+Vector2.up*(70*unit); } } else if(Snap(yard.Pointer(at))) { } else { var l=yard.Pointer(at); if(carton.cat && CatHit(new Ray(transform.TransformPoint(l.origin),transform.TransformDirection(l.direction)))) { carton.cat.Glare(); sound.Play("purr",.8f); Tell("宿貓：「呼嚕……」（牠決定睡在這裡，別吵牠）",2.6f); } } }
+        }
+        else if(on)
+        {
+            var d=at-finger; if(dragsItem && held) spot+=d; else if(!dragsItem) { if(!dragging && (at-began).magnitude>12*unit) dragging=true; if(dragging) { dragTurn+=d.x/unit; tiltView=Mathf.Clamp(tiltView-d.y/unit*.22f,32,78); if(Mathf.Abs(dragTurn)>85) { TurnBox(dragTurn>0?-1:1); dragTurn=0; } } }
+        }
+        else if(touching && dragsItem && held && (!(over || overBasket) || fresh && (finger-began).magnitude<18*unit)) spot=BoxSpot;      // 只是點一下，或拖到沒地方放：先飄到紙箱上方等
+        finger=at; touching=on; Work(7);
+        if(!held) { if(hover) { hover.lift=0; hover.Glow(0); hover=null; } return; }
+        spot=new(Mathf.Clamp(spot.x,0,Screen.width),Mathf.Clamp(spot.y,0,Screen.height)); Point(spot,k.enterKey.wasPressedThisFrame && (over || overBasket));
     }
 
     void Keys(Keyboard k,Mouse m,float dt)
     {
+        if(Thumbs.On) { Fingers(k,m); return; }
         if(k.rKey.wasPressedThisFrame) { Restart(); return; }
         if(k.hKey.wasPressedThisFrame) Hint();
         if(k.qKey.wasPressedThisFrame) Rotate(0); if(k.wKey.wasPressedThisFrame) Rotate(1); if(k.eKey.wasPressedThisFrame) Rotate(2);
@@ -621,7 +663,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake
     /// 紀念冊：老照片幾張、送貨一次都沒掉。過關時 kept 會清掉，所以留住這一趟自己的那一份。
     Kept day; (int,int) IKeepsake.Gathered { get { int n=0; for(int i=0;i<AllPhotos;i++) n+=day.photos>>i&1; return (n,AllPhotos); } } bool IKeepsake.Feat => day.spills==0;
     void ILevel.Paused() { steerKey=0; }
-    void ILevel.Resumed() { pressed=dragging=false; steerKey=0; }
+    void ILevel.Resumed() { pressed=dragging=touching=dragsItem=false; steerKey=0; }
 
     void Update()
     {
