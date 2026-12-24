@@ -68,9 +68,22 @@ public static class Fidelity
         }
         calm.weight=Value(Item.Glow)==0?1:0;
     }
+    /// 這些關先算一次深度再上色，被擋住的東西就不必白算；畫面逐像素相同（local_test 的 same-0-17 比過）。
+    /// 其他關有天空、描邊或水面沒有深度那一步，不能用。
+    /// 只切換同一個繪圖器的開關：另外掛第二個繪圖器會讓程式在結束時當掉。
+    static readonly HashSet<ZoneId> front=new(){ ZoneId.Design,ZoneId.Dining,ZoneId.Soccer,ZoneId.Gym,ZoneId.Library,ZoneId.Tourism,ZoneId.Technology,ZoneId.Teaching,ZoneId.Dorm,ZoneId.Housing };
+    static readonly HashSet<Camera> early=new();
+    internal static bool IsEarly(Camera cam) => early.Contains(cam);
+    internal static void Early(Camera cam,bool on) { if(on) early.Add(cam); else early.Remove(cam); }
+    public static void Prepare(ZoneId id,GameObject session)
+    {
+        early.Clear(); if(!front.Contains(id) || !session) return; foreach(var c in session.GetComponentsInChildren<Camera>(true)) if(!c.targetTexture) early.Add(c);
+    }
+
     static void Before(ScriptableRenderContext c,Camera cam)
     {
         if(cam.cameraType!=CameraType.Game || !cam.TryGetComponent<UniversalAdditionalCameraData>(out var d)) return;
+        if(d.scriptableRenderer is UniversalRenderer u) u.depthPrimingMode=early.Contains(cam)?DepthPrimingMode.Forced:DepthPrimingMode.Disabled;
         if(!made.TryGetValue(d,out var was)) { if(made.Count>40) made.Clear(); made[d]=was=(d.antialiasing,d.renderShadows); }
         if(was.edges!=AntialiasingMode.None) d.antialiasing=Value(Item.Edges) switch{0=>AntialiasingMode.None,1=>AntialiasingMode.FastApproximateAntialiasing,_=>was.edges};
         d.renderShadows=was.shadows && Value(Item.Shadow)>0;

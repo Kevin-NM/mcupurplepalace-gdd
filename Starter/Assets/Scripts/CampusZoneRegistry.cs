@@ -113,6 +113,7 @@ namespace MingChuan.CampusCore
         {
             yield return null;
             Font=TMP_FontAsset.CreateFontAsset("Microsoft JhengHei","Regular",60);
+            Letters.Begin(gameObject,Font);
             var plan=CampusPlan.Load();
             foreach(var z in zones)
             {
@@ -229,6 +230,7 @@ namespace MingChuan.CampusCore
             view.enabled=false;
             Cursor.lockState=CursorLockMode.None;
             Cursor.visible=true;
+            Letters.First((int)z.id);
             session=new GameObject(z.name+" • Challenge");
             var music=FindFirstObjectByType<PalaceMusic>();
             if (music) music.SetChallenge(z.id);
@@ -277,6 +279,7 @@ namespace MingChuan.CampusCore
                 default: Finish(false); return;
             }
             // Esc 先問要不要離開。所有從這裡進去的關卡都用同一個畫面
+            Fidelity.Prepare(z.id,session);
             foreach(var part in session.GetComponents<MonoBehaviour>())
                 if (part is ILevel) { session.AddComponent<LevelPause>().Bind(part,z.state==ZoneState.Purified); break; }
         }
