@@ -61,7 +61,7 @@ internal sealed class ExamStair : MonoBehaviour
     /// 準星指著哪一樣，鏡子裡外都算；沒有就是 -1。
     internal int Facing(V eye,V forward,out bool mirrored)
     {
-        int best=-1; float near=9.5f; mirrored=false;
+        int best=-1; float near=CampusCore.Thumbs.Pick(9.5f,12); mirrored=false;
         for(int i=0;i<7;i++) for(int m=0;m<2;m++)
         {
             var d=Focus(i,m==1)-eye; float a=V.Angle(forward,d);
