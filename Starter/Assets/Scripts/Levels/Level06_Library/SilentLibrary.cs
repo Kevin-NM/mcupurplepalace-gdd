@@ -12,7 +12,7 @@ using UnityEngine.Rendering.Universal;
 public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     // 觸控時放寬的數字；電腦上都是 1。耳朵多靈、追趕多快、對準的角度、聚光時轉多快
-    static float Deaf => Thumbs.Pick(1,.8f); static float Slower => Thumbs.Pick(1,.85f); static float Wide => Thumbs.Pick(1,1.35f); static float Steady => Thumbs.Pick(1,.85f);
+    static float Deaf => Thumbs.Pick(1,.9f); static float Slower => Thumbs.Pick(1,.85f); static float Wide => Thumbs.Pick(1,1.35f); static float Steady => Thumbs.Pick(1,.85f);
     [Kept] static LibrarySim.Kept kept; readonly bool free=Free.On; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=null;
     /// 測試用：不是 null 就由它決定每一步的操作。
     internal static Func<LibrarySim,Pad> Driver;
