@@ -342,6 +342,7 @@ namespace MingChuan.CampusCore
             yield return Fade(true);
             panel.gameObject.SetActive(false);
             PlayerContext.Teleport(z.spawn,z.yaw);
+            if(z==registry.Next) Hush();      // 已經照著走到了，不用再提醒
             PlayerContext.Root.GetComponent<PlayerMotor>()?.ResetPitch();
             yield return Fade(false);
             Show(false);

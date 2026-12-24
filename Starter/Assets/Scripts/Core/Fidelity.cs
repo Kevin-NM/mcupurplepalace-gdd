@@ -34,7 +34,7 @@ public static class Fidelity
     public static bool Chosen => PlayerPrefs.HasKey(Slot+"Preset");
     public static void Load()
     {
-        if(!Chosen) return;
+        if(!Chosen) { if(Thumbs.On) Apply(); return; }      // 手機沒設定就是每秒 30 幀，偵測之前先給正常的上限
         var p=(Preset)Mathf.Clamp(PlayerPrefs.GetInt(Slot+"Preset"),0,3); Detected=PlayerPrefs.GetInt(Slot+"Auto",0)!=0;
         if(p!=Preset.Custom) Use(p,Detected); else { for(int i=0;i<value.Length;i++) value[i]=Mathf.Clamp(PlayerPrefs.GetInt(Slot+(Item)i,presets[1][i]),0,words[i].Length-1); Current=p; Apply(); }
     }
