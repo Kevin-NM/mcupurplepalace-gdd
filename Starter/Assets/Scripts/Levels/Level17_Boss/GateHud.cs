@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -31,8 +32,13 @@ internal sealed class GateHud : MonoBehaviour
         gauge=hud.Picture("LibCard",null,Mid,Vector2.zero,new(196,20),Ink); gaugeFill=hud.Picture("LibCard",gauge.transform,new(0,.5f),new(4,0),new(188,12),Gold); gaugeFill.rectTransform.pivot=new(0,.5f); gaugeText=hud.Text("",gauge.transform,Mid,new(0,21),new(240,24),17,Cream); gaugeText.fontStyle=FontStyles.Bold; StageHud.Drop(gaugeText,2); gauge.gameObject.SetActive(false);
         arrow=hud.Picture("LibCard",null,Mid,Vector2.zero,new(150,40),new Color(.98f,.74f,.22f,.97f)); arrowText=hud.Text("",arrow.transform,Mid,Vector2.zero,new(148,34),18,new Color(.14f,.07f,.12f)); arrowText.fontStyle=FontStyles.Bold; arrow.gameObject.SetActive(false);
         titlePlate=hud.Picture("LibCard",null,new(.5f,0),new(0,186),new(500,112),Ink); big=hud.Text("",titlePlate.transform,Mid,new(0,18),new(1100,64),44,Cream); big.fontStyle=FontStyles.Bold; small=hud.Text("",titlePlate.transform,Mid,new(0,-29),new(1100,36),22,Gold);
-        skip=hud.Picture("LibCard",null,new(1,0),new(-94,60),new(160,34),Ink); skipText=hud.Text("空白鍵　跳過",skip.transform,Mid,Vector2.zero,new(150,30),17,Cream); skip.gameObject.SetActive(false);
-        Show(false); Fade(0);
+        skip=hud.Picture("LibCard",null,new(1,0),new(-94,60),new(160,34),Ink); skipText=hud.Text(Thumbs.Say("空白鍵　跳過","點一下　跳過"),skip.transform,Mid,Vector2.zero,new(150,30),17,Cream); skip.gameObject.SetActive(false);
+        if(Thumbs.On) Roomy(); Show(false); Fade(0);
+    }
+    /// 觸控：左上讓給暫停鍵，血條縮短一點往右讓，提示排在最下面兩手之間，不擋巨獸的臉，操作列不要。
+    void Roomy()
+    {
+        var e=Thumbs.Edge; keyBar.enabled=false; hearts[0].transform.parent.GetComponent<RectTransform>().anchoredPosition=new(e.x+206,-44); phasePlate.rectTransform.anchoredPosition=new(-e.z-130,-44); phase.fontSize=21; boss.fontSize=22; say.fontSize=22; small.fontSize=24; skip.rectTransform.localScale=Vector3.one*1.3f; skip.rectTransform.anchoredPosition=new(-e.z-130,60); gauge.rectTransform.localScale=Vector3.one*1.3f; arrow.rectTransform.sizeDelta=new(170,46); arrowText.fontSize=22; bossPlate.rectTransform.localScale=new(.92f,.92f,1);
     }
     /// 演出時只留字卡。
     internal void Show(bool on) { aside=on; if(on) Seat();    /* 血條出現時，還沒說完的話讓到旁邊 */ bossPlate.gameObject.SetActive(on); hearts[0].transform.parent.gameObject.SetActive(on); phasePlate.gameObject.SetActive(on); showKeys=on; keysAge=0; aim.gameObject.SetActive(on); if(!on) { gauge.gameObject.SetActive(false); arrow.gameObject.SetActive(false); foreach(var l in locks) l.gameObject.SetActive(false); } }
@@ -46,7 +52,7 @@ internal sealed class GateHud : MonoBehaviour
     /// 朋友進場說的話放在上方角落，挑巨獸的臉不在的那一邊。
     internal void Friend(string text,float seconds,bool left) { float w=Say(text,seconds); sayPlate.rectTransform.anchorMin=sayPlate.rectTransform.anchorMax=new(left?0:1,1); sayPlate.rectTransform.anchoredPosition=new((left?1:-1)*(w*.5f+26),-42); }
     float Say(string text,float seconds) { say.text=text; sayAge=0; sayLife=seconds; float w=say.GetPreferredValues(text,4000,40).x+44; sayPlate.rectTransform.sizeDelta=new(w,36); return w; }
-    internal void Quiet() { sayAge=99; titleAge=99; Fade(0); }
+    internal void Quiet() { sayAge=99; titleAge=99; if(Thumbs.On) titleLife=0; Fade(0); }      // 重考的牌子設了 999 秒，只把時間撥到 99 收不掉；觸控版先修，電腦版還沒動
     internal void Title(string a,string b,float seconds) { big.text=a; small.text=b; titleAge=0; titleLife=seconds; float w=Mathf.Max(big.GetPreferredValues(a,4000,80).x,small.GetPreferredValues(b,4000,50).x); bool one=b.Length==0; titlePlate.rectTransform.sizeDelta=new(w+80,one?72:112); big.rectTransform.anchoredPosition=new(0,one?0:18); }
     internal void Top(bool on) { var r=titlePlate.rectTransform; r.anchorMin=r.anchorMax=new(.5f,on?1:0); r.anchoredPosition=new(0,on?-150:186); }
     internal string BigText => titleAge<titleLife?big.text:"";
@@ -60,7 +66,7 @@ internal sealed class GateHud : MonoBehaviour
 
     internal void Tick(float dt,float whole)
     {
-        hud.Tick(dt); keysAge+=dt; bool k0=showKeys && keysAge<13; if(keys.gameObject.activeSelf!=k0) { keys.gameObject.SetActive(k0); keyBar.gameObject.SetActive(k0); } tipRect.anchoredPosition=Vector2.Lerp(tipRect.anchoredPosition,new(0,k0?62:34),1-Mathf.Exp(-20*dt)); shown=Mathf.Lerp(shown,whole,1-Mathf.Exp(-22*dt)); if(chip<0) chip=whole; float g=ghost.rectTransform.sizeDelta.x/516; g=whole>g?whole:Mathf.MoveTowards(g,whole,dt*.16f); fill.rectTransform.sizeDelta=new(516*Mathf.Clamp01(shown),12); ghost.rectTransform.sizeDelta=new(516*Mathf.Clamp01(g),12);
+        hud.Tick(dt); keysAge+=dt; bool k0=showKeys && keysAge<13; if(keys.gameObject.activeSelf!=k0) { keys.gameObject.SetActive(k0); keyBar.gameObject.SetActive(k0); } if(Thumbs.On) tipRect.anchoredPosition=new(-62,34); else tipRect.anchoredPosition=Vector2.Lerp(tipRect.anchoredPosition,new(0,k0?62:34),1-Mathf.Exp(-20*dt)); shown=Mathf.Lerp(shown,whole,1-Mathf.Exp(-22*dt)); if(chip<0) chip=whole; float g=ghost.rectTransform.sizeDelta.x/516; g=whole>g?whole:Mathf.MoveTowards(g,whole,dt*.16f); fill.rectTransform.sizeDelta=new(516*Mathf.Clamp01(shown),12); ghost.rectTransform.sizeDelta=new(516*Mathf.Clamp01(g),12);
         pop=Mathf.MoveTowards(pop,0,dt*4); bossPlate.rectTransform.anchoredPosition=new(Mathf.Sin(Time.time*70)*6*pop,-38); fill.color=Color.Lerp(Rose,Color.white,pop*.6f);
         shake=Mathf.MoveTowards(shake,0,dt*2); hearts[0].transform.parent.localRotation=Quaternion.Euler(0,0,7*shake*Mathf.Sin(shake*30));
         sayAge+=dt; float a=Mathf.Clamp01(sayAge*8)*Mathf.Clamp01((sayLife-sayAge)*5); sayPlate.color=new Color(.98f,.93f,.82f,.97f*a); say.alpha=a; sayPlate.rectTransform.localScale=Vector3.one*(1+.12f*Mathf.Exp(-sayAge*12));

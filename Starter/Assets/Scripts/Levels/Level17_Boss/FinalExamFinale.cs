@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using V = UnityEngine.Vector3;
 using Q = UnityEngine.Quaternion;
@@ -62,17 +63,17 @@ public sealed partial class FinalExamGame
 
     IEnumerator Flight()
     {
-        big.gameObject.SetActive(true); big.localScale=V.one; beast.grow=1.25f; beast.open=1; beast.mood=Mood.Scared; beast.rage=1; beast.idle=0; rideT=0; ride=rideV=Vector2.zero; loops=0; nextWave=0; struck=false; riding=true; mode=Mode.Ride; control=false; bank=0; rideAt=Path(0); rideTurn=Q.identity; crew.Dismiss(); crew.escort=()=>rideAt; crew.facing=()=>rideTurn; crew.cheer=1; hud.Keys("WASD 閃避　左鍵 最後一擊　R 重飛　Esc 暫停"); hud.AimOn(false); Riding(); RideEye(out var p,out var l,out float f); if(eyeAt.z>0||Mathf.Abs(eyeAt.x)>12) { eyeAt=p; eyeLook=l; } yield return .9f; Speak("「不要過來！你不要過來！」",2.2f);
-        yield return When(()=>rideT>5); Speak("「我、我給你加分！加五分！」",2.4f); yield return When(()=>rideT>Dive); music?.Duck(.55f); hint="最後一題！圈圈縮到剛好，按左鍵！"; hintAge=-2; Speak("「不——要——收——卷——！」",2.2f); yield return When(()=>struck); yield return End();
+        big.gameObject.SetActive(true); big.localScale=V.one; beast.grow=1.25f; beast.open=1; beast.mood=Mood.Scared; beast.rage=1; beast.idle=0; rideT=0; ride=rideV=Vector2.zero; loops=0; nextWave=0; struck=false; riding=true; mode=Mode.Ride; control=false; bank=0; rideAt=Path(0); rideTurn=Q.identity; crew.Dismiss(); crew.escort=()=>rideAt; crew.facing=()=>rideTurn; crew.cheer=1; hud.Keys(Thumbs.Say("WASD 閃避　左鍵 最後一擊　R 重飛　Esc 暫停","")); hud.AimOn(false); Riding(); RideEye(out var p,out var l,out float f); if(eyeAt.z>0||Mathf.Abs(eyeAt.x)>12) { eyeAt=p; eyeLook=l; } yield return .9f; Speak("「不要過來！你不要過來！」",2.2f);
+        yield return When(()=>rideT>5); Speak("「我、我給你加分！加五分！」",2.4f); yield return When(()=>rideT>Dive); music?.Duck(.55f); hint="最後一題！圈圈縮到剛好，按"+Thumbs.Say("左鍵！","「揮筆」！"); hintAge=-2; Speak("「不——要——收——卷——！」",2.2f); yield return When(()=>struck); yield return End();
     }
-    string RideTip() => rideT>Dive?"等外圈縮到白圈，按左鍵揮出最後一筆！":"WASD 閃開紫紙球，飛向牠的心！";
+    string RideTip() => rideT>Dive?Thumbs.Say("等外圈縮到白圈，按左鍵揮出最後一筆！","等外圈縮到白圈，按「揮筆」！"):Thumbs.Say("WASD ","左手")+"閃開紫紙球，飛向牠的心！";
 
     void Riding()
     {
         if(dt>0)
         {
-            float goal=rideT<Dive?.92f:Mathf.Lerp(1.05f,.62f,Mathf.InverseLerp(Dive,Strike,rideT)); rideSpeed=rideSpeed<=0?goal:Mathf.Lerp(rideSpeed,goal,1-Mathf.Exp(-3*dt)); if(!struck) rideT+=rideSpeed*dt;
-            Vector2 want=mode==Mode.Ride && rideT<Dive+.6f?moveIn.normalized*8.2f:-ride*3; rideV=Vector2.MoveTowards(rideV,want,dt*44); ride+=rideV*dt; ride=new(Mathf.Clamp(ride.x,-3.9f,3.9f),Mathf.Clamp(ride.y,-2.7f,2.7f));
+            float goal=rideT<Dive?Thumbs.Pick(.92f,.82f):Mathf.Lerp(1.05f,.62f,Mathf.InverseLerp(Dive,Strike,rideT)); rideSpeed=rideSpeed<=0?goal:Mathf.Lerp(rideSpeed,goal,1-Mathf.Exp(-3*dt)); if(!struck) rideT+=rideSpeed*dt;
+            Vector2 want=mode==Mode.Ride && rideT<Dive+.6f?(Thumbs.On?moveIn:moveIn.normalized)*8.2f:-ride*3; rideV=Vector2.MoveTowards(rideV,want,dt*44); ride+=rideV*dt; ride=new(Mathf.Clamp(ride.x,-3.9f,3.9f),Mathf.Clamp(ride.y,-2.7f,2.7f));
         }
         rideTurn=Facing(rideT); rideAt=Path(rideT)+rideTurn*new V(ride.x,ride.y,0); bank=Mathf.Lerp(bank,-rideV.x*4.4f,1-Mathf.Exp(-9*Mathf.Max(dt,0))); var q=rideTurn*Q.Euler(-rideV.y*2.2f,0,bank); big.localPosition=rideAt; big.localRotation=q;
         bear.transform.localPosition=rideAt+q*new V(0,.33f,-1.25f); bear.transform.localRotation=q; bear.surf=1; bear.bank=-bank; if(dt>0) bear.Pose(0,true,0,dt); if(dt<=0) return;
@@ -82,7 +83,7 @@ public sealed partial class FinalExamGame
         {
             var (at,slots)=Waves[nextWave++]; beast.Swat(nextWave%2==0?1:-1); sound.Play("toss",.9f,.8f); var turn=Facing(at); V mid=Path(at); foreach(var s in slots) { V to=mid+turn*new V(s.x,s.y,0); shots.Add(new Lob{t=Orb(),from=beast.HandPoint(nextWave%2),to=()=>to,life=(at-rideT)/.92f*.86f,slot=s,arrive=at}); }
         }
-        foreach(var s in shots) if(!s.lamp && !s.passed && rideT>=s.arrive) { s.passed=true; if(Vector2.Distance(ride,s.slot)<1.62f) { stage.Burst(stage.puff,rideAt,14,1); Hurt("看紫紙球停在哪，往空的地方飛"); if(mode==Mode.Dead) return; } else sound.At("whiff",s.slot.x*3,.5f,.7f); }
+        foreach(var s in shots) if(!s.lamp && !s.passed && rideT>=s.arrive) { s.passed=true; if(Vector2.Distance(ride,s.slot)<Thumbs.Pick(1.62f,1.4f)) { stage.Burst(stage.puff,rideAt,14,1); Hurt("看紫紙球停在哪，往空的地方飛"); if(mode==Mode.Dead) return; } else sound.At("whiff",s.slot.x*3,.5f,.7f); }
         if(rideT<Dive || struck) return; float left=StrikeLeft; arms.Cue(beast.HeartPoint+V.back*.6f,view,left,Duel.Judge(left));
         if(left<-Duel.Late*Duel.wide) Repelled();
     }

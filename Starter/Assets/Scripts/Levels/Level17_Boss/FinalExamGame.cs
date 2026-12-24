@@ -13,7 +13,7 @@ namespace MingChuan.Level17_FinalBoss
 /// 17 正門《期中期末巨獸：總決戰》。
 /// 一套規則疊三層：把牠的球打回去 → 用探照燈找出牠 → 指揮全校紙飛機齊射，最後騎上金色大飛機親手揮出最後一擊。
 /// 第三人稱，鏡頭永遠朝著巨獸：三個階段都用同一個準星，巨獸、落點和自己隨時都在畫面裡。
-public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
+public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode { Show, Fight, Lamp, Dead, Ride, End }
     internal enum Ball { None, Held, Coming, Going }
@@ -69,9 +69,33 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
         // 整個舞台轉向，讓校園的太陽從小熊的左後方照到巨獸臉上
         var sun=GameObject.Find("Directional Light"); float bearing=sun?Mathf.Atan2(sun.transform.forward.x,sun.transform.forward.z)*Mathf.Rad2Deg:-38; transform.SetPositionAndRotation(Spot,Q.Euler(0,bearing-32,0));
         music=FindFirstObjectByType<PalaceMusic>(); var w=WeatherRuleHub.Instance?.Latest; wet=w!=null && (w.humidity>=90 || w.weather?.Contains("雨")==true);
-        Duel.wide=Free.Times("window"); duel=new Duel(Environment.TickCount); StartAct(Free.Num("from",0),true); main.Tick(0); Eye();   // 第一格就要有鏡頭位置
+        Duel.wide=Free.Times("window")*Wider; duel=new Duel(Environment.TickCount); StartAct(Free.Num("from",0),true); main.Tick(0); Eye();   // 第一格就要有鏡頭位置
     }
-    const string Controls="WASD 移動　空白鍵 跳　滑鼠 瞄準　左鍵 揮筆　R 重試這一階段　Esc 暫停";
+    static string Controls => Thumbs.Say("WASD 移動　空白鍵 跳　滑鼠 瞄準　左鍵 揮筆　R 重試這一階段　Esc 暫停"," ");      // 介面用這段文字認出操作列，不能是空的
+
+    // ---------------------------------------------------------------- 觸控：左手跑，右手只有跳與揮筆；準星自己對準巨獸，牠用手擋臉時才選揮左或揮右；下令齊射時用手指劃過封條
+    /// 放寬：揮筆的時機寬一點、躲招的時候慢一成多、打燈與鎖封條容易一點。
+    static float Wider => Thumbs.Pick(1,1.4f); static float Calmer => Thumbs.Pick(1,.86f); static float Shine => Thumbs.Pick(1,1.35f); static float LockOn => Thumbs.Pick(66,92);
+    static FinalExamGame me; int pick; bool Ducking => mode==Mode.Fight && !whackable && ball==Ball.None;
+    bool Guarded => mode==Mode.Fight && guard!=0 && ball is Ball.Coming or Ball.Going && manned==null;
+    string Swing => !(control || mode is Mode.Lamp or Mode.Ride) || over?null:manned!=null?ball==Ball.Coming?"揮筆":null:riding?rideT>Dive && !struck?"揮筆":null:mode!=Mode.Fight || command || Guarded?null:lampCall>=0?NearLamp?"上燈":null:ball!=Ball.None || whackable?"揮筆":null;
+    static readonly ThumbPlan fighting=new() { pad=ThumbPlan.Pad.Stick, buttons=new ThumbPlan.Button[]{ new(() => me?me.Swing:null,Key.J,122,126,168), new(() => me && me.Guarded?"揮左":null,Key.K,304,122,146), new(() => me && me.Guarded?"揮右":null,Key.L,118,122,146), new ThumbPlan.Button(() => me && me.mode==Mode.Fight && me.control && me.manned==null && me.ball==Ball.None && !me.whackable?"跳":null,Key.Space,122,306,132).Quiet, new("重來",Key.R,62,590,84) } },
+        burning=new() { look=true, buttons=fighting.buttons }, flying=new() { pad=ThumbPlan.Pad.Stick, buttons=fighting.buttons }, again=new() { tap=Key.R }, skipping=new() { tap=Key.Space };
+    ThumbPlan IThumbs.Thumbs { get { me=this; if(over) return null; if(mode==Mode.Show) return skippable?skipping:null; if(mode==Mode.End) return ended && Seen(4)?skipping:null; if(mode==Mode.Dead) return deadAge>.9f?again:null; fighting.pointer=command; return riding?flying:manned!=null?burning:fighting; } }
+    float deadAge;
+    /// 把手指的意思換成原本滑鼠的：揮筆、挑一邊揮、劃過封條。
+    void Fingers()
+    {
+        if(kb==null) return; deadAge=mode==Mode.Dead?deadAge+Time.deltaTime:0; bool l=kb.kKey.wasPressedThisFrame, r=kb.lKey.wasPressedThisFrame; if(l || r) pick=l?-1:1; if(!Guarded && !(l || r)) pick=0;
+        if(kb.jKey.wasPressedThisFrame || l || r) { click=true; clickKept=0; } moveIn=Thumbs.Walk; if(manned!=null) moveIn=Vector2.zero; if(kb.jKey.wasPressedThisFrame && lampCall>=0 && NearLamp) { climb=true; click=false; }
+        bool on=command && control && ms!=null && ms.leftButton.isPressed; if(on) { var h=hud.Half; var at=ms.position.ReadValue(); aim=new((at.x/Screen.width-.5f)*2*h.x,(at.y/Screen.height-.5f)*2*h.y); } paint=on; if(command) drag=Vector2.zero;
+    }
+    bool climb;
+    /// 準星自己走：先看金球與臉，再看能打的地方。
+    void Guide()
+    {
+        if(command) return; V to=ball!=Ball.None?beast.FacePoint+(guard!=0 && pick!=0?new V(pick*1.7f,.1f,0):V.zero):whackable?WhackPoint:beast.FacePoint; var p=OnScreen(to); if(p.z<0) return; var h=hud.Half-new Vector2(30,30); aim=Vector2.Lerp(aim,new(Mathf.Clamp(p.x,-h.x,h.x),Mathf.Clamp(p.y,-h.y,h.y)),pick!=0?1:1-Mathf.Exp(-9*real));
+    }
     bool Seen(int bit) => (seen&(1<<bit))!=0;
     void Remember(int bit) { if(Free.On || Seen(bit)) return; seen|=1<<bit; PlayerPrefs.SetInt(SeenKey,seen); PlayerPrefs.Save(); }
 
@@ -105,7 +129,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
     float ILevel.Runway => .9f;
     int redone; (int,int) IKeepsake.Gathered => (crew.zones,16); bool IKeepsake.Feat => redone==0;
     void ILevel.Paused() { press=click=false; moveIn=drag=Vector2.zero; }
-    void ILevel.Resumed() { if(Mouse.current?.rightButton.isPressed!=true) paint=false; }     // 鎖定到一半放開，不算下令發射
+    void ILevel.Resumed() { if(Mouse.current?.rightButton.isPressed!=true) paint=false; pick=0; climb=false; }     // 鎖定到一半放開，不算下令發射
 
     void Update()
     {
@@ -116,8 +140,8 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
         real=Mathf.Min(Time.deltaTime,.05f); clock+=real; freeze-=real; slow-=real; dt=freeze>0?0:slow>0?real*slowTo:real;
         float Axis(params UnityEngine.InputSystem.Controls.KeyControl[] k) => (k[0].isPressed||k[1].isPressed?1:0)-(k[2].isPressed||k[3].isPressed?1:0);
         moveIn=kb==null?Vector2.zero:new(Axis(kb.dKey,kb.rightArrowKey,kb.aKey,kb.leftArrowKey),Axis(kb.wKey,kb.upArrowKey,kb.sKey,kb.downArrowKey)); press=kb?.spaceKey.wasPressedThisFrame==true || press && jumpKept<.12f; jumpKept=kb?.spaceKey.wasPressedThisFrame==true?0:jumpKept+real; hold=kb?.spaceKey.isPressed==true;
-        drag=ms?.delta.ReadValue() ?? Vector2.zero; if(drag.sqrMagnitude>250000) drag=Vector2.zero; bool tap=ms?.leftButton.wasPressedThisFrame==true; click=tap || click && clickKept<.12f; clickKept=tap?0:clickKept+real; bool wasPaint=paint; paint=control && command && ms?.rightButton.isPressed==true;
-        if(wasPaint && !paint && command) Fire();
+        drag=ms?.delta.ReadValue() ?? Vector2.zero; if(drag.sqrMagnitude>250000) drag=Vector2.zero; bool tap=ms?.leftButton.wasPressedThisFrame==true; click=tap || click && clickKept<.12f; clickKept=tap?0:clickKept+real; bool wasPaint=paint; paint=control && command && ms?.rightButton.isPressed==true; if(Thumbs.On) Fingers();
+        if(wasPaint && !paint && command) Fire(); if(Thumbs.On && Ducking && !command) dt*=Calmer;
         main.Tick(dt); if(over) return; side.Tick(dt);
         Aiming(); Swinging(); GoldFlight(); Hero(); if(seek) Seeking(); if(command) Commanding(); if(riding) Riding(); Shots();
         beast.Tick(dt,HeroAt); if(beast.talking && dt>0) sound.Babble(dt); arms.Tick(dt,duel); crew.Tick(dt); stage.Tick(dt); Bear(); Eye(); Panel();
@@ -131,6 +155,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
     {
         if(mode is Mode.Show or Mode.End or Mode.Dead) return;
         if(manned!=null) { aim=Vector2.Lerp(aim,Vector2.zero,1-Mathf.Exp(-10*real)); return; }
+        if(Thumbs.On) { Guide(); return; }
         var h=hud.Half-new Vector2(30,30); aim+=drag*.92f; aim=new(Mathf.Clamp(aim.x,-h.x,h.x),Mathf.Clamp(aim.y,-h.y,h.y));
     }
     /// 關卡座標在畫布上的位置。z 小於零表示在鏡頭後面。
@@ -191,7 +216,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
             bool shoved=shoveAge<.45f; if(shoved) { duel.hero.vx=shove.x; duel.hero.vz=shove.z; } var h=duel.Step(s,shoved?shove.x/Runner.Speed:go.x,shoved?shove.z/Runner.Speed:go.z,can && press && i==0,hold,paint?.82f:1); hit??=h; jumped|=duel.hero.jumped; landed|=duel.hero.landed; Blocked();
         }
         if(dt>0) press=false; if(jumped) { sound.Play("jump",.7f); bear.Bounce(.5f); } if(landed) { sound.Play("land",.7f); bear.Bounce(-.7f); stage.Burst(stage.dust,HeroAt+V.up*.1f,3,.3f); }
-        if(hit!=null && can) Hurt(hit.look switch { Look.Ball=>"注意地上的紅圈", Look.Stamp=>"印章鎖定後再離開紅圈", Look.Wave=>"紙浪來時按空白鍵跳過", Look.Bell=>"跟著鈴聲跳過去", Look.Pencil=>"跳過鉛筆，或站到旁邊", Look.Line=>"死線很低，跳過去", _=>"站到紅圈之間的空位" });
+        if(hit!=null && can) Hurt(hit.look switch { Look.Ball=>"注意地上的紅圈", Look.Stamp=>"印章鎖定後再離開紅圈", Look.Wave=>Thumbs.Say("紙浪來時按空白鍵跳過","紙浪來時按「跳」"), Look.Bell=>"跟著鈴聲跳過去", Look.Pencil=>"跳過鉛筆，或站到旁邊", Look.Line=>"死線很低，跳過去", _=>"站到紅圈之間的空位" });
         float speed=new Vector2(duel.hero.vx,duel.hero.vz).magnitude; steps+=speed*dt; if(duel.hero.grounded && steps>1.9f) { steps=0; sound.Play("foot"); }
     }
     /// 巨獸趴下來時，不能走進牠的臉裡。
@@ -209,7 +234,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
     string hint=""; float hintAge=9;
     void Die()
     {
-        mode=Mode.Dead; control=false; main.Run(null); side.Run(null); duel.Clear(); command=seek=whackable=false; ball=Ball.None; paint=false; slow=.8f; slowTo=.3f; beast.move=null; beast.mood=Mood.Laugh; beast.idle=1; sound.Play("laugh",1); music?.Duck(.35f); hud.Title("這科當掉了","按 R 馬上重考這一階段",999); foreach(var l in stage.lamps) l.levelGoal=0;
+        mode=Mode.Dead; control=false; main.Run(null); side.Run(null); duel.Clear(); command=seek=whackable=false; ball=Ball.None; paint=false; slow=.8f; slowTo=.3f; beast.move=null; beast.mood=Mood.Laugh; beast.idle=1; sound.Play("laugh",1); music?.Duck(.35f); hud.Title("這科當掉了",Thumbs.Say("按 R 馬上重考這一階段","點一下，馬上重考這一階段"),999); foreach(var l in stage.lamps) l.levelGoal=0;
         Speak(act switch { 0=>"「沒關係，明年還有。」", 1=>"「晚安。成績明天公布。」", 2=>"「全校一起重修吧！」", _=>"「差一點？差一點也是零分！」" },4);
     }
     internal void Speak(string text,float seconds) { hud.Speak(text,seconds); beast.talking=true; talkLeft=seconds*.62f; }
@@ -272,7 +297,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake
         hud.AimOn(mode==Mode.Fight && control); hud.Aim(aim,paint?GateHud.Mint:target?good?GateHud.Mint:GateHud.Cream:whackable?GateHud.Gold:GateHud.Cream,paint?118:good?72:54);
         hud.Fold(crewFold,command); if(!command) for(int i=0;i<7;i++) hud.Lock(i,false);
         if(manned!=null && seek) hud.Gauge(true,new Vector2(0,-120),exposure,"把光留在牠身上",lit); else hud.Gauge(false);
-        if(lampCall>=0 && manned==null && mode==Mode.Fight) { var p=OnScreen(stage.lamps[lampCall].transform.localPosition+V.up*4.6f); var h=hud.Half-new Vector2(110,150); if(p.z<0) p=new V(-Mathf.Sign(p.x)*h.x,-60,0); hud.Arrow(true,new(Mathf.Clamp(p.x,-h.x,h.x),Mathf.Clamp(p.y,-h.y,h.y)),NearLamp?"E　上燈":"探照燈"); } else hud.Arrow(false);
+        if(lampCall>=0 && manned==null && mode==Mode.Fight) { var p=OnScreen(stage.lamps[lampCall].transform.localPosition+V.up*4.6f); var h=hud.Half-new Vector2(110,150); if(p.z<0) p=new V(-Mathf.Sign(p.x)*h.x,-60,0); hud.Arrow(true,new(Mathf.Clamp(p.x,-h.x,h.x),Mathf.Clamp(p.y,-h.y,h.y)),NearLamp?Thumbs.Say("E　上燈","上燈"):"探照燈"); } else hud.Arrow(false);
     }
 
     void Finish(bool won)
