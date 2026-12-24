@@ -78,7 +78,7 @@ public sealed class CampusPassport : MonoBehaviour
                 Pill(new Rect(cx-246,y-6,492,96), Ink);
                 Pill(new Rect(cx-240,y,480,84), Cream);
                 Caption(new Rect(cx-230,y+4,460,46), zone.name+"　淨化！", 28, Ink);
-                Caption(new Rect(cx-230,y+46,460,30), $"紫霧散了 {Mathf.Max(count,1)} / {registry.zones.Length}", 18, Ink);
+                Caption(new Rect(cx-230,y+46,460,30), MingChuan.CampusCore.Trial.On ? "門口的紫霧全散了" : $"紫霧散了 {Mathf.Max(count,1)} / {registry.zones.Length}", 18, Ink);
             }
             GUI.matrix = saved;
             return;
@@ -86,15 +86,21 @@ public sealed class CampusPassport : MonoBehaviour
         // 觸控的暫停鍵在左上角，這一排往右讓開
         var edge = MingChuan.CampusCore.Thumbs.Edge; float left = MingChuan.CampusCore.Thumbs.On ? edge.x + 106 : 20;
         Pill(new Rect(left,20,212,44), Ink);
-        Caption(new Rect(left,20,104,40), $"淨化 {count}/17", 18, Cream);
+        Caption(new Rect(left,20,104,40), $"淨化 {count}/{MingChuan.CampusCore.Trial.Zones}", 18, Cream);
         Pill(new Rect(left+106,37,90,8), new Color(.42f,.34f,.5f));
-        if (count > 0) Pill(new Rect(left+106,37,Mathf.Max(8,90*count/17f),8), Mint);
+        if (count > 0) Pill(new Rect(left+106,37,Mathf.Max(8,90f*count/MingChuan.CampusCore.Trial.Zones),8), Mint);
         Pill(new Rect(left+222,20,128,44), Ink);
-        Caption(new Rect(left+222,20,128,44), $"紀念章 {Album.Stamps}/{Album.Most}", 17, Cream);
+        Caption(new Rect(left+222,20,128,44), $"紀念章 {Album.Stamps}/{MingChuan.CampusCore.Trial.Stamps}", 17, Cream);
         if (!MingChuan.CampusCore.Thumbs.On)
         {
             Pill(new Rect(20,72,212,34), Ink);
             Caption(new Rect(20,72,212,34), "M　地圖　　B　紀念冊", 16, Cream);
+        }
+        if (MingChuan.CampusCore.Trial.On && registry.Next != null)
+        {
+            // 試玩版還沒過 01 時，一直看得到要去哪裡
+            Pill(new Rect(left,70,318,38), Ink);
+            Caption(new Rect(left,70,318,38), "目標　" + registry.Next.name + "　" + MingChuan.CampusCore.Thumbs.Say("按 M 開地圖", "點「地圖」過去"), 18, Mint);
         }
         float t = Time.time - finishTime;
         if (t < 6) Finale(cx, t);

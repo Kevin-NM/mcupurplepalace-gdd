@@ -96,6 +96,7 @@ namespace MingChuan.CampusCore
         public TMP_FontAsset Font { get; private set; }
         CampusMapUI map;
         FreePage free;
+        TrialEnd end;
         Camera view;
         GameObject session;
         bool crosshair;
@@ -130,6 +131,7 @@ namespace MingChuan.CampusCore
             map=gameObject.AddComponent<CampusMapUI>();
             gameObject.AddComponent<AlbumBook>();
             free=gameObject.AddComponent<FreePage>();
+            if (Trial.On) end=gameObject.AddComponent<TrialEnd>();
         }
 
         void OnDestroy()
@@ -153,12 +155,73 @@ namespace MingChuan.CampusCore
             var z=Get(id);
             if (z.state!=ZoneState.Infected) return;
             z.state=ZoneState.Purified;
+            map?.Hush();       // 上一次淨化留下的消息不要再冒出來
             Album.Clear(id);
             if (saveProgress) StartCoroutine(AutoSave());
             OnZoneStateChanged?.Invoke(z);
-            if (Unlock()) map.Notify("正門已開啟　｜　按 M 前往最終決戰",true);
+            bool opened=Unlock();
+            if (!Trial.On) { if (advising!=null) StopCoroutine(advising); advising=StartCoroutine(Advise(z,opened)); }
             // 正門先打完、後來才補滿十七區時，也要有一次完整的慶祝。正門自己的結局由 Enter 觸發。
             if (id!=ZoneId.Gate && GetPurifiedCount()==zones.Length) GameEvents.RaiseAllPurified();
+        }
+
+        // ---------------------------------------------------------------- 接下來去哪裡
+        ZoneRuntimeData next;
+        Coroutine advising;
+        /// 建議的下一站：還有紫霧、離得最近的一區，正門留到最後。只是建議，每一區都照樣可以直接去。
+        /// 還沒淨化任何一區、或全部淨化時沒有建議；試玩版固定是 S 資訊大樓。
+        internal ZoneRuntimeData Next
+        {
+            get
+            {
+                if (Trial.On) return Get(ZoneId.Info).state==ZoneState.Infected ? Get(ZoneId.Info) : null;
+                if (GetPurifiedCount()==0) return null;
+                if (next==null || next.state!=ZoneState.Infected)
+                    next=Nearest(PlayerContext.Root ? PlayerContext.Root.position : zones[0].spawn);
+                return next;
+            }
+        }
+
+        ZoneRuntimeData Nearest(Vector3 from)
+        {
+            ZoneRuntimeData best=null;
+            foreach(var z in zones)
+                if (z.state==ZoneState.Infected && z.id!=ZoneId.Gate &&
+                    (best==null || (z.spawn-from).sqrMagnitude<(best.spawn-from).sqrMagnitude)) best=z;
+            var gate=Get(ZoneId.Gate);
+            return best ?? (gate.state==ZoneState.Infected ? gate : null);
+        }
+
+        /// 淨化之後的那兩行：下一站、怎麼去、正門開了沒有。
+        internal string Advice(bool opened=false)
+        {
+            if (Next==null) return "";
+            string open=Thumbs.Say("按 M 開地圖","點「地圖」");
+            if (next.id==ZoneId.Gate) return $"只剩正門了，最後的考試在等你\n<size=84%>{open}就能過去</size>";
+            var gate=Get(ZoneId.Gate);
+            string after=gate.state==ZoneState.Purified ? $"還有 {zones.Length-GetPurifiedCount()} 區有紫霧" :
+                Remaining>0 ? $"再淨化 {Remaining} 區，正門就會打開" : opened ? "正門打開了，也可以直接去" : "正門開著，隨時可以去";
+            return $"下一站可以去　{next.name}\n<size=84%>{open}　｜　{after}</size>";
+        }
+
+        IEnumerator Advise(ZoneRuntimeData from,bool opened)
+        {
+            next=Nearest(from.spawn);
+            if (next==null) yield break;
+            // 打完正門時先讓慶祝的大卡演完
+            if (from.id==ZoneId.Gate)
+            {
+                yield return null;
+                while(PurificationDirector.Playing) yield return null;
+                yield return new WaitForSeconds(6.2f);
+            }
+            if (from.state==ZoneState.Purified && !Restoring && Next!=null) map.Notify(Advice(opened),true,7);
+        }
+
+        /// 試玩版開新遊戲：先說第一站在哪裡、怎麼過去。
+        internal void Welcome()
+        {
+            if (Trial.On && map && Next!=null) map.Notify("第一站　"+Next.name+"\n<size=84%>"+Thumbs.Say("按 M 開地圖，再按 Enter 走到門口","點右上角「地圖」，再點「走到門口」")+"</size>",false,9);
         }
 
         IEnumerator AutoSave()
@@ -172,6 +235,10 @@ namespace MingChuan.CampusCore
         public void Restore(SaveData data)
         {
             Restoring=true;
+            next=null;
+            if (advising!=null) StopCoroutine(advising);
+            if (end) end.Drop();
+            map?.Hush();
             MingChuan.Level10_Society.CourtProgress.Done=Mathf.Clamp(data.court,0,3);
             foreach(var z in zones)
             {
@@ -234,6 +301,7 @@ namespace MingChuan.CampusCore
             view.enabled=false;
             Cursor.lockState=CursorLockMode.None;
             Cursor.visible=true;
+            if (end) end.Drop();
             Letters.First((int)z.id);
             session=new GameObject(z.name+" • Challenge");
             var music=FindFirstObjectByType<PalaceMusic>();
@@ -259,6 +327,7 @@ namespace MingChuan.CampusCore
                     MarkPurified(z.id);
                     if (z.id==ZoneId.Gate) GameEvents.RaiseAllPurified();
                 }
+                if (won && end) end.Ask();
                 StartCoroutine(Resume());
             }
             if (tune!=null) Free.Start(z.id,tune,Game(z.id));

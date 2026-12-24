@@ -264,7 +264,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         {
             var label = Add(side, new(0, y), new(430, 94), "繼續遊戲", "Play", Continue, 30, -22);
             label.rectTransform.anchoredPosition += new Vector2(0, 14);
-            paper.Text(label.transform.parent, $"{latest.area}　{latest.count}/17", new(label.rectTransform.anchoredPosition.x, -23), new(label.rectTransform.sizeDelta.x, 30), 20, new Color32(112, 86, 138, 255), TextAlignmentOptions.Left).enableAutoSizing = false;
+            paper.Text(label.transform.parent, $"{latest.area}　{latest.count}/{Trial.Zones}", new(label.rectTransform.anchoredPosition.x, -23), new(label.rectTransform.sizeDelta.x, 30), 20, new Color32(112, 86, 138, 255), TextAlignmentOptions.Left).enableAutoSizing = false;
             y -= 96;
         }
         newLabel = Add(side, new(8, y), new(414, 82), "新遊戲", "New", NewGame, 27, -22);
@@ -362,7 +362,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
             CampusZoneRegistry.Instance.Restore(new SaveData { version = 2, position = start, yaw = 347 });
             cover.Show(0);
             Clear();
-            cover.Glide(() => { Close(); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; });
+            cover.Glide(() => { Close(); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; CampusZoneRegistry.Instance.Welcome(); });
             busy = true;
         }));
     }
@@ -380,10 +380,10 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         {
             bool clean = registry && registry.zones[i].state == ZoneState.Purified;
             var at2 = new Vector2(-418 + 104 * (i % 4) + (i == 16 ? 156 : 0), 152 - 80 * (i / 4));
-            if (!clean) { paper.Box(book, at2, Vector2.one * 62, new Color(.36f, .26f, .50f, .16f)); paper.Text(book, "?", at2, new(50, 50), 26, new Color(.36f, .26f, .50f, .45f)); }
+            if (!clean) { paper.Box(book, at2, Vector2.one * 62, new Color(.36f, .26f, .50f, .16f)); paper.Text(book, Trial.Open((ZoneId)(i + 1)) ? "?" : "", at2, new(50, 50), 26, new Color(.36f, .26f, .50f, .45f)); }
             else paper.Box(book, at2, Vector2.one * 68, Color.white, "LibCampIcon" + (i + 1), (i * 37 % 17) - 8);
         }
-        paper.Text(book, $"{count} / 17　" + (count == 17 ? "全校晴朗" : registry && registry.Remaining > 0 ? $"正門還差 {registry.Remaining} 區" : "正門已開放") + $"　　紀念章 {Stamped}", new(-262, -232), new(430, 30), 17, MenuPaper.Plum);
+        paper.Text(book, Trial.On ? Trial.Progress(count) + $"　　紀念章 {Stamped}" : $"{count} / 17　" + (count == 17 ? "全校晴朗" : registry && registry.Remaining > 0 ? $"正門還差 {registry.Remaining} 區" : "正門已開放") + $"　　紀念章 {Stamped}", new(-262, -232), new(430, 30), 17, MenuPaper.Plum);
         paper.Text(book, "休息一下", new(262, 222), new(380, 40), 26, MenuPaper.Ink);
         float y = Thumbs.Pick(142, 156), gap = Thumbs.Pick(72, 80), points = Thumbs.Pick(22, 26); var size = new Vector2(372, Thumbs.Pick(56, 74));
         Add(book, new(262, y), size, "繼續遊戲", "Play", Close, points);
@@ -396,19 +396,28 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
     }
     TextMeshProUGUI homeLabel, pauseNote;
     /// 存讀檔頁也叫 Album，這裡要指名紀念冊。
-    static string Stamped => global::Album.Stamps + " / " + global::Album.Most;
+    static string Stamped => global::Album.Stamps + " / " + Trial.Stamps;
 
     void ToTitle()
     {
         if (!askTitle) { askTitle = true; homeLabel.text = "再按一次回封面"; pauseNote.text = "還沒儲存的進度會消失"; pauseNote.color = MenuPaper.Rose; return; }
-        StartCoroutine(Across(() =>
-        {
-            PurificationDirector.Cancel();
-            Time.timeScale = previousScale = 1;
-            AudioListener.pause = audioPaused = false;
-            FindFirstObjectByType<PalaceMusic>()?.SetTitle(true);
-            ShowTitle();
-        }));
+        StartCoroutine(Across(Leave));
+    }
+    void Leave()
+    {
+        PurificationDirector.Cancel();
+        Time.timeScale = previousScale = 1;
+        AudioListener.pause = audioPaused = false;
+        FindFirstObjectByType<PalaceMusic>()?.SetTitle(true);
+        ShowTitle();
+    }
+    /// 從校園裡的其他畫面直接回封面，已經存好進度時用。
+    internal void Home()
+    {
+        if (Open || paper == null) return;
+        Hold(true);
+        title = false; page = Page.Pause;
+        StartCoroutine(Across(Leave));
     }
 
     RectTransform Book(Transform parent, float scale)

@@ -164,7 +164,7 @@ public sealed class AlbumBook : MonoBehaviour
         bool full=Album.Stamps==Album.Most;
         if(full) Pop(paper.Box(c,new(0,-38),new(250,250),Color.white,"LibSealAll",-6).rectTransform,.12f);
         else for(int i=0;i<3;i++) Seal(c,new(-112+112*i,8),92,i,Album.Count(1<<i)>0,Lead());
-        paper.Text(c,$"{Album.Stamps}<size=24> ／ {Album.Most} 枚</size>",new(0,-190),new(340,64),44,MenuPaper.Cream);
+        paper.Text(c,$"{Album.Stamps}<size=24> ／ {Trial.Stamps} 枚</size>",new(0,-190),new(340,64),44,MenuPaper.Cream);
         paper.Text(c,full?"整本集滿了，謝謝你走遍校園":"每一關有三枚章等你",new(0,-232),new(380,28),16,new Color(1,.97f,.89f,.86f));
         if(!full) paper.Text(c,"過關　　　　收集　　　　挑戰",new(0,-62),new(360,28),17,MenuPaper.Cream);
     }
@@ -179,8 +179,8 @@ public sealed class AlbumBook : MonoBehaviour
             float y=200-40*i; int n=Album.Count(1<<i);
             paper.Text(book,Kinds[i],new(80,y),new(56,28),17,Tints[i]);
             paper.Box(book,new(278,y),new(304,14),new Color(.36f,.26f,.50f,.18f));
-            if(n>0) { float w=Mathf.Max(14,304f*n/Album.Zones); paper.Box(book,new(126+w/2,y),new(w,14),Tints[i]); }
-            paper.Text(book,$"{n}／{Album.Zones}",new(470,y),new(68,28),17,MenuPaper.Ink);
+            if(n>0) { float w=Mathf.Max(14,304f*n/Trial.Zones); paper.Box(book,new(126+w/2,y),new(w,14),Tints[i]); }
+            paper.Text(book,$"{n}／{Trial.Zones}",new(470,y),new(68,28),17,MenuPaper.Ink);
         }
         for(int i=0;i<Album.Zones;i++)
         {
@@ -191,7 +191,7 @@ public sealed class AlbumBook : MonoBehaviour
             for(int k=0;k<3;k++) paper.Box(g,new(-17+17*k,-30),new(13,13),(marks>>k&1)!=0?Tints[k]:new Color(.36f,.26f,.50f,.20f));
             picks.Add(new MenuPaper.Pick{area=g,press=()=>Go(page),look=on=>back.color=on?new Color(1,.80f,.34f,.55f):Color.clear});
         }
-        paper.Text(book,"點一個地方，翻到那一頁",new(266,-250),new(420,28),15,Soft);
+        paper.Text(book,Trial.On?"試玩版只有 S 資訊大樓拿得到章":"點一個地方，翻到那一頁",new(266,-250),new(420,28),15,Soft);
     }
 
     // ---------------------------------------------------------------- 一關
@@ -212,6 +212,7 @@ public sealed class AlbumBook : MonoBehaviour
             Line(g,name,new(x,-33),new(156,24),16,got?Tints[kind]:MenuPaper.Ink);
             Line(g,hint,new(x,-65),new(156,42),14.5f,Soft,TextAlignmentOptions.Top);
         }
+        if(!Trial.Open(id)) { Column(0,"過關","試玩版\n還沒開放",0); Column(1,about.gather,"還沒開放",0); Column(2,about.feat,"還沒開放",0); return; }
         Column(0,"過關",e.cleared?"紫霧散了\n門一直開著":z.state==ZoneState.Locked?$"再淨化 {registry.Remaining} 區\n正門就會打開":"走進去\n把紫霧趕走",0);
         if(!about.Open) { Column(1,"收集","這枚章還在刻",0); Column(2,"挑戰","這枚章還在刻",0); return; }
         Column(1,$"{about.gather}　{Score(e.best,total,about.unit)}",about.how,(float)e.best/total);
@@ -224,8 +225,8 @@ public sealed class AlbumBook : MonoBehaviour
     {
         int left=Album.Most-Album.Stamps;
         paper.Box(book,at,new(400,120),new Color(.93f,.86f,.72f,.45f));
-        paper.Text(book,left==0?"每一枚都蓋好了":$"還有 {left} 枚章在校園裡",at+new Vector2(0,20),new(380,34),20,MenuPaper.Ink);
-        paper.Text(book,left==0?"想再走一趟，門都開著":"過關過的地方隨時可以再進去",at+new Vector2(0,-18),new(380,28),15,Soft);
+        paper.Text(book,Trial.On?"更多章等完整版":left==0?"每一枚都蓋好了":$"還有 {left} 枚章在校園裡",at+new Vector2(0,20),new(380,34),20,MenuPaper.Ink);
+        paper.Text(book,Trial.On?"試玩版到這裡，謝謝你來玩":left==0?"想再走一趟，門都開著":"過關過的地方隨時可以再進去",at+new Vector2(0,-18),new(380,28),15,Soft);
     }
 
     // ---------------------------------------------------------------- 動作

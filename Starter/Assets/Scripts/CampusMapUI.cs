@@ -29,7 +29,11 @@ namespace MingChuan.CampusCore
         readonly Image[] badges=new Image[17],marks=new Image[17],plates=new Image[17],lines=new Image[17],pips=new Image[17];
         readonly Dictionary<string,Sprite> sprites=new();
         readonly List<TextMeshProUGUI> words=new();
-        float until,pop;
+        readonly TextMeshProUGUI[] names=new TextMeshProUGUI[17],labels=new TextMeshProUGUI[17];
+        RectTransform flag,chip;
+        TextMeshProUGUI goText; Image goPlate;
+        static readonly Color32 dull=new(206,200,210,255),faint=new(122,114,134,255);
+        float until,pop,lasts;
         bool travel,open,loud,slip;
         int pick;
         RectTransform quit;
@@ -111,13 +115,16 @@ namespace MingChuan.CampusCore
                 if(i==16) at=Map(new Vector3(0,0,8))+Nudge[i];
                 plates[i]=Box(sheet,at,new(100,25),cream); tags[i]=plates[i].rectTransform;
                 var t=Text(tags[i],Short[i],new(11,0),new(100,25),15,ink); float w=t.GetPreferredValues(Short[i]).x; t.rectTransform.sizeDelta=new(w+2,24);
-                tags[i].sizeDelta=new(w+42,25); badges[i]=Box(tags[i],new(-(w+42)/2+13,0),new(23,23),Color.white,"LibCampBadge1");
+                labels[i]=t; tags[i].sizeDelta=new(w+42,25); badges[i]=Box(tags[i],new(-(w+42)/2+13,0),new(23,23),Color.white,"LibCampBadge1");
             }
+            // 建議的下一站：樓房外圈的金環，加一面小旗。試玩版的旗子寫「可以玩」
+            flag=Box(sheet,Vector2.zero,new(Trial.On?74:66,24),plum).rectTransform; Text(flag,Trial.On?"可以玩":"下一站",Vector2.zero,new(70,24),15,cream);
             you.SetAsLastSibling();
 
             // 右邊：這一區的介紹與清單
             Box(panel,new(279,-5),new(676,High+12),new Color(.05f,.02f,.10f,.55f));
             var page=Box(panel,new(275,0),new(670,High+8),cream).transform;
+            chip=Box(page,Vector2.zero,new(56,21),plum).rectTransform; Text(chip,"下一站",Vector2.zero,new(56,21),13,cream);
             Text(page,"銘傳大學　桃園校區",new(-165,312),new(300,40),27,ink,TextAlignmentOptions.Left);
             progress=Text(page,"",new(168,312),new(300,36),19,plum,TextAlignmentOptions.Right);
             for(int i=0;i<17;i++) pips[i]=Box(page,new(-304+38*i,279),new(31,10),Color.gray);
@@ -130,14 +137,20 @@ namespace MingChuan.CampusCore
             title=Text(card,"",new(122,34),new(354,32),20,plum,TextAlignmentOptions.Left);
             stampPlate=Box(card,new(4,-16),new(112,36),plum); stampText=Text(stampPlate.transform,"",Vector2.zero,new(104,32),18,cream);
             state=Text(card,"",new(122,-56),new(354,30),17,ink,TextAlignmentOptions.Left);
-            var go=Box(card,new(122,-97),new(354,38),new Color32(240,176,60,255)).transform; if(Thumbs.On) ((RectTransform)go).sizeDelta=new(354,56); Text(go,Thumbs.Say("Enter 或點一下，走到門口","點這裡，走到門口"),Vector2.zero,new(340,34),Thumbs.Pick(18,24),ink);
+            goPlate=Box(card,new(122,-97),new(354,38),new Color32(240,176,60,255)); var go=goPlate.transform; if(Thumbs.On) ((RectTransform)go).sizeDelta=new(354,56); goText=Text(go,Go,Vector2.zero,new(340,34),Thumbs.Pick(18,24),ink);
 
             for(int i=0;i<17;i++)
             {
                 int col=i/6,row=i%6;
                 lines[i]=Box(page,Thumbs.On?new(-211+211*col,-22-55*row):new(-211+211*col,-14-46*row),new(203,Thumbs.Pick(40,51)),paper); rows[i]=lines[i].rectTransform;
                 Box(rows[i],new(-81,0),new(33,33),Color.white,"LibCampIcon"+(i+1));
-                Text(rows[i],Short[i],new(8,0),new(134,32),Thumbs.Pick(17,20),ink,TextAlignmentOptions.Left);
+                names[i]=Text(rows[i],Short[i],new(8,0),new(134,32),Thumbs.Pick(17,20),ink,TextAlignmentOptions.Left);
+                if(Trial.On)
+                {
+                    // 第二行直接寫能不能玩
+                    bool can=Trial.Open((ZoneId)(i+1)); names[i].rectTransform.anchoredPosition=new(8,10); names[i].fontSize=18; if(!can) names[i].color=faint;
+                    Text(rows[i],can?"可以玩":"還沒開放",new(8,-12),new(134,22),15,can?mint:faint,TextAlignmentOptions.Left);
+                }
                 marks[i]=Box(rows[i],new(84,0),new(22,22),Color.white,"LibCampBadge1");
             }
             if(Thumbs.On)
@@ -146,6 +159,7 @@ namespace MingChuan.CampusCore
                 var shut=Box(page,new(211,-22-55*5),new(203,51),plum); quit=shut.rectTransform; Text(quit,"收起",Vector2.zero,new(180,40),23,cream);
             }
             else Text(page,"滑鼠或方向鍵選擇　　M／Esc 收起　　B 校園紀念冊　　紅色箭頭是你",new(0,-318),new(626,28),16,new Color32(120,98,136,255));
+            chip.SetAsLastSibling();
             panel.gameObject.SetActive(false);
 
             toast=Box(root,new(0,212),new(620,64),cream);
@@ -157,18 +171,25 @@ namespace MingChuan.CampusCore
             fade=Box(root,Vector2.zero,new(10000,10000),Color.clear);
         }
 
-        public void Notify(string text,bool gate=false)
+        /// 上方的紙條。gate 是重要消息：遇到淨化演出會等演完才顯示。可以寫兩行。
+        public void Notify(string text,bool gate=false,float seconds=0)
         {
-            until=Time.unscaledTime+(gate?5:2.4f);
+            if(seconds<=0) seconds=gate?5:2.4f;
+            until=Time.unscaledTime+seconds; lasts=seconds;
             loud=gate; slip=true;
             message.text=text;
-            float w=Mathf.Clamp(message.GetPreferredValues(text).x+70,300,1000);
+            float w=Mathf.Clamp(message.GetPreferredValues(text).x+70,300,1000), high=text.Contains('\n')?104:64;
+            toast.rectTransform.anchoredPosition=new(0,212-(high-64)*.5f);
             foreach(Transform c in toast.transform)
             {
-                if(c==message.transform) message.rectTransform.sizeDelta=new(w-30,56);
-                else ((RectTransform)c).sizeDelta=c.name=="Face"?new(w,64):new(w+12,76);
+                if(c==message.transform) message.rectTransform.sizeDelta=new(w-30,high-8);
+                else ((RectTransform)c).sizeDelta=c.name=="Face"?new(w,high):new(w+12,high+12);
             }
         }
+        /// 讀檔或開新遊戲：之前的消息不算數了。
+        internal void Hush() { until=0; loud=slip=false; }
+        /// 測試用：現在看得到的消息。
+        internal string Said => toast.gameObject.activeSelf?message.text:"";
 
         void Show(bool visible)
         {
@@ -178,7 +199,8 @@ namespace MingChuan.CampusCore
             panel.gameObject.SetActive(visible);
             if (!visible) return;
             int count=registry.GetPurifiedCount();
-            progress.text=$"淨化 {count} / 17　"+(count==17?"全校晴朗":registry.Remaining>0 ? $"正門還差 {registry.Remaining} 區" : registry.Get(ZoneId.Gate).state==ZoneState.Purified?"正門已淨化":"正門已開放");
+            progress.text=Trial.On?Trial.Progress(count):$"淨化 {count} / 17　"+(count==17?"全校晴朗":registry.Remaining>0 ? $"正門還差 {registry.Remaining} 區" : registry.Get(ZoneId.Gate).state==ZoneState.Purified?"正門已淨化":"正門已開放");
+            for(int i=0;i<17;i++) pips[i].enabled=!Trial.On;
             for(int i=0;i<17;i++) pips[i].color=i<count?mint:new Color(.44f,.32f,.62f,.30f);
             var p=PlayerContext.Root?PlayerContext.Root.position:Vector3.zero; float near=float.MaxValue;
             foreach(var z in registry.zones)
@@ -188,8 +210,30 @@ namespace MingChuan.CampusCore
                 badges[i].sprite=marks[i].sprite=Icon(clean?"LibCampBadge2":z.state==ZoneState.Locked?"LibCampBadge0":"LibCampBadge1");
                 if((z.spawn-p).sqrMagnitude<near) { near=(z.spawn-p).sqrMagnitude; pick=i; }
             }
+            foreach(var z in registry.zones)
+            {
+                int i=(int)z.id-1; if(Trial.Open(z.id)) continue;
+                badges[i].sprite=marks[i].sprite=Icon("LibCampBadge0"); labels[i].color=faint;
+            }
+            if(Trial.On) pick=(int)ZoneId.Info-1;
+            Point();
             lastMouse=Mouse.current!=null?Mouse.current.position.ReadValue():Vector2.zero;
             Pick(pick);
+        }
+
+        static string Go => Thumbs.Say("Enter 或點一下，走到門口","點這裡，走到門口");
+
+        /// 把建議的下一站標出來；沒有建議時收起來。
+        void Point()
+        {
+            // 試玩版過關之後也留著「可以玩」，那是唯一能進去的地方
+            var to=Trial.On?registry.Get(ZoneId.Info):registry.Next; bool on=to!=null;
+            flag.gameObject.SetActive(on); halo.gameObject.SetActive(on); chip.gameObject.SetActive(on && !Trial.On); if(!on) return;
+            int i=(int)to.id-1; var shape=bright[i].rectTransform;
+            halo.anchoredPosition=shape.anchoredPosition; halo.sizeDelta=Vector2.one*(Mathf.Max(shape.sizeDelta.x,shape.sizeDelta.y)+26);
+            halo.SetSiblingIndex(bright[16].transform.GetSiblingIndex()); flag.anchoredPosition=tags[i].anchoredPosition+new Vector2(0,24);
+            flag.SetAsLastSibling(); you.SetAsLastSibling();
+            chip.anchoredPosition=rows[i].anchoredPosition+new Vector2(64,rows[i].sizeDelta.y*.5f-3); chip.SetAsLastSibling();
         }
 
         void Pick(int i)
@@ -199,10 +243,11 @@ namespace MingChuan.CampusCore
             for(int k=0;k<17;k++)
             {
                 bool on=k==i;
-                plates[k].color=on?new Color32(255,206,92,255):cream; lines[k].color=on?new Color32(255,206,92,255):paper;
+                bool can=Trial.Open((ZoneId)(k+1));
+                plates[k].color=on?new Color32(255,206,92,255):can?cream:dull; lines[k].color=on?new Color32(255,206,92,255):can?paper:new Color32(232,226,222,255);
                 tags[k].localScale=Vector3.one*(on?1.12f:1);
             }
-            tags[i].SetAsLastSibling(); you.SetAsLastSibling();
+            tags[i].SetAsLastSibling(); flag.SetAsLastSibling(); you.SetAsLastSibling();
             portrait.uvRect=new Rect((i%5*408+4)/2048f,1-(i/5*408+404)/2048f,400/2048f,400/2048f);
             portrait.color=clean?Color.white:new Color(.78f,.66f,.96f);
             bigStamp.sprite=Icon("LibCampIcon"+(i+1));
@@ -211,7 +256,13 @@ namespace MingChuan.CampusCore
             title.text="《"+CampusPlan.Load().At(z.id).title+"》";
             stampText.text=clean?"已淨化":locked?"封鎖中":"紫霧中";
             stampPlate.color=clean?mint:locked?new Color32(108,104,128,255):plum;
-            state.text=clean?"門開著，隨時可以再玩一次":locked?registry.Reason(z):"還在等人進去";
+            state.text=clean?"門開著，隨時可以再玩一次":locked?registry.Reason(z):z==registry.Next && !Trial.On?"建議的下一站，還在等人進去":"還在等人進去";
+            if(Trial.On)
+            {
+                bool can=Trial.Open(z.id); stampText.text=can?(clean?"已淨化":"可以玩"):"還沒開放"; stampPlate.color=can?mint:new Color32(108,104,128,255); if(!can) portrait.color=new Color(.62f,.60f,.66f);
+                state.text=can?(clean?"門開著，隨時可以再玩一次":"第一站，從這裡開始"):"試玩版只開放 S 資訊大樓";
+                goText.text=can?Go:"還沒開放，只能走到門口看看"; goText.fontSize=can?Thumbs.Pick(18,24):Thumbs.Pick(17,21); goPlate.color=can?new Color32(240,176,60,255):dull;
+            }
         }
 
         /// 往那個方向找圖上最順手的一區。
@@ -230,7 +281,7 @@ namespace MingChuan.CampusCore
         {
             toast.gameObject.SetActive(Time.unscaledTime<until && !PlayerContext.PanelOpen && !PurificationDirector.Playing);
             if(slip && toast.gameObject.activeSelf) { slip=false; DisplaySettingsMenu.Cue("note"); }
-            if(PurificationDirector.Playing && loud) until=Mathf.Max(until,Time.unscaledTime+4.5f);       // 演出蓋住的重要消息，演完再出現
+            if(PurificationDirector.Playing && loud) until=Mathf.Max(until,Time.unscaledTime+Mathf.Max(4.5f,lasts));       // 演出蓋住的重要消息，演完再出現
             if (travel || !PlayerContext.Root || PurificationDirector.Playing ||
                 DebugWeatherToggle.Visible || (!open && PlayerContext.PanelOpen)) return;
             var k=Keyboard.current;
@@ -246,6 +297,7 @@ namespace MingChuan.CampusCore
             you.anchoredPosition=Map(p.position);
             var f=p.forward; you.localRotation=Quaternion.Euler(0,0,Mathf.Atan2(f.z*atlas.sin,f.x)*Mathf.Rad2Deg-90);
             you.localScale=Vector3.one*(1+.08f*Mathf.Sin(Time.unscaledTime*5));
+            float glow=.5f+.5f*Mathf.Sin(Time.unscaledTime*3.2f); halo.GetComponent<Image>().color=new Color(1,.62f,.05f,.65f+.35f*glow); halo.localScale=Vector3.one*(1+.05f*glow);
             pop=Mathf.MoveTowards(pop,1,Time.unscaledDeltaTime*6);
             portrait.rectTransform.localScale=Vector3.one*(.90f+.10f*pop+.05f*Mathf.Sin(pop*Mathf.PI));
             bool go=false;

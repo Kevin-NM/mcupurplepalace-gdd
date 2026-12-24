@@ -71,7 +71,7 @@ public sealed class Thumbs : MonoBehaviour
 
     // ---------------------------------------------------------------- 手指
     enum Role { Nothing, Pad, Look, Button, Mouse, Tap }
-    sealed class Finger { internal int id; internal Role role; internal int button; internal Vector2 from,at,last; internal bool live,fresh; internal float since; }
+    sealed class Finger { internal int id; internal Role role; internal int button; internal Vector2 from,at,last; internal bool live,fresh,wait; }
     readonly Dictionary<int,Finger> fingers=new();
     readonly List<int> gone=new();
     readonly HashSet<Key> held=new(), sent=new();
@@ -101,18 +101,21 @@ public sealed class Thumbs : MonoBehaviour
             switch(f.role)
             {
                 case Role.Pad: Steer(f); break;
-                case Role.Button: held.Add(plan.buttons[f.button].key); break;
+                case Role.Button: Press(f,plan.buttons[f.button].key); break;
                 case Role.Look: turn+=f.at-f.last; break;
                 case Role.Mouse: point=f.at; pressed=true; break;
-                case Role.Tap: held.Add(plan.tap); break;
+                case Role.Tap: Press(f,plan.tap); break;
             }
-            f.last=f.at; f.fresh=false; if(!f.live) gone.Add(f.id);      // 同一格按下又放開的，也至少算按了一格
+            f.last=f.at; f.fresh=false; if(!f.live && !f.wait) gone.Add(f.id);      // 同一格按下又放開的，也至少算按了一格
         }
         foreach(var id in gone) fingers.Remove(id);
         Send(inMenu || plan is { pointer: true }?point-before:turn*(turns[Speed]/Mathf.Max(1,Screen.height)));
         if(byHand>0) { if(!escape) keys.MakeCurrent(); mouse.MakeCurrent(); }
         Draw();
     }
+
+    /// 連點同一個鍵：上一下還沒放開時先空一格，才會算成兩下。
+    void Press(Finger f,Key k) { if(f.fresh && sent.Contains(k)) { f.wait=true; return; } f.wait=false; held.Add(k); }
 
     bool escape;
     /// 實體鍵盤（含 Android 的返回鍵，它會變成 Esc）。返回鍵那一格讓它當主角，選單就收得到。
@@ -139,7 +142,7 @@ public sealed class Thumbs : MonoBehaviour
             if(id!=old)
             {
                 slots[i]=id; if(phase==UnityEngine.InputSystem.TouchPhase.Canceled) continue; var from=t.startPosition.ReadValue();
-                fingers[id]=new Finger{id=id,from=from,at=from,last=from,fresh=true,live=live,since=Time.unscaledTime}; byHand=1; seen.Add(id); continue;
+                fingers[id]=new Finger{id=id,from=from,at=from,last=from,fresh=true,live=live}; byHand=1; seen.Add(id); continue;
             }
             if(!fingers.TryGetValue(id,out var f)) continue; seen.Add(id); if(live) f.at=t.position.ReadValue(); f.live=live;      // 抬起那一格的位置常常會跳，不算
         }
@@ -172,7 +175,7 @@ public sealed class Thumbs : MonoBehaviour
             var d=p-crossAt; if(d.magnitude<16) return;
             // 斜著按時偏向原本的方向，手指微微晃動不會走錯格
             float x=Mathf.Abs(d.x)*(lean is 1 or 3?1.25f:1), y=Mathf.Abs(d.y)*(lean is 0 or 2?1.25f:1); lean=x>y?(d.x>0?1:3):(d.y>0?0:2);
-            held.Add(lean switch{0=>Key.W,1=>Key.D,2=>Key.S,_=>Key.A}); return;
+            Press(f,lean switch{0=>Key.W,1=>Key.D,2=>Key.S,_=>Key.A}); return;
         }
         var v=(p-stickAt)/Ring; float far=v.magnitude; if(far<.14f) return;
         if(far>1.25f) { stickAt=p-v/far*Ring*1.25f; }                 // 拇指滑遠了，底座跟過去
@@ -214,7 +217,7 @@ public sealed class Thumbs : MonoBehaviour
     sealed class Face { internal RectTransform root; internal Image back; internal TextMeshProUGUI text; internal Vector2 at,half; internal int index; internal Key key; internal float warm; }
     readonly List<Face> faces=new();
     RectTransform root,ground,stick,cross; Image ring,knob; readonly Image[] arms=new Image[4]; CanvasGroup group; Vector2 size=new(1280,720); Face use; Sprite disc,hoop,arrow; Vector4 edge; Vector2Int shape;
-    static readonly Color Dark=new Color32(49,30,70,190), Light=new Color32(255,245,209,255), Gold=new Color32(255,200,84,235);
+    static readonly Color Dark=new Color32(49,30,70,190), Light=new Color32(255,245,209,255), Gold=new Color32(255,200,84,235), Closed=new Color32(206,200,210,235);
 
     Vector2 Local(Vector2 pixel) => pixel/Mathf.Max(.01f,Unit);
     void Make()
@@ -287,7 +290,7 @@ public sealed class Thumbs : MonoBehaviour
         foreach(var f in faces)
         {
             bool down=false; foreach(var g in fingers.Values) down|=g.live && g.role==Role.Button && g.button==f.index && f.index>=0; if(sent.Contains(f.key)) down=true;
-            f.warm=Mathf.MoveTowards(f.warm,down?1:0,dt*(down?20:6)); f.back.color=Color.Lerp(f==use?Gold:Dark,Gold,f.warm); f.text.color=Color.Lerp(f==use?(Color)new Color32(58,38,88,255):Light,new Color32(58,38,88,255),f.warm); f.root.localScale=Vector3.one*(1-.07f*f.warm);
+            f.warm=Mathf.MoveTowards(f.warm,down?1:0,dt*(down?20:6)); f.back.color=Color.Lerp(f==use?(eye && eye.Hovered is CampusZoneEntrance { Playable: false }?Closed:Gold):Dark,Gold,f.warm); f.text.color=Color.Lerp(f==use?(Color)new Color32(58,38,88,255):Light,new Color32(58,38,88,255),f.warm); f.root.localScale=Vector3.one*(1-.07f*f.warm);
         }
         if(stick)
         {

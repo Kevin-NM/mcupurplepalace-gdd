@@ -57,8 +57,8 @@ public sealed partial class DisplaySettingsMenu
             {
                 var area = paper.Text(card, data.area, new(110, 19), new(228, 30), 19, MenuPaper.Ink, TextAlignmentOptions.Left);
                 if (area.GetPreferredValues(data.area).x > 226) area.fontSize = 19 * 226 / area.GetPreferredValues(data.area).x;
-                paper.Text(card, $"淨化 {data.count} / 17", new(110, -11), new(228, 28), 17, MenuPaper.Mint, TextAlignmentOptions.Left);
-                for (int k = 0; k < 17; k++) paper.Box(card, new(3 + 12.6f * k, -33), new(10, 7), k < data.count ? MenuPaper.Mint : new Color(.36f, .26f, .50f, .20f));
+                paper.Text(card, $"淨化 {data.count} / {Trial.Zones}", new(110, -11), new(228, 28), 17, MenuPaper.Mint, TextAlignmentOptions.Left);
+                for (int k = 0; k < Trial.Zones; k++) paper.Box(card, new(3 + 12.6f * k, -33), new(10, 7), k < data.count ? MenuPaper.Mint : new Color(.36f, .26f, .50f, .20f));
                 paper.Text(card, data.timestamp, new(110, -54), new(228, 24), 15, new Color32(120, 98, 136, 255), TextAlignmentOptions.Left);
             }
             else paper.Text(card, saving && i > 0 ? "存在這裡" : i == 0 ? "淨化時自動更新" : "還沒有紀錄", new(110, 8), new(228, 30), 17, new Color32(120, 98, 136, 255), TextAlignmentOptions.Left);

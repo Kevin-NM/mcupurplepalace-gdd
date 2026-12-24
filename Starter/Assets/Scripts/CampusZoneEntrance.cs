@@ -8,6 +8,7 @@ namespace MingChuan.CampusCore
         CampusZoneRegistry registry;
         ZoneRuntimeData zone;
         public bool CanClick=>!PlayerContext.PanelOpen && !PurificationDirector.Playing;
+        internal bool Playable=>Trial.Open(zone.id);
         public string Prompt=>!Trial.Open(zone.id) ? zone.name+"　還沒開放" : zone.state==ZoneState.Locked ? "查看封鎖" :
             (FreePage.Unlocked ? "自由模式　" : zone.state==ZoneState.Purified ? "重玩　" : "挑戰　")+zone.name;
         public void OnClick(Vector3 point)
