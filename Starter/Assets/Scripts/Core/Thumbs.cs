@@ -21,12 +21,15 @@ public sealed class ThumbPlan
         public readonly System.Func<string> now;
         /// 關卡自己畫了這顆鍵的樣子（餐點圖、色塊），這裡只負責按。
         public readonly bool bare;
-        public Button(string word,Key key,float left,float up,float size=104) { this.word=word; this.key=key; at=new(left,up); this.size=size; now=null; bare=aim=false; }
-        public Button(System.Func<string> now,Key key,float left,float up,float size=132) { word=""; this.now=now; this.key=key; at=new(left,up); this.size=size; bare=aim=false; }
-        Button(Key key,float left,float up,float size,System.Func<bool> live) { word=""; now=live==null?null:() => live()?"":null; this.key=key; at=new(left,up); this.size=size; bare=true; aim=false; }
+        public Button(string word,Key key,float left,float up,float size=104) { this.word=word; this.key=key; at=new(left,up); this.size=size; now=null; bare=aim=calm=false; }
+        public Button(System.Func<string> now,Key key,float left,float up,float size=132) { word=""; this.now=now; this.key=key; at=new(left,up); this.size=size; bare=aim=calm=false; }
+        Button(Key key,float left,float up,float size,System.Func<bool> live) { word=""; now=live==null?null:() => live()?"":null; this.key=key; at=new(left,up); this.size=size; bare=true; aim=calm=false; }
         /// 按住時手指拖動也會轉視角：右手拇指可以邊按邊瞄準。用法是 new Button(...).Aim。
         public readonly bool aim; Button(in Button b,bool aim) { this=b; this.aim=aim; }
         public Button Aim => new(this,true);
+        /// 會收起來、但不常按的鍵：出現時是深色，不搶眼。用法是 new Button(() => 字或 null,...).Calm。
+        public readonly bool calm; Button(in Button b) { this=b; calm=true; }
+        public Button Calm => new(this);
         public static Button Bare(Key key,float left,float up,float size,System.Func<bool> live=null) => new(key,left,up,size,live);
     }
     /// 左手：搖桿（走路，推到底是跑）或十字鍵（一次一格）。
@@ -233,7 +236,7 @@ public sealed class Thumbs : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- 畫面
-    sealed class Face { internal RectTransform root; internal Image back, rim; internal TextMeshProUGUI text; internal Vector2 at,half; internal int index; internal Key key; internal float warm; internal System.Func<string> now; }
+    sealed class Face { internal RectTransform root; internal Image back, rim; internal TextMeshProUGUI text; internal Vector2 at,half; internal int index; internal Key key; internal float warm; internal System.Func<string> now, calm; }
     readonly List<Face> faces=new();
     RectTransform root,ground,stick,cross; Image ring,knob; readonly Image[] arms=new Image[4]; CanvasGroup group; Vector2 size=new(1280,720); Face use; Sprite disc,hoop,arrow; Vector4 edge; Vector2Int shape;
     static readonly Color Dark=new Color32(49,30,70,190), Light=new Color32(255,245,209,255), Gold=new Color32(255,200,84,235), Rim=new Color32(255,245,209,120);      // 細邊：夜裡的關卡也找得到鍵
@@ -273,7 +276,7 @@ public sealed class Thumbs : MonoBehaviour
             Add("地圖",Key.M,-1,new(size.x-edge.z-178,size.y-edge.w-50),new(112,72)); Add("紀念冊",Key.B,-1,new(size.x-edge.z-62,size.y-edge.w-50),new(112,72));
             use=Add("",Key.E,-1,new(size.x-edge.z-190,edge.y+150),new(330,96)); use.root.gameObject.SetActive(false);
         }
-        for(int i=0;i<plan.buttons.Length;i++) { var b=plan.buttons[i]; var f=Add(b.bare?"":b.word,b.key,i,new(b.at.x<0?edge.x-b.at.x:size.x-edge.z-b.at.x,edge.y+b.at.y),Vector2.one*b.size); if(b.now!=null) { f.now=b.now; f.root.gameObject.SetActive(false); } if(b.bare) f.back.enabled=f.rim.enabled=false; }
+        for(int i=0;i<plan.buttons.Length;i++) { var b=plan.buttons[i]; var f=Add(b.bare?"":b.word,b.key,i,new(b.at.x<0?edge.x-b.at.x:size.x-edge.z-b.at.x,edge.y+b.at.y),Vector2.one*b.size); if(b.now!=null) { if(b.calm) f.calm=b.now; else f.now=b.now; f.root.gameObject.SetActive(false); } if(b.bare) f.back.enabled=f.rim.enabled=false; }
         if(plan.pad==ThumbPlan.Pad.Stick)
         {
             stick=Group(ground,"Stick",Rest,Vector2.one*Ring*2); Picture(stick,disc,Vector2.zero,Vector2.one*Ring*2,new Color(.19f,.12f,.27f,.34f)); ring=Picture(stick,hoop,Vector2.zero,Vector2.one*Ring*2,Light); knob=Picture(stick,disc,Vector2.zero,Vector2.one*92,Light);
@@ -313,6 +316,8 @@ public sealed class Thumbs : MonoBehaviour
         }
         foreach(var f in faces)
         {
+            if(f.calm!=null) { string word=f.calm(); if(f.root.gameObject.activeSelf!=(word!=null)) f.root.gameObject.SetActive(word!=null); if(word==null) continue; if(f.text.text!=word) f.text.text=word; }
+
             if(f.now!=null) { string word=f.now(); if(f.root.gameObject.activeSelf!=(word!=null)) { f.root.gameObject.SetActive(word!=null); f.warm=0; } if(word==null) continue; if(f.text.text!=word) f.text.text=word; }
             bool down=false, call=f==use || f.now!=null; foreach(var g in fingers.Values) down|=g.live && g.role==Role.Button && g.button==f.index && f.index>=0; if(sent.Contains(f.key)) down=true;
             f.warm=Mathf.MoveTowards(f.warm,down?1:0,dt*(down?20:6)); f.back.color=Color.Lerp(call?Gold:Dark,Gold,f.warm); f.text.color=Color.Lerp(call?(Color)new Color32(58,38,88,255):Light,new Color32(58,38,88,255),f.warm); f.root.localScale=Vector3.one*(1-.07f*f.warm);
