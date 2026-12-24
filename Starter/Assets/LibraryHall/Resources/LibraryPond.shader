@@ -24,6 +24,12 @@ Shader "Library/Pond"
             CBUFFER_END
             struct Varyings { float4 position : SV_POSITION; float3 world : TEXCOORD0; float2 uv : TEXCOORD1; float3 normal : TEXCOORD2; };
             Varyings Vert(float3 p : POSITION, float3 n : NORMAL, float2 uv : TEXCOORD0) { Varyings o; o.world = TransformObjectToWorld(p); o.position = TransformWorldToHClip(o.world); o.uv = uv; o.normal = TransformObjectToWorldNormal(n); return o; }
+            // depth ready for ComputeWorldSpacePosition: OpenGL ES keeps 0..1 in the texture but wants -1..1 here
+            float Seen(float2 uv) { float d = SampleSceneDepth(uv);
+                #if !UNITY_REVERSED_Z
+                d = lerp(UNITY_NEAR_CLIP_VALUE, 1, d);
+                #endif
+                return d; }
             float2 Rand(float2 c) { return frac(sin(float2(dot(c, float2(127.1, 311.7)), dot(c, float2(269.5, 183.3)))) * 43758.5453); }
             /// plates of ice: centre of the nearest cell and distance to its edge
             void Plates(float2 p, out float2 centre, out float edge)
@@ -43,7 +49,7 @@ Shader "Library/Pond"
                 half4 one = GardenOne(s); half frozen = one.w, snap = (abs(s - was) > .5 && age > 0 && (s > 2.5 || was > 2.5)) ? saturate(1 - age / .30) : 0;
                 Light sun = GetMainLight(TransformWorldToShadowCoord(i.world)); half shade = saturate(1 - (1 - sun.shadowAttenuation) / max(_MainLightShadowParams.x, .05)); shade = lerp(1, lerp(shade, 1, GetMainLightShadowFade(i.world)), _LibSun.a);
                 half3 day = _LibSun.rgb * .55 * lerp(.45, 1, shade) + _LibSky.rgb * .75; half3 col;
-                float raw = SampleSceneDepth(uv); float3 floor_ = ComputeWorldSpacePosition(uv, raw, UNITY_MATRIX_I_VP); float deep = max(0, i.world.y - floor_.y), run = max(0, distance(floor_, i.world));
+                float raw = Seen(uv); float3 floor_ = ComputeWorldSpacePosition(uv, raw, UNITY_MATRIX_I_VP); float deep = max(0, i.world.y - floor_.y), run = max(0, distance(floor_, i.world));
                 if (frozen > .5)
                 {
                     float grow = saturate(age / .16); half3 mark = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, flat * .13).rgb, frost = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, flat * .31 + 3).rgb;
@@ -67,14 +73,20 @@ Shader "Library/Pond"
                     }
                     else
                     {
-                        float2 bent = uv + N.xz * .035 * saturate(run * .6); float3 f2 = ComputeWorldSpacePosition(bent, SampleSceneDepth(bent), UNITY_MATRIX_I_VP); if (f2.y > i.world.y) bent = uv; else run = max(.01, distance(f2, i.world));
+                        float2 bent = uv + N.xz * .035 * saturate(run * .6); float3 f2 = ComputeWorldSpacePosition(bent, Seen(bent), UNITY_MATRIX_I_VP); if (f2.y > i.world.y) bent = uv; else run = max(.01, distance(f2, i.world));
                         half3 under = SampleSceneColor(bent) * shallow * 1.12; col = lerp(under, body * day * 1.15, saturate(1 - exp(-run * .42)) * .82);
                         half3 a = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, flat * .15 + float2(t * .012, sin(t * .5 + flat.x) * .004)).rgb, b = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, flat * .11 + float2(-t * .009, .37 + cos(t * .4 + flat.x) * .004)).rgb;
                         half3 net = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, flat * .19 + N.xz * .05 + t * .008).rgb; col += net.g * .10 * day * lerp(.4, 1, shade);
                         half fr = pow(1 - saturate(dot(N, V)), 4); col = lerp(col, _LibFog.rgb * .95, fr * .62);
                         half patchy = smoothstep(.46, .62, LibNoise(float3(flat * .34 + t * .05, 4))), near_ = exp(-distance(i.world, _WorldSpaceCameraPos) * .05); half ink = smoothstep(.35, .65, a.r) * patchy * (.25 + .75 * near_); col = lerp(col, day * half3(.98,1,1), ink * .5);
                         half gl = pow(saturate(dot(N, SafeNormalize(sun.direction + V))), 220) * shade; col += gl * _LibSun.rgb * 1.6;
-                        float lap = .055 + .035 * sin(t * 1.3 + LibNoise(float3(flat * 1.7, 3)) * 9); half foam = step(deep, lap) * step(.0005, raw); col = lerp(col, day * half3(1,1,.98), foam * .85);
+                        float lap = .055 + .035 * sin(t * 1.3 + LibNoise(float3(flat * 1.7, 3)) * 9); 
+                        #if UNITY_REVERSED_Z
+                        half foam = step(deep, lap) * step(.0005, raw);
+                        #else
+                        half foam = step(deep, lap) * step(raw, .999);
+                        #endif
+                        col = lerp(col, day * half3(1,1,.98), foam * .85);
                     }
                     col = lerp(col, half3(1,1,1), snap * smoothstep(.10, .0, edge)); col += snap * snap * .25;
                 }
