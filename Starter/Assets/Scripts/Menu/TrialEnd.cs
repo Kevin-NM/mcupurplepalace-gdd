@@ -37,7 +37,7 @@ public sealed class TrialEnd : MonoBehaviour
         paper.Box(card,new(6,-10),size,new Color(.06f,.02f,.13f,.45f)); paper.Box(card,Vector2.zero,size,MenuPaper.Cream); paper.Box(card,new(0,295),new(180,44),Color.white,"LibMenuTape",-2);
         paper.Box(card,new(-250,205),new(112,112),Color.white,"LibCampIcon"+(int)last.id,-6);
         paper.Text(card,"試玩版到這裡結束",new(70,232),new(520,54),38,MenuPaper.Ink); paper.Text(card,"謝謝你來玩！",new(70,182),new(520,40),27,MenuPaper.Rose);
-        paper.Text(card,Trial.Zones==1?$"目前只開放 {last.name}，其他地方的門還沒開放":$"開放的 {Trial.Zones} 區都淨化了，其他地方的門還沒開放",new(0,116),new(700,38),24,MenuPaper.Plum);
+        paper.Text(card,(Trial.Zones<=3?Trial.Names:$"開放的 {Trial.Zones} 區")+(Trial.Zones>1?"都淨化了":"淨化了")+"\n其他地方的門還沒開放",new(0,122),new(710,72),24,MenuPaper.Plum);
         Add(38,"再玩一次 "+last.name,"Play",Replay); Add(-62,"在校園走走","Paw",Close); Add(-162,"回到封面","Home",Home);
         paper.Text(card,"進度已經自動存好",new(0,-248),new(600,32),20,new Color32(120,98,136,255));
         Animate(0); DisplaySettingsMenu.Cue("open");

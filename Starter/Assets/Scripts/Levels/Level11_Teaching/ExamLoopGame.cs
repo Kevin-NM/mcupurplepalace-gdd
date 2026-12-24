@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -12,7 +13,7 @@ namespace MingChuan.Level11_Teaching
 /// 11 EE 綜合教學大樓《考場第 8 號：交卷輪迴》。第一人稱，被困在同一間考場，從午後考到深夜。
 /// 一切正常就到講台交卷，有怪東西就從後門翹課。七節課：第 4 節點名找冒充的同學，第 5 節停電只能等閃電；第 3、5 節後各有一次下課（走廊比對門、樓梯間比對鏡子）。
 /// 最後一節紫霧冒充教授，用前面學過的觀察拆穿三次，才發現他就是點名表上空著的第 8 號。規則都在 ExamRules.cs，這裡只負責演出。
-public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
+public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     enum Mode { Play, Blink, Show, Walk, Stair, Won }
     Action<bool> done;
@@ -43,7 +44,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
     public void Begin(Action<bool> finish)
     {
         done=finish;
-        transform.position=new V(9000,130,0);
+        transform.position=PaintedStage.Anchor(new V(9000,130,0));
         var w=WeatherRuleHub.Instance;
         float temperature=w && w.Latest!=null && w.Latest.valid ? w.Latest.temperature : float.NaN;
         hall=gameObject.AddComponent<ExamHall>();
@@ -53,7 +54,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
         walk=new GameObject("Corridor").AddComponent<ExamCorridor>(); walk.transform.SetParent(transform,false); walk.Build(hall); walk.transform.localPosition=ExamCorridor.Origin;
         stair=new GameObject("Landing").AddComponent<ExamStair>(); stair.transform.SetParent(transform,false); stair.Build(hall); stair.transform.localPosition=ExamStair.Origin;
         hud=new GameObject("Exam HUD",typeof(RectTransform)).AddComponent<ExamHud>(); hud.transform.SetParent(transform,false);
-        hud.Build("WASD 移動　滑鼠 環顧　E／左鍵 交卷、翹課、指認　Tab 圖鑑　R 從存點重來　Esc 暫停");
+        hud.Build(Thumbs.Say("WASD 移動　滑鼠 環顧　E／左鍵 交卷、翹課、指認　Tab 圖鑑　R 從存點重來　Esc 暫停",""));
         music=FindFirstObjectByType<PalaceMusic>();
         if(music) music.Duck(.3f); // 考場安靜得詭異：配樂壓低，聽得到時鐘、冷氣和蟬
         Cursor.lockState=CursorLockMode.Locked;
@@ -195,7 +196,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
 
     IEnumerator ReadSlip(string text)
     {
-        skipShow=false; hud.Slip(text); hud.Say("按 E 或左鍵繼續"); sound.Play("slip");
+        skipShow=false; hud.Slip(text); hud.Say(Thumbs.Say("按 E 或左鍵繼續","點一下繼續")); sound.Play("slip");
         for(float t=0;t<4.2f && !skipShow;t+=Time.deltaTime) yield return null;
         hud.Slip(null); hud.Say(""); skipShow=false;
     }
@@ -226,7 +227,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
         mode=Mode.Show; skipShow=false; hall.hold=true; hall.lit=true;
         int id=q.odd; bool exam=ExamRun.Exam(s), compare=exam && hall.Tier(id)==2; aimAt=V.zero;
         void Point() { if(exam) Aim(id); else Spy(s,q,answer); }
-        hud.Reveal(exam?"漏看了！":"不是這個",exam?what:Missed(s,q,answer,what),ExamHud.Red,compare?5.2f:3.6f); hud.Circle(exam || s is Step.Roll or Step.Eyes?"剛才":s==Step.Profs?"這是紫霧":"",true); hud.Say("按 E 或左鍵跳過");
+        hud.Reveal(exam?"漏看了！":"不是這個",exam?what:Missed(s,q,answer,what),ExamHud.Red,compare?5.2f:3.6f); hud.Circle(exam || s is Step.Roll or Step.Eyes?"剛才":s==Step.Profs?"這是紫霧":"",true); hud.Say(Thumbs.Say("按 E 或左鍵跳過","點一下跳過"));
         Point(); yield return Part(.22f); sound.Play("circle");
         float total=compare?4.6f:3.0f, flip=0; bool shown=true;
         for(float t=0;t<total && !skipShow;t+=Time.deltaTime)
@@ -357,7 +358,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
 
     bool Walk(Keyboard k,float dt)
     {
-        V dir=new(k.dKey.ReadValue()-k.aKey.ReadValue(),0,k.wKey.ReadValue()-k.sKey.ReadValue());
+        V dir=new(k.dKey.ReadValue()-k.aKey.ReadValue(),0,k.wKey.ReadValue()-k.sKey.ReadValue()); if(Thumbs.Walk!=Vector2.zero) dir=new(Thumbs.Walk.x,0,Thumbs.Walk.y);
         dir=Quaternion.Euler(0,yaw,0)*V.ClampMagnitude(dir,1)*3.1f*Free.Times("walk");
         velocity.x=Mathf.Lerp(velocity.x,dir.x,1-Mathf.Exp(-12*dt));
         velocity.z=Mathf.Lerp(velocity.z,dir.z,1-Mathf.Exp(-12*dt));
@@ -380,6 +381,11 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
         var d=transform.TransformPoint(local)-eye.transform.position;
         return V.Angle(eye.transform.forward,d);
     }
+
+    // ---------------------------------------------------------------- 觸控
+    string act; static ExamLoopGame me;       // 右下角那顆動作鍵現在寫什麼；null 就收起來
+    static readonly ThumbPlan hands=new() { pad=ThumbPlan.Pad.Stick, look=true, buttons=new ThumbPlan.Button[]{ new(() => me && !me.freeze && me.mode is Mode.Play or Mode.Walk or Mode.Stair?me.act:null,Key.E,112,128,152), new("圖鑑",Key.Tab,62,662,92), new("重來",Key.R,166,662,92) } }, skip=new() { tap=Key.E }, book=new() { tap=Key.Tab };
+    ThumbPlan IThumbs.Thumbs { get { me=this; return finished?null:hud.Reading?book:mode is Mode.Won or Mode.Show || hud.Slipping?skip:hands; } }
 
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished;
@@ -410,7 +416,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
         yaw+=mouse.x*.11f;
         pitch=Mathf.Clamp(pitch-mouse.y*.11f,-70,70);
         bool walking=Walk(k,dt);
-        Look();
+        Look(); act=null;
         idle=walking?0:idle+dt; tipClock+=dt; stuck+=dt;
         if(mode==Mode.Walk) Doors(use); else if(mode==Mode.Stair) Mirror(use); else if(Picking) Pick(use); else Lesson(use);
     }
@@ -426,12 +432,12 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
         if(s==Step.Roll) { Pick(use); return; }
         hud.Aim(atBox||atDoor);
         string tip="";
-        if(atBox) { tip="按 E 或左鍵交卷"; if(use) { Choose(0); return; } }
-        else if(atDoor) { tip="按 E 或左鍵從後門翹課"; if(use) { Choose(1); return; } }
-        else if(s==Step.Learn) tip=idle<20?"第 1 節一定正常：記住這間考場，再到講台交卷":"往前走到講台，對著交卷箱按 E";
+        if(atBox) { act="交卷"; tip=Thumbs.Say("按 E 或左鍵交卷","一切正常，就把考卷交出去"); if(use) { Choose(0); return; } }
+        else if(atDoor) { act="翹課"; tip=Thumbs.Say("按 E 或左鍵從後門翹課","有怪東西，就從後門翹課"); if(use) { Choose(1); return; } }
+        else if(s==Step.Learn) tip=idle<20?"第 1 節一定正常：記住這間考場，再到講台交卷":Thumbs.Say("往前走到講台，對著交卷箱按 E","往前走到講台，對著交卷箱按「交卷」");
         else if(s==Step.Easy && !moodTold) { tip="天色、教授站的位置每節都會變，那些是正常的"; if(tipClock>9) moodTold=true; }
         else if(s==Step.Dark && (tipClock<12 || idle>9)) tip="等閃電亮了再看：正常就交卷，有怪東西就從後門走";
-        else if(s==Step.Plain && !albumTold && album.Count>0 && tipClock<7) tip="抓到的怪事會收進圖鑑，按 Tab 可以看";
+        else if(s==Step.Plain && !albumTold && album.Count>0 && tipClock<7) tip=Thumbs.Say("抓到的怪事會收進圖鑑，按 Tab 可以看","抓到的怪事會收進右上角的圖鑑");
         else if(idle>10) tip="一切正常就到講台交卷，有怪東西就從後門翹課";
         Tip(tip,atBox||atDoor);
     }
@@ -440,7 +446,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
     /// 指認：準星最靠近的那一位或那個箱子。
     void Pick(bool use)
     {
-        var s=run.step; int best=-1; float near=s==Step.Boxes?15:s==Step.Profs?11:8; int n=s is Step.Roll or Step.Eyes?ExamRun.KidCount:3;
+        var s=run.step; int best=-1; float near=s==Step.Boxes?Thumbs.Pick(15,19):s==Step.Profs?Thumbs.Pick(11,14):Thumbs.Pick(8,12); int n=s is Step.Roll or Step.Eyes?ExamRun.KidCount:3;
         bool close=s!=Step.Boxes || pos.z>9.6f;
         for(int i=0;i<n && close;i++)
         {
@@ -450,7 +456,8 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
         hud.Aim(best>=0); string tip="";
         if(best>=0)
         {
-            tip=s switch { Step.Profs => $"按 E 指認：{(best==0?"左邊":best==1?"中間":"右邊")}這位是真的教授", Step.Boxes => "按 E 把考卷交進這個箱子", _ => $"按 E 指認：{H.kidNames[best]}是冒充的" };
+            act=s==Step.Boxes?"交卷":"指認"; string key=Thumbs.Say("按 E ","");
+            tip=s switch { Step.Profs => $"{key}指認：{(best==0?"左邊":best==1?"中間":"右邊")}這位是真的教授", Step.Boxes => key+"把考卷交進這個箱子", _ => $"{key}指認：{H.kidNames[best]}是冒充的" };
             if(use) { Choose(best); return; }
         }
         else if(stuck>32) tip=s switch { Step.Profs => "真的教授有兩隻羊角、紅領帶，沒有尾巴", Step.Boxes => "要找的是「交卷處」三個字", _ => $"他好像坐在{Where(hall.kids[run.q.kid].transform.localPosition.x)}" };
@@ -462,8 +469,8 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
     void Doors(bool use)
     {
         int i=walk.Facing(pos,eye.transform.forward); sayClock-=Time.deltaTime;
-        hud.Aim(i>=0); bool shut=i>=0 && !walk.open[i];
-        string tip=sayClock>0?sayLine:shut?"按 E 或左鍵開門":stuck>45?walk.Clue:tipClock<16 || idle>7?"先看入口的布告，再找一模一樣的門":"";
+        hud.Aim(i>=0); bool shut=i>=0 && !walk.open[i]; if(shut) act="開門";
+        string tip=sayClock>0?sayLine:shut?Thumbs.Say("按 E 或左鍵開門","和布告上的一樣嗎？一樣就開門"):stuck>45?walk.Clue:tipClock<16 || idle>7?"先看入口的布告，再找一模一樣的門":"";
         if(use && shut)
         {
             walk.open[i]=true; sound.Play("door");
@@ -480,11 +487,11 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
         sayClock-=Time.deltaTime; string tip="";
         if(stair.solved)
         {
-            bool at=stair.AtDoor(pos,eye.transform.forward); hud.Aim(at); tip=at?"按 E 或左鍵回考場":sayClock>0?sayLine:"右邊的門開了，回考場";
+            bool at=stair.AtDoor(pos,eye.transform.forward); hud.Aim(at); if(at) act="回考場"; tip=at?Thumbs.Say("按 E 或左鍵回考場","門開了，回考場吧"):sayClock>0?sayLine:"右邊的門開了，回考場";
             if(use && at) { sound.Play("door"); Choose(run.q.diffs[1]); return; }
             hud.Say(tip); return;
         }
-        int i=stair.Facing(eye.transform.localPosition-ExamStair.Origin,eye.transform.localRotation*V.forward,out _); hud.Aim(i>=0);
+        int i=stair.Facing(eye.transform.localPosition-ExamStair.Origin,eye.transform.localRotation*V.forward,out _); hud.Aim(i>=0); if(i>=0 && !run.found.Contains(i)) act="指出";
         if(use && i>=0)
         {
             if(run.found.Contains(i)) { sayLine=$"{ExamStair.names[i]}已經修好了"; sayClock=1.6f; }
@@ -498,9 +505,9 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake
             else { sayLine=$"{ExamStair.names[i]}裡外都一樣"; sayClock=1.8f; sound.Play("seat",.8f); }
         }
         if(sayClock>0) tip=sayLine;
-        else if(i>=0) tip=$"按 E 指出：{ExamStair.names[i]}不一樣";
+        else if(i>=0) tip=Thumbs.Say("按 E ","")+$"指出：{ExamStair.names[i]}不一樣";
         else if(stuck>30) { int d=Array.Find(run.q.diffs,x => !run.found.Contains(x)); tip=ExamStair.Focus(d,false).z<1.5f?"有一樣在你背後那一邊，回頭比一比":ExamStair.Focus(d,false).x<0?"有一樣在鏡子左邊":"有一樣在鏡子右邊"; }
-        else if(tipClock<14 || idle>7) tip="鏡子裡有兩樣東西和外面不一樣，對準它按 E";
+        else if(tipClock<14 || idle>7) tip=Thumbs.Say("鏡子裡有兩樣東西和外面不一樣，對準它按 E","鏡子裡有兩樣東西和外面不一樣，對準它按「指出」");
         Tip(tip,sayClock>0||i>=0);
     }
 

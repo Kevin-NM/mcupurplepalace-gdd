@@ -232,7 +232,7 @@ namespace MingChuan.CampusCore
             halo.anchoredPosition=shape.anchoredPosition; halo.sizeDelta=Vector2.one*(Mathf.Max(shape.sizeDelta.x,shape.sizeDelta.y)+26);
             halo.SetSiblingIndex(bright[16].transform.GetSiblingIndex()); flag.anchoredPosition=tags[i].anchoredPosition+new Vector2(0,24);
             flag.SetAsLastSibling(); you.SetAsLastSibling();
-            chip.anchoredPosition=rows[i].anchoredPosition+new Vector2(64,rows[i].sizeDelta.y*.5f-3); chip.SetAsLastSibling();
+            chip.anchoredPosition=rows[i].anchoredPosition+new Vector2(75,rows[i].sizeDelta.y*.5f+1); chip.SetAsLastSibling();
         }
 
         void Pick(int i)

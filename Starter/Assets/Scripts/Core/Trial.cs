@@ -15,9 +15,12 @@ public static class Trial
     static readonly ZoneId[] ready=
     {
         ZoneId.Info,
+        ZoneId.Teaching,
     };
 
     public static ZoneId First => ready[0];
+    /// 開放的地方叫什麼，照清單的順序。
+    public static string Names { get { var all=new System.Collections.Generic.List<string>(); foreach(var id in ready) all.Add(CampusZoneRegistry.Instance.Get(id).name); return all.Count<2?all[0]:string.Join("、",all.GetRange(0,all.Count-1))+"和 "+all[^1]; } }
     public static bool Open(ZoneId id) => !On || Array.IndexOf(ready,id)>=0;
     /// 這一版總共有幾區、幾枚章可以拿。進度都照這個寫，不提拿不到的數字。
     public static int Zones => On?ready.Length:17;

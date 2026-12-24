@@ -11,12 +11,20 @@ namespace MingChuan.CampusCore
 /// 一關（或校園）要哪些觸控鍵。沒有列出來的地方可以拖曳轉視角，或當成滑鼠點。
 public sealed class ThumbPlan
 {
-    public enum Pad { None, Stick, Cross }
-    /// at 從右下角量起（往左、往上都是正的），單位和選單一樣：畫面高 720。
+    /// UpDown 與 Sides 是只有兩個方向的大箭頭：換吧台、切道。
+    public enum Pad { None, Stick, Cross, UpDown, Sides }
+    /// at 從右下角量起（往左、往上都是正的），單位和選單一樣：畫面高 720。left 是負的就改從左邊量，給左手按。
     public readonly struct Button
     {
         public readonly string word; public readonly Key key; public readonly Vector2 at; public readonly float size;
-        public Button(string word,Key key,float left,float up,float size=104) { this.word=word; this.key=key; at=new(left,up); this.size=size; }
+        /// 依情況變字的鍵：每一格問一次，回傳 null 就收起來。整份 ThumbPlan 不換，走到一半鍵出現也不會打斷搖桿。
+        public readonly System.Func<string> now;
+        /// 關卡自己畫了這顆鍵的樣子（餐點圖、色塊），這裡只負責按。
+        public readonly bool bare;
+        public Button(string word,Key key,float left,float up,float size=104) { this.word=word; this.key=key; at=new(left,up); this.size=size; now=null; bare=false; }
+        public Button(System.Func<string> now,Key key,float left,float up,float size=132) { word=""; this.now=now; this.key=key; at=new(left,up); this.size=size; bare=false; }
+        Button(Key key,float left,float up,float size,System.Func<bool> live) { word=""; now=live==null?null:() => live()?"":null; this.key=key; at=new(left,up); this.size=size; bare=true; }
+        public static Button Bare(Key key,float left,float up,float size,System.Func<bool> live=null) => new(key,left,up,size,live);
     }
     /// 左手：搖桿（走路，推到底是跑）或十字鍵（一次一格）。
     public Pad pad;
@@ -101,7 +109,7 @@ public sealed class Thumbs : MonoBehaviour
             switch(f.role)
             {
                 case Role.Pad: Steer(f); break;
-                case Role.Button: Press(f,plan.buttons[f.button].key); break;
+                case Role.Button: { var b=plan.buttons[f.button]; if(b.now==null || b.now()!=null) Press(f,b.key); else f.wait=false; break; }
                 case Role.Look: turn+=f.at-f.last; break;
                 case Role.Mouse: point=f.at; pressed=true; break;
                 case Role.Tap: Press(f,plan.tap); break;
@@ -158,6 +166,7 @@ public sealed class Thumbs : MonoBehaviour
         for(int i=0;i<faces.Count;i++) { if(!faces[i].root.gameObject.activeSelf) continue; var d=p-faces[i].at; float reach=Mathf.Max(Mathf.Abs(d.x)-faces[i].half.x,Mathf.Abs(d.y)-faces[i].half.y); if(reach<16 && reach<least) { least=reach; best=i; } }
         if(best>=0) { f.role=Role.Button; f.button=faces[best].index; if(f.button<0) { f.role=Role.Nothing; once.Add(faces[best].key); } return; }
         if(plan.pad==ThumbPlan.Pad.Cross && (p-crossAt).magnitude<Arm*2.05f) { f.role=Role.Pad; return; }
+        if(Two && Mathf.Abs(Along(p-crossAt))<Wing+84 && Mathf.Abs(Across(p-crossAt))<92) { f.role=Role.Pad; return; }
         if(plan.pad==ThumbPlan.Pad.Stick && p.x<size.x*.42f && p.y<size.y*.78f && !Busy(Role.Pad)) { f.role=Role.Pad; stickAt=new(Mathf.Max(p.x,Edge.x+Ring*.7f),Mathf.Max(p.y,Edge.y+Ring*.7f)); return; }
         if(plan.pointer) { f.role=Role.Mouse; return; }
         if(plan.tap!=Key.None) { f.role=Role.Tap; return; }
@@ -166,10 +175,19 @@ public sealed class Thumbs : MonoBehaviour
     bool Busy(Role r) { foreach(var f in fingers.Values) if(f.role==r && f.live) return true; return false; }
     readonly HashSet<Key> once=new();      // 暫停、地圖這類固定的鍵不在 plan.buttons 裡，按住多久都只送一下
 
-    const float Ring=104, Arm=84; Vector2 stickAt, crossAt; int lean=-1; bool dash;
+    const float Ring=104, Arm=84, Wing=72;
+    bool Two => plan!=null && plan.pad is ThumbPlan.Pad.UpDown or ThumbPlan.Pad.Sides;
+    float Along(Vector2 d) => plan.pad==ThumbPlan.Pad.UpDown?d.y:d.x;
+    float Across(Vector2 d) => plan.pad==ThumbPlan.Pad.UpDown?d.x:d.y;
+    Vector2 stickAt, crossAt; int lean=-1; bool dash;
     void Steer(Finger f)
     {
         var p=Local(f.at);
+        if(Two)
+        {
+            float a=Along(p-crossAt); if(Mathf.Abs(a)<8) { if(lean<0) return; } else lean=plan.pad==ThumbPlan.Pad.UpDown?(a>0?0:2):(a>0?1:3);
+            Press(f,lean switch{0=>Key.W,1=>Key.D,2=>Key.S,_=>Key.A}); return;
+        }
         if(plan.pad==ThumbPlan.Pad.Cross)
         {
             var d=p-crossAt; if(d.magnitude<16) return;
@@ -214,10 +232,10 @@ public sealed class Thumbs : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- 畫面
-    sealed class Face { internal RectTransform root; internal Image back; internal TextMeshProUGUI text; internal Vector2 at,half; internal int index; internal Key key; internal float warm; }
+    sealed class Face { internal RectTransform root; internal Image back, rim; internal TextMeshProUGUI text; internal Vector2 at,half; internal int index; internal Key key; internal float warm; internal System.Func<string> now; }
     readonly List<Face> faces=new();
     RectTransform root,ground,stick,cross; Image ring,knob; readonly Image[] arms=new Image[4]; CanvasGroup group; Vector2 size=new(1280,720); Face use; Sprite disc,hoop,arrow; Vector4 edge; Vector2Int shape;
-    static readonly Color Dark=new Color32(49,30,70,190), Light=new Color32(255,245,209,255), Gold=new Color32(255,200,84,235), Closed=new Color32(206,200,210,235);
+    static readonly Color Dark=new Color32(49,30,70,190), Light=new Color32(255,245,209,255), Gold=new Color32(255,200,84,235), Closed=new Color32(206,200,210,235), Rim=new Color32(255,245,209,120);      // 細邊：夜裡的關卡也找得到鍵
 
     Vector2 Local(Vector2 pixel) => pixel/Mathf.Max(.01f,Unit);
     void Make()
@@ -243,7 +261,7 @@ public sealed class Thumbs : MonoBehaviour
 
     void Build()
     {
-        if(!root) Make(); if(ground) Destroy(ground.gameObject); faces.Clear(); use=null; stick=cross=null;
+        if(!root) Make(); if(ground) Destroy(ground.gameObject); faces.Clear(); use=null; stick=cross=null; System.Array.Clear(arms,0,4);
         size=new Vector2(Screen.width,Screen.height)/Unit; edge=Edge; shape=new(Screen.width,Screen.height);
         ground=Group(root,"Controls",Vector2.zero,Vector2.zero); if(plan==null && inMenu) return;
         // 暫停永遠在左上角
@@ -254,10 +272,15 @@ public sealed class Thumbs : MonoBehaviour
             Add("地圖",Key.M,-1,new(size.x-edge.z-178,size.y-edge.w-50),new(112,72)); Add("紀念冊",Key.B,-1,new(size.x-edge.z-62,size.y-edge.w-50),new(112,72));
             use=Add("",Key.E,-1,new(size.x-edge.z-190,edge.y+150),new(330,96)); use.root.gameObject.SetActive(false);
         }
-        for(int i=0;i<plan.buttons.Length;i++) { var b=plan.buttons[i]; Add(b.word,b.key,i,new(size.x-edge.z-b.at.x,edge.y+b.at.y),Vector2.one*b.size); }
+        for(int i=0;i<plan.buttons.Length;i++) { var b=plan.buttons[i]; var f=Add(b.bare?"":b.word,b.key,i,new(b.at.x<0?edge.x-b.at.x:size.x-edge.z-b.at.x,edge.y+b.at.y),Vector2.one*b.size); if(b.now!=null) { f.now=b.now; f.root.gameObject.SetActive(false); } if(b.bare) f.back.enabled=f.rim.enabled=false; }
         if(plan.pad==ThumbPlan.Pad.Stick)
         {
             stick=Group(ground,"Stick",Rest,Vector2.one*Ring*2); Picture(stick,disc,Vector2.zero,Vector2.one*Ring*2,new Color(.19f,.12f,.27f,.34f)); ring=Picture(stick,hoop,Vector2.zero,Vector2.one*Ring*2,Light); knob=Picture(stick,disc,Vector2.zero,Vector2.one*92,Light);
+        }
+        if(Two)
+        {
+            bool tall=plan.pad==ThumbPlan.Pad.UpDown; crossAt=tall?new(edge.x+94,edge.y+Wing+88):new(edge.x+Wing+90,edge.y+104); cross=Group(ground,"Cross",crossAt,Vector2.one*Arm*3);
+            for(int i=tall?0:1;i<4;i+=2) { var way=(tall?Vector2.up:Vector2.right)*(i<2?1:-1)*Wing; Picture(cross,disc,way,Vector2.one*136,Dark); Picture(cross,hoop,way,Vector2.one*136,Rim); arms[i]=Picture(cross,arrow,way,Vector2.one*104,Light); arms[i].rectTransform.localRotation=Quaternion.Euler(0,0,-90*i); }
         }
         if(plan.pad==ThumbPlan.Pad.Cross)
         {
@@ -269,7 +292,7 @@ public sealed class Thumbs : MonoBehaviour
     Face Add(string word,Key key,int index,Vector2 at,Vector2 box)
     {
         var r=Group(ground,word,at,box); var f=new Face{root=r,at=at,half=box*.5f,index=index,key=key}; bool round=Mathf.Abs(box.x-box.y)<1;
-        f.back=Picture(r,round?disc:Card(),Vector2.zero,box,Dark); if(!round) { f.back.type=Image.Type.Sliced; f.back.pixelsPerUnitMultiplier=1; }
+        f.back=Picture(r,round?disc:Card(),Vector2.zero,box,Dark); if(!round) { f.back.type=Image.Type.Sliced; f.back.pixelsPerUnitMultiplier=1; } else f.rim=Picture(r,hoop,Vector2.zero,box,Rim);
         var t=Group(r,"Word",Vector2.zero,new(box.x-(round?14:20),box.y-8)); t.anchorMin=t.anchorMax=Vector2.one*.5f; f.text=t.gameObject.AddComponent<TextMeshProUGUI>();
         f.text.font=MenuPaper.Font; f.text.text=word; f.text.fontStyle=FontStyles.Bold; f.text.color=Light; f.text.alignment=TextAlignmentOptions.Center; f.text.textWrappingMode=TextWrappingModes.NoWrap; f.text.raycastTarget=false; f.text.enableAutoSizing=true; f.text.fontSizeMin=16; f.text.fontSizeMax=28;
         faces.Add(f); return f;
@@ -289,8 +312,9 @@ public sealed class Thumbs : MonoBehaviour
         }
         foreach(var f in faces)
         {
-            bool down=false; foreach(var g in fingers.Values) down|=g.live && g.role==Role.Button && g.button==f.index && f.index>=0; if(sent.Contains(f.key)) down=true;
-            f.warm=Mathf.MoveTowards(f.warm,down?1:0,dt*(down?20:6)); f.back.color=Color.Lerp(f==use?(eye && eye.Hovered is CampusZoneEntrance { Playable: false }?Closed:Gold):Dark,Gold,f.warm); f.text.color=Color.Lerp(f==use?(Color)new Color32(58,38,88,255):Light,new Color32(58,38,88,255),f.warm); f.root.localScale=Vector3.one*(1-.07f*f.warm);
+            if(f.now!=null) { string word=f.now(); if(f.root.gameObject.activeSelf!=(word!=null)) { f.root.gameObject.SetActive(word!=null); f.warm=0; } if(word==null) continue; if(f.text.text!=word) f.text.text=word; }
+            bool down=false, call=f==use || f.now!=null; foreach(var g in fingers.Values) down|=g.live && g.role==Role.Button && g.button==f.index && f.index>=0; if(sent.Contains(f.key)) down=true;
+            f.warm=Mathf.MoveTowards(f.warm,down?1:0,dt*(down?20:6)); f.back.color=Color.Lerp(f==use && eye && eye.Hovered is CampusZoneEntrance { Playable: false }?Closed:call?Gold:Dark,Gold,f.warm); f.text.color=Color.Lerp(call?(Color)new Color32(58,38,88,255):Light,new Color32(58,38,88,255),f.warm); f.root.localScale=Vector3.one*(1-.07f*f.warm);
         }
         if(stick)
         {
@@ -301,7 +325,7 @@ public sealed class Thumbs : MonoBehaviour
         if(cross)
         {
             bool on=false; foreach(var f in fingers.Values) on|=f.role==Role.Pad; if(!on) lean=-1;
-            for(int i=0;i<4;i++) { var c=on && lean==i?Gold:Light; c.a=on && lean==i?1:.72f; arms[i].color=c; }
+            for(int i=0;i<4;i++) { if(!arms[i]) continue; var c=on && lean==i?Gold:Light; c.a=on && lean==i?1:.72f; arms[i].color=c; }
         }
     }
     ClickSelector eye;

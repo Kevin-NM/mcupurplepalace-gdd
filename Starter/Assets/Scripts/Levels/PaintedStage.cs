@@ -10,6 +10,10 @@ internal class PaintedStage : MonoBehaviour
     readonly List<Object> owned=new();
     protected Texture2D soft;
 
+    /// 關卡放在世界的哪裡。OpenGL ES 沒有反轉的深度：離原點越遠，座標的捨入誤差會被「距離÷近裁面」放大，
+    /// 貼在牆上的字和紙就會破洞。那種裝置改放在校園正下方四百公尺（看得到的距離要小於三百公尺才能用）。
+    internal static Vector3 Anchor(Vector3 pc) => SystemInfo.usesReversedZBuffer?pc:new Vector3(0,-400,0);
+
     protected T Keep<T>(T item) where T:Object { owned.Add(item); return item; }
 
     /// 模型與關卡座標一致：x 向右、y 向上、z 向前。

@@ -102,7 +102,7 @@ internal sealed class ExamHall : PaintedStage
         foreach(var n in new[]{"Sky","Eye_Sky","Eye_White","Eye_Iris","Lamps","Exit","Exit_Nap","Goo_Door","Big_Cat","Big_Cat_Head","Big_Cat_Leg0","Big_Cat_Leg1","Big_Cat_Leg2","Big_Cat_Leg3","Whale","Fish0","Fish1","Fish2"}) Shadows(Find(n),false);
         Slime();
         view=View("Exam eye",Fov,60,"ExamGrade");
-        view.nearClipPlane=.03f;
+        view.nearClipPlane=SystemInfo.usesReversedZBuffer?.03f:.08f;     // OpenGL ES 的深度精度差
         Lights();
         Props();
         Cast();
@@ -329,7 +329,7 @@ internal sealed class ExamHall : PaintedStage
         // 黑板分成互不重疊的框（左上節數、右上值日生與氣溫、中間標題、下方兩行），框內自動縮字，永遠不會蓋到別段或超出黑板。
         boardPeriod=Slot(new(-2.62f,2.98f),new(1.5f,.42f),3.0f,Chalk);
         boardMain=Slot(new(-.15f,2.30f),new(4.5f,.56f),4.6f,Chalk);
-        boardHint=Slot(new(-1.0f,1.76f),new(3.0f,.32f),2.5f,new Color(.90f,.92f,.86f)); boardHint.text=HintText;
+        boardHint=CampusCore.Thumbs.On?Slot(new(-.60f,1.72f),new(3.8f,.44f),3.7f,new Color(.96f,.97f,.90f)):Slot(new(-1.0f,1.76f),new(3.0f,.32f),2.5f,new Color(.90f,.92f,.86f)); boardHint.text=HintText;
         boardPeek=Slot(PeekAt,PeekSize,3.0f,Pink); boardPeek.text=PeekText;
         bool known=!float.IsNaN(temperature);
         tempText=known?$"今日氣溫 {temperature:0}°C":"";
