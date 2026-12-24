@@ -215,7 +215,7 @@ namespace MingChuan.CampusCore
                 int i=(int)z.id-1; if(Trial.Open(z.id)) continue;
                 badges[i].sprite=marks[i].sprite=Icon("LibCampBadge0"); labels[i].color=faint;
             }
-            if(Trial.On) pick=(int)(registry.Next!=null?registry.Next.id:Trial.First)-1;      // 直接翻到能玩的地方
+            if(Trial.On || Thumbs.On && registry.Next!=null) pick=(int)(registry.Next!=null?registry.Next.id:Trial.First)-1;      // 直接翻到建議的下一站，照提示點「走到門口」才不會走錯
             Point();
             lastMouse=Mouse.current!=null?Mouse.current.position.ReadValue():Vector2.zero;
             Pick(pick);
