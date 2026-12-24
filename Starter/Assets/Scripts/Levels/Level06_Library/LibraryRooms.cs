@@ -86,7 +86,7 @@ public sealed partial class LibrarySim
             {
                 float t=Line(map.panes[i].x,map.panes[i].z,map.panes[i].yaw,map.panes[i].w/2); if(last!=10+i && t<best && High(t,.55f,2.35f)) { best=t; what=1; which=i; }
                 t=Line(map.mirrors[i].x,map.mirrors[i].z,mirrorYaw[i],.60f); if(last!=20+i && t<best && High(t,.8f,2.3f)) { best=t; what=2; which=i; }
-                float ex=map.flowers[i].x-x,ez=map.flowers[i].z-z,along=ex*dx+ez*dz,off=Math.Abs(ex*dz-ez*dx); if(along>.2f && along<best && off<.52f && High(along,.9f,2.1f)) { best=along; what=3; which=i; }
+                float ex=map.flowers[i].x-x,ez=map.flowers[i].z-z,along=ex*dx+ez*dz,off=Math.Abs(ex*dz-ez*dx); if(along>.2f && along<best && off<.52f*wide && High(along,.9f,2.1f)) { best=along; what=3; which=i; }
             }
             x+=dx*best; z+=dz*best; y+=drop*best; total+=best; beamPath.Add((new V(x,y,z),color)); spot=new V(x,0,z); if(what<=0) return;
             if(what==1) { int c=map.panes[which].color; if(color>=0 && color!=c) return; color=c; last=10+which; }
