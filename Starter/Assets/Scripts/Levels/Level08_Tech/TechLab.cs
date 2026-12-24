@@ -43,7 +43,7 @@ internal sealed class TechLab : PaintedStage
         foreach(var n in new[]{"StoreFloor","Hall","Store","Well","WellFog"}) Shadows(Find(n),false); Shadows(halls[2],false);
         faces=new Texture2D[10];
         for(int i=0;i<10;i++) faces[i]=Resources.Load<Texture2D>("LibFace"+i);
-        view=View("Lab camera",66,60,"TechGrade");
+        view=View("Lab camera",66,60,"TechGrade"); if(!SystemInfo.usesReversedZBuffer) view.nearClipPlane=.08f;      // OpenGL ES 的深度精度差
         view.backgroundColor=new Color(.05f,.04f,.08f);
         foreach(var n in new[]{"Shell","Roof","Floor","Lamp0","Lamp1","Lamp2","MainGoo","PadRing","CoilRing"}) Shadows(Find(n),false);
         Find("SunMask").GetComponent<Renderer>().shadowCastingMode=ShadowCastingMode.ShadowsOnly;

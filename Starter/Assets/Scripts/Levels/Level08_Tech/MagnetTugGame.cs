@@ -1,8 +1,10 @@
 using System;
 using System.Collections;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using M=MingChuan.Level08_Tech.TugMap;
+using N=System.Numerics.Vector3;
 using Random=UnityEngine.Random;
 
 namespace MingChuan.Level08_Tech
@@ -10,7 +12,7 @@ namespace MingChuan.Level08_Tech
 /// 08 AA 科技大樓《電磁拔河：核心大回收》。磁束鉤住機器人的紫電池，跟牠拔河把電池拔出來，餵給回收機吞吞換成好電池，再射回去裝上。
 /// 修好阿推後拿到換極的磁吸槍，繞科技大樓一圈：走廊、倉庫、線圈井、測試跑道，最後帶著五台機器人回主機室拔出紫霧巨核。
 /// 規則全在 TugSim（純 C#，證明程式與自動玩家用同一份），這裡負責輸入、鏡頭、提示、聲音與演出。
-public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
+public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     [Kept] static int kept; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=0;
     /// 紀念冊：十一段裡哪幾段一路平安（九段就算收齊）、磁力線斷過幾次。跟著 kept 一起算，從頭開始就清掉。
@@ -26,7 +28,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; transform.position=new(6300,110,0); sim=new TugSim(Environment.TickCount){might=Free.Times("pull"),tough=Free.Times("line"),brisk=Free.Times("walk"),calm=Free.Safe}; if(Free.On) kept=Free.Num("from",0);
+        done=finish; transform.position=PaintedStage.Anchor(new(6300,110,0)); sim=new TugSim(Environment.TickCount){might=Free.Times("pull"),tough=Free.Times("line")*Tough,brisk=Free.Times("walk")/Calmer,grasp=Grasp,steady=Thumbs.Pick(1,2.4f),calm=Free.Safe}; if(Free.On) kept=Free.Num("from",0);
         lab=gameObject.AddComponent<TechLab>(); lab.sim=sim; lab.Build(); eye=lab.view;
         sound=new GameObject("Sounds").AddComponent<TechSounds>(); sound.transform.SetParent(transform,false); sound.Build(eye.transform);
         gun=new GameObject("Gun").AddComponent<MagnetGun>(); gun.Build(lab,eye);
@@ -65,7 +67,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
     void Update()
     {
         var k=Keyboard.current; if(k==null || ended) return; float real=Mathf.Min(Time.deltaTime,.05f), dt=real*(finale?pace:sim.slow);
-        var m=Mouse.current; look=m!=null?m.delta.ReadValue():Vector2.zero; bool hold=m!=null&&m.leftButton.isPressed;
+        var m=Mouse.current; look=m!=null?m.delta.ReadValue():Vector2.zero; bool hold=m!=null&&m.leftButton.isPressed; if(Thumbs.On) hold=Grip(k,real);
         latchPress|=m!=null&&m.leftButton.wasPressedThisFrame; latchFlip|=m!=null&&m.rightButton.wasPressedThisFrame||k.qKey.wasPressedThisFrame; latchSpace|=k.spaceKey.wasPressedThisFrame; latchAgain|=k.rKey.wasPressedThisFrame;
         if(intro>0)
         {
@@ -74,7 +76,7 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
         }
         else if(!finale)
         {
-            var pad=new Pad{x=k.dKey.ReadValue()-k.aKey.ReadValue(),y=k.wKey.ReadValue()-k.sKey.ReadValue(),hold=hold,lookX=look.x*.11f,lookY=-look.y*.11f}; owed+=dt; if(owed<TugSim.Dt) { carryLook+=new Vector2(pad.lookX,pad.lookY); } else { pad.lookX+=carryLook.x; pad.lookY+=carryLook.y; carryLook=Vector2.zero; }
+            var pad=new Pad{x=k.dKey.ReadValue()-k.aKey.ReadValue(),y=k.wKey.ReadValue()-k.sKey.ReadValue(),hold=hold,lookX=look.x*.11f,lookY=-look.y*.11f}; if(Thumbs.On) { pad.x=Thumbs.Walk.x; pad.y=Thumbs.Walk.y; var help=Help(real); pad.lookX+=help.x; pad.lookY+=help.y; } owed+=dt*Calmer; if(owed<TugSim.Dt) { carryLook+=new Vector2(pad.lookX,pad.lookY); } else { pad.lookX+=carryLook.x; pad.lookY+=carryLook.y; carryLook=Vector2.zero; }
             while(owed>=TugSim.Dt && !finale)
             {
                 owed-=TugSim.Dt; if(Driver!=null) pad=Driver(); else { pad.press=latchPress; pad.space=latchSpace; pad.flip=latchFlip; pad.again=latchAgain; }
@@ -86,6 +88,39 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
         Boss(dt); Gun(dt); Camera_(real,dt); Hud(real);
     }
     Vector2 carryLook; float pace=1;
+
+    // ---------------------------------------------------------------- 觸控：左手走路（也就是拉的方向），右手滑動轉頭、按一下磁束就一直吸著、再按一下放開
+    /// 放寬：整間實驗室慢一成（自己走路不變慢）、磁力線更耐拉、準星吸得到的範圍更大。
+    static float Calmer => Thumbs.Pick(1,.9f); static float Tough => Thumbs.Pick(1,1.4f); static float Grasp => Thumbs.Pick(1,1.5f);
+    bool grip; float seeking; static MagnetTugGame me;
+    /// 磁束接在東西上（不是空照）。
+    bool Holding => sim.hooked!=null || sim.beam is Beam.Haul or Beam.Shove or Beam.Zip or Beam.Hooked;
+    bool Tired => sim.finalYank || sim.hooked!=null && sim.hooked.act==Act.Tired;
+    bool Grip(Keyboard k,float dt)
+    {
+        bool down=k.jKey.wasPressedThisFrame; latchPress|=down; if(sim.held!=null || intro>0 || finale) { grip=false; return false; }
+        if(down) { grip=!(grip && Holding); seeking=0; } else if(grip && sim.needRelease) grip=false;
+        // 沒吸到東西時，放開手指之後再找一下下就收起來
+        if(grip) { if(k.jKey.isPressed || Holding) seeking=0; else if((seeking+=dt)>1.1f) grip=false; } return grip;
+    }
+    /// 瞄準輔助：找東西時轉向最近的目標、丟電池時轉向嘴巴或插槽、吸著的東西快離開視線時跟過去。手指正在滑就不搶。
+    Vector2 Help(float dt)
+    {
+        var s=sim; if(s.scene>=0 || s.ferry>=0 || s.zip>0 || finale) return Vector2.zero; N to; float speed, near=0, far=180; bool still=look.sqrMagnitude<1;
+        if(s.held!=null)
+        {
+            if(s.held.state!=TugItem.Held) return Vector2.zero; to=s.GulpMouth; if(s.held.good) { bool any=false; foreach(var b in s.bots) if(b.mode==Mode.Off && b.room==s.Here) { to=b.Grip; any=true; } if(!any) return Vector2.zero; }
+            if(!latchPress && !still) return Vector2.zero; speed=latchPress?9999:70; far=30;
+        }
+        else if(s.hooked!=null) return Vector2.zero; else if(Holding) { if(!still) return Vector2.zero; to=s.end; near=12; speed=120; }
+        else if(grip) { s.grasp=Grasp*2.2f; bool got=s.Aim(out _,out to); s.grasp=Grasp; if(!got) return Vector2.zero; speed=170; } else return Vector2.zero;
+        var d=to-s.EyeAt; var turn=new Vector2(TugSim.Wrap(M.YawOf(d)-s.yaw),-Mathf.Atan2(d.Y,M.Flat(d))*Mathf.Rad2Deg-s.pitch); float off=turn.magnitude; return off<=near || off>far?Vector2.zero:Vector2.ClampMagnitude(turn*(1-near/Mathf.Max(near,off)),speed*dt);
+    }
+    static readonly ThumbPlan hands=new() { pad=ThumbPlan.Pad.Stick, look=true, buttons=new ThumbPlan.Button[]{ new ThumbPlan.Button(() => !me || me.sim.scene>=0 || me.sim.ferry>=0?null:me.sim.held!=null?"丟出":me.grip && me.Holding?"放開":"磁束",Key.J,122,126,164).Aim,
+        new(() => me && me.Tired?"猛拽":null,Key.Space,112,306,140), new ThumbPlan.Button(() => me && me.sim.hooked==null && me.sim.scene<0 && me.sim.ferry<0?"閃身":null,Key.Space,112,300,108).Quiet, ThumbPlan.Button.Bare(Key.Q,TechHud.Flip.x,TechHud.Flip.y,112,() => me && me.sim.canFlip && me.sim.scene<0), new ThumbPlan.Button("重來",Key.R,62,662,84) } }, skip=new() { tap=Key.J };
+    ThumbPlan IThumbs.Thumbs { get { me=this; return ended || finale?null:intro>0?skip:hands; } }
+    /// 說明文字裡的滑鼠與鍵盤，在觸控時換成畫面上那顆鍵的名字。
+    static string Touch(string s) => !Thumbs.On?s:s.Replace("按空白鍵猛拽","按「猛拽」").Replace("按右鍵換極","按「換極」").Replace("按住左鍵","按「磁束」").Replace("按左鍵","按「丟出」").Replace("右鍵","「換極」").Replace("引吊吊下來","按「放開」等吊吊下來");
 
     void Boss(float dt)
     {
@@ -274,18 +309,18 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake
     void Lift(System.Collections.Generic.List<TugCrate> crates) { foreach(var c in crates) { c.pos.Y=1.4f+.35f*Mathf.Sin(Time.time*3+c.id); c.vel=new(4*Mathf.Sin(Time.time*3+c.id),0,4*Mathf.Cos(Time.time*2+c.id)); } }
 
     // ---------------------------------------------------------------- 要說的話
-    void Say(string text,float seconds) { if(string.IsNullOrEmpty(text)) return; warn=text; tipLock=seconds; }
+    void Say(string text,float seconds) { if(string.IsNullOrEmpty(text)) return; warn=Touch(text); tipLock=seconds; }
 
     void Hud(float dt)
     {
-        tipLock-=dt; ui.hud.Say(tipLock>0?warn:Hint()); var s=sim;
+        tipLock-=dt; ui.hud.Say(tipLock>0?warn:Touch(Hint())); var s=sim;
         ui.Bots(k => { var b=s.bots[(int)k]; return b.mode is Mode.Fixed or Mode.Gather||!b.infected?2:b.mode==Mode.Off?1:0; },s.save switch{Save.Lab=>Kind.Push,Save.Ram=>Kind.Ram,Save.Crane=>Kind.Crane,Save.Well or Save.Disc=>Kind.Spin,Save.Track or Save.Flip=>Kind.Flip,_=>null},dt);
         ui.Pole(s.canFlip&&!finale,s.pole,dt);
         var h=s.hooked; verb="";
         if(h!=null)
         {
             var best=U(s.Best); var local=Quaternion.Euler(0,-s.yaw,0)*best; pullAngle=Mathf.Atan2(local.x,local.z)*Mathf.Rad2Deg; pullGood=Mathf.Clamp01(Vector3.Dot(U(s.input),best)*1.2f);
-            verb=s.finalYank?"空白鍵！":h.Poled&&h.pole==s.pole?"換極！右鍵":h.act==Act.Tired?"猛拽！":h.act is Act.Surge or Act.Warn?"放鬆":"拉！";
+            verb=s.finalYank?Thumbs.Say("空白鍵！","猛拽！"):h.Poled&&h.pole==s.pole?Thumbs.Say("換極！右鍵","換極！"):h.act==Act.Tired?"猛拽！":h.act is Act.Surge or Act.Warn?"放鬆":"拉！";
         }
         int way=0; bool hot=false;
         if(h==null && !finale && s.held==null && s.scene<0 && s.ferry<0 && s.zip<=0 && intro<=0 && s.Aim(out var what,out _))
