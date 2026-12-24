@@ -213,7 +213,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     string Doing => mode!=Mode.Play || scene>0?null:sim.prompt switch{Prompt.Offer=>"放上去",Prompt.Plant=>"種下",Prompt.Lantern=>"拿燈籠",Prompt.Bolt=>"拉門閂",Prompt.BoltShut=>null,_=>NearHeron && sim.zone<Zone.Chase?"問阿鷺":null};
     static ThumbPlan.Button Quarter(int s,Key key) => ThumbPlan.Button.Bare(key,GardenHud.Seasons[s].x,GardenHud.Seasons[s].y,GardenHud.SeasonSize);
     static readonly ThumbPlan hands=new() { pad=ThumbPlan.Pad.Stick, look=true, buttons=new ThumbPlan.Button[]{ Quarter(0,Key.Digit1), Quarter(1,Key.Digit2), Quarter(2,Key.Digit3), Quarter(3,Key.Digit4), new("跳",Key.Space,342,98,118),
-        new(() => me?me.Doing:null,Key.E,342,238,126), new ThumbPlan.Button(() => me && me.sim.owned && me.scene<=0?me.sim.placed?"收燈籠":"放燈籠":null,Key.F,112,350,108).Quiet, new("阿鷺",Key.H,62,590,84), new("重來",Key.R,158,590,84) } }, skip=new() { tap=Key.Space };
+        new(() => me?me.Doing:null,Key.E,342,238,126), new ThumbPlan.Button(() => me && me.sim.owned && me.scene<=0?me.sim.placed?"收燈籠":"放燈籠":null,Key.F,112,354,124).Quiet, new("阿鷺",Key.H,62,590,84), new("重來",Key.R,158,590,84) } }, skip=new() { tap=Key.Space };
     ThumbPlan IThumbs.Thumbs { get { me=this; return finished || mode==Mode.Bloom?null:mode==Mode.Intro?skip:hands; } }
     /// 說明與阿鷺的話裡的鍵盤，在觸控時換成轉盤和按鈕的說法。
     static string Touch(string s)

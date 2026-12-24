@@ -199,7 +199,7 @@ namespace MingChuan.CampusCore
             string open=Thumbs.Say("按 M 開地圖","點「地圖」");
             if (next.id==ZoneId.Gate) return $"只剩正門了，最後的考試在等你\n<size=84%>{open}就能過去</size>";
             var gate=Get(ZoneId.Gate);
-            string after=!Trial.Open(gate.id) ? $"試玩版還有 {Trial.Zones-GetPurifiedCount()} 區可以玩" : gate.state==ZoneState.Purified ? $"還有 {zones.Length-GetPurifiedCount()} 區有紫霧" :
+            string after=!Trial.Open(gate.id) ? $"試玩版還有 {Trial.Zones-GetPurifiedCount()} 區可以玩" : gate.state==ZoneState.Purified ? $"還有 {Trial.Zones-GetPurifiedCount()} 區有紫霧" :
                 Remaining>0 ? $"再淨化 {Remaining} 區，正門就會打開" : opened ? "正門打開了，也可以直接去" : "正門開著，隨時可以去";
             return $"下一站可以去　{next.name}\n<size=84%>{open}　｜　{after}</size>";
         }

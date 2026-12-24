@@ -258,7 +258,7 @@ namespace MingChuan.CampusCore
             state.text=clean?"門開著，隨時可以再玩一次":locked?registry.Reason(z):z==registry.Next?"建議的下一站，還在等人進去":"還在等人進去";
             if(Trial.On)
             {
-                bool can=Trial.Open(z.id); stampText.text=can?(clean?"已淨化":"可以玩"):"還沒開放"; stampPlate.color=can?mint:new Color32(108,104,128,255); if(!can) portrait.color=new Color(.62f,.60f,.66f);
+                bool can=Trial.Open(z.id); stampText.text=can?(clean?"已淨化":locked?"封鎖中":"可以玩"):"還沒開放"; stampPlate.color=can && !locked?mint:new Color32(108,104,128,255); if(!can) portrait.color=new Color(.62f,.60f,.66f);
                 if(!can) state.text="這個地方還在準備，試玩版進不去";
                 goText.text=can?Go:"還沒開放，只能走到門口看看"; goText.fontSize=can?Thumbs.Pick(18,24):Thumbs.Pick(17,21); goPlate.color=can?new Color32(240,176,60,255):dull;
             }

@@ -303,7 +303,7 @@ public sealed class Thumbs : MonoBehaviour
     {
         var r=Group(ground,word,at,box); var f=new Face{root=r,at=at,half=box*.5f,index=index,key=key}; bool round=Mathf.Abs(box.x-box.y)<1;
         f.back=Picture(r,round?disc:Card(),Vector2.zero,box,Dark); if(!round) { f.back.type=Image.Type.Sliced; f.back.pixelsPerUnitMultiplier=1; } else f.rim=Picture(r,hoop,Vector2.zero,box,Rim);
-        var t=Group(r,"Word",Vector2.zero,new(box.x-(round?14:20),box.y-8)); t.anchorMin=t.anchorMax=Vector2.one*.5f; f.text=t.gameObject.AddComponent<TextMeshProUGUI>();
+        var t=Group(r,"Word",Vector2.zero,new(round?box.x*.76f:box.x-20,box.y-8)); t.anchorMin=t.anchorMax=Vector2.one*.5f; f.text=t.gameObject.AddComponent<TextMeshProUGUI>();
         f.text.font=MenuPaper.Font; f.text.text=word; f.text.fontStyle=FontStyles.Bold; f.text.color=Light; f.text.alignment=TextAlignmentOptions.Center; f.text.textWrappingMode=TextWrappingModes.NoWrap; f.text.raycastTarget=false; f.text.enableAutoSizing=true; f.text.fontSizeMin=16; f.text.fontSizeMax=28;
         faces.Add(f); return f;
     }
