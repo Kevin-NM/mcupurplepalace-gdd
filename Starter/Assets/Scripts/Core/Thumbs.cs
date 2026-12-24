@@ -21,12 +21,15 @@ public sealed class ThumbPlan
         public readonly System.Func<string> now;
         /// 關卡自己畫了這顆鍵的樣子（餐點圖、色塊），這裡只負責按。
         public readonly bool bare;
-        public Button(string word,Key key,float left,float up,float size=104) { this.word=word; this.key=key; at=new(left,up); this.size=size; now=null; bare=aim=false; }
-        public Button(System.Func<string> now,Key key,float left,float up,float size=132) { word=""; this.now=now; this.key=key; at=new(left,up); this.size=size; bare=aim=false; }
-        Button(Key key,float left,float up,float size,System.Func<bool> live) { word=""; now=live==null?null:() => live()?"":null; this.key=key; at=new(left,up); this.size=size; bare=true; aim=false; }
+        public Button(string word,Key key,float left,float up,float size=104) { this.word=word; this.key=key; at=new(left,up); this.size=size; now=null; bare=aim=quiet=false; }
+        public Button(System.Func<string> now,Key key,float left,float up,float size=132) { word=""; this.now=now; this.key=key; at=new(left,up); this.size=size; bare=aim=quiet=false; }
+        Button(Key key,float left,float up,float size,System.Func<bool> live) { word=""; now=live==null?null:() => live()?"":null; this.key=key; at=new(left,up); this.size=size; bare=true; aim=quiet=false; }
         /// 按住時手指拖動也會轉視角：右手拇指可以邊按邊瞄準。用法是 new Button(...).Aim。
         public readonly bool aim; Button(in Button b,bool aim) { this=b; this.aim=aim; }
         public Button Aim => new(this,true);
+        /// 依情況出現的鍵平常是亮的，表示「現在可以按」；安靜的和固定的鍵一樣是深色。
+        public readonly bool quiet; Button(in Button b,bool aim,bool quiet) { this=b; this.aim=aim; this.quiet=quiet; }
+        public Button Quiet => new(this,aim,true);
         public static Button Bare(Key key,float left,float up,float size,System.Func<bool> live=null) => new(key,left,up,size,live);
     }
     /// 左手：搖桿（走路，推到底是跑）或十字鍵（一次一格）。
@@ -51,6 +54,8 @@ public sealed class Thumbs : MonoBehaviour
     public static bool On { get; private set; }
     /// 走路方向與力道（長度 0 到 1）。鍵盤只有八個方向，校園直接讀這個比較順。
     public static Vector2 Walk { get; private set; }
+    /// 按著 Aim 鍵的那根手指，從按下的地方滑了多遠，單位同選單。放開後留著，因為虛擬按鍵晚一格才放開。不轉視角的關卡拿來當別的用（04 的弧線）。
+    public static Vector2 Slide { get; private set; }
     /// 電腦版的說法與觸控的說法。
     public static string Say(string keys,string touch) => On?touch:keys;
     public static float Pick(float keys,float touch) => On?touch:keys;
@@ -75,7 +80,7 @@ public sealed class Thumbs : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Begin()
     {
-        On=false; Walk=Vector2.zero; Cut=0;
+        On=false; Walk=Slide=Vector2.zero; Cut=0;
         if(!Application.isMobilePlatform) return;
         On=true; var g=new GameObject("Thumbs"); DontDestroyOnLoad(g); g.AddComponent<Thumbs>();
     }
@@ -97,7 +102,7 @@ public sealed class Thumbs : MonoBehaviour
     void OnDestroy() { if(keys!=null) InputSystem.RemoveDevice(keys); if(mouse!=null) InputSystem.RemoveDevice(mouse); }
     void OnApplicationPause(bool away) { if(away) Release(); }
     void OnApplicationFocus(bool here) { if(!here) Release(); }
-    void Release() { fingers.Clear(); held.Clear(); Walk=Vector2.zero; pressed=false; Send(Vector2.zero); }
+    void Release() { fingers.Clear(); held.Clear(); Walk=Slide=Vector2.zero; pressed=false; Send(Vector2.zero); }
 
     void Update()
     {
@@ -109,7 +114,7 @@ public sealed class Thumbs : MonoBehaviour
         foreach(var f in fingers.Values)
         {
             if(f.fresh) Take(f);
-            if(f.role==Role.Button && plan.buttons[f.button].aim) turn+=f.at-f.last;
+            if(f.role==Role.Button && plan.buttons[f.button].aim) { turn+=f.at-f.last; Slide=(f.at-f.from)/Mathf.Max(.01f,Unit); }
             switch(f.role)
             {
                 case Role.Pad: Steer(f); break;
@@ -314,7 +319,8 @@ public sealed class Thumbs : MonoBehaviour
         foreach(var f in faces)
         {
             if(f.now!=null) { string word=f.now(); if(f.root.gameObject.activeSelf!=(word!=null)) { f.root.gameObject.SetActive(word!=null); f.warm=0; } if(word==null) continue; if(f.text.text!=word) f.text.text=word; }
-            bool down=false, call=f==use || f.now!=null; foreach(var g in fingers.Values) down|=g.live && g.role==Role.Button && g.button==f.index && f.index>=0; if(sent.Contains(f.key)) down=true;
+            bool down=false, call=f==use || f.now!=null && !plan.buttons[f.index].quiet; foreach(var g in fingers.Values) down|=g.live && g.role==Role.Button && g.button==f.index && f.index>=0; if(sent.Contains(f.key)) down=true;
+            if(f.index>=0 && plan.buttons[f.index].aim && !plan.look) f.root.anchoredPosition=f.at+new Vector2(down?Mathf.Clamp(Slide.x,-100,100):0,0);
             f.warm=Mathf.MoveTowards(f.warm,down?1:0,dt*(down?20:6)); f.back.color=Color.Lerp(call?Gold:Dark,Gold,f.warm); f.text.color=Color.Lerp(call?(Color)new Color32(58,38,88,255):Light,new Color32(58,38,88,255),f.warm); f.root.localScale=Vector3.one*(1-.07f*f.warm);
         }
         if(stick)
