@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -83,11 +84,26 @@ internal sealed class PackHud : MonoBehaviour
         void Box(string n,TMP_Text t,Image plate) => boxes.Add((n,t,plate.rectTransform));
         Box("箱號",boxHead,boxCard); Box("箱主",boxName,boxCard); Box("剩餘",boxLeft,boxCard); Box("轉向",padHead,pad); Box("俯視圖",mapHead,map); foreach(var l in layerNames) Box("層",l,map);
         Box("家當",thingName,thingCard); Box("標示",thingMark,thingCard); Box("來歷",thingStory,thingCard); Box("落點",bubbleText,bubble); Box("字卡",popText,popPlate); Box("平衡",gaugeHead,gauge); Box("左重",gaugeLeft,gauge); Box("右重",gaugeRight,gauge); Box("操作",keysText,strip); Box("提示",hud.TipCard.GetComponentInChildren<TMP_Text>(),hud.TipCard); Box("標題",titleText,titlePlate); Box("標題內文",titleBody,titlePlate);
-        Play(false); Bubble(false,false,"",Vector2.zero); Card(null); Show(false); Gauge(false);
+        if(Thumbs.On) Roomy(); Play(false); Bubble(false,false,"",Vector2.zero); Card(null); Show(false); Gauge(false);
     }
+    /// 觸控：左上讓給暫停鍵；轉向板換成三顆大鍵（轉四次就回到原樣，反方向的不用）；操作列收起來，提示排到上面。
+    internal static readonly Vector2[] Turns={new(-72,96),new(-184,96),new(-296,96)}; internal const float TurnSize=108;
+    static readonly string[] Words={"平轉","前翻","","側倒"};
+    void Roomy()
+    {
+        var e=Thumbs.Edge; strip.gameObject.SetActive(false); boxCard.rectTransform.anchoredPosition=new(e.x+264,-72); boxCard.rectTransform.localScale=thingCard.rectTransform.localScale=Vector3.one*1.12f; thingCard.rectTransform.anchoredPosition=new(e.x+264,-220); boxHead.fontSizeMax=18; right=e.z; map.rectTransform.localScale=Vector3.one*1.15f;
+        pad.color=Color.clear; padHead.gameObject.SetActive(false); pad.rectTransform.anchoredPosition=Vector2.zero; pad.rectTransform.sizeDelta=Vector2.zero; for(int i=0,n=0;i<6;i++)
+        {
+            bool use=i is 0 or 1 or 3; keys[i].gameObject.SetActive(use); if(!use) continue; var r=keys[i].rectTransform; r.anchoredPosition=new(e.x-Turns[n].x,e.y+Turns[n].y); r.sizeDelta=new(TurnSize,TurnSize); n++;
+            keyIcons[i].rectTransform.anchoredPosition=new(0,13); keyIcons[i].rectTransform.sizeDelta=new(58,58); var t=keys[i].GetComponentInChildren<TMP_Text>(); t.text=Words[i]; t.fontSize=23; t.rectTransform.sizeDelta=new(100,28); t.rectTransform.anchoredPosition=new(0,-34);
+        }
+    }
+    float right;
+    /// 提示：標題、平衡尺在的時候往下讓。
+    void Seat() { var r=hud.TipCard.rectTransform; r.anchorMin=r.anchorMax=new(.5f,1); r.anchoredPosition=new(playing?118:0,(titlePlate.gameObject.activeSelf?-184:Gauging?-136:-36)-(r.sizeDelta.y>60?14:0)); }
 
     /// 這一段用哪些鍵。
-    internal void Controls(string text) { if(keysText.text==text) return; keysText.text=text; strip.rectTransform.sizeDelta=new(keysText.GetPreferredValues(text,1200,26).x+44,34); }
+    internal void Controls(string text) { if(Thumbs.On) return; if(keysText.text==text) return; keysText.text=text; strip.rectTransform.sizeDelta=new(keysText.GetPreferredValues(text,1200,26).x+44,34); }
 
     /// 平衡尺：at 是指針，-1 到 1；zone 是綠色範圍的一半寬；next 是放下去之後會到哪裡（沒有就給 9）。
     internal void Gauge(bool on,string head="",float at=0,float zone=.2f,string left="",string right="",float next=9)
@@ -114,7 +130,7 @@ internal sealed class PackHud : MonoBehaviour
     {
         var q=Quaternion.Euler(0,90*quarter,0); bool swap=quarter%2==1; int wide=swap?g.D:g.W, deep=swap?g.W:g.D;
         const float S=20; float block=deep*S+28, y=-32; int k=0;
-        map.rectTransform.sizeDelta=new(Mathf.Max(112,wide*S+36),g.H*block+36); map.rectTransform.anchoredPosition=new(-14-map.rectTransform.sizeDelta.x*.5f,-12-map.rectTransform.sizeDelta.y*.5f);
+        map.rectTransform.sizeDelta=new(Mathf.Max(112,wide*S+36),g.H*block+36); float big=map.rectTransform.localScale.x; map.rectTransform.anchoredPosition=new(-14-right-map.rectTransform.sizeDelta.x*.5f*big,-12-map.rectTransform.sizeDelta.y*.5f*big);
         float blink=.5f+.5f*Mathf.Sin(age*7);
         for(int layer=g.H-1;layer>=0;layer--)
         {
@@ -152,7 +168,7 @@ internal sealed class PackHud : MonoBehaviour
         var size=((RectTransform)transform).rect.size; var p=new Vector2((screen.x/Screen.width-.5f)*size.x,(screen.y/Screen.height-.5f)*size.y+20);
         float side=Mathf.Max(0,size.x*.5f-w*.5f-12); p.x=Mathf.Clamp(p.x,-side,side); p.y=Mathf.Clamp(p.y,-size.y*.5f+110,size.y*.5f-30);
         // 不蓋到左上與右上的卡片
-        if(p.y>size.y*.5f-290) p.x=Mathf.Clamp(p.x,-size.x*.5f+316+w*.5f,size.x*.5f-150-w*.5f);
+        if(p.y>size.y*.5f-290) p.x=Mathf.Clamp(p.x,-size.x*.5f+Thumbs.Pick(316,440)+w*.5f,size.x*.5f-150-w*.5f);
         if(Gauging) p.y=Mathf.Min(p.y,size.y*.5f-122);
         bubble.rectTransform.anchoredPosition=p;
     }
@@ -183,7 +199,7 @@ internal sealed class PackHud : MonoBehaviour
     internal void Say(string text)
     {
         if(text==said) return; said=text; hud.Say(text); if(!tip) tip=hud.TipCard.GetComponentInChildren<TMP_Text>();
-        const float Widest=800; float w=tip.GetPreferredValues(text,1150,44).x; bool two=w+60>Widest; tip.enableWordWrapping=two;
+        float Widest=Thumbs.Pick(800,664); float w=tip.GetPreferredValues(text,1150,44).x; bool two=w+60>Widest; tip.enableWordWrapping=two;
         if(two) hud.TipCard.rectTransform.sizeDelta=new(Widest,76); tip.rectTransform.sizeDelta=two?new(Widest-48,68):new(1100,44);
         hud.TipCard.rectTransform.anchoredPosition=new(0,two?77:62);
     }
@@ -192,7 +208,7 @@ internal sealed class PackHud : MonoBehaviour
     internal void Tick(float dt,bool holding)
     {
         bool show=playing && holding; if(pad.gameObject.activeSelf!=show) pad.gameObject.SetActive(show);      // 手上有東西才用得到，平常不擋墊子
-        hud.Tick(dt); age+=dt; titleAge+=dt; popAge+=dt;
+        hud.Tick(dt); if(Thumbs.On) Seat(); age+=dt; titleAge+=dt; popAge+=dt;
         if(popAge>popLife) { if(popEdge.gameObject.activeSelf) popEdge.gameObject.SetActive(false); }
         else
         {
@@ -208,7 +224,7 @@ internal sealed class PackHud : MonoBehaviour
         countPop=Mathf.MoveTowards(countPop,0,dt*4); boxLeft.rectTransform.localScale=Vector3.one*(1+.12f*countPop);
         float a=Mathf.Clamp01(Mathf.Min(titleAge*6,(titleLife-titleAge)*4));
         if(titleAge>titleLife && titlePlate.gameObject.activeSelf) Show(false);
-        titlePlate.rectTransform.localScale=titleEdge.rectTransform.localScale=Vector3.one*(1+.08f*Mathf.Exp(-titleAge*10));
+        titlePlate.rectTransform.localScale=titleEdge.rectTransform.localScale=Vector3.one*(1+.08f*Mathf.Exp(-titleAge*10))*Thumbs.Pick(1,1.15f);
         titleText.alpha=titleBody.alpha=a; var p=titlePlate.color; p.a=a; titlePlate.color=p; p=titleEdge.color; p.a=a; titleEdge.color=p;
     }
 

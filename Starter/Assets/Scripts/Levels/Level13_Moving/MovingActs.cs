@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -38,6 +39,8 @@ public sealed partial class MovingDayGame
 
     // ---------------------------------------------------------------- 送貨的路
     internal SleepyCat stray;
+    /// 觸控放寬：路上晃得小一點，蓋子起落慢一點。
+    static float Smoother => Thumbs.Pick(1,.93f); static float Slower => Thumbs.Pick(1,.85f);
     internal RideSim ride; float debt, steerKey, gone, roadAge; FoggyPuff rider; readonly Dictionary<int,V> stowed=new(); readonly Transform[] strips=new Transform[3];
     const string RideKeys="A D 或 ← → 扶正貨物　也可以按住滑鼠左右半邊　Esc 暫停";
 
@@ -67,7 +70,7 @@ public sealed partial class MovingDayGame
         yard.Roof(true); yard.Set(false); foreach(var f in yard.friends) f.gameObject.SetActive(false); yard.bear.gameObject.SetActive(false);
         orbit=0; yard.Frame(new V(0,.98f,.3f),6.6f,13,0,40,2.2f); yard.Cut(); carton.yaw=carton.yawGoal=0; carton.sealing=false;
         stowed.Clear(); foreach(var it in items) stowed[it.id]=it.goal;
-        ride=new RideSim(Mathf.Clamp(kept.leg,0,2)){firm=Firm(),sway=Free.Times("sway"),calm=Free.Safe}; gone=0; for(int i=0;i<ride.leg;i++) gone+=RideSim.Length[i];
+        ride=new RideSim(Mathf.Clamp(kept.leg,0,2)){firm=Firm(),sway=Free.Times("sway")*Smoother,calm=Free.Safe}; gone=0; for(int i=0;i<ride.leg;i++) gone+=RideSim.Length[i];
         foreach(var it in items) if(it.thing.stop<=ride.leg) it.gameObject.SetActive(false);
         for(int i=0;i<strips.Length;i++) if(!strips[i]) { var m=yard.Guide(1,new Color(1,.80f,.18f,1)); m.SetFloat("_Fill",.85f); strips[i]=yard.Card("Bump",yard.Sheet(new(-3.3f,.03f,-.28f),new(3.3f,.03f,-.28f),new(3.3f,.03f,.28f),new(-3.3f,.03f,.28f)),m,transform).transform; }
         yard.Drive(gone,0); hud.hud.dark=false; sound.Play("engine",.8f);
@@ -100,12 +103,14 @@ public sealed partial class MovingDayGame
             if(next=="" && z>0 && z<13) next=e.kind==Road.Bump?"前面有減速丘":e.kind==Road.Curve?(e.side>0?"要左轉了，貨會往右倒":"要右轉了，貨會往左倒"):"紫霧想搭便車！";
         }
         for(;n<strips.Length;n++) strips[n].gameObject.SetActive(false);
-        if(sayClock<=0) hud.Say(ride.fogSide!=0?$"按住 {(ride.fogSide>0?"A":"D")}，把紫霧甩下去":next!=""?next:Mathf.Abs(ride.lean)>.45f?$"往{(ride.lean>0?"右":"左")}歪了，按 {(ride.lean>0?"A":"D")}":"");
-        hud.Gauge(true,$"第 {ride.leg+1} 站　還有 {Mathf.CeilToInt(ride.Left*8)} 公尺",ride.lean,.45f,"A","D");
+        if(sayClock<=0) hud.Say(ride.fogSide!=0?$"按住{Side(ride.fogSide)}，把紫霧甩下去":next!=""?next:Mathf.Abs(ride.lean)>.45f?$"往{(ride.lean>0?"右":"左")}歪了，按{Side(ride.lean)}":"");
+        hud.Gauge(true,$"第 {ride.leg+1} 站　還有 {Mathf.CeilToInt(ride.Left*8)} 公尺",ride.lean,.45f,Thumbs.Say("A","左"),Thumbs.Say("D","右"));
         if(rider) rider.At(new V(ride.fogSide*.62f+ride.lean*.2f,.435f+.95f,-.45f));
         sound.rolling=.35f;
     }
 
+    /// 要扶正得按另一邊。
+    static string Side(float lean) => lean>0?Thumbs.Say(" A","「往左」"):Thumbs.Say(" D","「往右」");
     void Bump(Road kind,int side)
     {
         if(kind==Road.Bump) { yard.kick=.35f; carton.Jolt(.9f); sound.Play("stamp",.45f,0,.8f); foreach(var it in items) if(it.gameObject.activeSelf) it.Bounce(-.5f); PaintedStage.Burst(yard.dust,transform.TransformPoint(new V(0,.1f,-.7f)),8); }
@@ -150,7 +155,7 @@ public sealed partial class MovingDayGame
         foreach(var it in items) it.gameObject.SetActive(false);
         big=yard.Puff(new V(0,.3f,0),1,transform); big.scaleGoal=3.4f; big.At(MovingYard.TableTop+V.up*(c.Lid+.30f)); sound.Play("bigfog",1); yard.kick=.4f; for(int i=0;i<3;i++) PaintedStage.Burst(yard.smoke,big.transform.position+V.right*(i-1)*.5f,10);
         hud.Title("蓋子蓋不起來！","散掉的紫霧又擠成了一大團",PackHud.Mist,1.9f); yield return Wait(1.8f);
-        lid=new LidPress{beat=Free.Times("lid")}; hud.Controls("蓋子落下來的時候，按空白鍵或左鍵　Esc 暫停"); mode=Mode.Press;
+        lid=new LidPress{beat=Free.Times("lid")*Slower}; hud.Controls("蓋子落下來的時候，按空白鍵或左鍵　Esc 暫停"); mode=Mode.Press;
         while(!lid.Over) yield return null;
         mode=Mode.Intro; c.top=0; hud.Gauge(false); hud.Say(""); yield return Wait(.5f);
         // 被擠出來，縮成一小團
@@ -168,12 +173,12 @@ public sealed partial class MovingDayGame
         bool hit=k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame, click=m!=null && m.leftButton.wasPressedThisFrame;
         if(window)
         {
-            windowWait+=dt; hud.Say("打開窗戶，讓牠透透氣"); if(click && new Bounds(new V(2.1f,2.4f,4.6f),new V(2.9f,2.5f,1.2f)).IntersectRay(yard.Pointer(m.position.ReadValue()))) hit=true; if(hit || windowWait>14) opened=true; return;
+            windowWait+=dt; hud.Say(Thumbs.Say("打開窗戶，讓牠透透氣","點一下窗戶，讓牠透透氣")); if(click && new Bounds(new V(2.1f,2.4f,4.6f),new V(2.9f,2.5f,1.2f)).IntersectRay(yard.Pointer(m.position.ReadValue()))) hit=true; if(hit || windowWait>14) opened=true; return;
         }
         if(lid==null || lid.Over) return; lid.Tick(dt); hit|=click;
         carton.top=.02f+.42f*lid.Lift; big.plump=.9f*(1-lid.Lift); big.scale=big.scaleGoal=Mathf.Lerp(1.9f,3.4f-.45f*lid.done,lid.Lift); big.At(MovingYard.TableTop+V.up*(carton.Lid-.16f+.52f*lid.Lift));
         hud.Gauge(true,$"扣好 {lid.done}／3 個扣子",lid.Lift<LidPress.Low?lid.Lift/LidPress.Low*.3f:.3f+(lid.Lift-LidPress.Low)/(1-LidPress.Low)*.7f,.3f);      // 指針回到綠色裡就是蓋子落下來了
-        if(sayClock<=0) hud.Say(lid.Ready?"就是現在，壓下去！":"等蓋子落下來……");
+        if(sayClock<=0) hud.Say(lid.Ready?Thumbs.Say("就是現在，壓下去！","就是現在，點一下！"):"等蓋子落下來……");
         if(!hit || lid.hold>0) return;
         if(lid.Press())
         {
