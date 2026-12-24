@@ -141,7 +141,7 @@ public sealed class Thumbs : MonoBehaviour
                 slots[i]=id; if(phase==UnityEngine.InputSystem.TouchPhase.Canceled) continue; var from=t.startPosition.ReadValue();
                 fingers[id]=new Finger{id=id,from=from,at=from,last=from,fresh=true,live=live,since=Time.unscaledTime}; byHand=1; seen.Add(id); continue;
             }
-            if(!fingers.TryGetValue(id,out var f)) continue; seen.Add(id); f.at=t.position.ReadValue(); f.live=live;
+            if(!fingers.TryGetValue(id,out var f)) continue; seen.Add(id); if(live) f.at=t.position.ReadValue(); f.live=live;      // 抬起那一格的位置常常會跳，不算
         }
         foreach(var f in fingers.Values) if(!seen.Contains(f.id)) f.live=false;
     }
