@@ -6,7 +6,8 @@ namespace MingChuan.CampusCore
 public static class Trial
 {
 #if PALACE_TRIAL
-    public const bool On=true;
+    /// 清單補滿十七關就自動變回完整版：正門照五區開、進度算十七區、有自由模式，也沒有結束卡。
+    public static bool On => ready.Length<17;
 #else
     public const bool On=false;
 #endif
