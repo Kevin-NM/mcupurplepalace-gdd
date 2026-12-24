@@ -327,7 +327,7 @@ namespace MingChuan.CampusCore
                     MarkPurified(z.id);
                     if (z.id==ZoneId.Gate) GameEvents.RaiseAllPurified();
                 }
-                if (won && end && Next==null) end.Ask(z);      // 開放的都淨化了才說試玩版到這裡
+                if (won && !tuned && end && Next==null) end.Ask(z);      // 開放的都淨化了才說試玩版到這裡
                 StartCoroutine(Resume());
             }
             if (tune!=null) Free.Start(z.id,tune,Game(z.id));
