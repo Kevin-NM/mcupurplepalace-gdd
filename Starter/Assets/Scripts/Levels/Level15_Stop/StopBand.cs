@@ -39,7 +39,7 @@ internal sealed class StopBand : MonoBehaviour
         string file=PalaceMusic.LocalFile("Stop");
         if(file!=null)
         {
-            using var q=UnityWebRequestMultimedia.GetAudioClip(new Uri(file).AbsoluteUri,AudioType.OGGVORBIS);
+            using var q=UnityWebRequestMultimedia.GetAudioClip(PalaceMusic.Address(file),AudioType.OGGVORBIS);
             ((DownloadHandlerAudioClip)q.downloadHandler).streamAudio=false;
             yield return q.SendWebRequest();
             if(q.result==UnityWebRequest.Result.Success) { full=DownloadHandlerAudioClip.GetContent(q); if(full && full.loadState==AudioDataLoadState.Failed) { Destroy(full); full=null; } }

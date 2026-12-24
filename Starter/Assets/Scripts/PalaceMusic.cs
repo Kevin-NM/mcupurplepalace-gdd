@@ -104,8 +104,12 @@ public sealed class PalaceMusic : MonoBehaviour
     {
         if (folder != null && File.Exists(Path.Combine(folder, track + ".ogg"))) return Path.Combine(folder, track + ".ogg");
         string shipped = Path.Combine(Application.streamingAssetsPath, "Music", track + ".ogg");
+        // Android 的檔案包在 APK 裡，看不到有沒有，照打包時核對過的清單
+        if (shipped.Contains("://")) return Array.IndexOf(Shipped, track) >= 0 ? shipped : null;
         return File.Exists(shipped) ? shipped : null;
     }
+    /// 給 UnityWebRequest 用的位址。APK 裡的路徑本來就是網址，不能再轉一次。
+    public static string Address(string path) => path.Contains("://") ? path : new Uri(path).AbsoluteUri;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
     static void Install()
@@ -167,7 +171,7 @@ public sealed class PalaceMusic : MonoBehaviour
             layer = null;
         }
         if (path == null) yield break;
-        using var request = UnityWebRequestMultimedia.GetAudioClip(new Uri(path).AbsoluteUri, AudioType.OGGVORBIS);
+        using var request = UnityWebRequestMultimedia.GetAudioClip(Address(path), AudioType.OGGVORBIS);
         ((DownloadHandlerAudioClip)request.downloadHandler).streamAudio = true;
         yield return request.SendWebRequest();
         if (request.result != UnityWebRequest.Result.Success)
@@ -203,7 +207,7 @@ public sealed class PalaceMusic : MonoBehaviour
 
     IEnumerator LoadLayer(string path)
     {
-        using var request = UnityWebRequestMultimedia.GetAudioClip(new Uri(path).AbsoluteUri, AudioType.OGGVORBIS);
+        using var request = UnityWebRequestMultimedia.GetAudioClip(Address(path), AudioType.OGGVORBIS);
         ((DownloadHandlerAudioClip)request.downloadHandler).streamAudio = true;
         yield return request.SendWebRequest();
         var clip = request.result == UnityWebRequest.Result.Success ? DownloadHandlerAudioClip.GetContent(request) : null;

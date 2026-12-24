@@ -322,7 +322,7 @@ internal sealed class ExamHall : PaintedStage
 
     void Writing(float temperature)
     {
-        chalkFont=TMP_FontAsset.CreateFontAsset("DFKai-SB","Regular",90);
+        chalkFont=SystemFont.Create("DFKai-SB","Regular",90);
         if(chalkFont) Keep(chalkFont);
         var flat=Quaternion.identity;
         float z=Front-.035f;

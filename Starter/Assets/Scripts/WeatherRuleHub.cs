@@ -139,6 +139,13 @@ public class WeatherRuleHub : MonoBehaviour
         }
 
         string path = Path.Combine(Application.streamingAssetsPath, localFileName);
+        if (path.Contains("://"))
+        {
+            // Android 的檔案包在 APK 裡，執行中不會變，讀一次就好
+            nextPoll = float.MaxValue;
+            StartCoroutine(Unpack(path));
+            return;
+        }
         DateTime? stamp = null;
         try { stamp = File.GetLastWriteTimeUtc(path); }
         catch (IOException) { }
@@ -147,6 +154,19 @@ public class WeatherRuleHub : MonoBehaviour
         if (!force && stamp.HasValue && stamp == lastWrite) return;
         var snapshot = Parse(Read(path), null, out _);
         lastWrite = snapshot == null ? null : stamp;
+        source = snapshot == null ? "本機檔讀取失敗" : "本機檔案";
+        if (snapshot != null) ApplySnapshot(snapshot);
+        else ShowWeather();
+    }
+
+    IEnumerator Unpack(string address)
+    {
+        pending = UnityWebRequest.Get(address);
+        yield return pending.SendWebRequest();
+        string json = pending.result == UnityWebRequest.Result.Success ? pending.downloadHandler.text : null;
+        pending.Dispose();
+        pending = null;
+        var snapshot = Parse(json, null, out _);
         source = snapshot == null ? "本機檔讀取失敗" : "本機檔案";
         if (snapshot != null) ApplySnapshot(snapshot);
         else ShowWeather();

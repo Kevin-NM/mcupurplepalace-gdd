@@ -1,3 +1,4 @@
+using MingChuan.CampusCore;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -79,7 +80,7 @@ public class WeatherDemo : MonoBehaviour
         var label = new GameObject("Weather", typeof(RectTransform)).AddComponent<TextMeshProUGUI>();
         label.rectTransform.SetParent(rect, false);
         label.rectTransform.sizeDelta = new Vector2(1620, 150);
-        if (!boardFont) systemFont = TMP_FontAsset.CreateFontAsset("Microsoft JhengHei", "Regular", 60);
+        if (!boardFont) systemFont = SystemFont.Create("Microsoft JhengHei", "Regular", 60);
         if (boardFont || systemFont) label.font = boardFont ? boardFont : systemFont;
         label.richText = false;
         label.alignment = TextAlignmentOptions.Center;

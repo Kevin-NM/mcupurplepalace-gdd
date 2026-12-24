@@ -27,7 +27,7 @@ internal sealed class CourtMusic : MonoBehaviour
 
     IEnumerator Load(string key,string path)
     {
-        using var q=UnityWebRequestMultimedia.GetAudioClip(new Uri(path).AbsoluteUri,AudioType.OGGVORBIS);
+        using var q=UnityWebRequestMultimedia.GetAudioClip(PalaceMusic.Address(path),AudioType.OGGVORBIS);
         ((DownloadHandlerAudioClip)q.downloadHandler).streamAudio=true;
         yield return q.SendWebRequest();
         if(q.result!=UnityWebRequest.Result.Success) { Debug.LogWarning("[CourtMusic] "+key+" 無法載入"); yield break; }
