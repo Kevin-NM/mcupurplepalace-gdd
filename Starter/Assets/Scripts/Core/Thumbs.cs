@@ -21,9 +21,12 @@ public sealed class ThumbPlan
         public readonly System.Func<string> now;
         /// 關卡自己畫了這顆鍵的樣子（餐點圖、色塊），這裡只負責按。
         public readonly bool bare;
-        public Button(string word,Key key,float left,float up,float size=104) { this.word=word; this.key=key; at=new(left,up); this.size=size; now=null; bare=false; }
-        public Button(System.Func<string> now,Key key,float left,float up,float size=132) { word=""; this.now=now; this.key=key; at=new(left,up); this.size=size; bare=false; }
-        Button(Key key,float left,float up,float size,System.Func<bool> live) { word=""; now=live==null?null:() => live()?"":null; this.key=key; at=new(left,up); this.size=size; bare=true; }
+        public Button(string word,Key key,float left,float up,float size=104) { this.word=word; this.key=key; at=new(left,up); this.size=size; now=null; bare=aim=false; }
+        public Button(System.Func<string> now,Key key,float left,float up,float size=132) { word=""; this.now=now; this.key=key; at=new(left,up); this.size=size; bare=aim=false; }
+        Button(Key key,float left,float up,float size,System.Func<bool> live) { word=""; now=live==null?null:() => live()?"":null; this.key=key; at=new(left,up); this.size=size; bare=true; aim=false; }
+        /// 按住時手指拖動也會轉視角：右手拇指可以邊按邊瞄準。用法是 new Button(...).Aim。
+        public readonly bool aim; Button(in Button b,bool aim) { this=b; this.aim=aim; }
+        public Button Aim => new(this,true);
         public static Button Bare(Key key,float left,float up,float size,System.Func<bool> live=null) => new(key,left,up,size,live);
     }
     /// 左手：搖桿（走路，推到底是跑）或十字鍵（一次一格）。
@@ -106,6 +109,7 @@ public sealed class Thumbs : MonoBehaviour
         foreach(var f in fingers.Values)
         {
             if(f.fresh) Take(f);
+            if(f.role==Role.Button && plan.buttons[f.button].aim) turn+=f.at-f.last;
             switch(f.role)
             {
                 case Role.Pad: Steer(f); break;
