@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -55,7 +56,17 @@ internal sealed class DormHud : MonoBehaviour
         boxes.Add(("房號",room,card.rectTransform)); boxes.Add(("時間",time,card.rectTransform)); boxes.Add(("段落",part,card.rectTransform)); boxes.Add(("電量",battery,batteryPlate.rectTransform));
         boxes.Add(("卡標題",cardTitle,cardPlate.rectTransform)); boxes.Add(("卡內文",cardBody,cardPlate.rectTransform));
         boxes.Add(("失敗",failTitle,failPlate.rectTransform)); boxes.Add(("失敗說明",failBody,failPlate.rectTransform)); boxes.Add(("重來",failKey,failPlate.rectTransform));
+        if(Thumbs.On) Roomy();
         Show(cardPlate,false); Fail(null,null,null);
+    }
+
+    /// 觸控：左下是手電筒鍵，電量移到左上的小卡下面；字放大。
+    static float Big => Thumbs.Pick(1,1.25f);
+    void Roomy()
+    {
+        var e=Thumbs.Edge; room.gameObject.SetActive(false); part.gameObject.SetActive(false); card.rectTransform.sizeDelta=new(230,54); card.rectTransform.localScale=batteryPlate.rectTransform.localScale=Vector3.one*1.15f; card.rectTransform.anchoredPosition=new(e.x+234,-44);
+        var b=batteryPlate.rectTransform; b.anchorMin=b.anchorMax=new(0,1); b.sizeDelta=new(230,42); b.anchoredPosition=new(e.x+234,-104); foreach(var t in batteryPlate.GetComponentsInChildren<TMP_Text>()) { t.fontSize=t.fontSizeMax=19; t.rectTransform.sizeDelta=new(56,28); t.rectTransform.anchoredPosition+=new Vector2(t==battery?-10:6,0); } for(int i=0;i<5;i++) bars[i].rectTransform.anchoredPosition=new(72+i*19,0); cardBody.fontSize=cardBody.fontSizeMax=23; cardTitle.fontSize=cardTitle.fontSizeMax=28; cardEdge.rectTransform.anchoredPosition=cardPlate.rectTransform.anchoredPosition=new(0,-88);
+        failPlate.rectTransform.localScale=failEdge.rectTransform.localScale=Vector3.one*Big; failBody.fontSize=failBody.fontSizeMax=failKey.fontSize=failKey.fontSizeMax=20; dot.rectTransform.sizeDelta=new(14,14);
     }
 
     void Show(Image plate,bool on) { plate.gameObject.SetActive(on); if(plate==cardPlate) cardEdge.gameObject.SetActive(on); if(plate==failPlate) failEdge.gameObject.SetActive(on); }
@@ -79,7 +90,7 @@ internal sealed class DormHud : MonoBehaviour
     {
         cardTitle.text=head; cardTitle.color=accent; cardEdge.color=accent; cardBody.text=body;
         float w=Mathf.Max(cardTitle.GetPreferredValues(head,1200,32).x,cardBody.GetPreferredValues(body,1200,28).x)+70;
-        w=Mathf.Clamp(w,320,860);
+        w=Mathf.Clamp(w,320,860); if(Thumbs.On) { card.gameObject.SetActive(false); batteryPlate.gameObject.SetActive(false); }
         cardPlate.rectTransform.sizeDelta=new(w,86); cardEdge.rectTransform.sizeDelta=new(w+12,98);
         cardTitle.rectTransform.sizeDelta=cardBody.rectTransform.sizeDelta=new(w-40,30);
         cardAge=0; cardLife=seconds; Show(cardPlate,true);
@@ -127,7 +138,7 @@ internal sealed class DormHud : MonoBehaviour
         hud.Tick(dt);
         cardAge+=dt; lowBlink+=dt*2.5f;
         float a=Mathf.Clamp01(Mathf.Min(cardAge*6,(cardLife-cardAge)*3));
-        if(cardAge>cardLife) Show(cardPlate,false);
+        if(cardAge>cardLife) { Show(cardPlate,false); if(Thumbs.On) { card.gameObject.SetActive(true); batteryPlate.gameObject.SetActive(true); } }      // 段落牌出來時，左上的小卡先讓開
         cardPlate.rectTransform.localScale=cardEdge.rectTransform.localScale=Vector3.one*(1+.06f*Mathf.Exp(-cardAge*10));
         cardTitle.alpha=cardBody.alpha=a; cardPlate.color=new Color(.07f,.08f,.20f,a); var e=cardEdge.color; e.a=a; cardEdge.color=e;
         heartPop=Mathf.MoveTowards(heartPop,0,dt*3);

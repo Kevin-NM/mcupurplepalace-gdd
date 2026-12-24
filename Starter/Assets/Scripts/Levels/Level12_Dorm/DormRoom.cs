@@ -45,7 +45,7 @@ internal sealed class DormRoom : PaintedStage
         foreach(Transform t in gh) t.gameObject.SetActive(false);
         foreach(var n in new[]{"Night_Sky","Dawn_Sky","Stars","Door_Gap","Laptop_Screen"}) Shadows(Find(n),false);
         view=View("Dorm eye",64,40,"DormGrade");
-        view.nearClipPlane=.03f;
+        view.nearClipPlane=SystemInfo.usesReversedZBuffer?.03f:.06f;     // OpenGL ES 的深度精度差
         Lights();
         Parts();
         Cast();
