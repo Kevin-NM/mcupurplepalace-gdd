@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
@@ -22,8 +23,10 @@ internal sealed class GymHud : MonoBehaviour
             pickEdge[i]=hud.Picture("LibCard",pickPlate.transform,mid,new(i*350-175,-14),new(332,172),info[i].Item3); pick[i]=hud.Picture("LibCard",pickEdge[i].transform,mid,Vector2.zero,new(318,158),new Color(1,.98f,.92f,1)); var a=hud.Text(info[i].Item1,pick[i].transform,new(.5f,1),new(0,-40),new(290,46),34,info[i].Item3); a.fontStyle=FontStyles.Bold; var b=hud.Text(info[i].Item2,pick[i].transform,new(.5f,0),new(0,48),new(296,64),19,Ink); pickBody[i]=b;
             boxes.Add(("難度"+i,a,pick[i].rectTransform)); boxes.Add(("難度說明"+i,b,pick[i].rectTransform));
         }
-        var tip=hud.Text("← → 選擇　空白鍵 確定",pickPlate.transform,new(.5f,0),new(0,32),new(600,30),18,Color.white); boxes.Add(("選擇標題",h,pickPlate.rectTransform)); boxes.Add(("選擇提示",tip,pickPlate.rectTransform)); Choice(false,0);
+        var tip=hud.Text(Thumbs.Say("← → 選擇　空白鍵 確定","點一下就開始"),pickPlate.transform,new(.5f,0),new(0,32),new(600,30),18,Color.white); boxes.Add(("選擇標題",h,pickPlate.rectTransform)); boxes.Add(("選擇提示",tip,pickPlate.rectTransform)); Choice(false,0);
     }
+    /// 點到哪一種難度，沒有點到是 -1。
+    internal int Hit(Vector2 p) { for(int i=0;i<2;i++) if(RectTransformUtility.RectangleContainsScreenPoint(pickEdge[i].rectTransform,p,null)) return i; return -1; }
     internal void Choice(bool on,int at) { pickPlate.gameObject.SetActive(on); picked=at; for(int i=0;i<2;i++) { pickEdge[i].color=new Color(pickEdge[i].color.r,pickEdge[i].color.g,pickEdge[i].color.b,i==at?1:.25f); pickEdge[i].rectTransform.localScale=Vector3.one*(i==at?1.05f:.94f); } }
     static readonly Color[] Tints={new(.19f,.44f,.84f),new(.92f,.48f,.10f),new(.86f,.26f,.20f),new(.16f,.13f,.30f),new(.06f,.54f,.56f),new(.18f,.60f,.38f),new(.46f,.27f,.76f)};
 
@@ -36,6 +39,7 @@ internal sealed class GymHud : MonoBehaviour
         countCard=hud.Picture("LibCard",R,new(1,1),new(-112,-92),new(200,40),Paper); medal=hud.Picture("LibCard",countCard.transform,new(0,.5f),new(24,0),new(24,24),Gold); hud.Picture("LibStar",medal.transform,mid,Vector2.zero,new(17,17),Color.white); coins=hud.Text("0",countCard.transform,new(0,.5f),new(64,1),new(52,28),20,Ink,TextAlignmentOptions.Left); coins.fontStyle=FontStyles.Bold; for(int i=0;i<3;i++) stars[i]=hud.Picture("LibStar",countCard.transform,new(1,.5f),new(-82+i*30,0),new(29,29),Soft);
         titleEdge=hud.Picture("LibCard",R,new(.5f,1),new(0,-96),new(572,122),Violet); titlePlate=hud.Picture("LibCard",R,new(.5f,1),new(0,-96),new(560,110),new Color(1,.98f,.92f,1)); titleText=hud.Text("",titlePlate.transform,new(.5f,1),new(0,-36),new(520,44),30,Violet); titleText.fontStyle=FontStyles.Bold; titleBody=hud.Text("",titlePlate.transform,new(.5f,0),new(0,28),new(520,30),18,Ink);
         foreach(var t in new[]{place,coins,titleText,titleBody}) { t.enableAutoSizing=true; t.fontSizeMax=t.fontSize; t.fontSizeMin=t.fontSize*.6f; t.enableWordWrapping=false; }
+        if(Thumbs.On) { var e=Thumbs.Edge; strip.gameObject.SetActive(false); card.rectTransform.anchoredPosition+=new Vector2(e.x+98,0); heartCard.rectTransform.anchoredPosition+=new Vector2(-e.z,0); countCard.rectTransform.anchoredPosition+=new Vector2(-e.z,0); titleBody.fontSize=titleBody.fontSizeMax=22; }
         void Box(string n,TMP_Text t,Image p) => boxes.Add((n,t,p.rectTransform)); Box("區名",place,card); Box("編號",number,badge); Box("獎牌",coins,countCard); Box("標題",titleText,titlePlate); Box("標題內文",titleBody,titlePlate); ShowTitle(false); Play(false); BuildChoice(R);
     }
     void ShowTitle(bool on) { titlePlate.gameObject.SetActive(on); titleEdge.gameObject.SetActive(on); }

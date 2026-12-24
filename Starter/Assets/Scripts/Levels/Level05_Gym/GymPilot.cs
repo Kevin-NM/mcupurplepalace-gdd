@@ -15,7 +15,7 @@ public sealed class GymPilot
     struct Plan { public float wait,jump,hold; public bool ok; public float window; }
 
     readonly GymSim s, copy; readonly Hand hand; readonly Random r; public int step; float t, rest; Plan plan; bool ready; float drift; readonly GymLayout map; int seenFalls=-1, target=-1; public readonly float[] windows; public readonly int[] deaths; public string stuck=""; float since;
-    public GymPilot(GymSim sim,Hand h,int seed) { s=sim; map=sim.map; copy=new GymSim(map){quiet=true,easy=sim.easy}; hand=h; r=new Random(seed); windows=new float[map.path.Length]; deaths=new int[map.path.Length]; Array.Fill(windows,-1); step=StepAt(sim.flag); }
+    public GymPilot(GymSim sim,Hand h,int seed) { s=sim; map=sim.map; copy=new GymSim(map){quiet=true,easy=sim.easy,touch=sim.touch}; hand=h; r=new Random(seed); windows=new float[map.path.Length]; deaths=new int[map.path.Length]; Array.Fill(windows,-1); step=StepAt(sim.flag); }
     float Gauss() => (float)(Math.Sqrt(-2*Math.Log(1-r.NextDouble()))*Math.Cos(2*Math.PI*r.NextDouble()));
 
     /// 從第幾面旗子出發，對應 path 的第幾步。
