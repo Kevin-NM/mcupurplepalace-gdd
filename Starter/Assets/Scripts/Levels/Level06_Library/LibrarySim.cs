@@ -26,6 +26,8 @@ public sealed partial class LibrarySim
     public readonly bool[] returned=new bool[Books], plates; public int carrying=-1;
     /// 自由模式的調整：耳朵、腳步、追趕的快慢；calm 是不會被趕出去。
     public float ear=1,brisk=1,hunt=1; public bool calm;
+    /// 對準要多準，1 是原本的角度。觸控時放寬。
+    public float wide=1;
     public float scold,clock,quiet=9; public Listener caughtBy; public int scolds; public readonly int[] tries=new int[5]; public bool finished;
     public sealed class Wad { public V pos,home; public Hall room; public float rest; public bool held; }
     public readonly List<Wad> wads=new(); public int papers;
@@ -227,7 +229,7 @@ public sealed partial class LibrarySim
     /// 準星對到的東西，介面用它決定要顯示哪一句。
     public enum Aimed { Nothing, Book, Desk, Paper, Plate, Catalogue, Guess, Pull, Mirror }
     public Aimed aimed; public int aimedAt;
-    public bool Near(V target,float reach=Reach,float angle=32) { var d=target-Eye; float l=d.Length(); return l<reach && (l<.45f || V.Dot(d/l,Aim)>MathF.Cos(angle*Deg)); }
+    public bool Near(V target,float reach=Reach,float angle=32) { var d=target-Eye; float l=d.Length(); return l<reach && (l<.45f || V.Dot(d/l,Aim)>MathF.Cos(angle*wide*Deg)); }
     public bool AtDesk => pos.Z>10.9f && Math.Abs(pos.X)<1.9f && pos.Y<.5f && pos.Z<13;
     void Look(Aimed what,int index) { if(aimed==Aimed.Nothing) { aimed=what; aimedAt=index; } }
 
@@ -300,7 +302,7 @@ public sealed partial class LibrarySim
     /// 聚光有沒有照到這一點，中間不能有牆或柱子。
     public bool Lit(V target,float angle,float range)
     {
-        if(!Focused) return false; var e=Eye; var d=target-e; float l=d.Length(); if(l>range || V.Dot(d/l,Aim)<MathF.Cos(angle*Deg)) return false;
+        if(!Focused) return false; var e=Eye; var d=target-e; float l=d.Length(); if(l>range || V.Dot(d/l,Aim)<MathF.Cos(angle*wide*Deg)) return false;
         float flat=Flat(target,e); if(flat<.3f) return true; foreach(var (x0,z0,x1,z1,h) in Blocks(Room)) if(h>1.3f && Slab(e.X,e.Z,(target.X-e.X)/flat,(target.Z-e.Z)/flat,x0,z0,x1,z1)<flat-.35f) return false; return true;
     }
 

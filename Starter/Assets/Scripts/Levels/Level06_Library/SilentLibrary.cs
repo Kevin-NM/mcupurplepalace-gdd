@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using MingChuan.Level06_Library;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -8,8 +9,10 @@ using UnityEngine.Rendering.Universal;
 
 /// 06 應兆紀念圖書館《靜音金燈・無聲尋書》。一座夜間圖書館，六本走失的書，每一本的找法都不同。
 /// 規則全部在 LibrarySim；這裡只管按鍵、鏡頭、聲音、館長的戲和提示文字。
-public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake
+public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
+    // 觸控時放寬的數字；電腦上都是 1。耳朵多靈、追趕多快、對準的角度、聚光時轉多快
+    static float Deaf => Thumbs.Pick(1,.8f); static float Slower => Thumbs.Pick(1,.85f); static float Wide => Thumbs.Pick(1,1.35f); static float Steady => Thumbs.Pick(1,.85f);
     [Kept] static LibrarySim.Kept kept; readonly bool free=Free.On; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=null;
     /// 測試用：不是 null 就由它決定每一步的操作。
     internal static Func<LibrarySim,Pad> Driver;
@@ -20,9 +23,9 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake
 
     public void Begin(Action<bool> done)
     {
-        finish=done; transform.position=new(1800,100,0);
+        finish=done; me=this; transform.position=PaintedStage.Anchor(new(1800,100,0));
         seed=kept?.seed??UnityEngine.Random.Range(1,9999); sim=new LibrarySim(JsonUtility.FromJson<WingsPlan>(Resources.Load<TextAsset>("LibraryWings").text),JsonUtility.FromJson<HallPlan>(Resources.Load<TextAsset>("LibraryLayout").text),seed);
-        sim.ear=Free.Times("ear"); sim.brisk=Free.Times("walk"); sim.hunt=Free.Times("chase"); sim.calm=Free.Safe; if(kept!=null) sim.Restore(kept);
+        sim.ear=Free.Times("ear")*Deaf; sim.brisk=Free.Times("walk"); sim.hunt=Free.Times("chase")*Slower; sim.wide=Wide; sim.calm=Free.Safe; if(kept!=null) sim.Restore(kept);
         View(); hall=gameObject.AddComponent<LibraryHall>(); hall.Build(); sound=SoundBoard.Open(transform,"LibraryHall");
         lamp=new GameObject("Lantern rig").AddComponent<LibraryLantern>(); lamp.Build(hall,eye.transform); owl=gameObject.AddComponent<LibrarianOwl>(); owl.Build(hall);
         wings=gameObject.AddComponent<LibraryWings>(); wings.Build(hall,sim,eye.transform);
@@ -39,7 +42,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake
 
     void View()
     {
-        eye=new GameObject("Reader").AddComponent<Camera>(); eye.transform.SetParent(transform,false); eye.nearClipPlane=.03f; eye.farClipPlane=48; eye.fieldOfView=62; eye.clearFlags=CameraClearFlags.SolidColor; eye.backgroundColor=new(.012f,.016f,.05f);
+        eye=new GameObject("Reader").AddComponent<Camera>(); eye.transform.SetParent(transform,false); eye.nearClipPlane=SystemInfo.usesReversedZBuffer?.03f:.08f; eye.farClipPlane=48; eye.fieldOfView=62; eye.clearFlags=CameraClearFlags.SolidColor; eye.backgroundColor=new(.012f,.016f,.05f);
         var data=eye.gameObject.AddComponent<UniversalAdditionalCameraData>(); data.renderPostProcessing=true; data.antialiasing=AntialiasingMode.SubpixelMorphologicalAntiAliasing;
         var v=new GameObject("Grade").AddComponent<Volume>(); v.transform.SetParent(transform,false); v.priority=100; v.sharedProfile=Resources.Load<VolumeProfile>("LibraryGrade");
     }
@@ -82,6 +85,17 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake
     (int,int) IKeepsake.Gathered { get { int n=0; foreach(bool b in sim.plates) if(b) n++; return (n,sim.plates.Length); } } bool IKeepsake.Feat => sim.scolds==0;
     void OnDestroy() { if(sim!=null && !free) kept=sim.finished?null:sim.Keep(seed); }
 
+    // ---------------------------------------------------------------- 觸控的鍵：右手一顆聚光（按住還能拖著瞄）、一顆依準星變字的動作，有紙團才有丟
+    static SilentLibrary me;
+    static readonly ThumbPlan hands=new(){ pad=ThumbPlan.Pad.Stick, look=true, buttons=new[]
+    {
+        new ThumbPlan.Button("聚光",Key.Space,140,124,156).Aim, new ThumbPlan.Button(() => me?me.Act():null,Key.E,306,100,128), new ThumbPlan.Button(() => me && me.Able && me.sim.aimed==LibrarySim.Aimed.Mirror?"往左轉":null,Key.Q,448,96,124),
+        new ThumbPlan.Button(() => me && me.Able && me.sim.papers>0 && !me.sim.flying?"丟紙團":null,Key.F,120,286,112), new ThumbPlan.Button("回入口",Key.R,-60,548,92)
+    }}, skip=new(){ tap=Key.E };
+    ThumbPlan IThumbs.Thumbs => over || sim==null?null:sim.finished?skip:hands;
+    bool Able => sim!=null && sim.scold<=0 && !sim.finished;
+    string Act() => !Able?null:sim.aimed switch { LibrarySim.Aimed.Desk=>"歸還", LibrarySim.Aimed.Book=>sim.carrying<0?"拿書":null, LibrarySim.Aimed.Paper=>"撿紙團", LibrarySim.Aimed.Plate=>"收下", LibrarySim.Aimed.Catalogue=>sim.cardRead?null:"抽卡片", LibrarySim.Aimed.Guess=>"抽出", LibrarySim.Aimed.Pull=>"按住抽", LibrarySim.Aimed.Mirror=>"往右轉", _=>null };
+
     // ---------------------------------------------------------------- 每一格
     void Update()
     {
@@ -89,11 +103,11 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake
         if(sim.finished) { Finale(dt,k); return; }
         bool free=sim.scold<=0, hold=k.spaceKey.isPressed || m?.leftButton.isPressed==true || m?.rightButton.isPressed==true; use|=k.eKey.wasPressedThisFrame; back|=k.qKey.wasPressedThisFrame; toss|=k.fKey.wasPressedThisFrame;
         if(k.rKey.wasPressedThisFrame && free) { sim.Retreat(); Warn("回到這一區的入口，書都還在"); }
-        if(free && Driver==null) { yaw+=mouse.x*.11f; pitch=Mathf.Clamp(pitch-mouse.y*.11f,-75,75); }
+        if(free && Driver==null) { float turn=.11f*(hold?Steady:1); yaw+=mouse.x*turn; pitch=Mathf.Clamp(pitch-mouse.y*turn,-75,75); }
         owed+=dt; int count=0; while(owed>=LibrarySim.Dt && count++<16)
         {
             owed-=LibrarySim.Dt; last=LibraryWings.U(sim.pos); int was=sim.placed;
-            var pad=Driver?.Invoke(sim)??new Pad{X=k.dKey.ReadValue()-k.aKey.ReadValue(),Z=k.wKey.ReadValue()-k.sKey.ReadValue(),Yaw=yaw,Pitch=pitch,Sneak=k.leftShiftKey.isPressed || k.rightShiftKey.isPressed,Focus=hold,Use=use,Back=back,Toss=toss,Hold=k.eKey.isPressed};
+            var pad=Driver?.Invoke(sim)??(Thumbs.On?new Pad{X=Thumbs.Walk.x,Z=Thumbs.Walk.y,Yaw=yaw,Pitch=pitch,Sneak=!k.leftShiftKey.isPressed,Focus=hold,Use=use,Back=back,Toss=toss,Hold=k.eKey.isPressed}:new Pad{X=k.dKey.ReadValue()-k.aKey.ReadValue(),Z=k.wKey.ReadValue()-k.sKey.ReadValue(),Yaw=yaw,Pitch=pitch,Sneak=k.leftShiftKey.isPressed || k.rightShiftKey.isPressed,Focus=hold,Use=use,Back=back,Toss=toss,Hold=k.eKey.isPressed});
             use=back=toss=false; sim.Step(pad); if(Driver!=null) { yaw=pad.Yaw; pitch=pad.Pitch; } if(sim.tip!=LibrarySim.Hint.None) Hint(sim.tip); if(sim.placed!=was) Follow(); if(sim.finished) break;
         }
         if(count>=16) owed=0;
@@ -146,37 +160,37 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake
     {
         // 鏡頭被拉向聽見你的那一個，熄燈後回到這一區的入口。
         if(scoldFade<=0) { scoldFade=1; lamp.Snuff(3.2f); hud.Shout(sim.caughtBy.kind==EarKind.Worm?"啾———！":sim.caughtBy.kind==EarKind.Owl?"噓———！":"鈴鈴鈴！",1.9f); lines.Clear(); }
-        if(sim.scold<=0) { scoldFade=0; Warn(sim.Room switch { Hall.Main=>"太吵了！按住 Shift 踮腳，地毯比木地板安靜", Hall.Maze=>"書蟲聽見了。鐘響後書架滑動時可以放心跑", Hall.Storm=>"吵醒警衛了。等雷聲響起來再踩木板", Hall.Glass=>"警衛醒了。鏡子慢慢轉，一次一格", _=>"聽見腳步或看見光，牠們就會過來。先把牠們引開" }); return; }
+        if(sim.scold<=0) { scoldFade=0; Warn(sim.Room switch { Hall.Main=>Thumbs.Say("太吵了！按住 Shift 踮腳，地毯比木地板安靜","太吵了！搖桿輕輕推是踮腳，地毯比木地板安靜"), Hall.Maze=>"書蟲聽見了。鐘響後書架滑動時可以放心跑", Hall.Storm=>"吵醒警衛了。等雷聲響起來再踩木板", Hall.Glass=>"警衛醒了。鏡子慢慢轉，一次一格", _=>"聽見腳步或看見光，牠們就會過來。先把牠們引開" }); return; }
         Vector3 d=transform.InverseTransformDirection((sim.caughtBy.kind==EarKind.Owl?owl.Face:World(sim.caughtBy.Head))-eye.transform.position); yaw=Mathf.LerpAngle(yaw,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg,1-Mathf.Exp(-9*dt)); pitch=Mathf.LerpAngle(pitch,-Mathf.Atan2(d.y,new Vector2(d.x,d.z).magnitude)*Mathf.Rad2Deg,1-Mathf.Exp(-9*dt)); eye.fieldOfView=Mathf.Lerp(eye.fieldOfView,40,1-Mathf.Exp(-5*dt)); if(sim.scold<.7f) hud.Fade(true);
     }
 
     // ---------------------------------------------------------------- 提示
     void Warn(string text) { warning=text; warn=2.6f; }
-    void Hint(LibrarySim.Hint h) => Warn(h switch { LibrarySim.Hint.Fell=>"落地聲太大了", LibrarySim.Hint.Crumpled=>"踩到紙團了。踮腳會安靜很多，也可以按 E 撿起來", LibrarySim.Hint.Bumped=>"撞到書蟲了！牠靠耳朵認路，站著別動就會繞過去", LibrarySim.Hint.Wrong=>"哈啾！拿錯了。再看一次卡片上的排數和圖案", _=>"畫像怕吵。站著別動，慢慢照" });
+    void Hint(LibrarySim.Hint h) => Warn(h switch { LibrarySim.Hint.Fell=>"落地聲太大了", LibrarySim.Hint.Crumpled=>Thumbs.Say("踩到紙團了。踮腳會安靜很多，也可以按 E 撿起來","踩到紙團了。踮腳會安靜很多，也可以撿起來"), LibrarySim.Hint.Bumped=>"撞到書蟲了！牠靠耳朵認路，站著別動就會繞過去", LibrarySim.Hint.Wrong=>"哈啾！拿錯了。再看一次卡片上的排數和圖案", _=>"畫像怕吵。站著別動，慢慢照" });
     string Tip(float dt,out float progress,out bool target)
     {
         progress=0; target=false; if(sim.scold>0) return ""; string at=""; int room=(int)sim.Room;
         switch(sim.aimed)
         {
-            case LibrarySim.Aimed.Desk: at=$"按 E 歸還《{LibrarySim.Names[sim.aimedAt]}》"; break;
-            case LibrarySim.Aimed.Book: at=sim.carrying>=0?"先把手上的書還給館長":$"按 E 輕輕拿起《{LibrarySim.Names[sim.aimedAt]}》"; break;
-            case LibrarySim.Aimed.Paper: at="按 E 撿起紙團，按 F 丟出去引開注意"; break;
-            case LibrarySim.Aimed.Plate: at="按 E 收下藏書票"; break;
-            case LibrarySim.Aimed.Catalogue: at=sim.cardRead?"索書號在右邊的卡片上":"按 E 抽一張目錄卡"; break;
-            case LibrarySim.Aimed.Guess: at=sim.cardRead?"按 E 抽出這本，先對一下排數和圖案":"按 E 抽出這本，還不知道是不是它"; break;
-            case LibrarySim.Aimed.Pull: at=sim.Thunder>0?"按住 E，趁打雷慢慢抽出來":"等下一次打雷，再按住 E 抽出來"; progress=sim.pull; break;
-            case LibrarySim.Aimed.Mirror: at="E 往右轉、Q 往左轉鏡子（會吱嘎響）"; break;
+            case LibrarySim.Aimed.Desk: at=Tap+$"歸還《{LibrarySim.Names[sim.aimedAt]}》"; break;
+            case LibrarySim.Aimed.Book: at=sim.carrying>=0?"先把手上的書還給館長":Tap+$"輕輕拿起《{LibrarySim.Names[sim.aimedAt]}》"; break;
+            case LibrarySim.Aimed.Paper: at=Thumbs.Say("按 E 撿起紙團，按 F 丟出去引開注意","撿起紙團，可以丟出去引開注意"); break;
+            case LibrarySim.Aimed.Plate: at=Tap+"收下藏書票"; break;
+            case LibrarySim.Aimed.Catalogue: at=sim.cardRead?"索書號在右邊的卡片上":Tap+"抽一張目錄卡"; break;
+            case LibrarySim.Aimed.Guess: at=Tap+(sim.cardRead?"抽出這本，先對一下排數和圖案":"抽出這本，還不知道是不是它"); break;
+            case LibrarySim.Aimed.Pull: at=sim.Thunder>0?Thumbs.Say("按住 E，趁打雷慢慢抽出來","按住不放，趁打雷慢慢抽出來"):Thumbs.Say("等下一次打雷，再按住 E 抽出來","等下一次打雷，再按住抽出來"); progress=sim.pull; break;
+            case LibrarySim.Aimed.Mirror: at=Thumbs.Say("E 往右轉、Q 往左轉鏡子（會吱嘎響）","轉鏡子，一次一格（會吱嘎響）"); break;
         }
         if(sim.scan>0 && sim.portrait<=0) { progress=sim.scan; target=true; } if(sim.lockCharge>0 && !sim.gateOpen) { progress=sim.lockCharge; target=true; } if(sim.litFlower>=0) { progress=sim.bloom[sim.litFlower]; target=true; } if(sim.stare>0) { progress=sim.stare/.55f; target=true; }
         warn-=dt; if(warn>0) return warning; if(at!="") { target=true; idle=0; return at; }
         if(sim.scan>0 && sim.portrait<=0) return "畫像好像有話要說……";
         if(sim.mothBlocks) return "紙蛾停在花上，光進不去。先把牠引開"; if(sim.Room==Hall.Vault && sim.lockCovered && sim.focus) return "書蟲擋住鎖了。照別的地方，牠會跟著光走";
         if(sim.prank==Prank.Dizzy && sim.Room==Hall.Vault) return "晨曦之書頭昏眼花，快靠近牠"; if(sim.shy) return "光太亮，牠不敢探頭。先放開燈，等牠露臉"; if(sim.chase) return "帶著《晨曦之書》衝上樓梯！";
-        idle+=dt; if(!welcomed[room]) { idle=0; welcomed[room]=true; welcome=7.5f; } welcome-=dt; if(sim.carrying>=0) return room==0?$"把《{LibrarySim.Names[sim.carrying]}》還到館長的書桌":$"帶著《{LibrarySim.Names[sim.carrying]}》，安靜走回大廳";
-        if(welcome>0) switch(sim.Room) { case Hall.Main: return "按住左鍵聚光，看看地毯上藏著什麼"; case Hall.Maze: return sim.returned[2]?"":"鐘響之後，書架會滑到別的位置。先去左手邊的目錄櫃"; case Hall.Storm: return sim.returned[3]?"":"每塊木板都會叫。看見閃電，等雷聲響了再走"; case Hall.Glass: return sim.returned[4]?"":"隔著彩色玻璃照，光會染色。水晶花只吃自己的顏色"; default: return sim.returned[5]?"":"圓形的鎖要用燈照開。書蟲也喜歡光，先引開牠們"; }
+        idle+=dt; if(!welcomed[room]) { idle=0; welcomed[room]=true; welcome=Thumbs.On && room==0?11.5f:7.5f; } welcome-=dt; if(sim.carrying>=0) return room==0?$"把《{LibrarySim.Names[sim.carrying]}》還到館長的書桌":$"帶著《{LibrarySim.Names[sim.carrying]}》，安靜走回大廳";
+        if(welcome>0) switch(sim.Room) { case Hall.Main: return Thumbs.On?welcome>4.5f?"搖桿輕輕推是踮腳，推到底走得快，也比較吵":"按住「聚光」拖動，看看地毯上藏著什麼":"按住左鍵聚光，看看地毯上藏著什麼"; case Hall.Maze: return sim.returned[2]?"":"鐘響之後，書架會滑到別的位置。先去左手邊的目錄櫃"; case Hall.Storm: return sim.returned[3]?"":"每塊木板都會叫。看見閃電，等雷聲響了再走"; case Hall.Glass: return sim.returned[4]?"":"隔著彩色玻璃照，光會染色。水晶花只吃自己的顏色"; default: return sim.returned[5]?"":"圓形的鎖要用燈照開。書蟲也喜歡光，先引開牠們"; }
         if(idle<8) return ""; if(idle>15) { idle=0; step++; } return Nudge();
     }
-    float welcome;
+    float welcome; static string Tap => Thumbs.Say("按 E ","");
     string Nudge()
     {
         switch(sim.Room)
