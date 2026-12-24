@@ -80,9 +80,15 @@ internal sealed class EvidenceViewer : MonoBehaviour
         }
         return d;
     }
+    /// 背板離鏡頭多遠，證物最多到多遠。
+    internal const float Board=.85f; const float Near=.83f;
+    /// 照現在的角度，最遠的那個角比中心還遠多少。
+    float Back(Quaternion q,V scale) { float z=0; for(int i=0;i<8;i++) z=Mathf.Max(z,(q*V.Scale(Corner(size,i),scale)).z); return z; }
+    /// 測試用：最遠的那個角離鏡頭多遠，要小於 Board 才看得到。
+    internal float Deepest { get { var it=stage.items[last]; float z=0; for(int i=0;i<8;i++) z=Mathf.Max(z,cam.transform.InverseTransformPoint(it.TransformPoint(Corner(size,i))).z); return z; } }
     readonly Dictionary<string,V> full=new(); float shrink=1;
     /// 證物原本的大小（上一層沒有縮放）。
-    V Full(string id,Transform it) { if(!Thumbs.On) return it.lossyScale; if(!full.TryGetValue(id,out var s)) full[id]=s=it.localScale; return s; }
+    V Full(string id,Transform it) { if(!full.TryGetValue(id,out var s)) full[id]=s=it.localScale; return s; }
     internal void Close() { open=null; fitting=false; }
 
     /// 拖曳量以 720p 像素計。
@@ -161,8 +167,8 @@ internal sealed class EvidenceViewer : MonoBehaviour
             // 轉到比較寬的角度時馬上退開，轉回來再慢慢靠近，畫面才不會一直抽動。
             float need=fitting?0:Fit(turn,Full(id,it),lo,hi); away=need>away?need:Mathf.Lerp(need,away,Mathf.Exp(-2*dt));
             float d=Mathf.Max(kinds[id].distance*(fitting?1.12f:1),away)*zoom;
-            // 太長的東西要退很遠才放得下，會退到背板後面看不見。觸控時改成停在背板前面、等比例縮小，看起來一樣大。
-            shrink=Thumbs.On && !fitting && d>.76f?Mathf.Lerp(1,.76f/d,s):1; if(Thumbs.On) { if(shrink<1) d=Mathf.Lerp(d,.76f,s); it.localScale=Full(id,it)*shrink; }
+            // 太長的東西（珍奶）要退很遠才放得下，會退到背板後面看不見。改成最遠的那個角也停在背板前面，整件等比例縮小，看起來一樣大。
+            float near=fitting?1:Near/(d+Back(turn,Full(id,it))); shrink=near<1?Mathf.Lerp(1,near,s):1; if(near<1) d=Mathf.Lerp(d,d*near,s); it.localScale=Full(id,it)*shrink;
             V front=ct.position+ct.rotation*new V(at.x*d,at.y*d,d), home=stage.transform.TransformPoint(stage.itemHome[id]);
             it.position=V.Lerp(home,front,s)+V.up*Mathf.Sin(s*Mathf.PI)*.25f;
             it.rotation=Quaternion.Slerp(stage.transform.rotation*stage.itemTurn[id],ct.rotation*turn,s);
@@ -173,8 +179,8 @@ internal sealed class EvidenceViewer : MonoBehaviour
         board.gameObject.SetActive(show); halo.gameObject.SetActive(show); glint.gameObject.SetActive(show && blend>.8f && !fitting);
         stage.lamp.intensity=1.0f*blend;
         if(!show) return;
-        float h=2*.85f*Mathf.Tan(cam.fieldOfView*.5f*Mathf.Deg2Rad)*1.25f;
-        board.position=ct.position+ct.forward*.85f; board.rotation=ct.rotation; board.localScale=new V(h*cam.aspect,h,1)*s;
+        float h=2*Board*Mathf.Tan(cam.fieldOfView*.5f*Mathf.Deg2Rad)*1.25f;
+        board.position=ct.position+ct.forward*Board; board.rotation=ct.rotation; board.localScale=new V(h*cam.aspect,h,1)*s;
         halo.position=ct.position+ct.rotation*new V(mid.x,mid.y,1)*.82f; halo.rotation=ct.rotation; halo.localScale=V.one*.75f*s;
         haloGlow.SetColor("_Color",new Color(.55f,.42f,.20f)*s);
         stage.lamp.transform.position=ct.position+ct.rotation*new V(-.35f,.32f,.12f);

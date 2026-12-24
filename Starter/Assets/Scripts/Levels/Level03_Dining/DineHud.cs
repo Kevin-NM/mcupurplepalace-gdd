@@ -51,10 +51,12 @@ internal sealed class DineHud : MonoBehaviour
         var b=bell.rectTransform; b.anchorMin=b.anchorMax=new(1,0); b.sizeDelta=Vector2.one*DishSize; bellKey.gameObject.SetActive(false); var q=bellPic.rectTransform; q.anchorMin=q.anchorMax=Vector2.one*.5f; q.anchoredPosition=new(0,20); q.sizeDelta=new(70,70);
         var t=bellText.rectTransform; t.anchorMin=t.anchorMax=new(.5f,0); t.anchoredPosition=new(0,34); t.sizeDelta=new(120,28); bellText.fontSizeMax=bellText.fontSize=21;
     }
-    void ShowTitle(bool on) { titlePlate.gameObject.SetActive(on); titleEdge.gameObject.SetActive(on); }
+    void ShowTitle(bool on) { titlePlate.gameObject.SetActive(on); titleEdge.gameObject.SetActive(on); Cards(); }
+    /// 觸控版的標題牌寬，出現時兩邊的小卡先收起來，才不會疊在一起。
+    void Cards() { bool on=playing && !(Thumbs.On && titlePlate.gameObject.activeSelf); card.gameObject.SetActive(on); heartCard.gameObject.SetActive(on); }
     internal void Play(bool on,int dishes,bool bells)
     {
-        playing=on; card.gameObject.SetActive(on); heartCard.gameObject.SetActive(on); bellOn=on && bells; bell.gameObject.SetActive(bellOn); float width=dishes*124+(bells?150:0); for(int i=0;i<3;i++) { bool show=on && i<dishes; dishEdge[i].gameObject.SetActive(show); dishEdge[i].rectTransform.anchoredPosition=new(-width*.5f+62+i*124,76); } bell.rectTransform.anchoredPosition=new(width*.5f-72,76);
+        playing=on; Cards(); bellOn=on && bells; bell.gameObject.SetActive(bellOn); float width=dishes*124+(bells?150:0); for(int i=0;i<3;i++) { bool show=on && i<dishes; dishEdge[i].gameObject.SetActive(show); dishEdge[i].rectTransform.anchoredPosition=new(-width*.5f+62+i*124,76); } bell.rectTransform.anchoredPosition=new(width*.5f-72,76);
         if(Thumbs.On) { var e=Thumbs.Edge; for(int i=0;i<3;i++) { var at=DishAt(i,dishes); dishEdge[i].rectTransform.anchoredPosition=new(-e.z-at.x,e.y+at.y); } bell.rectTransform.anchoredPosition=new(-e.z-BellAt.x,e.y+BellAt.y); }
         if(!on) { oopsLeft=0; oops.gameObject.SetActive(false); comboPlate.gameObject.SetActive(false); hud.Say(""); }
     }

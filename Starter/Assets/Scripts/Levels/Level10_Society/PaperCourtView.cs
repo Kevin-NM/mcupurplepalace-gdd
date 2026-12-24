@@ -27,7 +27,7 @@ public sealed partial class PaperCourtGame
     // ---------------------------------------------------------------- 觸控：手指直接點與拖，走動時左手是搖桿，抬頭找東西時滑動轉視角
     static PaperCourtGame me; bool known;
     static bool Free1 => me && !me.ended && me.overlay==Overlay.None;
-    static string Zooming(string word) => me && me.viewer && me.viewer.open!=null && !me.viewer.fitting && me.mode!=Mode.Talk?word:null;
+    static string Zooming(string word) => me && me.viewer && me.viewer.open!=null && !me.viewer.fitting && me.mode!=Mode.Talk && (me.overlay==Overlay.Holding || !me.hud.Boxed)?word:null;      // 對話框出來時讓開
     static readonly ThumbPlan.Button record=new ThumbPlan.Button(() => Free1 && me.mode is Mode.Talk or Mode.Walk && me.file.items.Count>0?"記錄":null,K.Tab,60,662,92).Quiet;
     static readonly ThumbPlan desk=new(){ pointer=true, buttons=new[]
     {

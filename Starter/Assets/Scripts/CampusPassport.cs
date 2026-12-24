@@ -96,9 +96,9 @@ public sealed class CampusPassport : MonoBehaviour
             Pill(new Rect(20,72,212,34), Ink);
             Caption(new Rect(20,72,212,34), "M　地圖　　B　紀念冊", 16, Cream);
         }
-        if (MingChuan.CampusCore.Trial.On && registry.Next != null)
+        if ((MingChuan.CampusCore.Trial.On || MingChuan.CampusCore.Thumbs.On && count == 0) && registry.Next != null)
         {
-            // 試玩版還有地方可以玩時，一直看得到要去哪裡
+            // 手機第一次玩、試玩版還有地方可以玩時，一直看得到要去哪裡
             Pill(new Rect(left,70,356,38), Ink);
             Caption(new Rect(left,70,356,38), "目標　" + registry.Next.name + "　" + MingChuan.CampusCore.Thumbs.Say("按 M 開地圖", "點「地圖」過去"), 18, Mint);
         }

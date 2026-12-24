@@ -170,12 +170,12 @@ namespace MingChuan.CampusCore
         ZoneRuntimeData next;
         Coroutine advising;
         /// 建議的下一站：還有紫霧、離得最近的一區，正門留到最後。只是建議，每一區都照樣可以直接去。
-        /// 還沒淨化任何一區、或全部淨化時沒有建議。試玩版只從開放的地方挑，一開始就指著第一站。
+        /// 還沒淨化任何一區、或全部淨化時沒有建議。手機一開始就指著第一站；試玩版只從開放的地方挑。
         internal ZoneRuntimeData Next
         {
             get
             {
-                if (GetPurifiedCount()==0) return Trial.On ? Get(Trial.First) : null;
+                if (GetPurifiedCount()==0) return Trial.On || Thumbs.On ? Get(Trial.First) : null;
                 if (next==null || next.state!=ZoneState.Infected)
                     next=Nearest(PlayerContext.Root ? PlayerContext.Root.position : zones[0].spawn);
                 return next;
@@ -218,10 +218,10 @@ namespace MingChuan.CampusCore
             if (from.state==ZoneState.Purified && !Restoring && Next!=null) map.Notify(Advice(opened),true,7);
         }
 
-        /// 試玩版開新遊戲：先說第一站在哪裡、怎麼過去。
+        /// 手機與試玩版開新遊戲：先說第一站在哪裡、怎麼過去。
         internal void Welcome()
         {
-            if (Trial.On && map && Next!=null) map.Notify("第一站　"+Next.name+"\n<size=84%>"+Thumbs.Say("按 M 開地圖，再按 Enter 走到門口","點右上角「地圖」，再點「走到門口」")+"</size>",false,9);
+            if ((Trial.On || Thumbs.On) && map && Next!=null) map.Notify("第一站　"+Next.name+"\n<size=84%>"+Thumbs.Say("按 M 開地圖，再按 Enter 走到門口","點右上角「地圖」，再點「走到門口」")+"</size>",false,9);
         }
 
         IEnumerator AutoSave()
