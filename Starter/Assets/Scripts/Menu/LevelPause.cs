@@ -24,6 +24,9 @@ public interface ILevel
     void Resumed() { }
 }
 
+/// 這一關在暫停畫面裡多一個開關（15 的提示）。實作它就會多一行，按了只換字，不會離開暫停。
+public interface IPauseSwitch { string Word { get; } void Flip(); }
+
 /// 關卡中按 Esc 的共用暫停畫面，由 CampusZoneRegistry.Enter 掛在每一關上。
 /// 預設停在「繼續」，再按 Esc 也是繼續，所以連按 Esc 永遠不會離開。
 /// 比所有關卡先執行：開啟時關掉關卡的 Update，它就看不到這一下 Esc。
@@ -36,7 +39,7 @@ public sealed class LevelPause : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => Frozen=false;
 
     ILevel level; MonoBehaviour body; Step step; bool replay;
-    MenuPaper paper; RectTransform sheet, card, ready; Image bar; TextMeshProUGUI note, foot;
+    MenuPaper paper; RectTransform sheet, card, ready; Image bar; TextMeshProUGUI note, foot, turn;
     readonly List<MenuPaper.Pick> picks=new(); int focus, quiet; float left, age, scale=1; bool audioWas, seenCursor; CursorLockMode locked;
 
     internal void Bind(MonoBehaviour target,bool cleaned) { body=target; level=target as ILevel; replay=cleaned; }
@@ -71,7 +74,7 @@ public sealed class LevelPause : MonoBehaviour
     {
         Build(); step=Step.Menu; focus=0; age=0; Cursor.lockState=CursorLockMode.None; Cursor.visible=true; sheet.gameObject.SetActive(true);
         note.text=level.Cleared && !Free.On?"這一關已經完成，現在離開也算過關":Free.On?"自由模式：這一趟的進度不會留著，紀念冊也不變":level.LeaveNote+(replay?"，淨化紀錄不受影響":"");
-        foreach(var p in picks) p.warm=0;
+        foreach(var p in picks) p.warm=0; if(turn) turn.text=((IPauseSwitch)level).Word;
     }
 
     void Continue()
@@ -97,7 +100,7 @@ public sealed class LevelPause : MonoBehaviour
         if(k!=null)
         {
             if(k.escapeKey.wasPressedThisFrame) { Continue(); return; }
-            int to=k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame?0:k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame?1:focus; if(to!=focus) { focus=to; DisplaySettingsMenu.Click(0); }
+            int to=k.upArrowKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame?Mathf.Max(0,focus-1):k.downArrowKey.wasPressedThisFrame || k.sKey.wasPressedThisFrame?Mathf.Min(picks.Count-1,focus+1):focus; if(to!=focus) { focus=to; DisplaySettingsMenu.Click(0); }
             if(k.enterKey.wasPressedThisFrame || k.numpadEnterKey.wasPressedThisFrame || k.spaceKey.wasPressedThisFrame) { picks[focus].press(); return; }
         }
         if(m==null) return; bool click=m.leftButton.wasPressedThisFrame; if(!click && m.delta.ReadValue().sqrMagnitude<=0) return;
@@ -109,13 +112,14 @@ public sealed class LevelPause : MonoBehaviour
     void Build()
     {
         if(paper!=null) return; paper=new MenuPaper("Level pause",940);
-        sheet=paper.Group(null,"Sheet"); MenuPaper.Fill(sheet); paper.Veil(sheet,new Color(.13f,.08f,.22f,.62f)); card=paper.Group(sheet,"Card",new(0,10),new(520,340));
-        paper.Box(card,new(5,-9),new(520,340),new Color(.06f,.02f,.13f,.45f)); paper.Box(card,Vector2.zero,new(520,340),MenuPaper.Cream); paper.Box(card,new(0,170),new(150,40),Color.white,"LibMenuTape",-2);
-        paper.Text(card,"暫停",new(0,112),new(400,46),32,MenuPaper.Ink);
-        note=paper.Text(card,"",new(0,64),new(470,48),16,new Color32(120,98,136,255),TextAlignmentOptions.Center,true);
-        void Add(float y,string text,string icon,System.Action go,Color sheetColor) => picks.Add(paper.Tag(card,new(0,y),new(340,58),text,icon,go,22,-12,sheetColor).pick);
+        sheet=paper.Group(null,"Sheet"); MenuPaper.Fill(sheet); paper.Veil(sheet,new Color(.13f,.08f,.22f,.62f)); float more=level is IPauseSwitch?72:0, up=more/2; card=paper.Group(sheet,"Card",new(0,10),new(520,340+more));
+        paper.Box(card,new(5,-9),new(520,340+more),new Color(.06f,.02f,.13f,.45f)); paper.Box(card,Vector2.zero,new(520,340+more),MenuPaper.Cream); paper.Box(card,new(0,170+up),new(150,40),Color.white,"LibMenuTape",-2);
+        paper.Text(card,"暫停",new(0,112+up),new(400,46),32,MenuPaper.Ink);
+        note=paper.Text(card,"",new(0,64+up),new(470,48),16,new Color32(120,98,136,255),TextAlignmentOptions.Center,true);
+        TextMeshProUGUI Add(float y,string text,string icon,System.Action go,Color sheetColor) { var t=paper.Tag(card,new(0,y+up),new(340,58),text,icon,go,22,-12,sheetColor); picks.Add(t.pick); return t.label; }
         Add(-2,"繼續","Play",Continue,MenuPaper.Kraft); Add(-74,"離開這一關","Exit",Exit,MenuPaper.Kraft);
-        foot=paper.Text(card,Thumbs.Say("Esc 繼續　　↑ ↓ 選擇　　Enter 確認",""),new(0,-138),new(470,26),14,new Color32(120,98,136,255));
+        if(level is IPauseSwitch own) turn=Add(-146,own.Word,null,() => { own.Flip(); turn.text=own.Word; DisplaySettingsMenu.Cue("turn"); },MenuPaper.Kraft);
+        foot=paper.Text(card,Thumbs.Say("Esc 繼續　　↑ ↓ 選擇　　Enter 確認",""),new(0,-138-up),new(470,26),14,new Color32(120,98,136,255));
         ready=paper.Group(null,"Ready",new(0,188),new(260,64));     // 主角都站在畫面中下，牌子放上面才不會蓋到
          paper.Box(ready,Vector2.zero,new(260,64),new Color32(49,30,70,235)); paper.Text(ready,"預備",new(0,10),new(240,32),21,MenuPaper.Cream);
         bar=paper.Box(ready,new(0,-18),new(220,8),MenuPaper.Gold); ready.gameObject.SetActive(false);

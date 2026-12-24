@@ -11,18 +11,19 @@ namespace MingChuan.Level15_Stop
 /// 15 學生宿舍候車亭《末班車節拍：招手嗶卡》。左鍵招手攔車，右鍵嗶悠遊卡，全部靠耳朵。
 /// 提示都藏在歌裡：喇叭叫完就招手，門鈴怎麼唱、兩拍後就怎麼嗶。幽靈車來了要忍住。
 /// 時間只有一個來源：dspTime。畫面、判定、提示音都從同一條拍子算出來。
-public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
+public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs, IPauseSwitch
 {
     // 觸控：左半邊是招手、右半邊是嗶卡，按哪裡都算，兩顆大鍵只是標示。時間直接讀手指碰到螢幕的那一刻，不等下一格。
     // 手機的聲音比較慢、每支都不同：判定放寬、門檻降低、亂按少扣一點
     static float Roomy => Thumbs.Pick(1,1.3f); static float Kind1 => Thumbs.Pick(1,.6f); static float Door => Thumbs.Pick(1,.85f);
     static LastBusGame me; static bool Live => me && !me.finished && !LevelPause.Frozen;
-    static string Left() => !Live?null:me.paused?"繼續":me.mode switch { Mode.Tune=>me.tuner.done?null:"跟著點", Mode.Menu=>"上場", Mode.Practice or Mode.Song=>"招手", Mode.Result=>me.won?"回校園":null, _=>null };
-    static string Right() => !Live || me.paused?null:me.mode switch { Mode.Menu=>"再練", Mode.Practice or Mode.Song=>"嗶卡", Mode.Result=>me.won?null:"再等一班", _=>null };
+    static bool Hush => me.guide && me.guide.Holding;
+    static string Left() => !Live?null:me.paused?"繼續":me.mode switch { Mode.Tune=>me.tuner.done?null:"跟著點", Mode.Menu=>"上場", Mode.Practice or Mode.Song=>Hush?"別按":"招手", Mode.Result=>me.won?"回校園":null, _=>null };
+    static string Right() => !Live || me.paused?null:me.mode switch { Mode.Menu=>"再練", Mode.Practice or Mode.Song=>Hush?"別按":"嗶卡", Mode.Result=>me.won?null:"再等一班", _=>null };
     static readonly ThumbPlan hands=new(){ buttons=new[]
     {
         new ThumbPlan.Button(Left,Key.Z,-138,150,204).Calm, new ThumbPlan.Button(Right,Key.X,138,150,204).Calm,
-        new ThumbPlan.Button(() => Live && !me.paused && me.mode is Mode.Menu or Mode.Practice or Mode.Result && !me.won?"校正":null,Key.C,62,660,92).Calm, new ThumbPlan.Button(() => Live && !me.paused && (me.mode==Mode.Practice || me.mode==Mode.Tune && !me.tuner.done)?"跳過":null,Key.Space,62,556,92).Calm
+        new ThumbPlan.Button(() => Live && !me.paused && me.mode is Mode.Menu or Mode.Practice or Mode.Result && !me.won?"校正":null,Key.C,62,660,92).Calm, new ThumbPlan.Button(() => Live && !me.paused && (me.mode==Mode.Practice || me.mode==Mode.Tune && !me.tuner.done)?"跳過":Live && me.Switchable?StopGuide.Word:null,Key.Space,62,556,92).Calm
     }};
     ThumbPlan IThumbs.Thumbs => finished?null:hands;
     /// 這一格碰到螢幕的手指。上面四分之一留給暫停、校正這些小鍵。
@@ -36,7 +37,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     }
     internal enum Mode { Load, Tune, Menu, Practice, Song, Result, End }
     const double Ahead=1.6; const int LeadBeats=4;
-    Action<bool> done; internal StopStage stage; internal StopHud hud; internal StopBand band; internal StopJudge judge; internal readonly StopClock clock=new(); internal StopChart chart; internal StopTuner tuner;
+    Action<bool> done; internal StopStage stage; internal StopHud hud; internal StopGuide guide; internal StopBand band; internal StopJudge judge; internal readonly StopClock clock=new(); internal StopChart chart; internal StopTuner tuner;
     InputAction wave, tap; internal readonly StopFinger finger=new(); readonly List<(Press what,double time)> presses=new(); internal readonly List<BusRun> live=new(), song=new();
     internal Mode mode; internal double origin, latency, beat; internal bool paused, waking, finished, won; bool merging; internal float score; internal int lesson, wins, fails, tries, rewinds, lastErrorCount; internal double lastError; internal bool demo; BusRun drill; double restAt; bool sayAgain, rated, rode; int variant, hey; float quietFor; string tip="";
     /// 自由模式：歌曲速度直接改一拍多長，伴奏跟著變速；其他是判定與門檻。
@@ -49,7 +50,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         done=finish; me=this; transform.position=PaintedStage.Anchor(new V(3400,220,0)); chart=StopChart.Read(); judge=Judge(); latency=StopTuner.Latency;
         stage=gameObject.AddComponent<StopStage>(); stage.Build(); band=new GameObject("Band").AddComponent<StopBand>(); band.transform.SetParent(transform,false); band.Build();
         clock.pulse=new GameObject("Pulse",typeof(AudioSource)).AddComponent<StopPulse>(); clock.pulse.transform.SetParent(transform,false);
-        hud=new GameObject("Stop HUD",typeof(RectTransform)).AddComponent<StopHud>(); hud.transform.SetParent(transform,false); hud.Build(Thumbs.Say("左鍵 招手攔車　右鍵 嗶悠遊卡　空白鍵 跳過練習　R 重來　C 校正　Esc 暫停",""));
+        hud=new GameObject("Stop HUD",typeof(RectTransform)).AddComponent<StopHud>(); hud.transform.SetParent(transform,false); hud.Build(Thumbs.Say("左鍵 招手攔車　右鍵 嗶悠遊卡　空白鍵 跳過練習　R 重來　C 校正　H 提示　Esc 暫停","")); guide=new GameObject("Stop guide",typeof(RectTransform)).AddComponent<StopGuide>(); guide.transform.SetParent(transform,false); guide.Build(hud.hud);
         wave=new InputAction("wave",InputActionType.Button,"<Mouse>/leftButton"); tap=new InputAction("tap",InputActionType.Button,"<Mouse>/rightButton"); wave.performed+=c=>presses.Add((Press.Wave,finger.Exact(0,c.time,clock.zero))); tap.performed+=c=>presses.Add((Press.Tap,finger.Exact(1,c.time,clock.zero))); if(!Thumbs.On) { finger.Start(); wave.Enable(); tap.Enable(); }
         // 預設會把同一格裡「按下」和後面的「移動」合併，按下的時間就被往後挪；這一關要的是手指真正按下的那一刻
         merging=InputSystem.settings.disableRedundantEventsMerging; InputSystem.settings.disableRedundantEventsMerging=true;
@@ -74,7 +75,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     void StartSong(bool smooth)
     {
         double at=clock.Now+.9; if(smooth) { double b=Math.Ceiling((BeatAt(clock.Now)+2)/4)*4; at=Dsp(b); } Clean(); if(smooth) band.VampUntil(at); else band.Silence();
-        song.Clear(); foreach(var p in chart.song) song.Add(new BusRun(p,p.at)); judge=Judge(); mode=Mode.Song; rated=rode=won=false; hey=0; score=0; origin=at; stage.Reset(BeatAt(clock.Now-latency)); band.tempo=tempo; band.Song(at,0,Dsp(chart.beats)); hud.Road(0); tip="聽到喇叭再動，不用急";
+        song.Clear(); foreach(var p in chart.song) song.Add(new BusRun(p,p.at)); judge=Judge(); mode=Mode.Song; rated=rode=won=false; hey=0; score=0; origin=at; stage.Reset(BeatAt(clock.Now-latency)); band.tempo=tempo; band.Song(at,0,Dsp(chart.beats)); hud.Road(0); tip=StopGuide.On?Thumbs.Say("圈收到最小就按那一邊，打叉就別按","圈收到鍵上就點，打叉就別點"):"聽到喇叭再動，不用急";
     }
 
     static readonly string[] Hints={"叭、叭、叭，下一拍招手。門鈴叮叮，兩拍後照著嗶","門鈴唱叮叮、叮，你就嗶嗶、嗶","小巴喇叭又短又急：叭叭、招手、叮、嗶","低音喇叭叫兩輪，手也要招兩次","喇叭走音往下滑就是幽靈車，手放好別動","前兩聲很像公車，第三聲露餡就要忍住"};
@@ -227,11 +228,11 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     void Update()
     {
         if(finished) return; var k=Keyboard.current; float dt=Mathf.Min(Time.unscaledDeltaTime,.05f); if(Thumbs.On && !LevelPause.Frozen) Fingers();
-        if(paused) { bool click=false; foreach(var p in presses) click|=p.what==Press.Wave && p.time>heldAt+.5; presses.Clear(); if(click && !waking) { waking=true; clock.Clear(); } if(waking) { clock.Sample(); if(clock.Fresh>=12) Resume(); } if(paused) { hud.Tick(held,dt); return; } }
+        if(paused) { guide.Show(false); if(k!=null && (k.hKey.wasPressedThisFrame || Switchable && k.spaceKey.wasPressedThisFrame)) FlipGuide(); bool click=false; foreach(var p in presses) click|=p.what==Press.Wave && p.time>heldAt+.5; presses.Clear(); if(click && !waking) { waking=true; clock.Clear(); } if(waking) { clock.Sample(); if(clock.Fresh>=12) Resume(); } if(paused) { hud.Tick(held,dt); return; } }
         clock.Sample(); beat=BeatAt(clock.Now-latency);
         // 先處理這一格收到的按鍵（用事件自己的時間），再判定有沒有逾時；掉格也不會冤枉人
         for(int i=0;i<presses.Count && !finished;i++) { var p=presses[i]; Handle(p.what,p.time); if(presses.Count==0) break; } if(finished) return; presses.Clear(); beat=BeatAt(clock.Now-latency);
-        if(k!=null && mode!=Mode.Load) { if(k.rKey.wasPressedThisFrame) Again(); else if(k.cKey.wasPressedThisFrame && mode!=Mode.Tune) StartTune(); else if(k.spaceKey.wasPressedThisFrame) Skip(); beat=BeatAt(clock.Now-latency); }
+        if(k!=null && mode!=Mode.Load) { if(k.rKey.wasPressedThisFrame) Again(); else if(k.cKey.wasPressedThisFrame && mode!=Mode.Tune) StartTune(); else if(k.hKey.wasPressedThisFrame) FlipGuide(); else if(k.spaceKey.wasPressedThisFrame) { if(Switchable) FlipGuide(); else Skip(); } beat=BeatAt(clock.Now-latency); }
         switch(mode)
         {
             case Mode.Tune: if(!tuner.done && clock.Now>tuner.At(StopTuner.Clicks-1)+.6) { tuner.Finish(); if(tuner.good) latency=tuner.value; hud.Tune(tuner.good?"記住了！":"拍子有點散",tuner.good?Thumbs.Say("這台電腦的延遲是","聲音慢")+$" {tuner.value*1000:F0} 毫秒":Thumbs.Say("沒關係，先用預設值，之後隨時可以按 C 再試","沒關係，先用預設值，之後隨時可以按「校正」再試"),tuner.good?Thumbs.Say("換喇叭或耳機時，按 C 再量一次","換喇叭或耳機時，按「校正」再量一次"):"",tuner.Heard); quietFor=0; } else if(tuner.done) { quietFor+=dt; if(quietFor>2.4f) { if(!tuner.good && !StopTuner.Saved) StopTuner.Latency=latency; if(!StopTuner.Practiced) StartPractice(0); else StartMenu(); } } break;
@@ -239,13 +240,19 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
             case Mode.Song: Sing(); break;
             case Mode.Result: judge.Expire(beat,live,_=>{},_=>{}); if(won) { quietFor+=dt; if(quietFor>8) { Leave(true); return; } } break;
         }
-        hud.hud.Say(paused?"":tip); stage.Tick(beat,dt); hud.Tick(beat,dt);
+        hud.hud.Say(paused?"":tip); stage.Tick(beat,dt); hud.Tick(beat,dt); Guide(dt);
     }
+    /// 練習時一律有圈；唱歌時看選擇。上了車以後就不用了。
+    void Guide(float dt) { bool on=!paused && (mode==Mode.Practice || mode==Mode.Song && !rated && StopGuide.On); guide.Show(on); if(on) guide.Tick(live,beat,mode==Mode.Song,dt); hud.reel=on && mode==Mode.Song; }
+    /// 觸控時「跳過」的位置，在選單、輸了、停住的時候換成提示的開關。
+    bool Switchable => Thumbs.On && (paused || mode==Mode.Menu || mode==Mode.Result && !won);
+    void FlipGuide() { StopGuide.On=!StopGuide.On; if(mode==Mode.Song && !paused) tip=""; hud.Guide(); }
+    string IPauseSwitch.Word => "跟著點的提示　"+(StopGuide.On?"開":"關"); void IPauseSwitch.Flip() => FlipGuide();
 
     void Again() { shown.Clear(); slimed.Clear(); zoomed=null; switch(mode) { case Mode.Song: case Mode.Result when !won: StartSong(false); break; case Mode.Practice: int l=lesson; StartPractice(l); break; case Mode.Tune: StartTune(); break; } }
     void Skip() { if(mode==Mode.Practice) { StopTuner.Practiced=true; StartSong(true); hud.hud.Shout("上場！",new Color(1,.86f,.46f),1.4f); } else if(mode==Mode.Tune) { if(!StopTuner.Saved) StopTuner.Latency=latency; if(!StopTuner.Practiced) StartPractice(0); else StartMenu(); } }
 
-    void Leave(bool win) { if(finished) return; if(!win) { finished=true; band.Silence(); done(false); return; } mode=Mode.End; finished=true; StartCoroutine(Fade()); }
+    void Leave(bool win) { if(finished) return; guide.Show(false); if(!win) { finished=true; band.Silence(); done(false); return; } mode=Mode.End; finished=true; StartCoroutine(Fade()); }
     IEnumerator Fade() { hud.Hide(); hud.hud.dark=true; for(float t=0;t<.9f;t+=Time.unscaledDeltaTime) { clock.Sample(); beat=BeatAt(clock.Now-latency); stage.Tick(beat,Time.unscaledDeltaTime); hud.Tick(beat,Time.unscaledDeltaTime); yield return null; } band.Silence(); done(true); }
 
     void OnDestroy() { AudioSettings.OnAudioConfigurationChanged-=Device; wave?.Dispose(); tap?.Dispose(); finger.Dispose(); if(done!=null) InputSystem.settings.disableRedundantEventsMerging=merging; }

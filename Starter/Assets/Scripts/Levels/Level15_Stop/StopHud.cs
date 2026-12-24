@@ -13,7 +13,7 @@ internal sealed class StopHud : MonoBehaviour
     static readonly Vector2 Mid=Vector2.one*.5f;
     internal StageHud hud; internal readonly List<(string name,TMP_Text text,RectTransform plate)> boxes=new();
     sealed class Panel { internal Image edge, body; internal void Show(bool on) => edge.gameObject.SetActive(on); }
-    Panel lesson, tune, result, menu; TMP_Text lessonName, lessonHint, lessonState, tuneTitle, tuneBody, tuneFoot, rank, percent, remark, tally, foot, menuTitle, menuGo, menuAgain, menuTune;
+    Panel lesson, tune, result, menu; TMP_Text lessonName, lessonHint, lessonState, tuneTitle, tuneBody, tuneFoot, rank, percent, remark, tally, foot, menuTitle, menuGo, menuAgain, menuTune, menuHint; internal bool reel;
     readonly Image[] cell=new Image[8], mark=new Image[8], dots=new Image[8]; Image road, done, head; TMP_Text roadName; readonly List<Bubble> bubbles=new(); float pop, age, rankPop; int lit=-1; Image menuL, menuR;
     sealed class Bubble { internal Image edge, body; internal TMP_Text text; internal float life; internal Vector2 at; }
 
@@ -36,7 +36,7 @@ internal sealed class StopHud : MonoBehaviour
         // 校正
         tune=Make(new(.5f,1),new(296,-128),new(620,220),Orange); tuneTitle=Label("校正標題",tune,new(.5f,1),new(0,-36),new(570,42),30,Orange,TextAlignmentOptions.Center,true); tuneBody=Label("校正說明",tune,new(.5f,1),new(0,-82),new(570,34),21,Ink,TextAlignmentOptions.Center,true); for(int i=0;i<8;i++) dots[i]=hud.Picture("LibCard",tune.body.transform,Mid,new((i-3.5f)*56,-18),new(36,36),Dim); tuneFoot=Label("校正註腳",tune,new(.5f,0),new(0,28),new(570,28),17,Soft,TextAlignmentOptions.Center,true);
         // 上場前
-        menu=Make(Mid,new(0,60),new(600,232),Green); menuTitle=Label("選單標題",menu,new(.5f,1),new(0,-40),new(550,42),30,Green,TextAlignmentOptions.Center,true); menuL=hud.Picture("LibMouseL",menu.body.transform,Mid,new(-214,2),new(64,64),Color.white); menuR=hud.Picture("LibMouseR",menu.body.transform,Mid,new(60,2),new(64,64),Color.white); menuGo=Label("選單開始",menu,Mid,new(-92,2),new(168,40),25,Ink,TextAlignmentOptions.Left,true); menuAgain=Label("選單練習",menu,Mid,new(184,2),new(168,40),25,Ink,TextAlignmentOptions.Left,true); menuTune=Label("選單校正",menu,new(.5f,0),new(0,32),new(550,28),17,Soft,TextAlignmentOptions.Center,true);
+        menu=Make(Mid,new(0,60),new(600,266),Green); menuTitle=Label("選單標題",menu,new(.5f,1),new(0,-40),new(550,42),30,Green,TextAlignmentOptions.Center,true); menuL=hud.Picture("LibMouseL",menu.body.transform,Mid,new(-214,19),new(64,64),Color.white); menuR=hud.Picture("LibMouseR",menu.body.transform,Mid,new(60,19),new(64,64),Color.white); menuGo=Label("選單開始",menu,Mid,new(-92,19),new(168,40),25,Ink,TextAlignmentOptions.Left,true); menuAgain=Label("選單練習",menu,Mid,new(184,19),new(168,40),25,Ink,TextAlignmentOptions.Left,true); menuTune=Label("選單校正",menu,new(.5f,0),new(0,30),new(550,28),17,Soft,TextAlignmentOptions.Center,true); menuHint=Label("選單提示",menu,new(.5f,0),new(0,66),new(550,30),19,Orange,TextAlignmentOptions.Center,true);
         // 成績
         result=Make(new(.5f,1),new(0,-172),new(680,304),Orange); rank=Label("稱號",result,new(.5f,1),new(0,-48),new(620,60),42,Orange,TextAlignmentOptions.Center,true); percent=Label("分數",result,new(.5f,1),new(0,-102),new(620,40),26,Ink,TextAlignmentOptions.Center,true); remark=Label("評語",result,Mid,new(0,2),new(610,62),22,Ink,TextAlignmentOptions.Center,true,true); tally=Label("統計",result,new(.5f,0),new(0,75),new(620,34),22,Ink,TextAlignmentOptions.Center,true); foot=Label("下一步",result,new(.5f,0),new(0,32),new(620,34),21,Green,TextAlignmentOptions.Center,true);
         for(int i=0;i<4;i++) { var b=new Bubble{edge=hud.Picture("LibCard",null,Mid,Vector2.zero,new(100,46),Ink)}; hud.Picture("LibCard",b.edge.transform,Mid,Vector2.zero,new(94,40),Color.white); b.body=hud.Picture("LibCard",b.edge.transform,Mid,Vector2.zero,new(94,40),Color.white); b.text=hud.Text("",b.body.transform,Mid,new(0,1),new(84,34),22,Ink); b.text.fontStyle=FontStyles.Bold; b.text.enableWordWrapping=false; b.edge.gameObject.SetActive(false); boxes.Add(("對話",b.text,b.body.rectTransform)); bubbles.Add(b); }
@@ -45,7 +45,7 @@ internal sealed class StopHud : MonoBehaviour
         if(Thumbs.On)
         {
             // 觸控：滑鼠的圖換成字，下面那排按鍵說明收掉，提示往上讓出兩顆大鍵
-            strip.gameObject.SetActive(false); hud.TipCard.rectTransform.anchoredPosition=new(0,40); tune.edge.rectTransform.anchoredPosition=new(206,-128); tuneFoot.fontSizeMax=20; menuL.gameObject.SetActive(false); menuR.gameObject.SetActive(false); menuGo.rectTransform.anchoredPosition=new(-134,2); menuAgain.rectTransform.anchoredPosition=new(144,2); menuGo.rectTransform.sizeDelta=menuAgain.rectTransform.sizeDelta=new(260,40); menuGo.alignment=menuAgain.alignment=TextAlignmentOptions.Center;
+            strip.gameObject.SetActive(false); hud.TipCard.rectTransform.anchoredPosition=new(0,40); tune.edge.rectTransform.anchoredPosition=new(206,-128); tuneFoot.fontSizeMax=20; menuL.gameObject.SetActive(false); menuR.gameObject.SetActive(false); menuGo.rectTransform.anchoredPosition=new(-134,19); menuAgain.rectTransform.anchoredPosition=new(144,19); menuGo.rectTransform.sizeDelta=menuAgain.rectTransform.sizeDelta=new(260,40); menuGo.alignment=menuAgain.alignment=TextAlignmentOptions.Center;
             for(int i=0;i<8;i++) { word[i]=hud.Text("",cell[i].transform,Mid,new(0,1),new(66,60),25,Ink); word[i].fontStyle=FontStyles.Bold; word[i].enableWordWrapping=false; }
         }
         Hide(); Road(-1);
@@ -69,7 +69,8 @@ internal sealed class StopHud : MonoBehaviour
     internal void Lit(double b) => lit=b<0 || b>=8?-1:(int)b;
 
     internal void Tune(string title,string body,string note,int filled) { if(!tune.edge.gameObject.activeSelf) { Hide(); tune.Show(true); } tuneTitle.text=title; tuneBody.text=body; tuneFoot.text=note; for(int i=0;i<8;i++) { var c=i<filled?Orange:Dim; if(dots[i].color!=c && i<filled) dots[i].rectTransform.localScale=Vector3.one*1.5f; dots[i].color=c; } }
-    internal void Menu() { Hide(); menu.Show(true); menuTitle.text="末班車要來了，準備好了嗎？"; menuGo.text=Thumbs.Say("直接上場","左邊　直接上場"); menuAgain.text=Thumbs.Say("再練一次","右邊　再練一次"); if(Thumbs.On) menuTune.fontSizeMax=20; menuTune.text=Thumbs.Say("覺得按了對不上？按 C 重新校正","覺得按了對不上？按右上角「校正」"); }
+    internal void Menu() { Hide(); menu.Show(true); menuTitle.text="末班車要來了，準備好了嗎？"; menuGo.text=Thumbs.Say("直接上場","左邊　直接上場"); menuAgain.text=Thumbs.Say("再練一次","右邊　再練一次"); Guide(); if(Thumbs.On) menuTune.fontSizeMax=20; menuTune.text=Thumbs.Say("覺得按了對不上？按 C 重新校正","覺得按了對不上？按右上角「校正」"); }
+    internal void Guide() => menuHint.text=Thumbs.Say($"跟著點的提示：{(StopGuide.On?"開":"關")}　　按 H 切換",$"跟著點的提示：{(StopGuide.On?"開":"關")}　　右上角可以切換");
     internal void Result(string title,float score,string say,string counts,string next,bool won) { Hide(); result.Show(true); var size=won?new Vector2(520,304):new Vector2(680,304); result.edge.rectTransform.anchorMin=result.edge.rectTransform.anchorMax=won?new(0,.5f):new(.5f,1); result.edge.rectTransform.anchoredPosition=won?new(292,10):new(0,-172); result.edge.rectTransform.sizeDelta=size+Vector2.one*10; foreach(Transform t in result.edge.transform) ((RectTransform)t).sizeDelta=size; foreach(var t in new[]{rank,percent,remark,tally,foot}) t.rectTransform.sizeDelta=new(size.x-60,t.rectTransform.sizeDelta.y);
         rank.text=title; rank.color=won?Orange:Red; result.edge.color=won?Orange:Red; percent.text=$"合拍度 {Mathf.RoundToInt(score*100)}%"; remark.text=say; tally.text=counts; foot.text=next; rankPop=1; }
     internal bool ShowsResult => result.edge.gameObject.activeSelf;
@@ -78,7 +79,7 @@ internal sealed class StopHud : MonoBehaviour
     internal void Say(string text,Vector3 world,Camera eye,Color ink,float seconds=1)
     {
         var b=bubbles[0]; foreach(var c in bubbles) if(c.life<b.life) b=c; var v=eye.WorldToViewportPoint(world); var size=((RectTransform)transform).rect.size; float w=Mathf.Max(64,b.text.GetPreferredValues(text,600,34).x+30); var p=new Vector2((v.x-.5f)*size.x,(v.y-.5f)*size.y+30); float half=size.x*.5f-w*.5f-14;
-        b.at=new(Mathf.Clamp(p.x,-half,half),Mathf.Clamp(p.y,-size.y*.5f+110,size.y*.5f-70)); if(p.x-w*.5f<-240) b.at.y=Mathf.Min(b.at.y,92);   // 左上是站名，不壓到
+        b.at=new(Mathf.Clamp(p.x,-half,half),Mathf.Clamp(p.y,-size.y*.5f+110,size.y*.5f-(reel?158:70))); if(p.x-w*.5f<-240) b.at.y=Mathf.Min(b.at.y,92);   // 左上是站名，不壓到
         foreach(var o in bubbles) if(o!=b && o.life>0 && Mathf.Abs(o.at.y-b.at.y)<48 && Mathf.Abs(o.at.x-b.at.x)<(w+o.edge.rectTransform.sizeDelta.x)*.5f) b.at.y=o.at.y+52;
         b.text.text=text; b.text.color=ink; b.edge.color=ink; b.life=seconds; b.edge.rectTransform.sizeDelta=new(w+6,48); foreach(Transform t in b.edge.transform) ((RectTransform)t).sizeDelta=new(w,42); b.text.rectTransform.sizeDelta=new(w-14,36); b.edge.gameObject.SetActive(true); b.edge.rectTransform.localScale=Vector3.one*1.35f;
     }
