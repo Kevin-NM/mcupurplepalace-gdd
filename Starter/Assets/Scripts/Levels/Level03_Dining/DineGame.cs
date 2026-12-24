@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using MingChuan.CampusCore;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using V = UnityEngine.Vector3;
@@ -9,19 +10,21 @@ namespace MingChuan.Level03_Dining
 {
 /// 03 第二餐廳《滑盤特快車》。四條長吧台，學生從左邊走過來，把他要的餐滑過去；他吃完會把空碗滑回來，要在掉下桌之前接住。
 /// 五個時段，一段比一段忙，最後是中午尖峰與四位餓鬼學長。三顆心用完只重來這一段；中途離開，同一次遊戲裡會從這一段接著做。
-public sealed class DineGame : MonoBehaviour, ILevel, IKeepsake
+public sealed class DineGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode { Intro, Ready, Play, Over, Outro }
     [Kept] static int keptStage, keptTries, keptLost, keptBest; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => keptStage=keptTries=keptLost=keptBest=0;
     Action<bool> done; internal DineSim sim; internal DineHall hall; internal DineHud hud; internal SoundBoard sound; PalaceMusic music; internal Mode mode; internal bool finished; internal int retries, total; internal static int Seed;     // 測試用：不是 0 就固定抽籤
+    /// 觸控放寬：客人走得慢一點、空碗滑得慢一點，按住吧台鍵也晚一點才開始連續換。
+    static float Calmer => Thumbs.Pick(1,.82f); static float Hold => Thumbs.Pick(.26f,.38f);
     float holdUp, holdDown, sayHold, clock, warn, rushGoal; int note, streak; float lastServe=-9; bool rang, moved, caughtOne, saidGhost, saidRunner; Oops lastOops; readonly HashSet<string> told=new();
     static readonly Color Warm=new(.86f,.36f,.06f); static readonly string[] Named={"飯糰","湯麵","珍奶"};
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; sim=new DineSim{full=Free.Num("hearts",DineSim.Hearts),hurry=Free.Times("walk"),slide=Free.Times("back"),calm=Free.Safe}; if(Free.On) keptStage=Free.Num("from",0); sim.best=keptBest; sim.lost=keptLost; Load(keptStage,keptTries); sim.frozen=true;
+        done=finish; sim=new DineSim{full=Free.Num("hearts",DineSim.Hearts),hurry=Free.Times("walk")*Calmer,slide=Free.Times("back")*Calmer,calm=Free.Safe}; if(Free.On) keptStage=Free.Num("from",0); sim.best=keptBest; sim.lost=keptLost; Load(keptStage,keptTries); sim.frozen=true;
         sound=SoundBoard.Open(transform,"Dining"); hall=gameObject.AddComponent<DineHall>(); hall.Build(sim); hall.Open(sim.open,true); hall.cleared=sim.stage; sound.transform.SetParent(transform,false);
-        hud=new GameObject("Dine HUD",typeof(RectTransform)).AddComponent<DineHud>(); hud.transform.SetParent(transform,false); hud.Build("W、S／↑↓ 換吧台　J、K、L／1、2、3 滑出餐點　空白鍵 上菜鈴　Esc 暫停");
+        hud=new GameObject("Dine HUD",typeof(RectTransform)).AddComponent<DineHud>(); hud.transform.SetParent(transform,false); hud.Build(Thumbs.Say("W、S／↑↓ 換吧台　J、K、L／1、2、3 滑出餐點　空白鍵 上菜鈴　Esc 暫停",""));
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false; StartCoroutine(Intro());
     }
     void Load(int stage,int tries) { sim.Begin(stage,Seed!=0?Seed+stage*97+tries*13:Environment.TickCount&0xffff,tries); total=sim.queue.Count; keptStage=stage; keptTries=tries; }
@@ -72,7 +75,7 @@ public sealed class DineGame : MonoBehaviour, ILevel, IKeepsake
                 case DineNews.Move: hall.cook.Jump(); moved=true; sound.Play("step",1,.2f); break;
                 case DineNews.Wall: hall.cook.Wall(e.power); break;
                 case DineNews.Bell: rang=true; hall.cook.Ring(); sound.Play("bell"); Praise("開動囉，大家坐好！",1.6f); break;
-                case DineNews.BellFull: sound.Play("bellfull"); if(!rang) Tell("鈴滿了！太忙的時候按空白鍵，大家會先坐好",4.5f); break;
+                case DineNews.BellFull: sound.Play("bellfull"); if(!rang) Tell(Thumbs.Say("鈴滿了！太忙的時候按空白鍵，大家會先坐好","鈴滿了！太忙的時候按上菜鈴，大家會先坐好"),4.5f); break;
                 case DineNews.Oops: Mistake(e); break;
                 case DineNews.Stage: StartCoroutine(Cleared()); break;
                 case DineNews.Over: StartCoroutine(Over()); break;
@@ -129,8 +132,8 @@ public sealed class DineGame : MonoBehaviour, ILevel, IKeepsake
     void Drive(Keyboard k,float dt)
     {
         // 按住會連續換，第一下之後停久一點才開始連
-        bool up=k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame, down=k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame; if(up) { Step(-1); holdUp=.26f; } if(down) { Step(1); holdDown=.26f; }
-        if(k.wKey.isPressed || k.upArrowKey.isPressed) { holdUp-=dt; if(holdUp<=0 && !up && sim.lane>0) { Step(-1); holdUp=.12f; } } else holdUp=.26f; if(k.sKey.isPressed || k.downArrowKey.isPressed) { holdDown-=dt; if(holdDown<=0 && !down && sim.lane<sim.open-1) { Step(1); holdDown=.12f; } } else holdDown=.26f;
+        bool up=k.wKey.wasPressedThisFrame || k.upArrowKey.wasPressedThisFrame, down=k.sKey.wasPressedThisFrame || k.downArrowKey.wasPressedThisFrame; if(up) { Step(-1); holdUp=Hold; } if(down) { Step(1); holdDown=Hold; }
+        if(k.wKey.isPressed || k.upArrowKey.isPressed) { holdUp-=dt; if(holdUp<=0 && !up && sim.lane>0) { Step(-1); holdUp=.12f; } } else holdUp=Hold; if(k.sKey.isPressed || k.downArrowKey.isPressed) { holdDown-=dt; if(holdDown<=0 && !down && sim.lane<sim.open-1) { Step(1); holdDown=.12f; } } else holdDown=Hold;
         if(mode!=Mode.Play) return; if(k.jKey.wasPressedThisFrame || k.digit1Key.wasPressedThisFrame || k.numpad1Key.wasPressedThisFrame) Send(0); if(k.kKey.wasPressedThisFrame || k.digit2Key.wasPressedThisFrame || k.numpad2Key.wasPressedThisFrame) Send(1); if(k.lKey.wasPressedThisFrame || k.digit3Key.wasPressedThisFrame || k.numpad3Key.wasPressedThisFrame) Send(2); if(k.spaceKey.wasPressedThisFrame) sim.Ring();
     }
     void Send(int d) { if(d<sim.dishes) sim.Serve((Dish)d); }
@@ -138,15 +141,23 @@ public sealed class DineGame : MonoBehaviour, ILevel, IKeepsake
     void Coach(float dt)
     {
         clock+=dt; if(hud.Busy) { hud.hud.Say(""); return; } sayHold-=dt; if(sayHold>0) { hud.hud.Say(pending); return; } string s=""; Guest here=sim.Unserved(sim.lane), any=null; for(int l=0;l<sim.open;l++) { var g=sim.Unserved(l); if(g!=null && (any==null || g.x<any.x)) any=g; } Bowl coming=null; foreach(var b in sim.bowls) if(coming==null || b.x<coming.x) coming=b;
-        if(sim.stage==0) s=coming!=null && !caughtOne?"空碗滑回來了，站在這裡就接得住":sim.served<2 && here!=null?"按 J，把飯糰滑過去":"";
+        if(sim.stage==0) s=coming!=null && !caughtOne?"空碗滑回來了，站在這裡就接得住":sim.served<2 && here!=null?Thumbs.Say("按 J，把飯糰滑過去","按右下的飯糰，滑過去給他"):"";
         else if(sim.stage==1)
         {
-            if(coming!=null && coming.lane!=sim.lane && coming.x<6 && sim.caught<4) s="空碗快到了，"+(coming.lane<sim.lane?"按 W 往上":"按 S 往下")+"接住"; else if(!moved && any!=null && any.lane!=sim.lane) s=any.lane<sim.lane?"按 W 換到上面的吧台":"按 S 換到下面的吧台"; else if(here!=null && here.Want==Dish.Noodle && told.Add("noodle"+sim.served) && told.Count<4) { Tell("湯麵是 K",1.6f); return; }
+            if(coming!=null && coming.lane!=sim.lane && coming.x<6 && sim.caught<4) s="空碗快到了，"+(coming.lane<sim.lane?Thumbs.Say("按 W 往上","按上箭頭"):Thumbs.Say("按 S 往下","按下箭頭"))+"接住"; else if(!moved && any!=null && any.lane!=sim.lane) s=any.lane<sim.lane?Thumbs.Say("按 W 換到上面的吧台","按上箭頭換到上面的吧台"):Thumbs.Say("按 S 換到下面的吧台","按下箭頭換到下面的吧台"); else if(here!=null && here.Want==Dish.Noodle && told.Add("noodle"+sim.served) && told.Count<4) { Tell(Thumbs.Say("湯麵是 K","泡泡裡是紅圓，按湯麵"),1.6f); return; }
         }
-        else if(sim.stage==2 && here!=null && here.Want==Dish.Tea && told.Add("tea")) { Tell("珍奶是 L",2); return; }
-        else if(sim.stage>=2 && sim.bell>=1 && !rang && sim.guests.Count>4) s="忙不過來就按空白鍵搖鈴"; hud.hud.Say(s);
+        else if(sim.stage==2 && here!=null && here.Want==Dish.Tea && told.Add("tea")) { Tell(Thumbs.Say("珍奶是 L","泡泡裡是藍直的，按珍奶"),2); return; }
+        else if(sim.stage>=2 && sim.bell>=1 && !rang && sim.guests.Count>4) s=Thumbs.Say("忙不過來就按空白鍵搖鈴","忙不過來就按上菜鈴"); hud.hud.Say(s);
     }
     void Show() { var s=DineMenu.Stages[sim.stage]; hud.Status($"{s.time}　{s.name}",Remaining,total,sim.hearts,sim.combo,sim.bell,sim.ringing>0); }
+
+    // ---------------------------------------------------------------- 觸控：左手換吧台，右手按餐點；餐點與鈴的樣子由 DineHud 畫
+    static ThumbPlan Hands(int dishes,bool bells)
+    {
+        var b=new List<ThumbPlan.Button>(); var keys=new[]{Key.J,Key.K,Key.L}; for(int i=0;i<dishes;i++) { var at=DineHud.DishAt(i,dishes); b.Add(ThumbPlan.Button.Bare(keys[i],at.x,at.y,DineHud.DishSize)); } if(bells) b.Add(ThumbPlan.Button.Bare(Key.Space,DineHud.BellAt.x,DineHud.BellAt.y,DineHud.DishSize)); return new ThumbPlan{ pad=ThumbPlan.Pad.UpDown, buttons=b.ToArray() };
+    }
+    static readonly ThumbPlan skip=new() { tap=Key.Space }; static readonly ThumbPlan[] plans=new ThumbPlan[8];
+    ThumbPlan IThumbs.Thumbs { get { if(finished || mode==Mode.Outro || mode==Mode.Over && !hud.Failing) return null; if(mode is Mode.Intro or Mode.Over) return skip; int n=Mathf.Clamp(sim.dishes,1,3)*2+(sim.bells?1:0); return plans[n]??=Hands(Mathf.Clamp(sim.dishes,1,3),sim.bells); } }
 
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished; bool ILevel.Cleared => sim!=null && sim.done && sim.stage==4 || mode==Mode.Outro; string ILevel.LeaveNote => sim.stage==0?"離開後要從第一段開始":$"再進來會從第 {sim.stage+1} 段接著做，關掉遊戲就要重來";

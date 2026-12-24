@@ -58,7 +58,7 @@ internal sealed class DineHall : PaintedStage
 
     internal void Build(DineSim s)
     {
-        sim=s; soft=Resources.Load<Texture2D>("LibSoft"); transform.position=new V(-2600,150,-1800);
+        sim=s; soft=Resources.Load<Texture2D>("LibSoft"); transform.position=Anchor(new V(-2600,150,-1800));
         void Look(string n,float spec,float gloss,float emit) { var m=Paint(n); m.SetFloat("_Spec",spec); m.SetFloat("_Gloss",gloss); m.SetFloat("_Emit",emit); }
         Look("LibDinePrint",.12f,22,.05f); Look("LibDineTile",.40f,44,0); Look("LibPlain",.18f,24,0); Look("LibPlaster",.10f,18,0); Look("LibShiny",.75f,60,0); Look("LibTerrazzo",.35f,50,0); Look("LibGlow",0,20,1.15f);
         Load("DineHall"); Melt("Dine"); for(int i=0;i<4;i++) norens[i]=Take("Noren"+i); foreach(var n in new[]{"Back","Floor"}) Shadows(Find(n),false);
@@ -69,7 +69,8 @@ internal sealed class DineHall : PaintedStage
         dust=Puff("Dust",new Color(1,.97f,.90f,.8f),"LibSoft",.45f,.34f,1.5f,-.05f); sparks=Puff("Sparks",new Color(1,.86f,.36f,1),"LibStar",.55f,.24f,3.2f,.25f); steam=Puff("Steam",new Color(1,1,1,.30f),"LibSoft",1.1f,.42f,.5f,-.10f); crumbs=Puff("Crumbs",new Color(1,.95f,.80f,1),"LibCard",.45f,.07f,1.8f,.9f); mist=Puff("Mist",new Color(.62f,.32f,.92f,.75f),"LibSoft",.9f,.8f,1.6f,-.08f);
         confetti=Puff("Confetti",Color.white,"LibStar",3.0f,.34f,7,.45f); var cm=confetti.main; var g=new Gradient{mode=GradientMode.Fixed}; g.SetKeys(new[]{new GradientColorKey(new Color(1,.45f,.16f),.25f),new GradientColorKey(new Color(1,.80f,.28f),.5f),new GradientColorKey(new Color(.36f,.80f,.52f),.7f),new GradientColorKey(new Color(.98f,.42f,.36f),.88f),new GradientColorKey(Color.white,1)},new[]{new GradientAlphaKey(1,0),new GradientAlphaKey(1,1)}); cm.startColor=new ParticleSystem.MinMaxGradient(g){mode=ParticleSystemGradientMode.RandomColor};
         for(int i=0;i<Names.Length;i++) for(int k=0;k<2;k++) Return(Make(Names[i],GuestKind.Student)); Return(Make("Runner",GuestKind.Runner)); Return(Make("Runner",GuestKind.Runner)); for(int k=0;k<4;k++) Return(Make("Ghost",GuestKind.Ghost)); foreach(var d in Dishes) for(int k=0;k<4;k++) GiveBack(d,Fresh(d)); foreach(var d in Empties) for(int k=0;k<4;k++) GiveBack(d,Fresh(d));
-        Seat(); view=View("Counter view",30,90,"DineGrade"); view.backgroundColor=new Color(.96f,.86f,.70f); Frame(1); Cut();
+        Seat(); view=View("Counter view",30,90,"DineGrade"); if(!SystemInfo.usesReversedZBuffer) view.nearClipPlane=2;      // OpenGL ES 的深度精度差；鏡頭離吧台至少六公尺
+        view.backgroundColor=new Color(.96f,.86f,.70f); Frame(1); Cut();
     }
     Transform Fresh(string n) { if(!spare.ContainsKey(n)) spare[n]=new(); return Part(n,transform); }
     ParticleSystem Puff(string name,Color color,string mask,float life,float size,float speed,float gravity) { var p=Puffs(name,color,life,size,speed,gravity,mask); p.GetComponent<ParticleSystemRenderer>().sharedMaterial=Guide(2,color,Resources.Load<Texture2D>(mask)); return p; }
@@ -96,7 +97,7 @@ internal sealed class DineHall : PaintedStage
     // ---------------------------------------------------------------- 鏡頭
     internal void Frame(int open)
     {
-        (lookGoal,farGoal)=open switch{1=>(new V(.60f,.7f,1.25f),15.6f),2=>(new V(.60f,.7f,-.15f),17.2f),3=>(new V(.65f,.5f,-1.75f),20.2f),_=>(new V(.70f,.5f,-.45f),22.5f)}; pitchGoal=47; turnGoal=0; follow=2.6f;
+        (lookGoal,farGoal)=open switch{1=>(new V(.60f,.7f,1.25f),15.6f),2=>(new V(.60f,.7f,-.15f),17.2f),3=>(new V(.65f,.5f,-1.75f),20.2f),_=>(new V(.70f,.5f,-.45f),22.5f)}; pitchGoal=47; turnGoal=0; follow=2.6f; if(CampusCore.Thumbs.On) { farGoal*=open==4?1.05f:1.10f; lookGoal+=new V(0,0,open==4?-.35f:-1.1f); }      // 觸控：下面一排是手指，吧台往上讓
     }
     internal void Shot(V at,float distance,float down,float yaw,float speed) { lookGoal=at; farGoal=distance; pitchGoal=down; turnGoal=yaw; follow=speed; }
     internal void Cut() { look=lookGoal; far=farGoal; pitch=pitchGoal; turn=turnGoal; }
