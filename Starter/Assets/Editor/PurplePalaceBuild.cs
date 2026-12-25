@@ -26,6 +26,8 @@ public static class PurplePalaceBuild
             throw new BuildFailedException("請先將 cwa_api_key.txt 移出 StreamingAssets，以免打包金鑰。");
 
         CheckMusic(Path.Combine(Application.streamingAssetsPath, "Music"));
+        PurplePalaceIcon.Apply();
+        PlayerSettings.productName = "MCUPurplePalace";     // 電腦版的存檔位置跟著這個名字走；建手機版時會換成中文，這裡要換回來
         var scenes = EditorBuildSettings.scenes.Where(s => s.enabled).Select(s => s.path).ToArray();
         if (scenes.Length == 0 || scenes[0] != "Assets/Scenes/Main.unity")
             throw new BuildFailedException("請將 Main.unity 設為第一個啟用的場景。");
@@ -53,8 +55,10 @@ public static class PurplePalaceBuild
         if (File.Exists(Path.Combine(Application.streamingAssetsPath, "cwa_api_key.txt")))
             throw new BuildFailedException("請先將 cwa_api_key.txt 移出 StreamingAssets，以免打包金鑰。");
         CheckMusic(Path.Combine(Application.streamingAssetsPath, "Music"));
+        PurplePalaceIcon.Apply();
 
         var android = NamedBuildTarget.Android;
+        PlayerSettings.productName = "紫霧宮殿";     // 手機桌面上的名字。手機的存檔跟著套件名走，改這裡不影響；電腦版的存檔位置用的是原本的名字，不能改
         PlayerSettings.SetScriptingBackend(android, ScriptingImplementation.IL2CPP);
         PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64;
         PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;

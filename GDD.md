@@ -77,6 +77,7 @@ Main
 - **合照名單**：讀 `CampusCast.Roster`，淨化過的區才會到場。`Spots` 是指定站位，沒列到的角色自動補進 `Places`。
 - **開場漫畫**：四格 `LibStory1–4`，用外部影像模型依遊戲截圖生成，紙條上的字另外疊上。
 - **手帳**：`MenuPaper` 負責紙張、標籤、貼紙和文字框，`DisplaySettingsMenu` 管封面、漫畫、暫停與設定，`SaveMenu` 管存讀檔。圖示與標題字由 `tools/library_art/menu_tex.py` 產生。
+- **遊戲圖示與名稱**：`Assets/Icon` 的三張圖在建置前由 `PurplePalaceIcon` 自動套用。手機顯示「紫霧宮殿」；電腦版只換視窗標題（`WindowName`），產品名 `MCUPurplePalace` 決定存檔位置，不能改。
 - **規則**：封面不停時間，暫停才停。覆蓋存檔、讀檔取代目前進度、開新遊戲、回封面都要按第二次確認。讀檔與回封面會先用 `PurificationDirector.Cancel()` 取消還沒演完的淨化演出。
 
 ### 1.6c 校園紀念冊
