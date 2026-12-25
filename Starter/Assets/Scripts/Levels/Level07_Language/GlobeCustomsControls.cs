@@ -312,6 +312,7 @@ public sealed partial class GlobeCustomsGame
         }
         if(mode!=Mode.Won) stage.fog=Mathf.MoveTowards(stage.fog,sim.shift>=4?.85f:Mathf.Max(.08f,1-.23f*(sim.shift+(sim.Goals>0?sim.Done/(float)sim.Goals:0))),dt*.4f);
         stage.Tick(dt);
+        stage.Cast(guest);
         papers.Tick(dt,hand.held==1);
         hand.Tick(dt,hoverPad);
         globe.Tick(view,real);

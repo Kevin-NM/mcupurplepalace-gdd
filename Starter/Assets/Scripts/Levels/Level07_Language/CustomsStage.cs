@@ -216,6 +216,10 @@ internal sealed partial class CustomsStage : PaintedStage
             :$"<size=130%><color=#FFD866>{notice}</color></size>\n<color=#9FD8FF>{reason}</color>\n<size=96%>{checks}</size>"+(Thumbs.On?"":$"\n<size=88%>{departed} </size>");
     }
 
+    internal WallShadow cast;
+    /// 手電筒照著的那一位，影子落在布幕上。
+    internal void Cast(PaperTraveler guest) { cast??=new WallShadow(this); float top=-1e6f; foreach(var r in screenParts??=screen.GetComponentsInChildren<Renderer>(true)) top=Mathf.Max(top,r.bounds.max.y); cast.Tick(guest,torch.transform.localPosition,dark,top-.12f); }
+    Renderer[] screenParts;
     internal void Celebrate() { party=.01f; Board(); }
     internal void Calm() { party=0; alarm=0; }
 

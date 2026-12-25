@@ -55,6 +55,9 @@ public static class Fidelity
     /// 一次噴出來的粒子數。
     public static int Some(int count) => count<=1?count:Mathf.Max(1,Mathf.RoundToInt(count*(Value(Item.Particles) switch{0=>.4f,1=>.7f,_=>1})));
 
+    /// 檯燈、手電筒這類燈會不會投影子。手機的設定不會，陰影關掉時也不會；要靠影子判斷的關卡得自己畫。
+    public static bool LampShadows => Value(Item.Shadow)>0 && UniversalRenderPipeline.asset && UniversalRenderPipeline.asset.supportsAdditionalLightShadows;
+
     public static void Apply()
     {
         var pipe=UniversalRenderPipeline.asset; if(!pipe) return; int shadow=Value(Item.Shadow);

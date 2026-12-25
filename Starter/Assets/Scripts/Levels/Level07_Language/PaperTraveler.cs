@@ -23,6 +23,9 @@ internal sealed class PaperTraveler : MonoBehaviour
     internal Vector3 goal;
     internal Transform flip, head, eyes, happy, sweat, plane, fog, fogGrin, fogEyes, fogDizzy, body, pet;
     readonly List<Transform> spook=new();
+    /// 投在布幕上的樣子：平常是自己，被紫霧附身就是紫霧。
+    internal IEnumerable<Transform> Outline { get { if(spook.Count==0) yield return flip; else foreach(var t in spook) if(t) yield return t; } }
+    internal bool Haunted => spook.Count>0;
     readonly Transform[] arms=new Transform[2];
     CustomsStage stage;
     Color coat;
