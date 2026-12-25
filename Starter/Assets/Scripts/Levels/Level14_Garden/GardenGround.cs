@@ -84,6 +84,14 @@ internal sealed class GardenGround
         var b=Pool(p); return b!=null && p.y>b.y-2.5f?b.y+Water-.06f:-.42f;      // 落到岸邊底下也算落水
     }
 
+    static bool Near(Basin b,V p) => p.x>b.x0-.8f && p.x<b.x1+.8f && p.z>b.z0-.8f && p.z<b.z1+.8f;
+    /// 掉到山裡面去了：腳在高地或高處水池的底下。照理不會發生，真的發生就送回最後站穩的地方。
+    internal bool Lost(V p)
+    {
+        if(p.y>1.2f) return false; foreach(var b in basins) if(b.y>0 && Near(b,p)) return true;
+        foreach(var b in blocks) if(!b.off && b.kind==0 && b.steady==1 && b.y0<p.y && b.y1>p.y+1.6f && Inside(b,p,-.25f)) return true; return false;
+    }
+
     // ---------------------------------------------------------------- 腳下
     static V Local(Block b,V p)
     {
@@ -114,6 +122,8 @@ internal sealed class GardenGround
         var pool=Pool(p); bool wet=pool!=null && Edge(pool,p)>.12f;
         if((!wet || pool.y>0) && !hole && reach>=0) { f=Floor.Land; top=0; steady=true; }
         if(wet && reach>=pool.y+Ice && clock.At(new V(p.x,pool.y+Ice,p.z))==SeasonClock.Winter) { f=Floor.Ice; top=pool.y+Ice; steady=false; }
+        // 高處的水池外圍：池邊是圓的、平台是方的，中間的角落也是地
+        foreach(var b in basins) if(b.y>0 && b!=(wet?pool:null) && Near(b,p) && b.y<=reach && b.y>top) { f=Floor.Land; top=b.y; steady=true; }
         foreach(var b in blocks) if(b.off) continue; else if(b.kind==3) { float h=Height(b,p); if(h<=reach && h>top) { f=b.steady==1?Floor.Stone:Floor.Land; top=h; steady=b.steady==1; } } else if(b.y1<=reach && b.y1>top && Inside(b,p,.10f)) { f=Floor.Stone; top=b.y1; steady=b.steady==1; }
         // 拱橋
         if(Mathf.Abs(p.z-bridge.z)<bridge.a && Mathf.Abs(p.x-bridge.x)<bridge.r+.05f)
@@ -141,12 +151,13 @@ internal sealed class GardenGround
         for(int pass=0;pass<3;pass++)
         {
             bool hit=false;
-            foreach(var b in blocks) if(!b.off && b.y1>y+allow && (b.y0<y+Tall || b.kind==3)) hit|=b.kind==3?Side(b,y+allow,ref p):Out(b,ref p);
             foreach(var a in pads) if(a.live && a.top>y+allow && a.top-.12f<y+Tall) hit|=Round(a.x,a.z,a.r-.06f,ref p);
             // 屋簷：頭會撞到才推
             float r=Oct(p.x-pav.x,p.z-pav.z);
             if(y>.9f && y<3.0f && y+Tall>3.5f && r<3.5f+Radius && r>2.6f) hit|=Eave(3.5f,ref p);
             if(y>4.6f && y<5.95f && y+Tall>6.35f && r<2.25f+.22f) hit|=Eave(2.25f-.10f,ref p);
+            // 牆最後算：葉子不會把人擠進牆裡
+            foreach(var b in blocks) if(!b.off && b.y1>y+allow && (b.y0<y+Tall || b.kind==3)) hit|=b.kind==3?Side(b,y+allow,ref p):Out(b,ref p);
             if(!hit) break;
         }
         return p;
@@ -165,7 +176,13 @@ internal sealed class GardenGround
         p.x=x+dx/d*need; p.z=z+dz/d*need; return true;
     }
     /// 斜坡的側面和高的那一頭是牆，低的那一頭走得上去。
-    static bool Side(Block b,float reach,ref V p) { var l=Local(b,p); return Mathf.Abs(l.x)<b.hx+Radius && Mathf.Abs(l.z)<b.hz+Radius && Rise(b,Mathf.Clamp(l.z,-b.hz,b.hz))>reach && Out(b,ref p); }
+    static bool Side(Block b,float reach,ref V p)
+    {
+        var l=Local(b,p); if(Mathf.Abs(l.x)>=b.hx+Radius || Mathf.Abs(l.z)>=b.hz+Radius || Rise(b,Mathf.Clamp(l.z,-b.hz,b.hz))<=reach) return false;
+        // 在坡上往高處跳會鑽到坡面底下：退回坡面和腳一樣高的地方，不從另一頭擠出去
+        float back=l.z-(-b.hz+2*b.hz*(reach-b.y0)/(b.y1-b.y0)); if(Mathf.Abs(l.x)<b.hx && Mathf.Abs(l.z)<b.hz+Radius && back<1 && reach>b.y0) { p.x-=back*Mathf.Sin(b.yaw); p.z-=back*Mathf.Cos(b.yaw); return true; }
+        return Out(b,ref p);
+    }
     static bool Out(Block b,ref V p)
     {
         if(b.kind==1) return Round(b.x,b.z,b.hx,ref p);

@@ -253,7 +253,7 @@ def moon(m, z0, z1, x0, x1, y, hw, dh, base, H, col=(1, .985, .95)):
 
 def peak():
     T1, T2, DK = gm.T1, gm.T2, gm.DECK; x0, x1, z0, z1 = gm.PEAK; tx0 = gm.TRAIL[0]; tank = [tuple(p) for p in gm.TANK]; bx0, bx1 = -18.6, -9.4
-    m = Mesh('PeakGround'); lawn(m, x0, x1, z0, 31, 0, skip=lambda a, b: 5.3 < a < 9.3 and b > 24.4); lawn(m, x0, x1, 28.6, 48.4, T1, skip=lambda a, b: 5.3 < a < 9.3 and b < 31); lawn(m, x0, x1, 48.2, z1, T2, [tank]); lawn(m, tx0, x0, 51.4, z1, T2); lawn(m, bx0, bx1, 50.2, 51.5, T2, step=.8); lawn(m, bx0, bx1, 41.4, 45.1, T2, step=.9); lawn(m, bx0, bx1, 31.4, 34.6, T2, step=.9); lawn(m, bx0, bx1, 29.6, 31.4, gm.RIDGE + .9, step=.8); lawn(m, bx0, bx1, 34.4, 41.6, 0, step=1.4, mat='Strata', col=(.48, .46, .54), den=.3); m.build(False)
+    m = Mesh('PeakGround'); lawn(m, x0, x1, z0, 31, 0, [[(5.4, 24.4), (9.2, 24.4), (9.2, 30.9), (5.4, 30.9)]]); lawn(m, x0, x1, 31, 48.4, T1); lawn(m, x0, 5.3, 28.6, 31, T1, step=1.1); lawn(m, 9.3, x1, 28.6, 31, T1, step=1.1); lawn(m, bx0, bx1, 20.9, 21.6, 0, step=.5); lawn(m, x0, x1, 48.2, z1, T2, [tank]); lawn(m, tx0, x0, 51.4, z1, T2); lawn(m, bx0, bx1, 50.2, 51.5, T2, step=.8); lawn(m, bx0, bx1, 41.4, 45.1, T2, step=.9); lawn(m, bx0, bx1, 31.4, 34.6, T2, step=.9); lawn(m, bx0, bx1, 29.6, 31.4, gm.RIDGE + .9, step=.8); lawn(m, bx0, bx1, 34.4, 41.6, 0, step=1.4, mat='Strata', col=(.48, .46, .54), den=.3); m.build(False)
     c = Mesh('PeakCliff')
     strata(c, [(x0, 28.6), (5.3, 28.6)], 1, -.1, T1, 4, 80, SLATE, .0, .05, 1.2); strata(c, [(9.3, 28.6), (x1, 28.6)], 1, -.1, T1, 4, 81, SLATE, .0, .05, 1.2); strata(c, [(x0, 48.2), (x1, 48.2)], 1, T1 - .1, T2, 6, 82, SLATE, .0, .05, 1.2)
     strata(c, [(x1 + .1, z0 - .4), (x1 + .1, 48)], -1, -.2, 9.4, 8, 83, SLATE, .4, .5, 2.4); strata(c, [(x1 + .1, 47), (x1 + .1, z1 + .6)], -1, T2 - 1, 12.4, 8, 84, SLATE, .4, .5, 2.4); strata(c, [(tx0, z1 + .1), (x1, z1 + .1)], 1, T2 - .4, 12, 8, 85, SLATE, .4, .6, 2.4)
@@ -319,6 +319,10 @@ def folk():
         return m, done
     BLK = (.13, .11, .17)
     def eye(m, x, y, z, r, turn=0, lid=None): m.ball((x, y, z), (r, r * .5, r * 1.12), 'Plain', WHITE, 14); m.ball((x, y - r * .30, z), (r * .52, r * .32, r * .62), 'Shiny', BLK, 12); m.ball((x + r * .18, y - r * .56, z + r * .26), r * .16, 'Plain', WHITE, 6)
+    # the bed by the cherry tree, the same as the one in the greenhouse
+    m, d = loose('SoilBed'); pr = .95; m.lathe((0, 0, 0), [(pr + .22, -.02), (pr + .22, .20), (pr + .16, .24), (pr + .04, .24), (pr, .18), (pr, .02)], 'Slab', (.88, .84, .78), 30); m.lathe((0, 0, 0), [(pr + .02, .13), (pr * .6, .18), (0, .20)], 'Strata', (.46, .33, .26), 24)
+    for k in range(5): m.lathe((pr * .55 * math.cos(k * 1.257), pr * .55 * math.sin(k * 1.257), .15), [(.17, 0), (.12, .07), (0, .10)], 'Strata', (.38, .26, .20), 12)
+    d()
     # side gates of the old garden: a moon gate in miniature, and the paper screen that closes it
     m, d = loose('SideGate'); w_ = gm.GATE_W; H = 3.2
     for q in S: m.box((q * (w_ + .36), 0, H / 2), (.66, .56, H), 'Plaster', lambda v: (.62, .64, .70) if v[2] < .42 else (1, .985, .95), .04); m.box((q * (w_ + .02), 0, H / 2), (.14, .66, H), 'Paint', NAVY, .03)

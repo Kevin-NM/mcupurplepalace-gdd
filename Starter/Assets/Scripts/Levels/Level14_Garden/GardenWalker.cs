@@ -90,6 +90,7 @@ internal sealed class GardenWalker
             else pos.y=y;
             if(!grounded && pos.y<ground.Drown(pos)) { sink=.55f; velocity=V.zero; Splashed?.Invoke(); return; }
         }
+        if(ground.Lost(pos)) { sink=.3f; velocity=V.zero; Splashed?.Invoke(); return; }
         // 走路的節拍
         V moved=pos-before; moved.y=0; float was=stride;
         if(grounded && moved.magnitude>dt*.4f) { stride+=moved.magnitude*1.75f; if((int)(was/Mathf.PI)!=(int)(stride/Mathf.PI)) Stepped?.Invoke(floor); }

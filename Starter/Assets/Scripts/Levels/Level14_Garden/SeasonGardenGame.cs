@@ -255,8 +255,16 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 
     void Birds(float dt,V head)
     {
-        if(sim.zone==Zone.Chase) { var f=sim.fog; float m=Mathf.Min(f.mine+4.6f,f.length); V to=f.On(m)+new V(.9f,0,0); if(sim.ground.Under(to,to.y+1.2f,out float top,out _,out _)!=Floor.None && Mathf.Abs(top-to.y)<1.3f) to.y=top; heron.Run(to,head,dt); if(f.gap<4 && sayClock<=0 && lines.Count==0 && told.Add("near"+f.safe+sim.caught)) Tell("阿鷺：在你後面！換季嚇牠！",1.8f); return; }
+        if(sim.zone==Zone.Chase) { var f=sim.fog; float m=Mathf.Min(f.mine+4.6f,f.length); V to=Footing(m); heron.Run(to,head,dt,Dry(heron.At,out _)); if(f.gap<4 && sayClock<=0 && lines.Count==0 && told.Add("near"+f.safe+sim.caught)) Tell("阿鷺：在你後面！換季嚇牠！",1.8f); return; }
         var (at,look)=Perch(); heron.Want(at,look,head,transform.InverseTransformDirection(eye.transform.forward),heron.running);
+    }
+    /// 這一點腳下有沒有地；斷谷和溪水上沒有。
+    bool Dry(V p,out float top) => sim.ground.Under(p,p.y+1.2f,out top,out _,out _)!=Floor.None && Mathf.Abs(top-p.y)<1.3f;
+    /// 阿鷺在小路上領先玩家的位置。前面剛好是斷谷或溪水，就站到對岸等。
+    V Footing(float m)
+    {
+        var f=sim.fog; V at=default; for(float a=m;a<=f.length;a+=.4f) { at=f.On(a)+new V(.9f,0,0); if(Dry(at,out float top)) { at.y=top; return at; } }
+        return at;
     }
     bool NearHeron { get { var d=heron.At+V.up*.8f-who.Head; return d.magnitude<2.7f && V.Angle(transform.InverseTransformDirection(eye.transform.forward),d)<34; } }
 

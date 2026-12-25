@@ -1,5 +1,5 @@
 // Proof for level 14: plays the real rules without Unity.
-//   dotnet run -c Release --project tools/garden_proof -- play | table | fps | fuzz N | order | save | mask | cause | all
+//   dotnet run -c Release --project tools/garden_proof -- play | table | fps | fuzz N | order | save | mask | cause | holes | all
 using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Text.Json; using System.Threading.Tasks; using MingChuan.Level14_Garden; using UnityEngine; using V=UnityEngine.Vector3;
 static class Proof
 {
@@ -35,6 +35,7 @@ static class Proof
         if(all || c=="save") Save();
         if(all || c=="cause") Cause();
         if(all || c=="press") Press();
+        if(all || c=="holes") Holes(n>0?n:240);
         if(c=="path") Path_(a);
         Console.WriteLine(bad==0?"PROOF ok":"PROOF "+bad+" failed"); return bad;
     }
@@ -77,6 +78,19 @@ static class Proof
             else { var s=At(); s.who.Place(new V(from[i].Item1,from[i].Item2,from[i].Item3),0); for(int k=0;k<400;k++) s.Tick(new GardenInput{season=-1}); var p=new GardenPilot(s); var t=s.pressAt[i]-V.up; got=p.Route(s.who.pos,t,.9f,.4f)!=null; }
             Check(got,$"押花 {i}（{SeasonClock.Names[season]}）拿得到：{how}");
         }
+    }
+    /// 高地底下是空的：地圖上每個高地範圍裡，腳都不可以踩到 y=0 的地面，也不可以站在實心方塊裡。
+    static bool Raised(V p) => p.z>31.3f && p.z<61.9f && p.x>-18.5f && p.x<23.9f || p.z>28.7f && p.z<31.3f && (p.x>-3.6f && p.x<5.2f || p.x>9.4f && p.x<23.9f) || p.x<-43.7f && p.x>-59.9f && p.z>-25.9f && p.z<3.9f;
+    static bool Buried(GardenSim s) { var p=s.who.pos; if(Raised(p) && p.y<1.2f && s.who.sink<=0) return true; foreach(var b in s.ground.blocks) if(!b.off && b.kind==0 && b.steady==1 && b.y0<p.y && b.y1>p.y+1.6f) { float dx=p.x-b.x, dz=p.z-b.z, c=Mathf.Cos(b.yaw), t=Mathf.Sin(b.yaw); if(Mathf.Abs(dx*c-dz*t)<b.hx-.12f && Mathf.Abs(dx*t+dz*c)<b.hz-.12f) return true; } return false; }
+    static void Holes(int m)
+    {
+        // 先掃地：每 10 公分一點，四季各一次，高地上不能有空的地方
+        var open=new Dictionary<(int,int),int>(); for(int q=0;q<4;q++) { var s=New(); s.Load(Mid(new Random(1),Zone.Peak)); s.clock.from=s.clock.to=s.season=q; for(float x=-59.9f;x<24;x+=.1f) for(float z=-26;z<62;z+=.1f) { var p=new V(x,0,z); if(!Raised(p) || s.ground.InPond(p)) continue; float gx=x+14, gz=z-38; if(Mathf.Abs(gx)<4.7f && Mathf.Abs(gz)<3.4f) continue; s.ground.Under(p,30,out float top,out _,out _); if(top<1.2f) { var key=(Mathf.FloorToInt(x/2)*2,Mathf.FloorToInt(z/2)*2); open[key]=open.GetValueOrDefault(key)+1; } } }
+        Check(open.Count==0,"高地上沒有破洞"+(open.Count==0?"":"："+string.Join(" ",open.OrderByDescending(o=>o.Value).Take(14).Select(o=>$"({o.Key.Item1},{o.Key.Item2})x{o.Value}"))));
+        // 再亂跑：從高地各處開始，邊走邊跳邊換季邊放燈籠
+        var found=new System.Collections.Concurrent.ConcurrentBag<string>(); int done=0; Parallel.For(0,m,i=>{ var d=new Random(5000+i); var s=New(); s.Load(Mid(d,i%4==3?Zone.Chase:i%4==2?Zone.Home:Zone.Peak)); V at; int tries=0; do { at=i%4==2?new V(-59+15*(float)d.NextDouble(),2.4f,-25+28*(float)d.NextDouble()):i%4==3?new V(-18+13*(float)d.NextDouble(),5.2f,32+29*(float)d.NextDouble()):new V(-3+26*(float)d.NextDouble(),5.2f,29+32*(float)d.NextDouble()); s.ground.Under(at,9,out float top,out var pad,out bool steady); at.y=top; if(steady && pad==null && top>1.2f && top<8 && (s.ground.Push(at,top,.4f)-at).sqrMagnitude<1e-6f) break; } while(++tries<400); if(tries>=400) return; s.who.Place(at,d.Next(360)); if(i%4!=3) s.items[4].state=s.items[5].state=Treasure.State.Set; GardenInput hold=default; int left=0; V last=at; int n=90*120;
+            for(int q=0;q<n && !s.finished;q++) { if(q%9==0) s.who.yaw+=d.Next(-14,15); var k=Rand(d,ref hold,ref left); k.restart=false; s.Tick(k); Sane(s); if(Buried(s)) { found.Add($"{last} -> {s.who.pos} season {s.season} zone {s.zone}"); break; } if(s.who.grounded) last=s.who.pos; } System.Threading.Interlocked.Increment(ref done); });
+        Check(found.IsEmpty,$"亂跑 {done} 場，每場 90 秒，沒有掉到地圖底下"+(found.IsEmpty?"":$"：{found.Count} 次\n      "+string.Join("\n      ",found.Take(16))));
     }
     /// path season x y z x y z ... : is there a walk between each pair in that season (all gates open)
     static void Path_(string[] a) { var s=New(); s.Load(Mid(new Random(1),Zone.Home)); int season=int.Parse(a[1]); var f=a.Skip(2).Select(float.Parse).ToArray(); s.clock.from=s.clock.to=s.season=season; for(int i=0;i<360;i++) s.Tick(new GardenInput{season=-1}); var p=new GardenPilot(s);

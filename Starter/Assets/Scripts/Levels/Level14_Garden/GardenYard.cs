@@ -10,7 +10,7 @@ internal sealed class GardenYard
 {
     readonly GardenStage s; readonly GardenSim sim; readonly SeasonClock clock; internal readonly List<VineView> vines=new(); internal readonly List<Lotus> lotuses=new(); internal readonly BalanceView balance; internal readonly TreasureView[] items=new TreasureView[7];
     readonly Transform wheel, ice, iceTop, mill, bolt, stone, slit, back, plate, gear, basket, lantern, lampGlow, ring; readonly Transform[] gates=new Transform[4], press=new Transform[GardenSim.Presses], spans; readonly Bouncy[] shown=new Bouncy[GardenSim.Presses];
-    readonly (Transform leaves,Transform snow,Drift sim)[] banks; readonly (Transform seed,Transform vine,Transform fruit,Plot sim,Bouncy a,Bouncy b,Bouncy c)[] plots; readonly Transform wall; readonly Material wallPaper; float wallBlow; readonly Transform veil; float veilGone; readonly Transform[] spanStalk;
+    readonly (Transform leaves,Transform snow,Drift sim)[] banks; readonly (Transform seed,Transform vine,Transform fruit,Plot sim,Bouncy a,Bouncy b,Bouncy c)[] plots; readonly Transform wall; readonly Material wallPaper; float wallBlow; readonly Transform veil, sign; float veilGone; readonly Transform[] spanStalk;
     readonly Transform bough; Mesh boughMesh; float boughAt=-1; readonly V root=new(39.0f,0,3.2f); float whip, whipSpeed, plateDip; readonly List<Transform> puffs=new();
 
     internal GardenYard(GardenStage stage,GardenSim sim)
@@ -26,7 +26,7 @@ internal sealed class GardenYard
         for(int i=0;i<4;i++) { var frame=s.Copy("SideGate",s.transform); frame.localPosition=sim.gates[i].At; frame.localRotation=Quaternion.Euler(0,i<2?90:0,0); gates[i]=s.Copy("GateLeaf",s.transform); gates[i].localRotation=frame.localRotation; }
         // 溪谷
         wheel=s.Take("Wheel"); wheel.localPosition=g.Spot("wheel").At; mill=s.Take("MillDoor"); ice=s.Take("IceHeap"); ice.localPosition=sim.dam.at+new V(0,-.25f,.7f); iceTop=s.Copy("IceHeap",s.transform); iceTop.localPosition=sim.tank.at+new V(2.4f,-.25f,0);
-        banks=new[]{Bank(sim.heapV,-90),Bank(sim.heapP,0)}; plots=new[]{Plant(sim.plot),Plant(sim.bed)};
+        banks=new[]{Bank(sim.heapV,-90),Bank(sim.heapP,0)}; plots=new[]{Plant(sim.plot),Plant(sim.bed)}; var soil=s.Take("SoilBed"); soil.localPosition=sim.bed.at; sign=s.Copy("Pumpkin",s.transform); s.Flat(sign,1.5f); s.Halo(sign,new Color(1,.80f,.40f)*.6f).localScale=V.one*5; sign.gameObject.SetActive(false);
         // 竹林：被雪壓彎的竹子用幾個控制點拉出來
         bolt=s.Take("BoltDoor"); basket=s.Take("FlingBasket"); bough=s.Rope("Bent bamboo",Bough(1),.085f,new Color(.62f,.76f,.40f),s.Paper("LibPaint",.6f,0)); boughMesh=bough.GetComponent<MeshFilter>().sharedMesh; boughMesh.MarkDynamic();
         lantern=s.Take("Lantern"); s.Flat(lantern,1.52f); lampGlow=s.Halo(lantern,new Color(1,.72f,.36f)*.5f); lampGlow.localPosition=V.up*.4f; lampGlow.localScale=V.one*1.5f;
@@ -66,6 +66,8 @@ internal sealed class GardenYard
         {
             float i=Mathf.Max(0,x.Tick(p.stage==Plot.Seed?.35f:p.stage==Plot.Sprout?1.3f:0,dt,150,11)), j=Mathf.Max(0,y.Tick(p.stage is Plot.Vine or Plot.Ripe?1:p.stage==Plot.Open?.55f:0,dt,110,11)), k=Mathf.Max(0,z.Tick(p.stage==Plot.Ripe?p==sim.bed?1.05f+.35f*Mathf.Clamp01(p.t):1:p.stage==Plot.Vine?.16f:0,dt,90,8));
             a.gameObject.SetActive(i>.02f); a.localScale=V.one*i; b.gameObject.SetActive(j>.02f); b.localScale=new V(j,Mathf.Min(j,1.1f),j); c.gameObject.SetActive(k>.02f); c.localScale=new V(k,k*(1+.12f*Mathf.Clamp(z.v*.2f,-1,1)),k); if(p.stage==Plot.Ripe && p.t>1) c.localRotation=Quaternion.Euler(3*Mathf.Sin(time*38),0,3*Mathf.Cos(time*33)); }
+        // 紫霧第二層外套：田還空著時，上面飄一顆小南瓜指路
+        bool plant=sim.zone==Zone.Finale && sim.fog.stage==2 && sim.bed.stage==Plot.Empty; if(sign.gameObject.activeSelf!=plant) sign.gameObject.SetActive(plant); if(plant) { sign.localPosition=sim.bed.at+V.up*(1.25f+.12f*Mathf.Sin(time*3)); sign.localRotation=Quaternion.Euler(0,time*70,0); sign.localScale=V.one*.34f; }
         // 竹子彈回去會來回晃幾下
         float want=sim.fling.bend; whipSpeed+=((want-whip)*(want>.5f?40:260)-whipSpeed*(want>.5f?11:7))*dt; whip+=whipSpeed*dt; if(Mathf.Abs(whip-boughAt)>.002f) { boughAt=whip; var path=Bough(Mathf.Clamp(whip,-.18f,1.05f)); GardenStage.Tube(boughMesh,path,.085f,new Color(.62f,.76f,.40f),.4f); basket.localPosition=path[^1]+V.down*.08f; var d=path[^1]-path[^2]; basket.localRotation=Quaternion.Slerp(Quaternion.FromToRotation(V.up,d),Quaternion.identity,Mathf.Clamp01(whip)); basket.localScale=V.one*Mathf.Lerp(.75f,1,whip); }
         // 燈籠：溫室架上、手上（不顯示）、地上
