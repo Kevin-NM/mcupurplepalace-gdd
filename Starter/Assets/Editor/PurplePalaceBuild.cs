@@ -47,9 +47,9 @@ public static class PurplePalaceBuild
         Debug.Log($"Purple Palace release ready at {exe}");
     }
 
-    /// Android 試玩版：封面、校園與 01。用 Unity 的除錯簽章，只給自己的裝置或模擬器試。
+    /// Android 版，十七關全部開放。用 Unity 的除錯簽章，可以直接安裝，不能上架。成品預設在 local_test/PurplePalace-trial.apk。
     /// 命令列可以加 -apk 路徑；加 -qa 會打開每幀時間的量測，加 -profile 是開發版。
-    [MenuItem("Purple Palace/Build Android Trial")]
+    [MenuItem("Purple Palace/Build Android")]
     public static void AndroidTrial()
     {
         if (File.Exists(Path.Combine(Application.streamingAssetsPath, "cwa_api_key.txt")))
