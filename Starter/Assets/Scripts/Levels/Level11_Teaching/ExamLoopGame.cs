@@ -13,7 +13,7 @@ namespace MingChuan.Level11_Teaching
 /// 11 EE 綜合教學大樓《考場第 8 號：交卷輪迴》。第一人稱，被困在同一間考場，從午後考到深夜。
 /// 一切正常就到講台交卷，有怪東西就從後門翹課。七節課：第 4 節點名找冒充的同學，第 5 節停電只能等閃電；第 3、5 節後各有一次下課（走廊比對門、樓梯間比對鏡子）。
 /// 最後一節紫霧冒充教授，用前面學過的觀察拆穿三次，才發現他就是點名表上空著的第 8 號。規則都在 ExamRules.cs，這裡只負責演出。
-public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
+public sealed partial class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     enum Mode { Play, Blink, Show, Walk, Stair, Won }
     Action<bool> done;
@@ -33,7 +33,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     bool grounded=true, finished, skipShow, moodTold, albumTold;
     Step told=Step.Learn; bool toldAny;
     /// 同一次遊戲裡離開再進來，會接著同一題；過關就清掉。不寫進存檔。
-    [Kept] static ExamRun kept;
+    [Kept] static ExamRun kept; [Kept] static float[] keptSpot;      // 存檔時站在哪裡、看著哪裡
     /// 圖鑑記在這個名稱底下，和存檔無關；測試會換成自己的名稱。
     public static string Slot="Exam.Album";
     public static int Seed;
@@ -61,8 +61,10 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         Cursor.visible=false;
         LoadAlbum();
         bool again=kept!=null && kept.step!=Step.Won;
-        run=again?kept:new ExamRun(Seed!=0?Seed:Environment.TickCount,hall.HasTemp); kept=run; if(Free.On) { run.level=Free.Num("level",1); run.calm=Free.Safe; if(Free.Num("from",0)>0 || run.level!=1) run.From((Step)Free.Num("from",0)); }
+        run=again?kept:new ExamRun(Seed!=0?Seed:Environment.TickCount,hall.HasTemp); kept=run; run.calm=Free.Safe; run.level=Ease.Applies?0:Free.Num("level",1); if(Free.On) { if(Free.Num("from",0)>0 || run.level!=1) run.From((Step)Free.Num("from",0)); }
+        if(Drill.On) { Rehearse(-1); Setup(); return; }
         Setup();
+        if(keptSpot!=null && mode==Mode.Play) { pos=new V(keptSpot[0],keptSpot[1],keptSpot[2]); yaw=keptSpot[3]; pitch=keptSpot[4]; Look(); } keptSpot=null;
         if(again) { toldAny=true; var (head,rule)=ExamRun.Rule(run.step); hud.Title(head,"接著上次的進度："+rule,4); told=run.step; }
         else hud.Title("EE 綜合教學大樓","考場第 8 號：交卷輪迴",3.4f);
     }
@@ -130,6 +132,7 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     void Choose(int answer)
     {
         if(mode is not (Mode.Play or Mode.Walk or Mode.Stair)) return;
+        if(Drill.On) { StartCoroutine(Mark(answer)); return; }
         mode=Mode.Blink; Remember(); hud.Say(""); hud.NoTitle(); hud.Aim(false);
         if(ExamRun.Exam(run.step)) { if(answer==0) submits++; else skips++; }
         StartCoroutine(Turn(answer));
@@ -390,6 +393,8 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished;
     bool ILevel.Cleared => mode==Mode.Won;
+    string ILevel.Here => ExamRun.Rule(run.step).head;
+    void ILevel.Keep() { kept=run; if(mode==Mode.Play && grounded) keptSpot=new[]{pos.x,pos.y,pos.z,yaw,pitch}; }
     string ILevel.LeaveNote => $"離開後再進來，會接著考「{ExamRun.Rule(run.step).head.Replace("　"," ")}」";
     void ILevel.Leave() { bool won=((ILevel)this).Cleared; if(won) kept=null; finished=true; done(won); }
     (int,int) IKeepsake.Gathered => (AlbumCount,AlbumTotal); bool IKeepsake.Feat => run.misses==0;
@@ -407,13 +412,13 @@ public sealed class ExamLoopGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         Ambience(dt);
         bool use=k.eKey.wasPressedThisFrame || Mouse.current?.leftButton.wasPressedThisFrame==true;
         if(mode==Mode.Won) { skipShow|=use; return; }
-        if(k.tabKey.wasPressedThisFrame && !freeze && mode is Mode.Play or Mode.Walk or Mode.Stair) { bool on=!hud.Reading; hud.Album(on,album,StampName); hud.Say(""); sound.Play("page"); albumTold=true; }
+        if(k.tabKey.wasPressedThisFrame && !freeze && !Drill.On && mode is Mode.Play or Mode.Walk or Mode.Stair) { bool on=!hud.Reading; hud.Album(on,album,StampName); hud.Say(""); sound.Play("page"); albumTold=true; }
         if(hud.Reading) return;
-        if(k.rKey.wasPressedThisFrame) { Restart(); freeze=false; return; }
+        if(k.rKey.wasPressedThisFrame && !Drill.On) { Restart(); freeze=false; return; }
         if(mode==Mode.Show || mode==Mode.Blink) { skipShow|=use; if(mode==Mode.Blink) Look(); return; }
         if(freeze) { Look(); return; }
         Vector2 mouse=Mouse.current?.delta.ReadValue()??Vector2.zero;
-        yaw+=mouse.x*.11f;
+        yaw+=mouse.x*.11f; looked+=Mathf.Abs(mouse.x)*.11f;
         pitch=Mathf.Clamp(pitch-mouse.y*.11f,-70,70);
         bool walking=Walk(k,dt);
         Look(); act=null;

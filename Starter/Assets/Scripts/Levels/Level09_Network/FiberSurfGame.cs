@@ -11,7 +11,7 @@ namespace MingChuan.Level09_Network
 /// 09 CC 資訊網路大樓《光纖衝浪：三道突圍》。小熊踩著衝浪板沿三條光纖自動往前衝：
 /// A/D 切道、空白鍵跳過封包與斷軌、左鍵或 Shift 切換青／橘相位穿過同色閘門，最後在環道上和防火牆核心對決。
 /// 規則在 FiberSim，這裡只管按鍵、鏡頭、演出與聲音。
-public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
+public sealed partial class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     /// 觸控放寬：整條賽道慢一成多，撞到之後的無敵也久一點。
     static float Calmer => Thumbs.Pick(1,.88f); static float Guard => Thumbs.Pick(1,1.5f);
@@ -24,6 +24,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     PalaceMusic music;
     Camera eye;
     Pad keys;
+    [Kept] static int gate, gateHits, gateBits; [Kept] static float gateClock;      // 存檔時過了第幾個檢查點，和到那裡為止的成績
     float left, wasS, wasX, wasY, slow=1, slowFor, shake, fovKick, stageTime, tipLock, busy, turning, wonTime;
     int wasTrack;
     bool ended, hot, wet, opening;
@@ -39,6 +40,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         transform.position=new(-4200,300,-900);
         FiberCourse.Calm=!DisplaySettingsMenu.RideFlips;
         sim=new FiberSim{full=Free.Num("shields",FiberSim.MaxShield),guard=Free.Times("guard")*Guard,calm=Free.Safe};
+        if(Drill.On) Rehearse();
         world=gameObject.AddComponent<FiberWorld>();
         world.Build(sim);
         eye=world.view;
@@ -58,6 +60,8 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         ui.Badge(hot?"高溫：光纖超頻，加速粒子 +20%":wet?"雨天：外面飄著數位雨絲":"");
         Cursor.lockState=CursorLockMode.Locked;
         Cursor.visible=false;
+        if(Drill.On) { Restart(0,false); return; }
+        if(gate>0 && !Free.On) { int at=gate; (sim.hits,sim.bits,sim.clock)=(gateHits,gateBits,gateClock); gate=0; Restart(at,false); return; }
         Restart(new[]{0,1,3,5,7,9,FiberCourse.BossPoint}[Free.Num("from",0)],true);
     }
 
@@ -104,7 +108,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 
     IEnumerator Again()
     {
-        ui.Pop((sim.save>=C.BossPoint?"核心第 "+(sim.save-C.BossPoint+1)+" 回合":C.Names[sim.zone])+"　重新連線",new Color(.6f,1,1),1.1f);
+        if(!Drill.On) ui.Pop((sim.save>=C.BossPoint?"核心第 "+(sim.save-C.BossPoint+1)+" 回合":C.Names[sim.zone])+"　重新連線",new Color(.6f,1,1),1.1f);
         sound.Play("count");
         yield return Wait(.85f);
         Go("GO！");
@@ -115,13 +119,15 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     void Slow(float rate,float seconds) { slow=rate; slowFor=seconds; }
 
     // ---------------------------------------------------------------- 觸控：左手切道，右手跳與換相位；相位鍵的樣子由 FiberHud 畫，快到相位隧道才出現
-    static FiberSurfGame me; internal bool PhaseReady => sim.color!=0 || sim.s>1640 || sim.foe.state!=Foe.Away;
+    static FiberSurfGame me; internal bool PhaseReady => Drill.On?practice==2:sim.color!=0 || sim.s>1640 || sim.foe.state!=Foe.Away;
     static readonly ThumbPlan hands=new() { pad=ThumbPlan.Pad.Sides, buttons=new ThumbPlan.Button[]{ new("跳",Key.Space,FiberHud.JumpAt.x,FiberHud.JumpAt.y,156), ThumbPlan.Button.Bare(Key.LeftShift,FiberHud.PhaseAt.x,FiberHud.PhaseAt.y,FiberHud.PhaseSize,() => me && me.PhaseReady) } };
     ThumbPlan IThumbs.Thumbs { get { me=this; return ended || sim.state==Ride.Won?null:hands; } }
 
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => ended;
     bool ILevel.Cleared => sim.state==Ride.Won;
+    string ILevel.Here => sim.save>=C.BossPoint?"防火牆核心":C.Names[sim.zone];
+    void ILevel.Keep() { (gate,gateHits,gateBits,gateClock)=(sim.save,sim.hits,sim.bits,sim.clock); }
     string ILevel.LeaveNote => FiberCourse.Calm?"離開的話，下次要從起點重新出發":"會暈的話，可以到設定關掉鏡頭翻轉\n離開的話，下次要從起點重新出發";
     void ILevel.Leave() { bool won=sim.state==Ride.Won; ended=true; done(won); }
     float ILevel.Runway => .9f;
@@ -133,10 +139,11 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     {
         var k=Keyboard.current;
         if(k==null || ended) return;
+        if(Drill.On) Practice();
         if(slowFor>0) { slowFor-=Time.unscaledDeltaTime; if(slowFor<=0) slow=1; }
         float dt=Step;
         stageTime+=dt;
-        if(k.rKey.wasPressedThisFrame && (sim.state is Ride.Go or Ride.Fly || sim.state==Ride.Wait && stageTime>1.2f)) { Restart(sim.save,false); Say("從檢查點重新開始",2); }
+        if(!Drill.On && k.rKey.wasPressedThisFrame && (sim.state is Ride.Go or Ride.Fly || sim.state==Ride.Wait && stageTime>1.2f)) { Restart(sim.save,false); Say("從檢查點重新開始",2); }
         if(sim.state is Ride.Go or Ride.Fly) Listen(k);
         left+=dt;
         while(left>=FiberSim.Dt)
@@ -224,7 +231,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 
     IEnumerator Downed()
     {
-        sound.Play("down");
+        sound.Play("down"); Ease.Failed();
         ui.hud.Shout("連線中斷",new Color(1,.4f,.45f),1.6f);
         Slow(.5f,.5f);
         yield return Wait(1.0f);
@@ -355,7 +362,7 @@ public sealed class FiberSurfGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         ui.hud.shoutHeight=fight?128:170;
         ui.Foe(fight,sim.foe.struck,sim.foe.plates,sim.foe.color,foeHint,dt);
         if(Thumbs.On) ui.phaseKey=PhaseReady;
-        ui.Show(Mathf.Max(0,sim.shields),Mathf.Max(0,sim.speed),Mathf.Clamp(world.Here,0,C.Arena),sim.color,sim.bits,!won,dt);
+        ui.Show(Mathf.Max(0,sim.shields),Mathf.Max(0,sim.speed),Mathf.Clamp(world.Here,0,C.Arena),sim.color,sim.bits,!won,dt); if(Drill.On) ui.Bare(practice==2);
     }
 
     void OnDestroy() { if(music) music.Duck(1); Cursor.lockState=CursorLockMode.None; Cursor.visible=true; }

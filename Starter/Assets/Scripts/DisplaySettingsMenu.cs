@@ -11,7 +11,7 @@ using UnityEngine.UI;
 [DefaultExecutionOrder(-200)]
 public sealed partial class DisplaySettingsMenu : MonoBehaviour
 {
-    enum Page { Closed, Title, Story, Pause, Settings, Picture, Album }
+    enum Page { Closed, Title, Ask, Story, Pause, Settings, Picture, Album }
     const string Preference = "Display.WindowWidth";
     const string VolumeKey = "Audio.MasterVolume";
     /// 測試器會換成自己的名稱，不動到玩家的設定。
@@ -300,6 +300,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         float a = veil.color.a;
         previousScale = 1; audioPaused = false;
         Close();
+        CampusZoneRegistry.Instance.Return(data.zone);      // 存在關卡裡的，直接回到關卡
         veil.color = new Color(.13f, .08f, .22f, a);
         StartCoroutine(Fade(0, .40f));
         Cursor.lockState = CursorLockMode.Locked;
@@ -315,7 +316,28 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
             Whisper("自動存檔之後會換成新進度，手動存檔不受影響");
             return;
         }
-        StartCoroutine(Across(() => { cover.Show(0); beat = 0; ShowStory(); }));
+        Drill.Forget();     // 新遊戲多半是換人玩，練習從頭教起
+        StartCoroutine(Across(() => { cover.Show(0); ShowAsk(); }));
+    }
+
+    /// 開始之前問一次：很少玩遊戲的人直接打開「輕鬆玩」。
+    void ShowAsk()
+    {
+        var s = Fresh(Page.Ask);
+        paper.Veil(s, new Color(.13f, .08f, .22f, .72f));
+        var card = paper.Group(s, "Card", new(0, 0), new(760, 420));
+        paper.Box(card, new(5, -9), new(760, 420), new Color(.04f, .01f, .10f, .5f)); paper.Box(card, Vector2.zero, new(760, 420), MenuPaper.Cream); paper.Box(card, new(0, 210), new(170, 42), Color.white, "LibMenuTape", -2);
+        paper.Box(card, new(-262, 104), new(178, 178), Color.white, "LibDrillCoach");
+        paper.Text(card, "你平常會玩遊戲嗎？", new(66, 132), new(480, 52), 34, MenuPaper.Ink);
+        paper.Text(card, "每一關開始前都會先帶你練習", new(66, 86), new(480, 32), Thumbs.Pick(19, 22), new Color32(91, 68, 120, 255));
+        Add(card, new(0, -6), new(600, 82), "很少玩，輕鬆一點就好", "Paw", () => Choose(true), 27, -10);
+        Add(card, new(0, -100), new(600, 82), "常常玩，照原本的難度", "Play", () => Choose(false), 27, -10);
+        paper.Text(card, "選哪個都能過關，之後在關卡裡按暫停也能換", new(0, -172), new(700, 30), Thumbs.Pick(17, 21), new Color32(120, 98, 136, 255));
+    }
+    void Choose(bool easy)
+    {
+        MingChuan.CampusCore.Ease.On = easy;
+        StartCoroutine(Across(() => { beat = 0; ShowStory(); }));
     }
 
     /// 封面底下的一句提醒。
@@ -362,7 +384,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
             CampusZoneRegistry.Instance.Restore(new SaveData { version = 2, position = start, yaw = 347 });
             cover.Show(0);
             Clear();
-            cover.Glide(() => { Close(); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; CampusZoneRegistry.Instance.Welcome(); });
+            cover.Glide(() => { Close(); Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false; if (!CampusWarmup.Begin()) CampusZoneRegistry.Instance.Welcome(); });
             busy = true;
         }));
     }
@@ -534,7 +556,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         if (!Open)
         {
             bool free = !PlayerContext.PanelOpen && !DebugWeatherToggle.Visible && !PurificationDirector.Playing;
-            hint.gameObject.SetActive(free && !Thumbs.On);
+            hint.gameObject.SetActive(free && !Thumbs.On && !CampusWarmup.On);
             if (!free || keys == null || !(keys.f10Key.wasPressedThisFrame || keys.escapeKey.wasPressedThisFrame)) return;
             Hold(true);
             title = false;
@@ -545,7 +567,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         }
         hint.gameObject.SetActive(false);
         Animate();
-        if (busy || picks.Count == 0) { Look(); return; }
+        if (busy || picks.Count == 0 || opened == Time.frameCount) { Look(); return; }
         if (keys != null) Typed(keys);
         if (Open && !busy) Pointed();
         Look();
@@ -585,6 +607,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         {
             switch (page)
             {
+                case Page.Ask: StartCoroutine(Across(() => ShowTitle())); return;
                 case Page.Story: Begin(); return;
                 case Page.Pause: Resume(); return;
                 case Page.Settings: LeaveSettings(); return;

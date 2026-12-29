@@ -18,6 +18,10 @@ public interface ILevel
     void Leave();
     /// 恢復前的預備秒數。需要一直按著鍵或會自動前進的關卡才用，讓玩家先把手放好。
     float Runway => 0;
+    /// 現在在哪一段，寫在存檔的照片旁邊。
+    string Here => "";
+    /// 要存檔了：把現在做到哪裡寫進 [Kept] 的欄位，越細越好。要放新的物件，不能改原本那個。
+    void Keep() { }
     /// 剛停住：把這一格留下的按鍵與時間歸零，協程才不會照舊往前跑。
     void Paused() { }
     /// 要接著玩了：暫停期間放開的按鍵不能當成操作。
@@ -33,13 +37,13 @@ public interface IPauseSwitch { string Word { get; } void Flip(); }
 [DefaultExecutionOrder(-300)]
 public sealed class LevelPause : MonoBehaviour
 {
-    enum Step { Playing, Menu, LetGo, Runway }
+    enum Step { Playing, Menu, Saving, LetGo, Runway }
     /// 關卡的協程讀按鍵之前要先看這個：暫停中的按鍵不屬於關卡。
     public static bool Frozen { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() => Frozen=false;
 
     ILevel level; MonoBehaviour body; Step step; bool replay;
-    MenuPaper paper; RectTransform sheet, card, ready; Image bar; TextMeshProUGUI note, foot, turn;
+    MenuPaper paper; RectTransform sheet, card, ready; Image bar; TextMeshProUGUI note, foot, turn, ease; bool sure; float tall=340;
     readonly List<MenuPaper.Pick> picks=new(); int focus, quiet; float left, age, scale=1; bool audioWas, seenCursor; CursorLockMode locked;
 
     internal void Bind(MonoBehaviour target,bool cleaned) { body=target; level=target as ILevel; replay=cleaned; }
@@ -49,7 +53,8 @@ public sealed class LevelPause : MonoBehaviour
         var k=Keyboard.current; if(level==null || !body) return; float dt=Mathf.Min(Time.unscaledDeltaTime,.05f);
         switch(step)
         {
-            case Step.Playing: if(k!=null && k.escapeKey.wasPressedThisFrame && !level.Ended) Open(); return;
+            case Step.Playing: if(k!=null && k.escapeKey.wasPressedThisFrame && !level.Ended && !DrillWipe.Busy) Open(); return;
+            case Step.Saving: return;      // 存檔頁蓋在上面，由選單自己收
             case Step.Menu: Animate(dt); Choose(k,Mouse.current); return;
             case Step.LetGo:
                 // 關掉選單的那一下要完全放開，再過一格，關卡才接手
@@ -73,8 +78,8 @@ public sealed class LevelPause : MonoBehaviour
     void Show()
     {
         Build(); step=Step.Menu; focus=0; age=0; Cursor.lockState=CursorLockMode.None; Cursor.visible=true; sheet.gameObject.SetActive(true);
-        note.text=level.Cleared && !Free.On?"這一關已經完成，現在離開也算過關":Free.On?"自由模式：這一趟的進度不會留著，紀念冊也不變":level.LeaveNote+(replay?"，淨化紀錄不受影響":"");
-        foreach(var p in picks) p.warm=0; if(turn) turn.text=((IPauseSwitch)level).Word;
+        note.text=Drill.On?"練習不算成績，跳過就正式開始":level.Cleared && !Free.On?"這一關已經完成，現在離開也算過關":Free.On?"自由模式：這一趟的進度不會留著，紀念冊也不變":level.LeaveNote+(replay?"，淨化紀錄不受影響":"");
+        foreach(var p in picks) p.warm=0; sure=false; if(ease) ease.text=Ease.Word; if(turn) turn.text=((IPauseSwitch)level).Word;
     }
 
     void Continue()
@@ -85,10 +90,14 @@ public sealed class LevelPause : MonoBehaviour
     void Thaw() { if(!Frozen) return; Frozen=false; Time.timeScale=scale; AudioListener.pause=audioWas; }
     void Play() { step=Step.Playing; Thaw(); body.enabled=true; level.Resumed(); }
 
-    void Exit()
+    /// 存在現在這一刻：打開存檔頁，選一格。
+    void Store()
     {
-        DisplaySettingsMenu.Click(1); sheet.gameObject.SetActive(false); Cursor.lockState=locked; Cursor.visible=seenCursor; step=Step.Playing; Thaw(); body.enabled=true; level.Leave();
+        if(!CampusZoneRegistry.Instance.CanKeep) { note.text="這一段演完就能存了"; DisplaySettingsMenu.Cue("no"); return; }
+        DisplaySettingsMenu.Click(1); step=Step.Saving; DisplaySettingsMenu.Store(() => { if(!this) return; step=Step.Menu; age=9; foreach(var p in picks) p.warm=0; });
     }
+    void Exit() { DisplaySettingsMenu.Click(1); Unfreeze(); level.Leave(); }
+    void Unfreeze() { sheet.gameObject.SetActive(false); Cursor.lockState=locked; Cursor.visible=seenCursor; step=Step.Playing; Thaw(); body.enabled=true; }
 
     /// 關卡在暫停中被收掉（讀檔、關閉遊戲）也要把時間和聲音還回去。
     void OnDisable() => Thaw();
@@ -112,13 +121,24 @@ public sealed class LevelPause : MonoBehaviour
     void Build()
     {
         if(paper!=null) return; paper=new MenuPaper("Level pause",940);
-        sheet=paper.Group(null,"Sheet"); MenuPaper.Fill(sheet); paper.Veil(sheet,new Color(.13f,.08f,.22f,.62f)); float more=level is IPauseSwitch?72:0, up=more/2; card=paper.Group(sheet,"Card",new(0,10),new(520,340+more));
+        sheet=paper.Group(null,"Sheet"); MenuPaper.Fill(sheet); paper.Veil(sheet,new Color(.13f,.08f,.22f,.62f)); bool learn=level is IDrill, gentle=!Drill.On && !Free.On; int extra=(level is IPauseSwitch?1:0)+(learn?1:0)+(gentle?2:0); float gap=extra>2?62:72, more=extra*gap+(extra>2?-20:0), up=more/2, low=-74-gap; tall=340+more; card=paper.Group(sheet,"Card",new(0,10),new(520,340+more));
         paper.Box(card,new(5,-9),new(520,340+more),new Color(.06f,.02f,.13f,.45f)); paper.Box(card,Vector2.zero,new(520,340+more),MenuPaper.Cream); paper.Box(card,new(0,170+up),new(150,40),Color.white,"LibMenuTape",-2);
         paper.Text(card,"暫停",new(0,112+up),new(400,46),32,MenuPaper.Ink);
         note=paper.Text(card,"",new(0,64+up),new(470,48),16,new Color32(120,98,136,255),TextAlignmentOptions.Center,true);
-        TextMeshProUGUI Add(float y,string text,string icon,System.Action go,Color sheetColor) { var t=paper.Tag(card,new(0,y+up),new(340,58),text,icon,go,22,-12,sheetColor); picks.Add(t.pick); return t.label; }
-        Add(-2,"繼續","Play",Continue,MenuPaper.Kraft); Add(-74,"離開這一關","Exit",Exit,MenuPaper.Kraft);
-        if(level is IPauseSwitch own) turn=Add(-146,own.Word,null,() => { own.Flip(); turn.text=own.Word; DisplaySettingsMenu.Cue("turn"); },MenuPaper.Kraft);
+        TextMeshProUGUI Add(float y,string text,string icon,System.Action go,Color sheetColor) { var t=paper.Tag(card,new(0,y+up),new(340,extra>2?52:58),text,icon,go,22,-12,sheetColor); picks.Add(t.pick); return t.label; }
+        Add(-2,"繼續","Play",Continue,MenuPaper.Kraft); Add(-2-gap,"離開這一關","Exit",Exit,MenuPaper.Kraft); low=-2-gap*2;
+        if(gentle) { Add(low,"存檔在這裡","Save",Store,MenuPaper.Kraft); low-=gap; }
+        if(learn) { Add(low,Drill.On?"跳過練習":"練習一次","Paw",() => { DisplaySettingsMenu.Click(1); bool to=!Drill.On; Unfreeze(); if(to) DrillWipe.Cover("練習一下",() => CampusZoneRegistry.Instance.Swap(true,level)); else Drill.Skip(); },MenuPaper.Kraft); low-=gap; }
+        if(gentle)
+        {
+            // 要從這一段的開頭重來才會生效，所以先說清楚，再按一次才換
+            ease=Add(low,Ease.Word,"Gear",() =>
+            {
+                if(!sure) { sure=true; ease.text="再按一次就切換"; note.text=Ease.On?"關掉後會從這一段的開頭重來":"不會失敗、對手變慢，也照樣過關\n會從這一段的開頭重來"; DisplaySettingsMenu.Cue("turn"); return; }
+                DisplaySettingsMenu.Click(1); Ease.On=!Ease.On; Unfreeze(); DrillWipe.Cover(Ease.On?"輕鬆玩":"照原本的",() => CampusZoneRegistry.Instance.Swap(false,level));
+            },MenuPaper.Kraft); low-=gap;
+        }
+        if(level is IPauseSwitch own) turn=Add(low,own.Word,null,() => { own.Flip(); turn.text=own.Word; DisplaySettingsMenu.Cue("turn"); },MenuPaper.Kraft);
         foot=paper.Text(card,Thumbs.Say("Esc 繼續　　↑ ↓ 選擇　　Enter 確認",""),new(0,-138-up),new(470,26),14,new Color32(120,98,136,255));
         ready=paper.Group(null,"Ready",new(0,188),new(260,64));     // 主角都站在畫面中下，牌子放上面才不會蓋到
          paper.Box(ready,Vector2.zero,new(260,64),new Color32(49,30,70,235)); paper.Text(ready,"預備",new(0,10),new(240,32),21,MenuPaper.Cream);
@@ -126,7 +146,7 @@ public sealed class LevelPause : MonoBehaviour
     }
     void Animate(float dt)
     {
-        age+=dt; float e=1-Mathf.Pow(1-Mathf.Clamp01(age/.16f),3); card.localScale=Vector3.one*(Mathf.Lerp(.92f,1,e)*Thumbs.Pick(1,1.38f)); card.localRotation=Quaternion.Euler(0,0,Mathf.Lerp(-2,0,e));
+        age+=dt; float e=1-Mathf.Pow(1-Mathf.Clamp01(age/.16f),3); card.localScale=Vector3.one*(Mathf.Lerp(.92f,1,e)*Thumbs.Pick(1,Mathf.Min(1.38f,690/tall))); card.localRotation=Quaternion.Euler(0,0,Mathf.Lerp(-2,0,e));
         for(int i=0;i<picks.Count;i++) picks[i].look(i==focus);
     }
 

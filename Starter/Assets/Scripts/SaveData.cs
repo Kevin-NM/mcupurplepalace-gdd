@@ -9,6 +9,8 @@ public sealed class SaveData
     public int version, mask, count;
     public int court;   // 第 10 關演完幾章，舊存檔沒有這一欄就是 0
     public Album.Entry[] album;   // 校園紀念冊，舊存檔沒有這一欄，過關章從 mask 補
+    public int zone;      // 存在關卡裡面時是第幾關，讀檔直接回到那裡；0 是在校園
+    public string where, notes;      // 那一關的哪一段；每一關的中途進度（LevelNotes）
     public Vector3 position;
     public float yaw;
     public string timestamp, area, preview;
@@ -19,6 +21,8 @@ public sealed class SaveData
     static string Snapshot()
     {
         var cam=Camera.main;
+        // 在關卡裡時拍關卡的鏡頭
+        if (!cam || !cam.isActiveAndEnabled) { cam=null; foreach(var c in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) if (c.isActiveAndEnabled && !c.targetTexture && (!cam || c.depth>cam.depth)) cam=c; }
         if (!cam) return "";
         var previous=RenderTexture.active;
         var original=cam.targetTexture;
@@ -41,7 +45,7 @@ public sealed class SaveData
         }
     }
 
-    public static bool Write(int slot, CampusZoneRegistry registry)
+    public static bool Write(int slot, CampusZoneRegistry registry, bool photo=true)
     {
         var player=PlayerContext.Root;
         if (!player || !registry) return false;
@@ -58,7 +62,9 @@ public sealed class SaveData
                 distance=d;
                 data.area=z.name;
             }
-            try { data.preview=Snapshot(); }
+            (data.zone,data.where,data.notes)=registry.Moment();
+            if (data.zone>0) data.area=registry.Get((ZoneId)data.zone).name;
+            try { if (photo) data.preview=Snapshot(); }
             catch(Exception e) { Debug.LogWarning("存檔縮圖失敗 "+e.Message); }
             Directory.CreateDirectory(DirectoryPath);
             string path=FileName(slot);
@@ -78,7 +84,7 @@ public sealed class SaveData
         {
             var data=JsonUtility.FromJson<SaveData>(File.ReadAllText(path));
             if (data==null || data.version is <1 or >2 || !(data.position.sqrMagnitude<62500) ||
-                !(Mathf.Abs(data.yaw)<=360) || data.count<0 || data.count>17) return null;
+                !(Mathf.Abs(data.yaw)<=360) || data.count<0 || data.count>17 || data.zone is <0 or >17) return null;
             if (!string.IsNullOrEmpty(data.preview))
             {
                 var bytes=Convert.FromBase64String(data.preview);

@@ -141,11 +141,13 @@ public static class Free
     static readonly List<(FieldInfo field,object value)> shelf=new();
 
     /// 倍率。沒調過就是 1。
-    public static float Times(string key) => On && now.TryGetValue(key,out float v)?v:1;
+    public static float Times(string key) => On && now.TryGetValue(key,out float v)?v:Ease.Applies?Ease.Times(Here,key):1;
+    /// 正在進的是哪一關，「輕鬆玩」照關卡放鬆不同的數字。
+    internal static ZoneId Here;
     /// 數量。沒調過就用關卡自己的。
     public static float Num(string key,float normal) => On && now.TryGetValue(key,out float v)?v:normal;
     public static int Num(string key,int normal) => On && now.TryGetValue(key,out float v)?Mathf.RoundToInt(v):normal;
-    public static bool Safe => Num(Safety,0)>0;
+    public static bool Safe => Num(Safety,0)>0 || Ease.Applies;
     public static bool Changed => now.Count>0;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void ResetStatics() { On=false; now.Clear(); shelf.Clear(); }

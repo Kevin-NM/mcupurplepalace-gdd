@@ -60,7 +60,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs, IPa
     IEnumerator Open()
     {
         hud.hud.Shout("末班車節拍",new Color(1,.86f,.46f),2.2f); yield return Wait(.9f); while(!band.Ready) yield return null; yield return Wait(1.2f); if(finished) yield break;
-        if(!StopTuner.Saved) StartTune(); else if(!StopTuner.Practiced) StartPractice(0); else StartMenu();
+        if(!StopTuner.Saved) StartTune(); else if(keptBus>0 && keptHits!=null && !global::Free.On) RideOn(); else if(!StopTuner.Practiced) StartPractice(0); else StartMenu();
     }
     static IEnumerator Wait(float s) { for(float t=0;t<s;t+=Mathf.Min(Time.deltaTime,.05f)) yield return null; }
 
@@ -72,6 +72,12 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs, IPa
     void StartMenu() { Clean(); StartVamp(); mode=Mode.Menu; hud.Menu(); }
     void StartPractice(int from) { Clean(); StartVamp(); mode=Mode.Practice; lesson=from; wins=fails=0; demo=true; variant=0; restAt=2; Teach(); }
     /// 從練習接到正式上場時，在小節線上換歌，不會斷拍。
+    [Kept] static int keptBus, keptStrays; [Kept] static int[] keptHits;      // 存檔時唱到第幾班車，前面每一下按得怎樣
+    void RideOn()
+    {
+        StartSong(false); int bus=Mathf.Clamp(keptBus,0,song.Count-1), k=0; for(int i=0;i<bus;i++) { foreach(var n in song[i].Notes) if(k+1<keptHits.Length) { n.grade=(Grade)keptHits[k]; n.error=keptHits[k+1]/10000f; k+=2; } if(k<keptHits.Length) song[i].caught=keptHits[k++]!=0; }
+        judge.strays=keptStrays; keptBus=0; keptHits=null; Rewind(bus);
+    }
     void StartSong(bool smooth)
     {
         double at=clock.Now+.9; if(smooth) { double b=Math.Ceiling((BeatAt(clock.Now)+2)/4)*4; at=Dsp(b); } Clean(); if(smooth) band.VampUntil(at); else band.Silence();
@@ -182,7 +188,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs, IPa
     {
         var (w,wa)=StopJudge.Tally(song,Press.Wave); var (t,ta)=StopJudge.Tally(song,Press.Tap); int holds=judge.caught+judge.resisted, bad=judge.Weakest(song); float lean=StopJudge.Lean(song); int best=0; float top=-1; for(int k=0;k<Kind.Count;k++) { float s=judge.Score(song,k); if(s>top) { top=s; best=k; } }
         string rank=!won?"末班車跑了":score>=.95f?"滿分乘客":score>=.80f?"嗶得漂亮":"勉強上車"; string say=won?Praise[score>=.95f?Kind.Gold:best]:judge.strays>18?Thumbs.Say("滑鼠快被你按壞了。沒有提示的時候，手先休息","螢幕快被你按壞了。沒有提示的時候，手先休息"):Blame[bad]; if(!won && Mathf.Abs(lean)>.045f) say=lean>0?Thumbs.Say("你每一下都慢慢的，可能是喇叭延遲。按 C 校正再試一次","你每一下都慢慢的，可能是聲音延遲。按「校正」再試一次"):Thumbs.Say("你每一下都搶拍，可能是延遲沒校準。按 C 校正再試一次","你每一下都搶拍，可能是延遲沒校準。按「校正」再試一次");
-        hud.Road(-1); hud.Quiet(); stage.Lift(); hud.Result(rank,score,say,$"招手 {w}/{wa}　嗶卡 {t}/{ta}　忍住 {judge.resisted}/{holds}　亂按 {judge.strays}",won?Thumbs.Say("點一下滑鼠，回到校園","點一下，回到校園"):Thumbs.Say("按 R 再等一班　Esc 暫停","右邊「再等一班」，隨時可以再來"),won); if(!won) band.Now("lose",.40f); else if(!band.HasSong) band.Now("win",.40f);   // 過關時歌還在唱尾奏，不疊別的旋律
+        hud.Road(-1); hud.Quiet(); stage.Lift(); if(!won) Ease.Failed(1.3f); hud.Result(rank,score,say,$"招手 {w}/{wa}　嗶卡 {t}/{ta}　忍住 {judge.resisted}/{holds}　亂按 {judge.strays}",won?Thumbs.Say("點一下滑鼠，回到校園","點一下，回到校園"):Thumbs.Say("按 R 再等一班　Esc 暫停","右邊「再等一班」，隨時可以再來"),won); if(!won) band.Now("lose",.40f); else if(!band.HasSong) band.Now("win",.40f);   // 過關時歌還在唱尾奏，不疊別的旋律
     }
 
     // ---------------------------------------------------------------- 暫停與接回
@@ -219,6 +225,12 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs, IPa
     bool ILevel.Ended => finished;
     bool ILevel.Cleared => won;
     string ILevel.LeaveNote => "校正和練習的紀錄會留著，歌要從頭開始";
+    string ILevel.Here => mode==Mode.Song?$"第 {Mathf.Max(1,song.FindIndex(r=>r.End>beat)+1)} 班車":"候車中";
+    void ILevel.Keep()
+    {
+        if(mode!=Mode.Song || rated) return; int bus=song.FindIndex(r=>r.End>beat); if(bus<=0) return; var hits=new List<int>(); for(int i=0;i<bus;i++) { foreach(var n in song[i].Notes) { hits.Add((int)n.grade); hits.Add((int)(n.error*10000)); } hits.Add(song[i].caught?1:0); }
+        keptBus=bus; keptHits=hits.ToArray(); keptStrays=judge.strays;
+    }
     void ILevel.Leave() { if(won) { finished=true; band.Silence(); done(true); } else Leave(false); }
     float top; bool calm;     // 紀念冊：這次進來最好的合拍度、上車那一趟有沒有亂按
     (int,int) IKeepsake.Gathered => (Mathf.RoundToInt(top*100),95); bool IKeepsake.Feat => calm;

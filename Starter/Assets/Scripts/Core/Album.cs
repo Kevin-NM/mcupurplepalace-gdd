@@ -89,7 +89,7 @@ public static class Album
     internal static bool Collect(ZoneId id,IKeepsake level,bool won)
     {
         int i=(int)id-1; var (got,total)=level.Gathered;
-        bool better=Report(id,got,total,won && level.Feat && !patched[i]);
+        bool better=Report(id,got,total,won && level.Feat && !patched[i] && !Ease.On);
         patched[i]=!won && (patched[i] || level.Patchy); return better;
     }
 

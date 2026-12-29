@@ -24,6 +24,8 @@ public sealed class CupSim
     public static readonly string[] Names={"熱身賽","角球戰","企鵝人牆","快攻","暴風雨","換你守門","章魚王"};
     static readonly int[] Need={5,4,4,5,4,5,4};
     public readonly List<CupEvent> news=new(); public bool quiet, frozen;
+    /// 練習：用另一套標靶。
+    public bool practice;
     public Part part; public Mode mode; public int task, hearts, most, tries, score, streak, bestStreak, misses, kicks, corners, bananas; public float clock, time;
     // 球
     public float x,y,z,vx,vy,vz,ax,ay,az, wind, bow; public bool fire, curling, live, inNet; public float flown; int touches; bool scored; public bool ringed;
@@ -80,6 +82,12 @@ public sealed class CupSim
         limit=0; far=false; bend=hold=0; holding=false; ringed=false; inNet=false; switch(part)
         {
             case Part.Warm:
+                if(practice)
+                {
+                    // 練習的標靶和正式的熱身賽擺法不同：先一面大的在正中間，再左右各一面，再繞過一個三角錐，最後鐵盾
+                    Aim(0,2.6f,0,15.6f,3.7f); blocks=task==2?new[]{Cone(-.5f,9.4f)}:new Block[0];
+                    if(laid!=task) { marks=task switch{0=>new[]{Shield(0,1.6f)},1=>new[]{Shield(-1.8f,1.3f),Shield(1.8f,1.3f)},2=>new[]{Shield(-.8f,1.5f)},_=>new[]{Shield(1.3f,1.6f,true)}}; if(task==0) marks[0].r=1.15f; } laid=task; break;
+                }
                 Aim(0,1.2f,0,15.6f,3.7f); blocks=task switch{2=>new[]{Cone(0,8.2f)},4=>new[]{Cone(-1.25f,8.0f),Cone(0,8.0f),Cone(1.25f,8.0f)},_=>new Block[0]};
                 if(laid!=task) marks=task switch{0=>new[]{Shield(-1.2f,1.5f)},1=>new[]{Shield(-2.6f,2.3f),Shield(2.6f,2.3f)},2=>new[]{Shield(0,1.5f)},_=>new[]{Shield(0,1.7f,true)}}; laid=task; break;
             case Part.Corner:

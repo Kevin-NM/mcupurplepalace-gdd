@@ -53,7 +53,7 @@ internal sealed class DineHud : MonoBehaviour
     }
     void ShowTitle(bool on) { titlePlate.gameObject.SetActive(on); titleEdge.gameObject.SetActive(on); Cards(); }
     /// 觸控版的標題牌寬，出現時兩邊的小卡先收起來，才不會疊在一起。
-    void Cards() { bool on=playing && !(Thumbs.On && titlePlate.gameObject.activeSelf); card.gameObject.SetActive(on); heartCard.gameObject.SetActive(on); }
+    void Cards() { bool on=playing && !Drill.On && !(Thumbs.On && titlePlate.gameObject.activeSelf); card.gameObject.SetActive(on); heartCard.gameObject.SetActive(on); }
     internal void Play(bool on,int dishes,bool bells)
     {
         playing=on; Cards(); bellOn=on && bells; bell.gameObject.SetActive(bellOn); float width=dishes*124+(bells?150:0); for(int i=0;i<3;i++) { bool show=on && i<dishes; dishEdge[i].gameObject.SetActive(show); dishEdge[i].rectTransform.anchoredPosition=new(-width*.5f+62+i*124,76); } bell.rectTransform.anchoredPosition=new(width*.5f-72,76);

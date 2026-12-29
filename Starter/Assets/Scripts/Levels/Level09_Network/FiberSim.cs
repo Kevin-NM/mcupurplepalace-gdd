@@ -47,7 +47,9 @@ public sealed class FiberSim
     public List<Mark> Marks => tracks[track].marks;
     public bool Boosting => boost>0;
     public bool InArena => foe.state!=Foe.Away;
-    public float Top => track==1?C.ExpressSpeed:C.Speed(s);
+    /// 練習時的速度；0 是照每一區自己的。大於 0 時也不換區、不記檢查點。
+    public float cruise;
+    public float Top => cruise>0?cruise:track==1?C.ExpressSpeed:C.Speed(s);
     void Say(News n,Mark m=null,int k=0,string text=null) => news.Add(new Happening{what=n,mark=m,n=k,text=text});
 
     // ---------------------------------------------------------------- 開始與重來
@@ -156,7 +158,7 @@ public sealed class FiberSim
 
     void Zones()
     {
-        if(track!=0 || foe.state!=Foe.Away) return;
+        if(track!=0 || foe.state!=Foe.Away || cruise>0) return;
         int z=C.Zone(s);
         if(z!=zone) { zone=z; Say(News.Zone,null,z); }
         for(int i=C.BossPoint-1;i>save;i--) if(s>=C.Starts[i]) { save=i; if(shields<full) shields++; Say(News.Save,null,i); break; }

@@ -9,7 +9,7 @@ using UnityEngine.Rendering.Universal;
 
 /// 06 應兆紀念圖書館《靜音金燈・無聲尋書》。一座夜間圖書館，六本走失的書，每一本的找法都不同。
 /// 規則全部在 LibrarySim；這裡只管按鍵、鏡頭、聲音、館長的戲和提示文字。
-public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake, IThumbs
+public sealed partial class SilentLibrary : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     // 觸控時放寬的數字；電腦上都是 1。耳朵多靈、追趕多快、對準的角度、聚光時轉多快
     static float Deaf => Thumbs.Pick(1,.9f); static float Slower => Thumbs.Pick(1,.85f); static float Wide => Thumbs.Pick(1,1.35f); static float Steady => Thumbs.Pick(1,.85f);
@@ -35,6 +35,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake, IThumbs
         hud=new GameObject("Library HUD",typeof(RectTransform)).AddComponent<LibraryHud>(); hud.transform.SetParent(transform,false); hud.Build(sim.ears.Count);
         Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false; Follow(); last=LibraryWings.U(sim.pos); owl.rested=Rested; told=sim.Count;
         for(int i=0;i<LibrarySim.Books;i++) if(sim.returned[i]) Shelve(i);
+        if(Drill.On) { hud.Fade(false); return; }
         hud.Title("應兆紀念圖書館\n<size=26>靜音金燈・無聲尋書</size>",3.2f); hud.Fade(false); talk=3.4f;
         if(sim.Count==0) lines.Enqueue(("呼……六本……都不見了……呼……",4)); else lines.Enqueue(($"……你回來了。還差 {LibrarySim.Books-sim.Count} 本。",4));
         if(sim.Count==0) lines.Enqueue(("（館長睡得很淺。聲音圈碰到牠，牠就會醒）",4.5f));
@@ -79,7 +80,9 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake, IThumbs
     }
 
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
-    bool ILevel.Ended => over; bool ILevel.Cleared => sim!=null && sim.finished; string ILevel.LeaveNote => "這次遊戲裡再進來，還回去的書都還在";
+    bool ILevel.Ended => over; bool ILevel.Cleared => sim!=null && sim.finished; string ILevel.LeaveNote => "再進來時，還回去的書都還在"; string ILevel.Here => $"還回 {sim.Count} / {LibrarySim.Books} 本書";
+    /// 站在哪裡、手上拿著什麼也記。正被追著跑或剛吵醒館長的時候只記書。
+    void ILevel.Keep() { kept=sim.Keep(seed); if(!sim.chase && sim.scold<=0 && sim.grounded && sim.pos.Y<.3f && sim.pos.Y>-.1f) { kept.spot=new[]{sim.pos.X,sim.pos.Y,sim.pos.Z,yaw}; kept.carrying=sim.carrying; kept.papers=sim.papers; } }
     void ILevel.Leave() { if(over) return; over=true; finish(sim.finished); }
     void ILevel.Paused() { use=back=toss=false; }
     (int,int) IKeepsake.Gathered { get { int n=0; foreach(bool b in sim.plates) if(b) n++; return (n,sim.plates.Length); } } bool IKeepsake.Feat => sim.scolds==0;
@@ -102,19 +105,19 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake, IThumbs
         float dt=Mathf.Min(Time.deltaTime,.1f); var k=Keyboard.current; if(k==null || over) return; var m=Mouse.current; Vector2 mouse=m?.delta.ReadValue()??Vector2.zero;
         if(sim.finished) { Finale(dt,k); return; }
         bool free=sim.scold<=0, hold=k.spaceKey.isPressed || m?.leftButton.isPressed==true || m?.rightButton.isPressed==true; use|=k.eKey.wasPressedThisFrame; back|=k.qKey.wasPressedThisFrame; toss|=k.fKey.wasPressedThisFrame;
-        if(k.rKey.wasPressedThisFrame && free) { sim.Retreat(); Warn("回到這一區的入口，書都還在"); }
+        if(k.rKey.wasPressedThisFrame && free && !Drill.On) { sim.Retreat(); Warn("回到這一區的入口，書都還在"); }
         if(free && Driver==null) { float turn=.11f*(hold?Steady:1); yaw+=mouse.x*turn; pitch=Mathf.Clamp(pitch-mouse.y*turn,-75,75); }
         owed+=dt; int count=0; while(owed>=LibrarySim.Dt && count++<16)
         {
             owed-=LibrarySim.Dt; last=LibraryWings.U(sim.pos); int was=sim.placed;
             var pad=Driver?.Invoke(sim)??(Thumbs.On?new Pad{X=Thumbs.Walk.x,Z=Thumbs.Walk.y,Yaw=yaw,Pitch=pitch,Sneak=!k.leftShiftKey.isPressed,Focus=hold,Use=use,Back=back,Toss=toss,Hold=k.eKey.isPressed}:new Pad{X=k.dKey.ReadValue()-k.aKey.ReadValue(),Z=k.wKey.ReadValue()-k.sKey.ReadValue(),Yaw=yaw,Pitch=pitch,Sneak=k.leftShiftKey.isPressed || k.rightShiftKey.isPressed,Focus=hold,Use=use,Back=back,Toss=toss,Hold=k.eKey.isPressed});
-            use=back=toss=false; sim.Step(pad); if(Driver!=null) { yaw=pad.Yaw; pitch=pad.Pitch; } if(sim.tip!=LibrarySim.Hint.None) Hint(sim.tip); if(sim.placed!=was) Follow(); if(sim.finished) break;
+            use=back=toss=false; sim.Step(pad); if(Drill.On) Watch(); if(Driver!=null) { yaw=pad.Yaw; pitch=pad.Pitch; } if(sim.tip!=LibrarySim.Hint.None) Hint(sim.tip); if(sim.placed!=was) Follow(); if(sim.finished) break;
         }
         if(count>=16) owed=0;
         foreach(var c in sim.cues) Play(c); sim.cues.Clear(); foreach(var r in sim.ripples) wings.Pulse(r); sim.ripples.Clear();
         if(!free || sim.scold>0) Scolded(dt); else eye.fieldOfView=Mathf.Lerp(eye.fieldOfView,sim.chase?70:62,1-Mathf.Exp(-6*dt));
         Look(Mathf.Clamp01(owed/LibrarySim.Dt)); lamp.Tick(sim.focus,mouse,sim.walking,sim.sneaking,dt); Sync(dt); if(sim.Count!=told) Returned();
-        string tip=Tip(dt,out float progress,out bool target); hud.Say(tip); hud.Show(sim,eye,transform.position,progress,target,dt); Beds(dt); Speech(dt);
+        string tip=Tip(dt,out float progress,out bool target); hud.Say(Drill.On?"":tip); hud.Show(sim,eye,transform.position,progress,target,dt); Beds(dt); Speech(dt);
     }
     void Follow() { if(sim.placed==placed) return; placed=sim.placed; yaw=sim.turnTo; pitch=0; last=LibraryWings.U(sim.pos); eye.fieldOfView=62; if(hud) hud.Fade(false); }
     void Look(float t)
@@ -159,7 +162,7 @@ public sealed class SilentLibrary : MonoBehaviour, ILevel, IKeepsake, IThumbs
     void Scolded(float dt)
     {
         // 鏡頭被拉向聽見你的那一個，熄燈後回到這一區的入口。
-        if(scoldFade<=0) { scoldFade=1; lamp.Snuff(3.2f); hud.Shout(sim.caughtBy.kind==EarKind.Worm?"啾———！":sim.caughtBy.kind==EarKind.Owl?"噓———！":"鈴鈴鈴！",1.9f); lines.Clear(); }
+        if(scoldFade<=0) { scoldFade=1; Ease.Failed(); lamp.Snuff(3.2f); hud.Shout(sim.caughtBy.kind==EarKind.Worm?"啾———！":sim.caughtBy.kind==EarKind.Owl?"噓———！":"鈴鈴鈴！",1.9f); lines.Clear(); }
         if(sim.scold<=0) { scoldFade=0; Warn(sim.Room switch { Hall.Main=>Thumbs.Say("太吵了！按住 Shift 踮腳，地毯比木地板安靜","太吵了！搖桿輕輕推是踮腳，地毯比木地板安靜"), Hall.Maze=>"書蟲聽見了。鐘響後書架滑動時可以放心跑", Hall.Storm=>"吵醒警衛了。等雷聲響起來再踩木板", Hall.Glass=>"警衛醒了。鏡子慢慢轉，一次一格", _=>"聽見腳步或看見光，牠們就會過來。先把牠們引開" }); return; }
         Vector3 d=transform.InverseTransformDirection((sim.caughtBy.kind==EarKind.Owl?owl.Face:World(sim.caughtBy.Head))-eye.transform.position); yaw=Mathf.LerpAngle(yaw,Mathf.Atan2(d.x,d.z)*Mathf.Rad2Deg,1-Mathf.Exp(-9*dt)); pitch=Mathf.LerpAngle(pitch,-Mathf.Atan2(d.y,new Vector2(d.x,d.z).magnitude)*Mathf.Rad2Deg,1-Mathf.Exp(-9*dt)); eye.fieldOfView=Mathf.Lerp(eye.fieldOfView,40,1-Mathf.Exp(-5*dt)); if(sim.scold<.7f) hud.Fade(true);
     }

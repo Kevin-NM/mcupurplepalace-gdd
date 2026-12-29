@@ -20,7 +20,7 @@ internal sealed class CustomsSim
     internal List<Slot> slots=new();
     internal World world;
     internal Guest guest;
-    internal bool dark, lost, cleared;
+    internal bool dark, lost, cleared, practice;
     internal float patience, patienceMax;
     internal float kind;                // 外面真的在下雨時，旅客多等幾秒
     internal readonly List<int> route=new();
@@ -56,7 +56,7 @@ internal sealed class CustomsSim
     {
         if(which==shift && at>=0) redone++;
         shift=which; at=-1; lives=full; streak=0; served=0; lost=dark=false;
-        slots=CustomsPlan.Shift(which);
+        slots=practice?CustomsPlan.Practice():CustomsPlan.Shift(which);
         world=CustomsPlan.World(which,month);
         guest=null; last=null; made.Clear(); route.Clear(); tainted=false; round=hits=escapes=clue=0; fresh=-1;
         patience=patienceMax=0;

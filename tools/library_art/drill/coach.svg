@@ -1,0 +1,125 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Hard paper-cut drop shadow silhouette -->
+  <g transform="translate(8 12)" opacity="0.24" fill="#26173D">
+    <circle cx="132" cy="136" r="70"/>
+    <circle cx="364" cy="136" r="70"/>
+    <ellipse cx="248" cy="248" rx="154" ry="132"/>
+    <path d="M 390 158 Q 456 146 472 192 Q 442 206 392 194 Z"/>
+    <circle cx="424" cy="336" r="48"/>
+    <path d="M 102 476 Q 112 374 248 374 Q 384 374 394 476 Q 248 498 102 476 Z"/>
+  </g>
+
+  <!-- Signature cream die-cut sticker border (matches shots/icon-bear.png) -->
+  <g fill="#FFF8E4" stroke="#FFF8E4" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="132" cy="136" r="62"/>
+    <circle cx="364" cy="136" r="62"/>
+    <path d="M 382 158 Q 448 144 466 186 Q 436 202 384 190 Z"/>
+    <path d="M 384 176 Q 446 196 452 232 Q 418 232 378 198 Z"/>
+    <ellipse cx="248" cy="248" rx="146" ry="126"/>
+    <path d="M 106 468 Q 116 368 248 368 Q 380 368 390 468 Q 248 490 106 468 Z"/>
+    <circle cx="424" cy="336" r="42"/>
+  </g>
+
+  <!-- Headband fluttering tail on right -->
+  <path d="M 382 158 Q 446 144 464 184 Q 434 200 382 188 Z" fill="#D6423E" stroke="#3A2658" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M 384 178 Q 442 196 448 228 Q 416 228 378 198 Z" fill="#A6292A" stroke="#3A2658" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M 398 164 Q 428 160 444 174" fill="none" stroke="#EF5E56" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Left & Right Ears -->
+  <g stroke="#3A2658" stroke-width="10" stroke-linejoin="round">
+    <!-- Left ear -->
+    <circle cx="132" cy="136" r="60" fill="#E88E45"/>
+    <path d="M 86 116 A 50 50 0 0 1 174 102" fill="none" stroke="#F7B474" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="136" cy="140" r="35" fill="#FFF6DE" stroke="#C56B2A" stroke-width="6"/>
+    <path d="M 116 128 A 24 24 0 0 1 154 124" fill="none" stroke="#FFFDF5" stroke-width="5" stroke-linecap="round"/>
+
+    <!-- Right ear -->
+    <circle cx="364" cy="136" r="60" fill="#E88E45"/>
+    <path d="M 322 102 A 50 50 0 0 1 410 116" fill="none" stroke="#F7B474" stroke-width="9" stroke-linecap="round"/>
+    <circle cx="360" cy="140" r="35" fill="#FFF6DE" stroke="#C56B2A" stroke-width="6"/>
+    <path d="M 342 124 A 24 24 0 0 1 380 128" fill="none" stroke="#FFFDF5" stroke-width="5" stroke-linecap="round"/>
+  </g>
+
+  <!-- Blue Shirt / Shoulders (matches shots/icon-bear.png) -->
+  <path d="M 106 468 Q 116 376 178 366 L 318 366 Q 380 376 390 468 Q 248 490 106 468 Z" fill="#2E74B5" stroke="#3A2658" stroke-width="10" stroke-linejoin="round"/>
+  <!-- Left & right sleeve crease lines -->
+  <path d="M 164 410 L 154 468" stroke="#1F5387" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 332 410 L 342 468" stroke="#1F5387" stroke-width="8" stroke-linecap="round"/>
+  <!-- Shoulder highlight -->
+  <path d="M 134 404 Q 154 384 180 382" fill="none" stroke="#4C96DA" stroke-width="7" stroke-linecap="round"/>
+  <!-- Iconic white circle chest emblem peeking at bottom -->
+  <path d="M 200 476 A 50 50 0 0 1 296 476 Q 248 486 200 476 Z" fill="#FFFDF5"/>
+  <path d="M 200 476 A 50 50 0 0 1 296 476" fill="none" stroke="#1F5387" stroke-width="5" opacity="0.35"/>
+
+  <!-- Bear Head -->
+  <ellipse cx="248" cy="252" rx="142" ry="120" fill="#E88E45" stroke="#3A2658" stroke-width="10"/>
+  <!-- Top sunlit crown highlight -->
+  <path d="M 162 152 Q 248 128 334 152 Q 248 144 162 152 Z" fill="#F7B474"/>
+  <!-- Lower jaw warm caramel shadow -->
+  <path d="M 132 308 Q 248 378 364 308 Q 344 366 248 368 Q 152 366 132 308 Z" fill="#C56B2A" opacity="0.55"/>
+  <!-- Shadow cast right beneath headband -->
+  <path d="M 114 198 Q 248 184 382 198 L 380 212 Q 248 198 116 212 Z" fill="#C56B2A" opacity="0.48"/>
+
+  <!-- Plump Red Headband across forehead -->
+  <path d="M 96 178 Q 248 152 400 178 Q 412 192 396 208 Q 248 182 100 208 Q 84 192 96 178 Z" fill="#D6423E" stroke="#3A2658" stroke-width="10" stroke-linejoin="round"/>
+  <!-- Headband bottom shade -->
+  <path d="M 106 198 Q 248 174 390 198" fill="none" stroke="#A6292A" stroke-width="7" stroke-linecap="round"/>
+  <!-- Headband top shine & crisp white specular streak (from icon-bear.png) -->
+  <path d="M 124 177 Q 248 158 372 177" fill="none" stroke="#EF5E56" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 222 169 Q 258 166 292 170" fill="none" stroke="#FFFDF5" stroke-width="6.5" stroke-linecap="round"/>
+
+  <!-- Eyes (friendly, focused coach look) -->
+  <g>
+    <!-- Left eye -->
+    <ellipse cx="192" cy="244" rx="22" ry="32" fill="#FFFFFF" stroke="#3A2658" stroke-width="6.5"/>
+    <ellipse cx="197" cy="246" rx="13" ry="21" fill="#26173D"/>
+    <circle cx="191" cy="236" r="5.5" fill="#FFFFFF"/>
+    <circle cx="202" cy="256" r="2.6" fill="#FFFFFF"/>
+
+    <!-- Right eye -->
+    <ellipse cx="304" cy="244" rx="22" ry="32" fill="#FFFFFF" stroke="#3A2658" stroke-width="6.5"/>
+    <ellipse cx="299" cy="246" rx="13" ry="21" fill="#26173D"/>
+    <circle cx="293" cy="236" r="5.5" fill="#FFFFFF"/>
+    <circle cx="304" cy="256" r="2.6" fill="#FFFFFF"/>
+  </g>
+
+  <!-- Rosy coral-peach cheeks -->
+  <ellipse cx="144" cy="290" rx="24" ry="15" fill="#F38B7A"/>
+  <ellipse cx="139" cy="285" rx="7" ry="3.5" fill="#FFB8AA"/>
+  <ellipse cx="352" cy="290" rx="24" ry="15" fill="#F38B7A"/>
+  <ellipse cx="347" cy="285" rx="7" ry="3.5" fill="#FFB8AA"/>
+
+  <!-- Cream oval snout -->
+  <ellipse cx="248" cy="298" rx="68" ry="46" fill="#FFF6DE" stroke="#E4CCA0" stroke-width="4"/>
+  <!-- Snout bottom subtle shading -->
+  <path d="M 192 318 Q 248 346 304 318 Q 290 342 248 342 Q 206 342 192 318 Z" fill="#E8D4AE"/>
+  <!-- Glossy dark plum-brown nose -->
+  <ellipse cx="248" cy="278" rx="25" ry="17" fill="#3D1F34"/>
+  <ellipse cx="240" cy="272" rx="9" ry="4.2" fill="#FFFFFF" opacity="0.72" transform="rotate(-12 240 272)"/>
+  <!-- Friendly encouraging smile -->
+  <path d="M 224 314 Q 248 330 272 314" fill="none" stroke="#5A2B36" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Plump Red Wrapped Scarf -->
+  <!-- Tucked scarf end on left -->
+  <path d="M 148 378 L 194 388 L 182 442 Q 162 446 142 434 Z" fill="#D6423E" stroke="#3A2658" stroke-width="9" stroke-linejoin="round"/>
+  <line x1="158" y1="422" x2="178" y2="426" stroke="#FFC854" stroke-width="4" stroke-linecap="round"/>
+  <!-- Main scarf neck wrap -->
+  <path d="M 140 356 Q 248 386 356 356 Q 372 378 352 400 Q 248 424 144 400 Q 124 378 140 356 Z" fill="#D6423E" stroke="#3A2658" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M 152 389 Q 248 412 344 389" fill="none" stroke="#A6292A" stroke-width="7" stroke-linecap="round"/>
+  <path d="M 164 368 Q 248 388 332 368" fill="none" stroke="#EF5E56" stroke-width="5.5" stroke-linecap="round"/>
+
+  <!-- Encouraging raised paw on right (fist-pump toward card) -->
+  <g>
+    <!-- Arm connecting into sleeve -->
+    <path d="M 366 420 Q 408 408 424 368 L 386 356 Q 372 384 348 394 Z" fill="#E88E45" stroke="#3A2658" stroke-width="9" stroke-linejoin="round"/>
+    <!-- Rounded bear paw -->
+    <circle cx="422" cy="338" r="38" fill="#E88E45" stroke="#3A2658" stroke-width="10"/>
+    <!-- Paw top light -->
+    <path d="M 398 314 A 28 28 0 0 1 444 316" fill="none" stroke="#F7B474" stroke-width="6" stroke-linecap="round"/>
+    <!-- Cute cream paw pad & folded toe lines -->
+    <ellipse cx="418" cy="346" rx="16" ry="12" fill="#FFF6DE"/>
+    <circle cx="404" cy="326" r="6" fill="#FFF6DE"/>
+    <circle cx="420" cy="320" r="6" fill="#FFF6DE"/>
+    <circle cx="436" cy="327" r="5.5" fill="#FFF6DE"/>
+  </g>
+</svg>

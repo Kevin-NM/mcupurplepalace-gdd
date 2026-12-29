@@ -11,10 +11,11 @@ namespace MingChuan.Level14_Garden
 {
 /// 14 明園《四季轉盤：跨季紙雕園》。第一人稱，一鍵把整座園子翻成另一個季節。
 /// 規則全在 GardenSim；這裡只管按鍵、鏡頭、對話、聲音與演出。
-public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
+public sealed partial class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode { Intro, Play, Bloom }
     static readonly V Tree=GardenSim.Tree; [Kept] static GardenSim.Memory kept;             // 同一次遊戲離開再進來，從這裡接著玩
+    [Kept] static float[] keptSpot;      // 存檔時站在哪裡、看著哪裡
     [Kept] static bool hugged;             // 被紫霧抱住過；離開再進來還是算，從頭玩才清掉
     Action<bool> done;
     internal GardenSim sim; internal GardenStage stage; internal GardenYard yard; internal GardenFolk folk; internal GardenHud hud; internal GardenSounds sound; internal SeasonDial dial; internal Heron heron;
@@ -25,7 +26,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     public void Begin(Action<bool> finish)
     {
         done=finish; transform.position=PaintedStage.Anchor(new V(2400,200,0)); T Read<T>(string n) => JsonUtility.FromJson<T>(Resources.Load<TextAsset>(n).text);
-        sim=new GardenSim(Read<GardenLayout>("GardenLayout"),Read<GardenWilds>("GardenWilds")){cool=GardenSim.Cooldown*Free.Times("turn"),glow=GardenSim.LampRadius*Free.Times("lamp"),haste=Free.Times("fog")*Calmer,calm=Free.Safe}; if(kept!=null) { sim.Load(kept); resumed=true; } else hugged=false; before=who.pos;
+        sim=new GardenSim(Read<GardenLayout>("GardenLayout"),Read<GardenWilds>("GardenWilds")){cool=GardenSim.Cooldown*Free.Times("turn"),glow=GardenSim.LampRadius*Free.Times("lamp"),haste=Free.Times("fog")*Calmer,calm=Free.Safe}; if(kept!=null) { sim.Load(kept); resumed=true; if(keptSpot!=null) who.Place(new V(keptSpot[0],keptSpot[1],keptSpot[2]),keptSpot[3]); } else hugged=false; keptSpot=null; before=who.pos;
         stage=gameObject.AddComponent<GardenStage>(); stage.Build(clock,sim.ground); eye=stage.view; yard=new GardenYard(stage,sim); folk=new GardenFolk(stage,sim);
         dial=new GameObject("Dial").AddComponent<SeasonDial>(); dial.transform.SetParent(transform,false); dial.Build(stage,eye.transform,sim.season); dial.away=true;
         heron=new GameObject("Heron").AddComponent<Heron>(); heron.transform.SetParent(transform,false); heron.Build(stage,clock);
@@ -38,7 +39,7 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     // ---------------------------------------------------------------- 規則發生的事 → 聲音、碎紙、台詞
     void Hooks()
     {
-        who.Stepped=f=>sound.Play(StepSound(f)); who.Landed=f=>{ sound.Play("land"); if(f is Floor.Land or Floor.Ice or Floor.Stone) PaintedStage.Burst(stage.dust,World(who.pos),5); }; sim.Cue=React; folk.Sound=(n,p,v)=>sound.Play(n,v*Fade(p),Pan(p)); folk.Bonk=()=>{ shake=.5f; Once("bonk","小松鼠：吱！（牠想跟你玩）",2.6f); };
+        who.Stepped=f=>{ sound.Play(StepSound(f)); if(f==Floor.Ice) iceSteps++; }; who.Landed=f=>{ sound.Play("land"); if(f is Floor.Land or Floor.Ice or Floor.Stone) PaintedStage.Burst(stage.dust,World(who.pos),5); }; sim.Cue=React; folk.Sound=(n,p,v)=>sound.Play(n,v*Fade(p),Pan(p)); folk.Bonk=()=>{ shake=.5f; Once("bonk","小松鼠：吱！（牠想跟你玩）",2.6f); };
     }
     string StepSound(Floor f) => f switch{ Floor.Ice=>"ice", Floor.Stone=>who.pos.z>21 && who.pos.x<-9 && who.pos.z<29.4f?"wood":Rug()?"stone":Ground(), Floor.Wood=>"wood", Floor.Roof=>"tile", Floor.Leaf=>"leaf", _=>Ground() };
     string Ground() => clock.At(who.pos) switch{2=>"crisp",3=>"snow",_=>"grass"};
@@ -65,12 +66,12 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
             case "splash": sound.Play("splash",1); PaintedStage.Burst(stage.splash,World(new V(at.x,at.y+.15f,at.z)),36); return;
             case "back": sound.Play("back",.8f); PaintedStage.Burst(stage.splash,World(who.pos+V.up*.3f),12); before=who.pos; if(sim.zone!=Zone.Chase) Tell("噗通！阿鷺把你撈回岸邊",2.4f); return;
             case "boing": folk.Boing(at); sound.Play("boing",1); shake=.15f; return;
-            case "turn": { int s=sim.season; stage.Sweep(s); dial.Turn(s); sound.Play("turn_"+s,1); punch=1; Leafy(s,who.pos+Quaternion.Euler(0,who.yaw,0)*V.forward*1.6f,26); if(lesson==0) { lesson=1; Tell(Thumbs.Say("一轉就換季！1 春　2 夏　3 秋　4 冬，滾輪也能轉","一轉就換季！想要哪一季，就按轉盤上的那一格"),5.5f); } return; }
+            case "turn": { turns++; int s=sim.season; stage.Sweep(s); dial.Turn(s); sound.Play("turn_"+s,1); punch=1; Leafy(s,who.pos+Quaternion.Euler(0,who.yaw,0)*V.forward*1.6f,26); if(lesson==0) { lesson=1; Tell(Thumbs.Say("一轉就換季！1 春　2 夏　3 秋　4 冬，滾輪也能轉","一轉就換季！想要哪一季，就按轉盤上的那一格"),5.5f); } return; }
             case "lift": if((at-who.pos).magnitude<18) { Cast("lift",at); PaintedStage.Burst(stage.splash,World(at),20); } return;
             case "gust": sound.Play("whoosh",.9f,Pan(at)); Leafy(2,at+V.up*.6f,70); return;
             case "restart": hud.hud.Flash(new Color(1,.92f,.96f,1)); sound.Play("back",.8f); before=who.pos; Tell(sim.zone==Zone.Home?"回到櫻花樹。花瓣都還在":"這一段重新來過",2.2f); return;
             case "offer": sound.Play("petal_back"); return;
-            case "hug": hugged=true; sound.Play("hug"); fogFlash=1; before=who.pos; Tell("被紫霧抱住了，牠身上冰冰的。再試一次！",2.6f); return;
+            case "hug": hugged=true; Ease.Failed(.8f); sound.Play("hug"); fogFlash=1; before=who.pos; Tell("被紫霧抱住了，牠身上冰冰的。再試一次！",2.6f); return;
             // 溪谷
             case "flood": Cast("flood",at); PaintedStage.Burst(stage.splash,World(at),60); shake=.35f; if(sim.zone==Zone.Valley && !sim.milled) Once("flood","冰一口氣融了，大水推著水車轉！",3); return;
             case "trickle": Cast("trickle",at); if(sim.zone==Zone.Valley && !sim.milled) Once("trickle","水太少了，水車轉一下就停。冰要凍厚一點",3.4f); return;
@@ -131,11 +132,11 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     // ---------------------------------------------------------------- 開場與結尾
     IEnumerator Intro()
     {
-        mode=Mode.Intro; bool titled=false; float span=resumed?1.0f:4.2f; V b=who.Head, a=resumed?b+V.up*1.2f:new(0,1.75f,-25.2f); if(!resumed) who.yaw=0;
+        mode=Mode.Intro; bool titled=false; float span=resumed || Drill.On?1.0f:4.2f; V b=who.Head, a=resumed?b+V.up*1.2f:new(0,1.75f,-25.2f); if(!resumed) who.yaw=0;
         for(float t=0;t<span;t+=Time.deltaTime)
         {
             var k=Keyboard.current; if(!resumed && t>.6f && k!=null && !LevelPause.Frozen && (k.spaceKey.wasPressedThisFrame || k.eKey.wasPressedThisFrame || k.digit1Key.wasPressedThisFrame)) t=Mathf.Max(t,3.6f);
-            if(!resumed && t>2.2f && !titled) { titled=true; hud.Title("明園","四季轉盤：跨季紙雕園",3.2f); }
+            if(!resumed && t>2.2f && !titled && !Drill.On) { titled=true; hud.Title("明園","四季轉盤：跨季紙雕園",3.2f); }
             float s=Mathf.SmoothStep(0,1,t/span); eye.transform.localPosition=V.Lerp(a,b,s); eye.transform.localRotation=Quaternion.Euler(Mathf.Lerp(1.5f,0,s),who.yaw,0); yield return null;
         }
         dial.away=Thumbs.On; mode=Mode.Play; hud.Show(true); lesson=resumed?2:0; if(resumed) { foreach(var t in sim.items) hud.Item(t.id,t.state==Treasure.State.Set?2:t.state==Treasure.State.Held?1:0); foreach(var z in new[]{"west","z1","z2","z3"}) if(sim.Petals>0) told.Add(z); Tell("接著上次的地方繼續",2.6f); }
@@ -196,13 +197,16 @@ public sealed class SeasonGardenGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
             1=>Say("h1","亭子裡的屏風，畫的就是上屋頂的路","冬天走冰站上亭子西邊的荷葉，按 2 升上屋簷，再按 1 爬藤"),
             _=>!sim.items[4].Got?Say("w","西邊的門開著，溪谷裡有一枝花蕊"):!sim.items[5].Got?Say("e","東邊的門開著，竹林後面有間溫室"):Say("n","北邊的山門開著，最後一枝花蕊在觀星台"),
         };
-        if(key!=askedFor) { askedFor=key; asked=0; } Chat(s[Mathf.Min(asked++,s.Length-1)]);
+        helps++; if(key!=askedFor) { askedFor=key; asked=0; } Chat(s[Mathf.Min(asked++,s.Length-1)]);
     }
 
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished;
     bool ILevel.Cleared => mode==Mode.Bloom;
-    string ILevel.LeaveNote => "這次遊戲裡再進來，會從這裡接著玩";
+    string ILevel.LeaveNote => "再進來會從這裡接著玩";
+    string ILevel.Here => sim.zone switch{ Zone.Home=>"櫻花樹旁", Zone.Valley=>"水車溪谷", Zone.Grove=>"霧竹林", Zone.Peak=>"觀星台", Zone.Chase=>"後山", _=>"櫻花樹下" };
+    /// 站在普通的地面上才記位置；葉子、冰和會動的東西上面，回來時不一定還在。
+    void ILevel.Keep() { if(mode!=Mode.Play) return; kept=sim.Save(); if(sim.zone<Zone.Chase && who.grounded && who.floor is Floor.Land or Floor.Stone && who.on==null) keptSpot=new[]{who.pos.x,who.pos.y,who.pos.z,who.yaw}; }
     float ILevel.Runway => sim!=null && sim.zone==Zone.Chase?.9f:0;
     void ILevel.Leave() { bool won=((ILevel)this).Cleared; if(!won && mode==Mode.Play) kept=sim.Save(); finished=true; done(won); }
     (int,int) IKeepsake.Gathered => (sim.Pressed,GardenSim.Presses); bool IKeepsake.Feat => !hugged;

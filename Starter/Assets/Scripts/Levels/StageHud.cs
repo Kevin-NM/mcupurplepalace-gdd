@@ -77,6 +77,7 @@ internal sealed class StageHud : MonoBehaviour
         tip=Text("",tipCard.transform,Vector2.one*.5f,new(0,1),new(1100,44),22,ink);
         keys=Text(controls,null,new(.5f,0),new(0,20),new(1200,26),15,new Color(1,1,1,.85f));
         Drop(keys,2);
+        if(Drill.On) keys.enabled=false;      // 有幾關靠這段文字找到操作列，所以只是不畫
         shout=Text("",null,Vector2.one*.5f,new(0,96),new(1240,190),92,Color.white);
         shout.fontStyle=FontStyles.Bold|FontStyles.Italic;
         Drop(shout,5);
@@ -93,6 +94,7 @@ internal sealed class StageHud : MonoBehaviour
 
     internal void Say(string text)
     {
+        if(Drill.On) text="";      // 練習時只聽練習卡的
         if(current==text) return;
         bool grow=string.IsNullOrEmpty(current) || text.Length!=current.Length;
         current=text;

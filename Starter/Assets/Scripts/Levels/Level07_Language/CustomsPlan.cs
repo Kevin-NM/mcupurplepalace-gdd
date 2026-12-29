@@ -30,6 +30,11 @@ internal static class CustomsPlan
     internal static World World(int shift,int month) => new World{rule=shift switch{0=>Rule.Closed,1=>Rule.NoDate,2=>Rule.Closed,3=>Rule.PetFree,_=>Rule.None},closed=shift switch{0=>4,2=>1,_=>-1},night=shift==2,season=shift==3,month=month};
 
     const Docs bag=Docs.Bag|Docs.Form;
+    /// 練習：一位沒問題的，接著都是照片或效期不對的。做不完也不會沒人來。
+    internal static List<Slot> Practice()
+    {
+        var a=new List<Slot>{new Slot{cast=Cast.Doudou,to=1,tip="轉動地球儀，找到他說的地方"}}; for(int i=0;i<14;i++) a.Add(new Slot{flaw=i%2==0?Flaw.Photo:Flaw.Date,tip="看看哪裡對不起來"}); return a;
+    }
     static Slot New(Kind k) => new Slot{kind=k};
     internal static List<Slot> Shift(int shift) => shift switch
     {

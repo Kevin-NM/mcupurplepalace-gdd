@@ -13,12 +13,13 @@ namespace MingChuan.Level01_Info
 /// 01 資訊大樓《語法改寫室》。紫霧把大樓的說明稿改亂了，小熊在稿紙上推字塊，把句子改對。
 /// 「主詞＋是＋屬性」排成一直線就成立，橫的直的都算；六頁題目，一頁教一件事，最後一頁連「我」是誰都換掉。
 /// Z 可以一直退，R 整頁重來（也能用 Z 退回去），沒有時間限制，也不會失敗。
-public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
+public sealed partial class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode { Intro, Play, Clear, Outro }
     const float Walk=.150f, Shove=.185f, Rewind=.070f;
     [Kept] static int reached;                              // 這次開遊戲以來做到第幾頁；中途離開再進來會接著做
     [Kept] static int alone, shortest, asking;              // 哪幾頁沒看提示、哪幾頁走最少步、哪幾頁問過，一個位元一頁
+    [Kept] static byte[] sheet; [Kept] static byte[][] sheetPast; [Kept] static int sheetSteps;      // 存檔時這一頁推到什麼樣子、之前的每一步
     Action<bool> done;
     internal WordRoom room; internal WordHud hud; internal SoundBoard sound; PalaceMusic music;
     internal WordRules rules; internal Mode mode; internal int number; internal bool finished;
@@ -41,6 +42,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         hud.Build(Thumbs.Say("WASD／方向鍵 走路推字　Z 退一步　R 整頁重來　H 提示　Esc 暫停",""));
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.None; Cursor.visible=false;
         if(reached>=WordPuzzles.All.Length) reached=0; if(reached==0) alone=shortest=asking=0; if(Free.On) reached=Free.Num("from",0);
+        if(Drill.On) { room.SkipFog(0); room.Face(0,true); Wide(1); room.Cut(); StartCoroutine(Open(0)); return; }
         room.SkipFog(reached); room.Face(Mood(reached),true); StartCoroutine(Intro());
     }
 
@@ -50,7 +52,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     void Wide(float speed) => room.Frame(new V(0,4.0f,6.6f),21,8,0,40,speed);
     /// 觸控時左右下角有鍵、左上有頁卡，鏡頭退後一點，整張紙留在中間；螢幕越寬越不用退。
     static float Back => Thumbs.On?Mathf.Lerp(1.24f,1.10f,Mathf.InverseLerp(1.77f,2.2f,(float)Screen.width/Mathf.Max(1,Screen.height))):1;
-    void Desk(float speed) => room.Frame(new V(0,.1f,Thumbs.On?.10f:-.20f),(13.1f+.5f*Mathf.Max(0,rules.h-5))*Back,65,0,32,speed);
+    void Desk(float speed) => room.Frame(new V(0,.1f,(Thumbs.On?.10f:-.20f)+(Drill.On?.95f:0)),(13.1f+.5f*Mathf.Max(0,rules.h-5))*Back,65,0,32,speed);
 
     IEnumerator Intro()
     {
@@ -69,8 +71,9 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 
     IEnumerator Open(int n)
     {
-        mode=Mode.Intro; number=n; reached=n; var z=WordPuzzles.All[n]; Clear(); rules=z.Open(); first=(byte[])rules.at.Clone(); history.Clear(); before=new(); steps=0; fair=true; asked=Free.Num("guide",0)>0?99:0; thinking=null; idle=0; queued=-1; wasLost=false;
-        page=room.Sheet(rules.w,rules.h); Desk(3.4f); sound.Play("page",1,.3f); hud.Title($"第 {n+1} 頁　{z.title}",z.lesson,WordHud.Teal,2.2f);
+        mode=Mode.Intro; number=n; reached=n; var z=Drill.On?WordPuzzles.Try:WordPuzzles.All[n]; Clear(); rules=z.Open(); first=(byte[])rules.at.Clone(); history.Clear(); before=new(); steps=0; fair=true; asked=Free.Num("guide",0)>0?99:0; thinking=null; idle=0; queued=-1; wasLost=false;
+        if(sheet!=null && sheet.Length==rules.at.Length && !Drill.On) { rules.Restore(sheet); steps=sheetSteps; if(sheetPast!=null) foreach(var p in sheetPast) history.Push(p); } sheet=null; sheetPast=null; sheetSteps=0;
+        page=room.Sheet(rules.w,rules.h); Desk(3.4f); sound.Play("page",1,.3f); if(!Drill.On) hud.Title($"第 {n+1} 頁　{z.title}",z.lesson,WordHud.Teal,2.2f);
         room.bear.transform.localPosition=new V(0,-3,0);
         // 機櫃是稿紙的牆，跟著紙一起滑進來
         for(int c=0;c<rules.wall.Length;c++) if(rules.wall[c]) { var r=room.Copy("Rack_"+(c*7+n)%3,page); r.localPosition=WordRoom.At(c,rules.w,rules.h); }
@@ -84,7 +87,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         var order=new List<WordActor>(actors); order.Sort((a,b)=>Order(a).CompareTo(Order(b))); float at=.05f; foreach(var a in order) { a.Fall(at); at+=a.piece.pinned?.030f:.060f; }
         var heard=new HashSet<WordActor>(); for(float t=0;t<at+.30f;t+=Time.deltaTime) { foreach(var a in actors) if(a.landed && heard.Add(a)) sound.Play(a.piece.Word?"tile_land":a.piece.kind==Kind.Bear?"step":"thing_land",a.piece.pinned?.45f:.75f,Pan(a)); yield return null; }
         Refresh(false,true); yield return Wait(.25f);
-        hud.Play(true); mode=Mode.Play; Status();
+        hud.Play(!Drill.On); mode=Mode.Play; Status();
     }
     static float Order(WordActor a) => (a.piece.pinned?0:a.piece.Word?100:200)+a.Home.x-a.Home.z*.1f;
     float Pan(WordActor a) => Mathf.Clamp(a.Home.x*.14f,-.6f,.6f);
@@ -104,7 +107,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         history.Push(was); steps++; shoved=false; int words=0, things=0; foreach(var s in rules.shifts) if(s.shoved) { shoved=true; if(rules.pieces[s.piece].Word) words++; else things++; }
         float time=shoved?Shove+.018f*Mathf.Min(4,words+things-1):Walk; busy=time; float pan=0;
         foreach(var s in rules.shifts) { var a=actors[s.piece]; a.Go(WordRoom.At(s.to,rules.w,rules.h),way,time,s.shoved?0:shoved?.05f:.17f,shoved); if(!s.shoved) pan=Pan(a); }
-        if(words>0) sound.Play("push",.85f+.10f*Mathf.Min(3,words-1),pan,1-.05f*Mathf.Min(3,words-1)); if(things>0) sound.Play("push_thing",.9f,pan); if(!shoved) sound.Play("step",.6f,pan);
+        if(words>0) pushes++; if(words>0) sound.Play("push",.85f+.10f*Mathf.Min(3,words-1),pan,1-.05f*Mathf.Min(3,words-1)); if(things>0) sound.Play("push_thing",.9f,pan); if(!shoved) sound.Play("step",.6f,pan);
     }
 
     internal void Undo()
@@ -129,7 +132,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     {
         if(shoved) { sound.Play("settle",.7f); room.kick=Mathf.Max(room.kick,.05f); foreach(var s in rules.shifts) if(s.shoved) PaintedStage.Burst(room.dust,actors[s.piece].transform.position+V.up*.05f,3); shoved=false; }
         Refresh(false,false); Status();
-        if(rules.Won) { mode=Mode.Clear; StartCoroutine(Finish()); }
+        if(rules.Won && Drill.On) { Entered(); return; } if(rules.Won) { mode=Mode.Clear; StartCoroutine(Finish()); }
     }
 
     /// 場上的句子和上一次比：新成立的亮起來，散掉的暗下去，被影響的東西當場變樣子。
@@ -161,7 +164,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 
     void Status()
     {
-        hud.Page(number,WordPuzzles.All[number],steps); bool lost=!rules.Alive && !rules.Won; hud.Lost(lost); if(lost && !wasLost) sound.Play("nobody"); wasLost=lost;
+        if(!Drill.On) hud.Page(number,WordPuzzles.All[number],steps); bool lost=!rules.Alive && !rules.Won; hud.Lost(lost); if(lost && !wasLost) sound.Play("nobody"); wasLost=lost;
     }
 
     // ---------------------------------------------------------------- 提示：背景用同一套規則找解
@@ -179,7 +182,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     }
     void Answer()
     {
-        if(thinking==null || !thinking.IsCompleted) return; var c=thinking.IsFaulted?new Clue{lost=true,back=1}:thinking.Result; thinking=null; room.friendTalk=1.4f; room.friendHop=.5f; var z=WordPuzzles.All[number];
+        if(thinking==null || !thinking.IsCompleted) return; var c=thinking.IsFaulted?new Clue{lost=true,back=1}:thinking.Result; thinking=null; room.friendTalk=1.4f; room.friendHop=.5f; var z=Drill.On?WordPuzzles.Try:WordPuzzles.All[number];
         if(c.lost) { hud.Bubble(Thumbs.Say($"這樣推不回來了。按 Z 退 {c.back} 步，就還有救",$"這樣推不回來了。按「退一步」{c.back} 次，就還有救"),7); return; }
         if(asked<z.hints.Length) { hud.Bubble(z.hints[asked]+(asked==z.hints.Length-1?Thumbs.Say("。再按一次 H，我直接指路","。再按一次「提示」，我直接指路"):""),8); asked++; return; }
         foreach(var a in actors) if((a.power&Power.Me)!=0 && !a.piece.Word) { var (x,y)=WordRules.Ways[c.way]; room.Arrow(a.Home+new V(x,.85f,-y),c.way); break; }
@@ -268,8 +271,10 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished;
     bool ILevel.Cleared => mode==Mode.Outro || mode==Mode.Clear && number==WordPuzzles.All.Length-1;     // 六頁都改完就算過關
-    string ILevel.LeaveNote => $"再進來會從第 {Mathf.Min(reached,5)+1} 頁接著做，關掉遊戲就要重來";
+    string ILevel.LeaveNote => $"再進來會從第 {Mathf.Min(reached,5)+1} 頁接著做";
     void ILevel.Leave() { bool won=((ILevel)this).Cleared; finished=true; Cursor.visible=true; if(won) reached=0; done(won); }
+    string ILevel.Here => $"第 {number+1} 頁　{WordPuzzles.All[number].title}";
+    void ILevel.Keep() { if(mode!=Mode.Play) return; sheet=(byte[])rules.at.Clone(); sheetSteps=steps; var past=history.ToArray(); System.Array.Reverse(past); sheetPast=past; }
     void ILevel.Resumed() { queued=holding=-1; }
     static int Pages(int bits) { int n=0; for(int i=0;i<WordPuzzles.All.Length;i++) n+=bits>>i&1; return n; }
     (int,int) IKeepsake.Gathered => (Pages(alone),WordPuzzles.All.Length); bool IKeepsake.Feat => Pages(shortest)>=3;
@@ -285,7 +290,7 @@ public sealed class GrammarGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         room.Tick(dt); hud.Tick(dt,room.view.WorldToScreenPoint(room.friend.position+V.up*2.0f));
     }
     /// 規則改變或贏了才需要收尾；單純走路時畫面已經是對的。
-    bool Same() { if(rules.Won) return false; var s=rules.sentences; if(s.Count!=before.Count) return false; foreach(var x in s) if(!before.Contains(x)) return false; foreach(var a in actors) if(a.floor>0) return false; for(int i=0;i<actors.Count;i++) if(!actors[i].piece.Word && rules.Is(i,Power.Me)) for(int j=0;j<actors.Count;j++) if(j!=i && rules.at[j]==rules.at[i]) return false; hud.Page(number,WordPuzzles.All[number],steps); return true; }
+    bool Same() { if(rules.Won) return false; var s=rules.sentences; if(s.Count!=before.Count) return false; foreach(var x in s) if(!before.Contains(x)) return false; foreach(var a in actors) if(a.floor>0) return false; for(int i=0;i<actors.Count;i++) if(!actors[i].piece.Word && rules.Is(i,Power.Me)) for(int j=0;j<actors.Count;j++) if(j!=i && rules.at[j]==rules.at[i]) return false; if(!Drill.On) hud.Page(number,WordPuzzles.All[number],steps); return true; }
 
     void OnDestroy() { if(music) music.Duck(1); Cursor.visible=true; }
 }

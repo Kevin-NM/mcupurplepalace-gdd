@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Hard paper-cut drop shadow -->
+  <rect x="142" y="108" width="248" height="364" rx="124" fill="#26173D" opacity="0.24"/>
+
+  <!-- Cream die-cut outer sticker halo -->
+  <path d="M 256 100 C 256 54 294 42 318 28" fill="none" stroke="#FFF8E4" stroke-width="32" stroke-linecap="round"/>
+  <rect x="118" y="80" width="276" height="392" rx="138" fill="#FFF8E4"/>
+
+  <!-- Gentle curved mouse cable at top -->
+  <path d="M 256 100 C 256 54 294 42 318 28" fill="none" stroke="#3A2658" stroke-width="14" stroke-linecap="round"/>
+  <path d="M 256 96 C 256 58 290 46 312 33" fill="none" stroke="#5B4478" stroke-width="4.5" stroke-linecap="round"/>
+
+  <!-- 3D bottom/side mouse body skirt -->
+  <rect x="132" y="94" width="248" height="364" rx="124" fill="#DFC9A4" stroke="#3A2658" stroke-width="12"/>
+  <!-- Deep bottom bevel shadow -->
+  <path d="M 156 382 A 116 116 0 0 0 356 382 A 120 120 0 0 1 156 382 Z" fill="#C9AE82"/>
+
+  <!-- Elevated cream top mouse shell -->
+  <rect x="140" y="94" width="232" height="338" rx="116" fill="#FFF8E4" stroke="#3A2658" stroke-width="10"/>
+
+  <!-- Left Button (neutral cream) -->
+  <path d="M 256 94 C 186 94 140 144 140 210 L 140 242 L 256 242 Z" fill="#FFF8E4" stroke="#3A2658" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M 164 166 C 176 132 204 114 236 110" fill="none" stroke="#FFFDF5" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Right Button (neutral cream) -->
+  <path d="M 256 94 C 326 94 372 144 372 210 L 372 242 L 256 242 Z" fill="#FFF8E4" stroke="#3A2658" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M 348 166 C 336 132 308 114 276 110" fill="none" stroke="#FFFDF5" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Palm rest warm subtle contour & cute subtle paper-craft emblem -->
+  <path d="M 164 344 A 100 100 0 0 0 348 344 Q 256 384 164 344 Z" fill="#F3E2BE" opacity="0.7"/>
+  <path d="M 168 272 Q 168 320 184 350" fill="none" stroke="#FFFDF5" stroke-width="7" stroke-linecap="round" opacity="0.85"/>
+  <!-- Cute tiny minimal bear-paw mark on palm -->
+  <ellipse cx="256" cy="342" rx="18" ry="13" fill="#E4CCA0"/>
+  <circle cx="238" cy="322" r="6" fill="#E4CCA0"/>
+  <circle cx="256" cy="316" r="6.5" fill="#E4CCA0"/>
+  <circle cx="274" cy="322" r="6" fill="#E4CCA0"/>
+
+  <!-- Center Scroll Wheel housing & wheel -->
+  <rect x="234" y="132" width="44" height="88" rx="22" fill="#3A2658"/>
+  <rect x="240" y="138" width="32" height="76" rx="16" fill="#F3E2BE" stroke="#3A2658" stroke-width="5"/>
+  <line x1="246" y1="158" x2="266" y2="158" stroke="#5B4478" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="245" y1="176" x2="267" y2="176" stroke="#5B4478" stroke-width="4.5" stroke-linecap="round"/>
+  <line x1="246" y1="194" x2="266" y2="194" stroke="#5B4478" stroke-width="4.5" stroke-linecap="round"/>
+</svg>

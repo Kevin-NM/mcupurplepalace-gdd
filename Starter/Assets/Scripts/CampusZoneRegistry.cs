@@ -170,12 +170,12 @@ namespace MingChuan.CampusCore
         ZoneRuntimeData next;
         Coroutine advising;
         /// 建議的下一站：還有紫霧、離得最近的一區，正門留到最後。只是建議，每一區都照樣可以直接去。
-        /// 還沒淨化任何一區、或全部淨化時沒有建議。手機一開始就指著第一站；試玩版只從開放的地方挑。
+        /// 還沒淨化任何一區時指著第一站，全部淨化時沒有建議；試玩版只從開放的地方挑。
         internal ZoneRuntimeData Next
         {
             get
             {
-                if (GetPurifiedCount()==0) return Trial.On || Thumbs.On ? Get(Trial.First) : null;
+                if (GetPurifiedCount()==0) return Get(Trial.First);
                 if (next==null || next.state!=ZoneState.Infected)
                     next=Nearest(PlayerContext.Root ? PlayerContext.Root.position : zones[0].spawn);
                 return next;
@@ -218,10 +218,10 @@ namespace MingChuan.CampusCore
             if (from.state==ZoneState.Purified && !Restoring && Next!=null) map.Notify(Advice(opened),true,7);
         }
 
-        /// 手機與試玩版開新遊戲：先說第一站在哪裡、怎麼過去。
+        /// 開新遊戲：先說第一站在哪裡、怎麼過去。暖身做完或跳過之後才說。
         internal void Welcome()
         {
-            if ((Trial.On || Thumbs.On) && map && Next!=null) map.Notify("第一站　"+Next.name+"\n<size=84%>"+Thumbs.Say("按 M 開地圖，再按 Enter 走到門口","點右上角「地圖」，再點「走到門口」")+"</size>",false,9);
+            if (map && Next!=null) map.Notify("第一站　"+Next.name+"\n<size=84%>"+Thumbs.Say("按 M 開地圖，再按 Enter 走到門口","點右上角「地圖」，再點「走到門口」")+"</size>",false,9);
         }
 
         IEnumerator AutoSave()
@@ -248,6 +248,7 @@ namespace MingChuan.CampusCore
             }
             // 過關章跟著淨化走。11 的圖鑑記在這台電腦上，過關過的存檔直接接上
             Album.Load(data.album,Mask);
+            LevelNotes.Unpack(data.notes);
             if (Get(ZoneId.Teaching).state==ZoneState.Purified)
             {
                 Album.Report(ZoneId.Teaching,ExamLoopGame.AlbumCount,ExamLoopGame.AlbumTotal,false);
@@ -282,13 +283,13 @@ namespace MingChuan.CampusCore
         public void Knock(ZoneRuntimeData z)
         {
             if (!Trial.Open(z.id)) { map.Notify(Trial.Sorry(z.name,Next?.name)); return; }
-            if (!FreePage.Unlocked || !free) { Enter(z); return; }
+            if (!FreePage.Unlocked || !free) { Enter(z,null,Drill.Due(z)); return; }
             PurificationDirector.Skip();
             free.Open(z);
         }
 
-        /// 進關。tune 是自由模式的設定，一般遊玩是 null。
-        public void Enter(ZoneRuntimeData z,Dictionary<string,int> tune=null)
+        /// 進關。tune 是自由模式的設定，一般遊玩是 null。drill 是先練習，練完再用同一份 tune 正式開始。
+        public void Enter(ZoneRuntimeData z,Dictionary<string,int> tune=null,bool drill=false)
         {
             PurificationDirector.Skip();
             if (!map || PlayerContext.PanelOpen || session) return;
@@ -316,21 +317,30 @@ namespace MingChuan.CampusCore
                 Destroy(session);
                 session=null;
                 Hands=null;
+                bool drilled=Drill.On;
+                bool? next=swap; swap=null;
+                if (drilled && won) next=false;      // 在練習裡就破關了，也算練完
                 Free.Stop();
+                Drill.Stop();
                 if (music) music.SetChallenge(null);
                 view.enabled=true;
                 if (sight) sight.enabled=crosshair;
                 // 重玩拿到更好的成績也要存；第一次過關時 MarkPurified 自己會存
-                if (better && saveProgress && !(won && z.state==ZoneState.Infected)) StartCoroutine(AutoSave());
+                // 玩到一半離開也存，下次開遊戲還接得上
+                if ((better || !won && !tuned && next==null) && saveProgress && !(won && z.state==ZoneState.Infected)) StartCoroutine(AutoSave());
                 if (won && !tuned)
                 {
                     MarkPurified(z.id);
                     if (z.id==ZoneId.Gate) GameEvents.RaiseAllPurified();
                 }
                 if (won && !tuned && end && Next==null) end.Ask(z);      // 開放的都淨化了才說試玩版到這裡
-                StartCoroutine(Resume());
+                if (next is bool practice) StartCoroutine(Change(z,tune,practice)); else StartCoroutine(Resume());
             }
-            if (tune!=null) Free.Start(z.id,tune,Game(z.id));
+            Free.Here=z.id;
+            Ease.Fresh();
+            if (drill && !Drill.Has(z.id)) drill=false;
+            if (drill) Drill.Start(z.id,Game(z.id));
+            else if (tune!=null) Free.Start(z.id,tune,Game(z.id));
             switch(z.id)
             {
                 case ZoneId.Info: session.AddComponent<GrammarGame>().Begin(Finish); break;
@@ -357,6 +367,36 @@ namespace MingChuan.CampusCore
             Hands=session.GetComponent<IThumbs>();
             foreach(var part in session.GetComponents<MonoBehaviour>())
                 if (part is ILevel) { session.AddComponent<LevelPause>().Bind(part,z.state==ZoneState.Purified); break; }
+            if (drill) session.AddComponent<Drill>().Bind(z.id,session.GetComponent<IDrill>());
+        }
+
+        /// 練習與正式之間不回校園：畫面蓋住，收掉這一份，再建另一份。toDrill 是要去練習還是去正式開始。
+        internal void Swap(bool toDrill,ILevel level) { if (swap!=null || !session) return; swap=toDrill; level.Leave(); }
+        bool? swap;
+
+        // ---------------------------------------------------------------- 隨時存檔
+        ILevel Playing=>session ? session.GetComponent<ILevel>() : null;
+        /// 現在能不能把關卡裡的這一刻存下來。練習、自由模式、已經過關的演出不行。
+        internal bool CanKeep=>Playing is { } level && !Free.On && !DrillWipe.Busy && !level.Ended && !level.Cleared;
+        /// 存檔用：在哪一關、哪一段、所有關卡的中途進度。在校園裡時 zone 是 0。
+        internal (int zone,string where,string notes) Moment()
+        {
+            if (!CanKeep) return (0,"",LevelNotes.Pack());
+            var was=LevelNotes.Lift();      // 存完照樣繼續玩，中途紀錄要維持原樣
+            try { Playing.Keep(); return ((int)Free.Here,Playing.Here,LevelNotes.Pack()); }
+            finally { LevelNotes.PutBack(was); }
+        }
+        /// 讀檔後直接回到存檔的那一關。
+        internal void Return(int zone) { if (zone is >=1 and <=17) Enter(Get((ZoneId)zone)); }
+        /// 手機切到別的程式時可能被系統關掉，先存一份。
+        void OnApplicationPause(bool away) { if (away && Thumbs.On && saveProgress && CanKeep) SaveData.Write(0,this,false); }
+        IEnumerator Change(ZoneRuntimeData z,Dictionary<string,int> tune,bool toDrill)
+        {
+            yield return null;      // 舊的那一份這時才真的刪掉，兩份不會同時佔記憶體
+            yield return null;
+            PlayerContext.PanelOpen=false;
+            Enter(z,tune,toDrill);
+            DrillWipe.Open();
         }
 
         /// 每一關的中途進度記在哪些類別裡，自由模式要先收起來。

@@ -11,6 +11,15 @@ internal sealed class WordPuzzle
 /// 改動任何一格都要重跑 local_test/WordProof（步數、必要規則、和遊戲同一份程式）。
 internal static class WordPuzzles
 {
+    /// 進關前的練習頁。
+    internal static readonly WordPuzzle Try=new(){ title="練習", lesson="", best=11, needs=new[]{"門是贏"},
+        hints=new[]{"「贏」要接在「門 是」的右邊","先往右推三格，再從上面往下推一格"},
+        rows=new[]{
+            "熊! 是! 我! .  .  .  .",
+            ".   .   .   .  .  .  d",
+            ".   b   贏  .  .  .  .",
+            ".   .   .   門! 是! .  .",
+            ".   .   .   .  .  .  ."}};
     internal static readonly WordPuzzle[] All={
         new(){ title="擋路的霧", lesson="句子散了，規則就沒了", best=8, needs=new[]{"霧是停"},
             hints=new[]{"霧會擋路，是因為有一句話這樣寫","把「霧 是 停」推散一個字"},

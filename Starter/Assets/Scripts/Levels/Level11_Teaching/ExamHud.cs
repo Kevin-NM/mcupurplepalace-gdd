@@ -24,7 +24,7 @@ internal sealed class ExamHud : MonoBehaviour
         // 磨石子地很花，底部操作說明墊一條深色底才讀得清楚
         foreach(var t in GetComponentsInChildren<TMP_Text>()) if(controls.Length>0 && t.text==controls) hud.Picture("LibCard",null,new(.5f,0),new(0,20),new(t.GetPreferredValues(controls,1200,26).x+36,27),new Color(.05f,.12f,.10f,.80f)).transform.SetAsFirstSibling();
         var R=transform;
-        card=hud.Picture("LibCard",R,new(0,1),new(136,-62),new(240,98),Board);
+        card=hud.Picture("LibCard",R,new(0,1),new(136,-62),new(240,98),Board); card.gameObject.SetActive(!Drill.On);
         room=hud.Text("EE-008　考場第 8 號",card.transform,new(.5f,1),new(0,-17),new(228,20),12.5f,new Color(.80f,.88f,.80f));
         period=hud.Text("",card.transform,new(.5f,.5f),new(-58,2),new(104,30),22,ChalkC);
         period.fontStyle=FontStyles.Bold;
@@ -139,13 +139,13 @@ internal sealed class ExamHud : MonoBehaviour
     internal void Lids(float close) => lids=Mathf.Clamp01(close);
     internal void Say(string text) => hud.Say(text);
     bool cardOn=true;
-    internal void Corner(bool on) { cardOn=on; card.gameObject.SetActive(on); dot.gameObject.SetActive(on); }
+    internal void Corner(bool on) { on&=!Drill.On; cardOn=on; card.gameObject.SetActive(on); dot.gameObject.SetActive(on); }
 
     internal void Tick(float dt)
     {
         hud.Tick(dt);
         ringAge+=dt; chalk.rectTransform.localScale=Vector3.one*(1+.25f*Mathf.Exp(-ringAge*9)+.015f*Mathf.Sin(ringAge*5)); chalk.rectTransform.localRotation=Quaternion.Euler(0,0,-12+ringAge*5);
-        revealAge+=dt; titleAge+=dt; if(Thumbs.On && cardOn) card.gameObject.SetActive(!(Revealing || Titling && titleAge>0));      // 上方的牌子出現時讓開
+        revealAge+=dt; titleAge+=dt; if(Thumbs.On && cardOn && !Drill.On) card.gameObject.SetActive(!(Revealing || Titling && titleAge>0));      // 上方的牌子出現時讓開
         float a=Mathf.Clamp01(Mathf.Min(revealAge*8,(revealLife-revealAge)*3));
         if(revealAge>revealLife) Show(revealPlate,false);
         revealPlate.rectTransform.localScale=revealEdge.rectTransform.localScale=Vector3.one*(1+.06f*Mathf.Exp(-revealAge*10));

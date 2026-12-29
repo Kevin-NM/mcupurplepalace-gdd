@@ -156,11 +156,11 @@ public sealed partial class LibrarySim
     }
 
     // ---------------------------------------------------------------- 中途離開再進來
-    public sealed class Kept { public bool[] returned,plates,wrong,bloomed; public bool cardRead,passage,gateOpen,moth; public int scolds,seed; public float portrait,clock; }
+    public sealed class Kept { public bool[] returned,plates,wrong,bloomed; public bool cardRead,passage,gateOpen,moth; public int scolds,seed; public float portrait,clock; public float[] spot; public int carrying=-1, papers; }
     public Kept Keep(int seed) => new(){returned=(bool[])returned.Clone(),plates=(bool[])plates.Clone(),wrong=(bool[])wrong.Clone(),bloomed=(bool[])bloomed.Clone(),cardRead=cardRead,passage=passage,gateOpen=gateOpen,moth=mothSettled,scolds=scolds,seed=seed,portrait=portrait,clock=clock};
     public void Restore(Kept k)
     {
-        Array.Copy(k.returned,returned,Books); Array.Copy(k.plates,plates,plates.Length); Array.Copy(k.wrong,wrong,wrong.Length); Array.Copy(k.bloomed,bloomed,3); cardRead=k.cardRead; passage=k.passage; gateOpen=k.gateOpen; scolds=k.scolds; portrait=k.portrait>0?1:0; clock=k.clock;
+        Array.Copy(k.returned,returned,Books); Array.Copy(k.plates,plates,plates.Length); Array.Copy(k.wrong,wrong,wrong.Length); Array.Copy(k.bloomed,bloomed,3); cardRead=k.cardRead; passage=k.passage; gateOpen=k.gateOpen; scolds=k.scolds; portrait=k.portrait>0?1:0; clock=k.clock; if(k.spot!=null) { Put(new V(k.spot[0],k.spot[1],k.spot[2]),k.spot[3]); carrying=k.carrying; papers=0; foreach(var w in wads) if(papers<k.papers && !w.held) { w.held=true; papers++; } }
         for(int i=0;i<3;i++) if(bloomed[i]) bloom[i]=1; if(AllBloomed) glassBook=1; if(k.moth) { mothSettled=true; mothPos=new V(map.nightlamp.x,1.5f,map.nightlamp.z); } if(returned[(int)Tome.Dawn]) prank=Prank.Caught;
     }
 }

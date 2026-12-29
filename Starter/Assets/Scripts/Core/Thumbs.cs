@@ -107,7 +107,7 @@ public sealed class Thumbs : MonoBehaviour
     void Update()
     {
         Real();
-        var to=Wanted(out bool menu); if(to!=plan || menu!=inMenu) { Swap(to,menu); }
+        var to=Wanted(out bool menu); if(to!=plan || menu!=inMenu || skippable!=Drill.Skippable) { skippable=Drill.Skippable; Swap(to,menu); }
         Vector2 turn=Vector2.zero; held.Clear(); Walk=Vector2.zero; pressed=false; var before=point;
         Read();
         gone.Clear();
@@ -209,7 +209,7 @@ public sealed class Thumbs : MonoBehaviour
         if(far>1.25f) { stickAt=p-v/far*Ring*1.25f; }                 // 拇指滑遠了，底座跟過去
         dash=far>(dash?.80f:.90f); Walk=v/far*Mathf.Clamp01(Mathf.InverseLerp(.10f,.62f,far));
         if(v.y>.38f*far) held.Add(Key.W); if(v.y<-.38f*far) held.Add(Key.S); if(v.x>.38f*far) held.Add(Key.D); if(v.x<-.38f*far) held.Add(Key.A);
-        if(dash) held.Add(Key.LeftShift);
+        if(dash && !System.Array.Exists(plan.buttons,b => b.key==Key.LeftShift)) held.Add(Key.LeftShift);      // 05 的 Shift 是「翻滾」鍵，推到底時不能替玩家按住
     }
 
     void Send(Vector2 delta)
@@ -225,7 +225,7 @@ public sealed class Thumbs : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- 現在該有哪些鍵
-    ThumbPlan plan; bool inMenu=true;
+    ThumbPlan plan; bool inMenu=true, skippable;
     static readonly ThumbPlan campus=new(){ pad=ThumbPlan.Pad.Stick, look=true };
     ThumbPlan Wanted(out bool menu)
     {
@@ -277,6 +277,7 @@ public sealed class Thumbs : MonoBehaviour
         // 暫停永遠在左上角
         Add("II",Key.Escape,-1,new(edge.x+52,size.y-edge.w-52),new(76,76));
         if(plan==null) return;
+        if(Drill.Skippable && !inMenu) Add("跳過",Key.N,-1,new(edge.x+160,size.y-edge.w-52),new(112,64));
         if(plan==campus)
         {
             Add("地圖",Key.M,-1,new(size.x-edge.z-178,size.y-edge.w-50),new(112,72)); Add("紀念冊",Key.B,-1,new(size.x-edge.z-62,size.y-edge.w-50),new(112,72));
@@ -323,15 +324,16 @@ public sealed class Thumbs : MonoBehaviour
         foreach(var f in faces)
         {
             if(f.now!=null) { string word=f.now(); if(f.root.gameObject.activeSelf!=(word!=null)) { f.root.gameObject.SetActive(word!=null); f.warm=0; } if(word==null) continue; if(f.text.text!=word) f.text.text=word; }
-            bool down=false, call=f==use || f.now!=null && !plan.buttons[f.index].quiet; foreach(var g in fingers.Values) down|=g.live && g.role==Role.Button && g.button==f.index && f.index>=0; if(sent.Contains(f.key)) down=true;
+            bool show=Drill.Calls(f.key); bool down=false, call=show || f==use || f.now!=null && !plan.buttons[f.index].quiet; foreach(var g in fingers.Values) down|=g.live && g.role==Role.Button && g.button==f.index && f.index>=0; if(sent.Contains(f.key)) down=true;
             if(f.index>=0 && plan.buttons[f.index].aim && !plan.look) f.root.anchoredPosition=f.at+new Vector2(down?Mathf.Clamp(Slide.x,-100,100):0,0);
-            f.warm=Mathf.MoveTowards(f.warm,down?1:0,dt*(down?20:6)); f.back.color=Color.Lerp(f==use && eye && eye.Hovered is CampusZoneEntrance { Playable: false }?Closed:call?Gold:Dark,Gold,f.warm); f.text.color=Color.Lerp(call?(Color)new Color32(58,38,88,255):Light,new Color32(58,38,88,255),f.warm); f.root.localScale=Vector3.one*(1-.07f*f.warm);
+            f.warm=Mathf.MoveTowards(f.warm,down?1:0,dt*(down?20:6)); f.back.color=Color.Lerp(f==use && eye && eye.Hovered is CampusZoneEntrance { Playable: false }?Closed:call?Gold:Dark,Gold,f.warm); f.text.color=Color.Lerp(call?(Color)new Color32(58,38,88,255):Light,new Color32(58,38,88,255),f.warm); f.root.localScale=Vector3.one*(1-.07f*f.warm+(show?.07f*Mathf.Abs(Mathf.Sin(Time.unscaledTime*4)):0));
         }
         if(stick)
         {
             Finger hand=null; foreach(var f in fingers.Values) if(f.role==Role.Pad) hand=f; bool on=hand!=null; if(!on) dash=false;
             stick.anchoredPosition=on?stickAt:Vector2.Lerp(stick.anchoredPosition,Rest,1-Mathf.Exp(-12*dt)); var off=on?Vector2.ClampMagnitude(Local(hand.at)-stickAt,Ring):Vector2.zero; knob.rectTransform.anchoredPosition=on?off:Vector2.Lerp(knob.rectTransform.anchoredPosition,off,1-Mathf.Exp(-20*dt));
-            var c=dash?Gold:Light; c.a=on?.85f:.38f; ring.color=c; c.a=on?.92f:.46f; knob.color=c;
+            bool show=!on && Drill.Calls(Key.W); if(show) knob.rectTransform.anchoredPosition=new Vector2(Mathf.Sin(Time.unscaledTime*3.2f),Mathf.Cos(Time.unscaledTime*3.2f))*46;
+            var c=dash || show?Gold:Light; c.a=on || show?.85f:.38f; ring.color=c; c.a=on?.92f:.46f; knob.color=c;
         }
         if(cross)
         {

@@ -97,7 +97,7 @@ internal sealed class DineHall : PaintedStage
     // ---------------------------------------------------------------- 鏡頭
     internal void Frame(int open)
     {
-        (lookGoal,farGoal)=open switch{1=>(new V(.60f,.7f,1.25f),15.6f),2=>(new V(.60f,.7f,-.15f),17.2f),3=>(new V(.65f,.5f,-1.75f),20.2f),_=>(new V(.70f,.5f,-.45f),22.5f)}; pitchGoal=47; turnGoal=0; follow=2.6f; if(CampusCore.Thumbs.On) { farGoal*=open==4?1.05f:1.10f; lookGoal+=new V(0,0,open==4?-.35f:-1.1f); }      // 觸控：下面一排是手指，吧台往上讓
+        (lookGoal,farGoal)=open switch{1=>(new V(.60f,.7f,1.25f),15.6f),2=>(new V(.60f,.7f,-.15f),17.2f),3=>(new V(.65f,.5f,-1.75f),20.2f),_=>(new V(.70f,.5f,-.45f),22.5f)}; pitchGoal=47; turnGoal=0; follow=2.6f; if(Drill.On) { lookGoal+=new V(0,0,1.7f); farGoal*=1.06f; } if(CampusCore.Thumbs.On) { farGoal*=open==4?1.05f:1.10f; lookGoal+=new V(0,0,open==4?-.35f:-1.1f); }      // 觸控：下面一排是手指，吧台往上讓
     }
     internal void Shot(V at,float distance,float down,float yaw,float speed) { lookGoal=at; farGoal=distance; pitchGoal=down; turnGoal=yaw; follow=speed; }
     internal void Cut() { look=lookGoal; far=farGoal; pitch=pitchGoal; turn=turnGoal; }

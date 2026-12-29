@@ -103,7 +103,7 @@ internal sealed class PackHud : MonoBehaviour
     void Seat() { var r=hud.TipCard.rectTransform; r.anchorMin=r.anchorMax=new(.5f,1); r.anchoredPosition=new(playing?118:0,(titlePlate.gameObject.activeSelf?-184:Gauging?-136:-36)-(r.sizeDelta.y>60?14:0)); }
 
     /// 這一段用哪些鍵。
-    internal void Controls(string text) { if(Thumbs.On) return; if(keysText.text==text) return; keysText.text=text; strip.rectTransform.sizeDelta=new(keysText.GetPreferredValues(text,1200,26).x+44,34); }
+    internal void Controls(string text) { if(Drill.On) { strip.enabled=keysText.enabled=false; return; } if(Thumbs.On) return; if(keysText.text==text) return; keysText.text=text; strip.rectTransform.sizeDelta=new(keysText.GetPreferredValues(text,1200,26).x+44,34); }
 
     /// 平衡尺：at 是指針，-1 到 1；zone 是綠色範圍的一半寬；next 是放下去之後會到哪裡（沒有就給 9）。
     internal void Gauge(bool on,string head="",float at=0,float zone=.2f,string left="",string right="",float next=9)
@@ -117,7 +117,7 @@ internal sealed class PackHud : MonoBehaviour
     void Show(bool on) { titlePlate.gameObject.SetActive(on); titleEdge.gameObject.SetActive(on); }
 
     /// 封箱與過場時收起操作介面。
-    internal void Play(bool on) { playing=on; if(on) Show(false); boxCard.gameObject.SetActive(on); pad.gameObject.SetActive(false); map.gameObject.SetActive(on); if(!on) { Gauge(false); Card(null); Bubble(false,false,"",Vector2.zero); } }
+    internal void Play(bool on) { playing=on; if(on) Show(false); boxCard.gameObject.SetActive(on && !Drill.On); pad.gameObject.SetActive(false); map.gameObject.SetActive(on && !Drill.On); if(!on) { Gauge(false); Card(null); Bubble(false,false,"",Vector2.zero); } }
 
     internal void Box(int n,int all,string place,PackBox b,int left)
     {

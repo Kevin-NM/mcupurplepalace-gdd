@@ -1,3 +1,4 @@
+using System;
 using System.IO;
 using MingChuan.CampusCore;
 using TMPro;
@@ -57,11 +58,11 @@ public sealed partial class DisplaySettingsMenu
             {
                 var area = paper.Text(card, data.area, new(110, 19), new(228, 30), 19, MenuPaper.Ink, TextAlignmentOptions.Left);
                 if (area.GetPreferredValues(data.area).x > 226) area.fontSize = 19 * 226 / area.GetPreferredValues(data.area).x;
-                paper.Text(card, $"淨化 {data.count} / {Trial.Zones}", new(110, -11), new(228, 28), 17, MenuPaper.Mint, TextAlignmentOptions.Left);
+                paper.Text(card, data.zone > 0 ? data.where : $"淨化 {data.count} / {Trial.Zones}", new(110, -11), new(228, 28), 17, data.zone > 0 ? MenuPaper.Rose : MenuPaper.Mint, TextAlignmentOptions.Left);
                 for (int k = 0; k < Trial.Zones; k++) paper.Box(card, new(3 + 12.6f * k, -33), new(10, 7), k < data.count ? MenuPaper.Mint : new Color(.36f, .26f, .50f, .20f));
                 paper.Text(card, data.timestamp, new(110, -54), new(228, 24), 15, new Color32(120, 98, 136, 255), TextAlignmentOptions.Left);
             }
-            else paper.Text(card, saving && i > 0 ? "存在這裡" : i == 0 ? "淨化時自動更新" : "還沒有紀錄", new(110, 8), new(228, 30), 17, new Color32(120, 98, 136, 255), TextAlignmentOptions.Left);
+            else paper.Text(card, saving && i > 0 ? "存在這裡" : i == 0 ? "過關或離開時自動存" : "還沒有紀錄", new(110, 8), new(228, 30), 17, new Color32(120, 98, 136, 255), TextAlignmentOptions.Left);
             var stamp = paper.Group(card, "Again", new(-122, -4), new(190, 44)); paper.Box(stamp, Vector2.zero, new(190, 44), MenuPaper.Rose); paper.Text(stamp, "再選一次確定", Vector2.zero, new(180, 38), 18, MenuPaper.Cream); stamp.localRotation = Quaternion.Euler(0, 0, 4);
             picks.Add(new MenuPaper.Pick
             {
@@ -74,11 +75,16 @@ public sealed partial class DisplaySettingsMenu
 
     void Tell(string text) { feedback = text; if (feedbackText) feedbackText.text = text; }
 
+    /// 關卡的暫停畫面叫出存檔頁。時間已經停住，存完或返回就交還給它。
+    internal static void Store(Action back) { if (!shared) shared = FindFirstObjectByType<DisplaySettingsMenu>(); if (!shared) { back(); return; } shared.stored = back; shared.title = false; shared.opened = Time.frameCount; shared.Browse(true); }
+    Action stored; int opened = -1;      // 打開存檔頁的那一下 Enter 或點擊，不能同時選到一格
+
     void LeaveAlbum()
     {
         if (confirm >= 0) { confirm = -1; Tell("已取消"); return; }
         ReleaseSlots();
         Sound("turn");
+        if (stored != null) { var back = stored; stored = null; Clear(); page = Page.Closed; back(); return; }
         if (title) ShowTitle(latest != null ? 2 : 1);
         else ShowPause(saving ? 1 : 2);
     }

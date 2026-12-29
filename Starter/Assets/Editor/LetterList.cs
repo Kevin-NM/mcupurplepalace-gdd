@@ -25,7 +25,7 @@ public sealed class LetterList : IPreprocessBuildWithReport
             var level=Regex.Match(f,@"/Level(\d\d)_"); var code=Regex.Replace(File.ReadAllText(f),@"(?m)^\s*//.*$","");
             Add(level.Success?int.Parse(level.Groups[1].Value):0,string.Concat(Regex.Matches(code,"\"(?:\\\\.|[^\"\\\\])*\"|'[^'\\\\]'").Select(m=>m.Value)));
         }
-        var script=Resources.Load<TextAsset>("CourtScript"); if(script) Add(10,string.Join("\n",script.text.Split('\n').Where(l=>!l.StartsWith("#"))));
+        foreach(var play in new[]{"CourtScript","CourtDrill"}) if(Resources.Load<TextAsset>(play) is { } script) Add(10,string.Join("\n",script.text.Split('\n').Where(l=>!l.StartsWith("#"))));
         var seen=new HashSet<char>(); var file=new StringBuilder("0\t"); for(char c='!';c<='~';c++) { seen.Add(c); file.Append(c); }
         foreach(var g in groups) { if(g.Key>0) file.Append(g.Key).Append('\t'); foreach(var text in g.Value) foreach(char c in text) if(c>'~' && !char.IsSurrogate(c) && !char.IsControl(c) && !char.IsWhiteSpace(c) && seen.Add(c)) file.Append(c); file.Append('\n'); }
         var path="Assets/LibraryHall/Resources/Letters.txt"; var now=file.ToString(); if(File.Exists(path) && File.ReadAllText(path)==now) return;

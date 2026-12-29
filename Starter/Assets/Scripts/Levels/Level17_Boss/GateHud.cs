@@ -42,6 +42,8 @@ internal sealed class GateHud : MonoBehaviour
     }
     /// 演出時只留字卡。
     internal void Show(bool on) { aside=on; if(on) Seat();    /* 血條出現時，還沒說完的話讓到旁邊 */ bossPlate.gameObject.SetActive(on); hearts[0].transform.parent.gameObject.SetActive(on); phasePlate.gameObject.SetActive(on); showKeys=on; keysAge=0; aim.gameObject.SetActive(on); if(!on) { gauge.gameObject.SetActive(false); arrow.gameObject.SetActive(false); foreach(var l in locks) l.gameObject.SetActive(false); } }
+    /// 練習：只留準星。
+    internal void Bare() { bossPlate.gameObject.SetActive(false); hearts[0].transform.parent.gameObject.SetActive(false); phasePlate.gameObject.SetActive(false); showKeys=false; }
     internal void Skip(bool on) => skip.gameObject.SetActive(on);
     internal void Keys(string text) { keysAge=0; if(keys.text==text) return; keys.text=text; keyBar.rectTransform.sizeDelta=new(keys.GetPreferredValues(text,4000,40).x+44,28); }
     internal void Phase(string text,string picture) { phase.text=text; icon.sprite=hud.Icon(picture); }

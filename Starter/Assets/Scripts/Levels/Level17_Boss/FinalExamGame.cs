@@ -69,7 +69,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake, IT
         // 整個舞台轉向，讓校園的太陽從小熊的左後方照到巨獸臉上
         var sun=GameObject.Find("Directional Light"); float bearing=sun?Mathf.Atan2(sun.transform.forward.x,sun.transform.forward.z)*Mathf.Rad2Deg:-38; transform.SetPositionAndRotation(Spot,Q.Euler(0,bearing-32,0));
         music=FindFirstObjectByType<PalaceMusic>(); var w=WeatherRuleHub.Instance?.Latest; wet=w!=null && (w.humidity>=90 || w.weather?.Contains("雨")==true);
-        Duel.wide=Free.Times("window")*Wider; duel=new Duel(Environment.TickCount); StartAct(Free.Num("from",0),true); main.Tick(0); Eye();   // 第一格就要有鏡頭位置
+        Duel.wide=Free.Times("window")*Wider; duel=new Duel(Environment.TickCount); if(keptAct>0 && !Free.On) { StartAct(keptAct-1,false); (hp,round,lives)=(keptHp,keptRound,Mathf.Clamp(keptLives,1,full)); hud.Lives(lives); keptAct=0; } else StartAct(Free.Num("from",0),!Drill.On); main.Tick(0); Eye();   // 第一格就要有鏡頭位置
     }
     static string Controls => Thumbs.Say("WASD 移動　空白鍵 跳　滑鼠 瞄準　左鍵 揮筆　R 重試這一階段　Esc 暫停"," ");      // 介面用這段文字認出操作列，不能是空的
 
@@ -117,14 +117,17 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake, IT
         if(act>=2) { crew.Dismiss(); crew.Assemble(); } else crew.Away();
         if(act==0 || act==2) duel.hero.Place(0,-3.5f); else if(act==1) duel.hero.Place(0,-1);
         if(act!=1) beast.Snap(); Snap(); aim=new Vector2(0,40); mode=Mode.Fight; control=true; hud.Show(true); hud.Keys(Controls); hud.Lives(lives); beast.veil=act==1?.72f:0;
-        switch(act) { case 0: hud.Phase("第一階段\n打回去","LibPenIcon"); main.Run(First()); break; case 1: hud.Phase("第二階段\n找出牠","LibLampIcon"); main.Run(Second()); break; case 2: hud.Phase("第三階段\n全校齊射","LibPlaneIcon"); main.Run(Third()); break; default: hud.Phase("最後一擊\n親手交卷","LibPlaneIcon"); main.Run(Flight()); break; }
+        switch(act) { case 0: hud.Phase("第一階段\n打回去","LibPenIcon"); if(Drill.On) hud.Bare(); main.Run(Drill.On?Rehearse():First()); break; case 1: hud.Phase("第二階段\n找出牠","LibLampIcon"); main.Run(Second()); break; case 2: hud.Phase("第三階段\n全校齊射","LibPlaneIcon"); main.Run(Third()); break; default: hud.Phase("最後一擊\n親手交卷","LibPlaneIcon"); main.Run(Flight()); break; }
     }
 
     // ---------------- 每一格 ----------------
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => over;
     bool ILevel.Cleared => mode==Mode.End;
+    [Kept] static int keptAct, keptRound, keptLives; [Kept] static float keptHp;      // 存檔時打到第幾階段（從 1 數）、第幾輪、剩幾顆心、巨獸剩多少血
     string ILevel.LeaveNote => "離開的話，下次要從第一階段打起";
+    string ILevel.Here => new[]{"第一階段　打回去","第二階段　找出牠","第三階段　全校齊射","最後一擊"}[Mathf.Clamp(act,0,3)];
+    void ILevel.Keep() { if(mode is Mode.Dead or Mode.End) return; (keptAct,keptRound,keptLives,keptHp)=mode==Mode.Show?(act+1,0,full,act==3?.12f:1):(act+1,round,lives,hp); }
     void ILevel.Leave() => Finish(mode==Mode.End);
     float ILevel.Runway => .9f;
     int redone; (int,int) IKeepsake.Gathered => (crew.zones,16); bool IKeepsake.Feat => redone==0;
@@ -134,14 +137,14 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake, IT
     void Update()
     {
         if(over) return; kb=Keyboard.current; ms=Mouse.current;
-        if(kb?.rKey.wasPressedThisFrame==true && mode!=Mode.End) { if(mode!=Mode.Show) redone++; StartAct(act,false); }
+        if(kb?.rKey.wasPressedThisFrame==true && mode!=Mode.End && !Drill.On) { if(mode!=Mode.Show) redone++; StartAct(act,false); }
         if(skippable && mode==Mode.Show && kb?.spaceKey.wasPressedThisFrame==true) Ready();
         if(mode==Mode.End && ended && Seen(4) && kb?.spaceKey.wasPressedThisFrame==true) { Finish(true); return; }
         real=Mathf.Min(Time.deltaTime,.05f); clock+=real; freeze-=real; slow-=real; dt=freeze>0?0:slow>0?real*slowTo:real;
         float Axis(params UnityEngine.InputSystem.Controls.KeyControl[] k) => (k[0].isPressed||k[1].isPressed?1:0)-(k[2].isPressed||k[3].isPressed?1:0);
         moveIn=kb==null?Vector2.zero:new(Axis(kb.dKey,kb.rightArrowKey,kb.aKey,kb.leftArrowKey),Axis(kb.wKey,kb.upArrowKey,kb.sKey,kb.downArrowKey)); press=kb?.spaceKey.wasPressedThisFrame==true || press && jumpKept<.12f; jumpKept=kb?.spaceKey.wasPressedThisFrame==true?0:jumpKept+real; hold=kb?.spaceKey.isPressed==true;
         drag=ms?.delta.ReadValue() ?? Vector2.zero; if(drag.sqrMagnitude>250000) drag=Vector2.zero; bool tap=ms?.leftButton.wasPressedThisFrame==true; click=tap || click && clickKept<.12f; clickKept=tap?0:clickKept+real; bool wasPaint=paint; paint=control && command && ms?.rightButton.isPressed==true; if(Thumbs.On) Fingers();
-        if(wasPaint && !paint && command) Fire(); if(Thumbs.On && Ducking && !command) dt*=Calmer;
+        if(wasPaint && !paint && command) Fire(); if(Thumbs.On && Ducking && !command) dt*=Calmer; if((Drill.On || Ease.Applies) && Ducking && !command) dt*=.78f;      // 練習與輕鬆玩：躲招的時候再慢一點
         main.Tick(dt); if(over) return; side.Tick(dt);
         Aiming(); Swinging(); GoldFlight(); Hero(); if(seek) Seeking(); if(command) Commanding(); if(riding) Riding(); Shots();
         beast.Tick(dt,HeroAt); if(beast.talking && dt>0) sound.Babble(dt); arms.Tick(dt,duel); crew.Tick(dt); stage.Tick(dt); Bear(); Eye(); Panel();
@@ -234,7 +237,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake, IT
     string hint=""; float hintAge=9;
     void Die()
     {
-        mode=Mode.Dead; control=false; main.Run(null); side.Run(null); duel.Clear(); command=seek=whackable=false; ball=Ball.None; paint=false; slow=.8f; slowTo=.3f; beast.move=null; beast.mood=Mood.Laugh; beast.idle=1; sound.Play("laugh",1); music?.Duck(.35f); hud.Title("這科當掉了",Thumbs.Say("按 R 馬上重考這一階段","點一下，馬上重考這一階段"),999); foreach(var l in stage.lamps) l.levelGoal=0;
+        mode=Mode.Dead; Ease.Failed(); control=false; main.Run(null); side.Run(null); duel.Clear(); command=seek=whackable=false; ball=Ball.None; paint=false; slow=.8f; slowTo=.3f; beast.move=null; beast.mood=Mood.Laugh; beast.idle=1; sound.Play("laugh",1); music?.Duck(.35f); hud.Title("這科當掉了",Thumbs.Say("按 R 馬上重考這一階段","點一下，馬上重考這一階段"),999); foreach(var l in stage.lamps) l.levelGoal=0;
         Speak(act switch { 0=>"「沒關係，明年還有。」", 1=>"「晚安。成績明天公布。」", 2=>"「全校一起重修吧！」", _=>"「差一點？差一點也是零分！」" },4);
     }
     internal void Speak(string text,float seconds) { hud.Speak(text,seconds); beast.talking=true; talkLeft=seconds*.62f; }
@@ -252,7 +255,7 @@ public sealed partial class FinalExamGame : MonoBehaviour, ILevel, IKeepsake, IT
         if(!atHeart && (heavy || combo==1)) beast.Ink(new[]{0,1,6,9,12,7,14}[whacks%7],R.Range(-2.1f,2.1f),R.Range(8.1f,11.0f),R.Range(1.0f,1.5f)); if(heavy) { sound.Play("yelp",.8f,R.Range(.9f,1.1f)); if((int)combo%6==0) hud.hud.Shout($"{(int)combo} 連擊！",GateHud.Gold,.6f); }
         return true;
     }
-    void Damage(float amount) { hp=Mathf.Max(act==2?.10f:0,hp-amount*power); }
+    void Damage(float amount) { if(Drill.On) return; hp=Mathf.Max(act==2?.10f:0,hp-amount*power); }
 
     // ---------------- 鏡頭 ----------------
     V eyeAt, eyeLook; internal float eyeYaw; float eyeFov=52; internal V showAt, showLook; internal float showFov=50, showSpeed=3;

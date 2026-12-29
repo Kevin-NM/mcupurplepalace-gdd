@@ -64,7 +64,7 @@ public sealed partial class GlobeCustomsGame
         patienceBar=hud.Picture("LibCard",frame.transform,new(0,.5f),new(6,0),new(0,18),mint);
         patienceBar.rectTransform.pivot=new(0,.5f);
         patienceText=hud.Text("",frame.transform,Vector2.one*.5f,new(0,1),new(300,24),14,navy);
-        patienceFrame.gameObject.SetActive(false);
+        patienceFrame.gameObject.SetActive(false); if(Drill.On) { left.gameObject.SetActive(false); dots.gameObject.SetActive(false); }
         var strip=hud.Picture("LibCard",null,new(.5f,0),new(0,20),new(940,28),new Color(.08f,.10f,.24f,.72f));
         strip.transform.SetSiblingIndex(0);
         hud.shoutHeight=118;
@@ -105,6 +105,8 @@ public sealed partial class GlobeCustomsGame
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => ended;
     bool ILevel.Cleared => mode==Mode.Won;
+    string ILevel.Here => $"{CustomsPlan.title[sim.shift]}　{CustomsPlan.place[sim.shift]}";
+    void ILevel.Keep() { if(sim.at>=0 && !sim.lost) keptAt=sim.at+1; }
     string ILevel.LeaveNote => sim!=null && sim.shift>0?$"離開後回來，會從{CustomsPlan.title[sim.shift]}開始":"離開後回來，會從早班開始";
     void ILevel.Leave() => ExitLevel();
     (int,int) IKeepsake.Gathered => (sim.Collected,CustomsSim.Stamps); bool IKeepsake.Feat => sim.redone==0;

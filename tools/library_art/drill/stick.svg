@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Hard paper-cut drop shadow -->
+  <circle cx="264" cy="270" r="212" fill="#26173D" opacity="0.24"/>
+
+  <!-- Outer cream die-cut sticker halo -->
+  <circle cx="256" cy="256" r="224" fill="#FFF8E4"/>
+
+  <!-- Outer joystick base pad -->
+  <circle cx="256" cy="256" r="210" fill="#F3E2BE" stroke="#3A2658" stroke-width="13"/>
+
+  <!-- Recessed inner circular dish -->
+  <circle cx="256" cy="256" r="178" fill="#E4CCA0" stroke="#CFAF7C" stroke-width="5"/>
+  <!-- Top-left inner dish depth crescent -->
+  <path d="M 102 256 A 154 154 0 0 1 366 146 A 164 164 0 0 0 116 322 A 154 154 0 0 1 102 256 Z" fill="#CFAF7C" opacity="0.6"/>
+  <!-- Bottom-right soft light rim -->
+  <path d="M 150 384 A 166 166 0 0 0 400 184" fill="none" stroke="#FFFDF5" stroke-width="7" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Dashed inner travel ring guide -->
+  <circle cx="256" cy="256" r="142" fill="none" stroke="#5B4478" stroke-width="4.5" stroke-dasharray="14 14" stroke-linecap="round" opacity="0.65"/>
+
+  <!-- Four cardinal direction chevrons (N / S / W / E) -->
+  <g fill="#5B4478" stroke="#3A2658" stroke-width="4.5" stroke-linejoin="round">
+    <!-- Up -->
+    <polygon points="256,92 276,120 236,120"/>
+    <!-- Down -->
+    <polygon points="256,420 276,392 236,392"/>
+    <!-- Left -->
+    <polygon points="92,256 120,236 120,276"/>
+    <!-- Right -->
+    <polygon points="420,256 392,236 392,276"/>
+  </g>
+
+  <!-- Central Floating 3D Thumbstick Knob -->
+  <!-- Cast shadow on dish -->
+  <ellipse cx="264" cy="280" rx="102" ry="96" fill="#26173D" opacity="0.28"/>
+
+  <!-- Crimson 3D side collar / skirt of knob -->
+  <circle cx="256" cy="268" r="98" fill="#D6423E" stroke="#3A2658" stroke-width="11"/>
+  <path d="M 176 312 A 92 92 0 0 0 336 312 A 96 96 0 0 1 176 312 Z" fill="#A6292A"/>
+
+  <!-- Elevated golden-rimmed thumb cap -->
+  <circle cx="256" cy="248" r="92" fill="#FFC854" stroke="#3A2658" stroke-width="10"/>
+  <!-- Top golden bevel shine -->
+  <path d="M 186 202 A 84 84 0 0 1 326 202" fill="none" stroke="#FFE18D" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Inner tactile cream thumb dish -->
+  <circle cx="256" cy="248" r="68" fill="#FFF8E4" stroke="#E09A24" stroke-width="5"/>
+  <!-- Subtle concentric grip grooves -->
+  <circle cx="256" cy="248" r="46" fill="none" stroke="#F3E2BE" stroke-width="5"/>
+  <circle cx="256" cy="248" r="24" fill="#F3E2BE"/>
+
+  <!-- Crisp glossy highlight arc on thumb cap -->
+  <path d="M 210 218 A 54 54 0 0 1 286 204" fill="none" stroke="#FFFDF5" stroke-width="8" stroke-linecap="round"/>
+  <circle cx="244" cy="236" r="5" fill="#FFFDF5"/>
+</svg>

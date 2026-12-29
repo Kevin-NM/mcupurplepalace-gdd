@@ -27,7 +27,7 @@ internal sealed class TechHud : MonoBehaviour
         for(int i=0;i<5;i++)
         {
             plates[i]=hud.Picture("LibCard",null,new(0,1),new(58+i*76,-50),new(68,80),ink);
-            bots[i]=hud.Picture(icon[i],plates[i].transform,Vector2.one*.5f,new(0,9),new(46,46),Color.white);
+            plates[i].gameObject.SetActive(!Drill.On); bots[i]=hud.Picture(icon[i],plates[i].transform,Vector2.one*.5f,new(0,9),new(46,46),Color.white);
             hud.Text(who[i],plates[i].transform,Vector2.one*.5f,new(0,-26),new(68,20),14,cream);
         }
         badge=hud.Text("",null,new(0,1),new(150,-104),new(260,22),14,cream,TextAlignmentOptions.Left);

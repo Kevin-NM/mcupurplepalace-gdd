@@ -9,7 +9,7 @@ namespace MingChuan.Level05_Gym
 {
 /// 05 R 體育館《地板是紫霧》。整座體育館的地板變成紫霧，小熊踩著器材，從更衣室一路跳到看台，最後甩開大浪灌進大籃框。
 /// 七個區，每區一面旗子；掉下去回到最近的旗子，拿到的東西都留著。中途離開，同一次遊戲裡會從那面旗子接著玩。
-public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
+public sealed partial class GymGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     // 觸控：左手搖桿，右手跳與翻滾（空中變墜擊）。放寬的數字都在 GymSim.touch
     static GymGame me;
@@ -24,7 +24,7 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     internal enum Mode { Intro, Choose, Play, Sunk, Outro }
     /// 困難版：第一次淨化之後才選得到。地圖、器材、手感都是同一份，只差 GymSim.easy。
     [Kept] static bool keptHard; internal static bool straight; bool unlocked; internal int choice;     // straight：測試用，不問難度
-    [Kept] static int keptFlag, keptFalls; [Kept] static bool[] keptCoins, keptStars; [Kept] static float keptTime; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { keptFlag=keptFalls=0; keptTime=0; keptHard=false; keptCoins=keptStars=null; }
+    [Kept] static int keptFlag, keptFalls; [Kept] static bool[] keptCoins, keptStars; [Kept] static float keptTime; [Kept] static float[] keptSpot; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() { keptFlag=keptFalls=0; keptTime=0; keptHard=false; keptCoins=keptStars=null; }
     Action<bool> done; internal GymSim sim; internal GymHall hall; internal GymHud hud; internal SoundBoard sound; PalaceMusic music; internal Mode mode; internal bool finished; internal static Func<Pad> Driver;     // 測試用：不是 null 就由它決定操作
     float owed, sayLeft, clock, lastCoin=-9; string saying; int climb; readonly System.Collections.Generic.HashSet<string> told=new(); bool holding, fading;
     static readonly string[] Lines={"把這裡當遊樂場，就是別踩到地板","球會滾，籃框是拿來穿過去的","每跳一次，紅墊藍墊就翻一次面","從頭上踩扁三顆壺鈴，橋就會放下來","浮板會沉，別在上面聊天","穿上羽球，按住空白鍵慢慢飄","紫霧追上來了，一路跑到大籃框！"};
@@ -41,7 +41,7 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     static bool Skip() { var k=Keyboard.current; return k!=null && !LevelPause.Frozen && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.wKey.wasPressedThisFrame || k.dKey.wasPressedThisFrame); }
     IEnumerator Intro()
     {
-        mode=Mode.Intro; hud.Play(false); if(unlocked && !straight) yield return Choose();
+        mode=Mode.Intro; hud.Play(false); if(Drill.On) { hall.Snap(); hall.Release(); yield return Wait(.3f); Start_(); yield break; } if(unlocked && !straight) yield return Choose();
         mode=Mode.Intro; if(sim.flag==0)
         {
             // 先看終點的大籃框，再掠過擂台與泳池，最後落在更衣室的小熊身上
@@ -71,7 +71,7 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         }
         sim.frozen=true; hud.Choice(false,0); sound.Play("whistle"); yield return null;
     }
-    void Start_() { sim.frozen=false; mode=Mode.Play; hud.Play(true); hud.Status(sim); clock=0; Banner(); sound.Play("whistle"); }
+    void Start_() { if(keptSpot!=null && !Drill.On) { (sim.x,sim.y,sim.z,sim.face)=(keptSpot[0],keptSpot[1],keptSpot[2],keptSpot[3]); sim.wasX=sim.x; sim.wasY=sim.y; sim.wasZ=sim.z; hall.Snap(); } keptSpot=null; sim.frozen=false; mode=Mode.Play; clock=0; if(!Drill.On) { hud.Play(true); hud.Status(sim); Banner(); } sound.Play("whistle"); }
     void Banner() => hud.Title($"{sim.flag+1}　{sim.map.flags[sim.flag].name}",Told(Lines[sim.flag]),GymHud.Tint(sim.flag),2.4f);
 
     // ---------------------------------------------------------------- 規則那邊發生的事，變成畫面與聲音
@@ -88,9 +88,9 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         {
             var e=sim.news[i]; hall.bear.News(e); float pan=Pan(e.x), near=Mathf.Clamp01(1.25f-(new Vector2(e.x-sim.x,e.z-sim.z)).magnitude/26); switch(e.what)
             {
-                case GymNews.Jump: sound.Play("jump"); PaintedStage.Burst(hall.dust,At(e),3); break; case GymNews.High: sound.Play("high"); PaintedStage.Burst(hall.dust,At(e),8); break; case GymNews.Long: sound.Play("long"); PaintedStage.Burst(hall.dust,At(e),6); break;
-                case GymNews.Land: sound.Play("land_"+Ground,Mathf.Clamp(e.power*.06f,.35f,1)); if(e.power>9) PaintedStage.Burst(hall.dust,At(e),Mathf.Min(8,(int)(e.power*.5f))); hall.Kick(e.id,e.power*.05f); break;
-                case GymNews.Roll: sound.Play("roll"); PaintedStage.Burst(hall.dust,At(e),5); break; case GymNews.Pound: sound.Play("pound"); break; case GymNews.Slam: sound.Play("slam"); hall.kick=.5f; PaintedStage.Burst(hall.dust,At(e),16); hall.Kick(e.id,1); break; case GymNews.Skid: sound.Play("skid"); PaintedStage.Burst(hall.dust,At(e),4); break;
+                case GymNews.Jump: leapFrom=e.y; leapTop=e.y; sound.Play("jump"); PaintedStage.Burst(hall.dust,At(e),3); break; case GymNews.High: highs++; sound.Play("high"); PaintedStage.Burst(hall.dust,At(e),8); break; case GymNews.Long: longs++; sound.Play("long"); PaintedStage.Burst(hall.dust,At(e),6); break;
+                case GymNews.Land: Leapt(); sound.Play("land_"+Ground,Mathf.Clamp(e.power*.06f,.35f,1)); if(e.power>9) PaintedStage.Burst(hall.dust,At(e),Mathf.Min(8,(int)(e.power*.5f))); hall.Kick(e.id,e.power*.05f); break;
+                case GymNews.Roll: rolls++; sound.Play("roll"); PaintedStage.Burst(hall.dust,At(e),5); break; case GymNews.Pound: sound.Play("pound"); break; case GymNews.Slam: sound.Play("slam"); hall.kick=.5f; PaintedStage.Burst(hall.dust,At(e),16); hall.Kick(e.id,1); break; case GymNews.Skid: sound.Play("skid"); PaintedStage.Burst(hall.dust,At(e),4); break;
                 case GymNews.Spring: sound.Play(sim.map.blocks[e.id].skin=="board"?"board":"spring"); hall.Kick(e.id,1); PaintedStage.Burst(hall.sparks,At(e),5); break; case GymNews.Super: sound.Play("super"); hall.Kick(e.id,1); hall.kick=.4f; PaintedStage.Burst(hall.sparks,At(e),16); Cheer(.7f); break;
                 case GymNews.Grab: sound.Play("grab"); break; case GymNews.Swing: sound.Play("swing"); break; case GymNews.Float: sound.Play("float"); PaintedStage.Burst(hall.leaves,At(e)+V.up,3); break;
                 case GymNews.Suit: sound.Play("suit"); PaintedStage.Burst(hall.leaves,At(e)+V.up,16); break; case GymNews.SuitLost: sound.Play("suitlost"); sound.Play("hurt",.7f); PaintedStage.Burst(hall.leaves,At(e)+V.up,24); hall.kick=.5f; break;
@@ -122,7 +122,7 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     bool toFlag;          // 按 R 一定回旗子
     IEnumerator Sunk(bool beaten)
     {
-        if(fading) yield break; fading=true; mode=Mode.Sunk; hud.hud.Say(""); var at=hall.transform.TransformPoint(new V(sim.x,sim.y+.4f,sim.z)); if(beaten) sound.Play("over"); else { sound.Play("fall"); PaintedStage.Burst(hall.mist,at,28); } hall.bear.root.gameObject.SetActive(beaten); hall.kick=.6f; yield return Wait(.30f); hud.hud.dark=true; yield return Wait(.52f);
+        if(fading) yield break; fading=true; if(!toFlag) Ease.Failed(beaten?1:.4f); mode=Mode.Sunk; hud.hud.Say(""); var at=hall.transform.TransformPoint(new V(sim.x,sim.y+.4f,sim.z)); if(beaten) sound.Play("over"); else { sound.Play("fall"); PaintedStage.Burst(hall.mist,at,28); } hall.bear.root.gameObject.SetActive(beaten); hall.kick=.6f; yield return Wait(.30f); hud.hud.dark=true; yield return Wait(.52f);
         sim.Return(toFlag); toFlag=false; Keep(); sim.frozen=true; hall.bear.root.gameObject.SetActive(true); hall.Snap(); hud.Status(sim); yield return Wait(.06f); hud.hud.dark=false; sim.frozen=false; mode=Mode.Play; fading=false; sound.Play("back"); if(sim.Stuck && sim.streak==3) Tell("這一段卡住了嗎？按「帶我過去」就能先往下玩",4.2f); else if(sim.streak==sim.Gift) Tell("送你一件羽球裝，按住空白鍵可以慢慢飄",3.4f); else if(beaten) Tell(sim.easy?"體力用完了，休息一下再來":"體力用完了，從旗子再來",2.2f); else if(sim.easy && sim.falls>0) Once("safe","掉下去會從剛剛站的地方接著跳",3.2f);
     }
 
@@ -152,6 +152,7 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     bool By(float x,float z,float r) => (sim.x-x)*(sim.x-x)+(sim.z-z)*(sim.z-z)<r*r;
     void Coach(float dt)
     {
+        if(Drill.On) { leapTop=Mathf.Max(leapTop,sim.y); return; }
         clock+=dt; if(hud.Busy) { hud.hud.Say(""); return; } sayLeft-=dt; if(sayLeft>0) { hud.hud.Say(saying); return; } hud.hud.Say(""); int n=sim.flag;
         if(n==0) { if(sim.x<-52) Once("jump","空白鍵跳，按久一點跳得比較高",4); if(sim.x>-52) Once("crab","從上面踩螃蟹，會彈得更高",3.6f); if(sim.z>-31 && sim.x<-41 && !sim.stars[0]) Once("high","空中按 Shift 墜擊，落地馬上跳，會跳得特別高",4.6f); if(sim.x>-41 && sim.x<-33) Once("roll","跑著按 Shift 翻滾，翻滾中跳得最遠",4.2f); }
         else if(n==1) { foreach(var b in sim.map.blocks) if(b.skin=="pad" && b.sec==1 && By(b.x,b.z,7)) { if(b.z<-40) Once("super","空中按 Shift 墜擊，砸在彈簧墊上會衝得超高",4.6f); else Once("pad","彈簧墊踩上去就飛，穿過籃框！",3.2f); } }
@@ -161,7 +162,7 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     }
 
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
-    bool ILevel.Ended => finished; bool ILevel.Cleared => mode==Mode.Outro || sim!=null && sim.move is Move.Won or Move.Dunk; string ILevel.LeaveNote => sim.flag==0?"離開後要從更衣室開始":$"再進來會從「{sim.map.flags[sim.flag].name}」接著玩，關掉遊戲就要重來";
+    bool ILevel.Ended => finished; bool ILevel.Cleared => mode==Mode.Outro || sim!=null && sim.move is Move.Won or Move.Dunk; string ILevel.LeaveNote => sim.flag==0?"離開後要從更衣室開始":$"再進來會從「{sim.map.flags[sim.flag].name}」接著玩"; string ILevel.Here => sim.map.flags[sim.flag].name; void ILevel.Keep() { Keep(); keptFlag=sim.flag; if(mode==Mode.Play && sim.grounded && !sim.waving && sim.move is Move.Run or Move.Roll && sim.ground>=0 && sim.map.blocks[sim.ground].mode==0) keptSpot=new[]{sim.x,sim.y,sim.z,sim.face}; }
     void ILevel.Leave() => Close(((ILevel)this).Cleared); float ILevel.Runway => mode==Mode.Play?.8f:0; void ILevel.Paused() { holding=false; } void ILevel.Resumed() { holding=false; }
     (int,int) IKeepsake.Gathered => (sim.starCount,sim.stars.Length); bool IKeepsake.Feat => !sim.easy;
 
@@ -172,7 +173,7 @@ public sealed class GymGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         {
             if(k.rKey.wasPressedThisFrame && !LevelPause.Frozen && !sim.frozen && sim.move!=Move.Dunk) { toFlag=true; StartCoroutine(Sunk(false)); }
             else { if(k.hKey.wasPressedThisFrame && Thumbs.On && sim.Carry()) { hall.Snap(); hud.hud.Flash(new Color(1,1,1,.8f)); sound.Play("back"); Tell("到了，從這裡接著跳",2.4f); }
-                if(Driver==null) sim.Advance(dt,Read(k)); else for(owed+=dt;owed>=GymSim.Step && mode==Mode.Play;owed-=GymSim.Step) sim.Advance(GymSim.Step*1.0001f,Driver()); News(); if(mode==Mode.Play) { Coach(dt); hud.Status(sim); } }
+                if(Driver==null) sim.Advance(dt,Read(k)); else for(owed+=dt;owed>=GymSim.Step && mode==Mode.Play;owed-=GymSim.Step) sim.Advance(GymSim.Step*1.0001f,Driver()); News(); if(mode==Mode.Play) { Coach(dt); if(!Drill.On) hud.Status(sim); } }
             float wind=0; if(sim.floating) wind=1; foreach(var f in sim.map.fans) if(By(f.x,f.z,14)) wind=Mathf.Max(wind,.45f); sound.Bed("wind",wind); sound.Bed("fog",sim.waving?Mathf.Clamp01(1.2f-(sim.x-sim.wave)/26):0); sound.Bed("crowd",sim.waving?1:Mathf.Clamp01((sim.z-52)/40)*.5f);
         }
         if(music) music.Rush(mode==Mode.Play && sim.waving?1:0); hall.Tick(dt); hud.Tick(dt);

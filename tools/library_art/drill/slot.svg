@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Outer subtle cream ring so slot remains crisp on any card surface -->
+  <circle cx="128" cy="128" r="110" fill="#FFF8E4"/>
+
+  <!-- Recessed kraft stamp-pad circle -->
+  <circle cx="128" cy="128" r="98" fill="#F3E2BE"/>
+
+  <!-- Top-left inner recess crescent shadow -->
+  <path d="M 50 132 A 78 78 0 0 1 186 72 A 84 84 0 0 0 58 164 A 78 78 0 0 1 50 132 Z" fill="#E4CCA0"/>
+
+  <!-- Bottom-right subtle bright rim -->
+  <path d="M 74 190 A 84 84 0 0 0 198 102" fill="none" stroke="#FFFDF5" stroke-width="6" stroke-linecap="round" opacity="0.7"/>
+
+  <!-- Faint watermark star inviting player to earn a stamp -->
+  <polygon points="128,74 143,107 179,111 152,135 160,171 128,153 96,171 104,135 77,111 113,107" fill="#E4CCA0" stroke="#DFC9A4" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Bold dashed target outline -->
+  <circle cx="128" cy="128" r="98" fill="none" stroke="#5B4478" stroke-width="10" stroke-linecap="round" stroke-dasharray="22 18"/>
+
+  <!-- Inner hairline guide -->
+  <circle cx="128" cy="128" r="78" fill="none" stroke="#CFAF7C" stroke-width="3" stroke-dasharray="8 10"/>
+</svg>

@@ -24,7 +24,9 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake, IT
     static readonly string[] Places={"宿舍前庭","貨車車廂","新家"};
     static readonly (string head,string body)[] Hours={("上午 10:00　宿舍前庭","退宿日。三位室友、一隻貓、四年的家當"),("傍晚 5:30　貨車","三個地方，一台貨車"),("晚上 7:00　新家","燈是新的，東西是舊的")};
     /// 同一次遊戲裡離開再進來，從這裡接著搬；不寫進存檔。
-    internal sealed class Kept { internal int step, given=-1, photos, leg, spills; }
+    internal sealed class Kept { internal int step, given=-1, photos, leg, spills; internal string grid; internal int[] order; internal Laid[] laid; }
+    /// 存檔時已經放進箱子的一件：轉成什麼方向、停在箱子裡哪裡。
+    internal sealed class Laid { internal int id; internal Quaternion turn; internal V at; }
     [Kept(true)] internal static Kept kept=new();
 
     const float K=PackItem.Cell;
@@ -75,7 +77,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake, IT
         music=FindFirstObjectByType<PalaceMusic>();
         if(music) music.Duck(.75f);
         Cursor.lockState=CursorLockMode.None; Cursor.visible=true;
-        boxes=PackBox.All(); step=kept.step;
+        boxes=Drill.On?new[]{PackBox.Try()}:PackBox.All(); step=kept.step;
         yard.Go(boxes[BoxAt(step)].place); Photos(); Wide(1); yard.Cut();
         StartCoroutine(Run());
     }
@@ -101,7 +103,8 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake, IT
 
     IEnumerator Run()
     {
-        mode=Mode.Intro; hud.Play(false);
+        mode=Mode.Intro; hud.Play(false); fast=kept.grid!=null;      // 讀檔回到裝到一半的箱子，過場快轉
+        if(Drill.On) { yield return Open(0); while(mode!=Mode.Seal) yield return null; Drill.Pass(2); yield break; }
         yard.follow=.45f; bool first=step==0;
         if(first) { hud.Title("T/O 學生宿舍","爆倉大搬家：立體收納",PackHud.Orange,2.6f); yield return Wait(1.0f); sound.Play("honk",.6f,.3f); yield return Wait(1.5f); }
         yield return Arrive(yard.place);
@@ -154,7 +157,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake, IT
         sound.Play("hop",.8f); sound.Drop(Feel.Card,.7f,0,1);
         foreach(var f in b.fog) { var puff=yard.Puff(Den(f),1,carton.transform); puff.cell=f; critters.Add(puff); }
         yard.Basket.gameObject.SetActive(b.Gives);
-        hud.Title($"第 {n+1} 箱　{b.title}",b.rule,PackHud.Orange,3.2f);
+        if(!Drill.On) hud.Title($"第 {n+1} 箱　{b.title}",b.rule,PackHud.Orange,3.2f);
         yield return Wait(.3f);
         for(int i=0;i<b.things.Length;i++)
         {
@@ -165,7 +168,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake, IT
         float busy=.09f*b.things.Length+.6f;
         foreach(var (who,text) in b.talk) { Tell(who.Length>0 && !text.StartsWith("「")?text:who+"："+text,1.8f+.035f*text.Length); yard.Speak(who); float t0=1.6f+.035f*text.Length; yield return Wait(t0); busy-=t0; }
         if(busy>0) yield return Wait(busy);
-        hud.Play(true); hud.Controls(PackKeys); mode=Mode.Pack; tutorial=n==0?0:-1; ruleClock=n==0?0:7; sayClock=0;
+        hud.Play(true); hud.Controls(PackKeys); mode=Mode.Pack; Refill(); tutorial=n==0?0:-1; ruleClock=n==0?0:7; sayClock=0;
     }
 
     V Den(C c) => Carton.At(c,grid.W,grid.D);
@@ -566,7 +569,7 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake, IT
 
     void Coach(float dt)
     {
-        sayClock-=dt; ruleClock-=dt; idle+=dt; boxTime+=dt;
+        if(Drill.On) return; sayClock-=dt; ruleClock-=dt; idle+=dt; boxTime+=dt;
         // 在這一箱卡久了，停手一下就自動給金色的框，不必知道有 H
         if((takenOut>=2 || boxTime>55) && idle>5 && !guide.Hinting && thinking==null && !(boxes[number].Gives && given<0)) { Hint(); helped++; }
         if(sayClock>0) return;
@@ -657,7 +660,21 @@ public sealed partial class MovingDayGame : MonoBehaviour, ILevel, IKeepsake, IT
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => finished;
     bool ILevel.Cleared => mode==Mode.Outro;
-    string ILevel.LeaveNote => "這一次遊戲裡再進來，會從這一箱接著搬";
+    string ILevel.LeaveNote => "再進來會從這一箱接著搬";
+    string ILevel.Here => Day[Mathf.Clamp(step,0,Day.Length-1)].act switch{ Act.Box=>$"第 {number+1} 箱　{boxes[number].owner}", Act.Ride=>"開車送貨", _=>"壓箱蓋" };
+    static readonly string[] Fixed={"things"};
+    void ILevel.Keep()
+    {
+        var k=new Kept{step=step,given=kept.given,photos=kept.photos,leg=kept.leg,spills=kept.spills}; kept=k; if(mode!=Mode.Pack || grid==null) return; foreach(var it in items) if(it.where==PackItem.Where.Falling) return;
+        var l=new List<Laid>(); foreach(int id in order) l.Add(new Laid{id=id,turn=items[id].turn,at=items[id].transform.localPosition}); k.laid=l.ToArray(); k.order=order.ToArray(); k.grid=Freeze.Moment(grid,Fixed);
+    }
+    /// 讀檔：把存檔時已經放好的家當擺回箱子裡。
+    void Refill()
+    {
+        var (g,l,o)=(kept.grid,kept.laid,kept.order); kept.grid=null; kept.laid=null; kept.order=null; if(g==null || l==null || !Freeze.Pour(g,grid,Fixed)) return;
+        foreach(var x in l) { var it=items[x.id]; it.Finish(); it.Adopt(carton.transform); it.Turn(x.turn); it.wish=Square(carton.Snap*x.turn); it.Rest(x.at); it.Press(grid.pressed[x.id]); }
+        order.Clear(); order.AddRange(o); placedCount=grid.PlacedCount; for(int i=critters.Count-1;i>=0;i--) if(i<grid.fog.Count) { critters[i].cell=grid.fog[i]; critters[i].Hop(Den(grid.fog[i])); } else critters[i].Pop(); for(int y=0;y<grid.H;y++) fullLayer[y]=grid.LayerFull(y);
+    }
     void ILevel.Leave() { bool won=((ILevel)this).Cleared; if(won) kept=new(); finished=true; done(won); }
     float ILevel.Runway => mode==Mode.Ride?.9f:0;
     /// 紀念冊：老照片幾張、送貨一次都沒掉。過關時 kept 會清掉，所以留住這一趟自己的那一份。

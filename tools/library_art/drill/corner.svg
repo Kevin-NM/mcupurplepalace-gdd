@@ -1,0 +1,75 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <!-- Hard diagonal drop shadow behind corner bookmark -->
+  <polygon points="18,0 256,0 256,238 242,248 8,14" fill="#26173D" opacity="0.26"/>
+
+  <!-- Cream die-cut outer sticker edge -->
+  <polygon points="22,0 256,0 256,234 246,234 22,10" fill="#FFF8E4"/>
+
+  <!-- Top-right folded paper triangle corner backing (above ribbon) -->
+  <polygon points="130,0 256,0 256,126" fill="#F3E2BE" stroke="#3A2658" stroke-width="6" stroke-linejoin="round"/>
+  <!-- Inner subtle paper fold crease -->
+  <polygon points="160,0 256,0 256,96" fill="#FFF8E4"/>
+  <!-- Cute gold star tucked into top-right dog-ear -->
+  <polygon points="220,20 226,34 242,35 230,45 233,60 220,52 207,60 210,45 198,35 214,34" fill="#FFC854" stroke="#3A2658" stroke-width="4" stroke-linejoin="round"/>
+
+  <!-- Main crimson 45-degree practice ribbon -->
+  <polygon points="34,0 136,0 256,120 256,222" fill="#D6423E" stroke="#3A2658" stroke-width="7" stroke-linejoin="round"/>
+
+  <!-- Gold trim stripes along both edges of the ribbon -->
+  <line x1="48" y1="0" x2="256" y2="208" stroke="#FFC854" stroke-width="5"/>
+  <line x1="122" y1="0" x2="256" y2="134" stroke="#FFC854" stroke-width="5"/>
+
+  <!-- Inner cream stitched detail lines -->
+  <line x1="56" y1="0" x2="256" y2="200" stroke="#FFF8E4" stroke-width="2" stroke-dasharray="6 6" opacity="0.8"/>
+  <line x1="114" y1="0" x2="256" y2="142" stroke="#FFF8E4" stroke-width="2" stroke-dasharray="6 6" opacity="0.8"/>
+
+  <!-- Hand-drawn path lettering 「練習」 rotated 45 deg along ribbon centerline (172, 84) -->
+  <g transform="translate(170 86) rotate(45)">
+    <!-- Subtle crimson-dark shadow -->
+    <g transform="translate(1.8 2.4)" fill="none" stroke="#A6292A" stroke-width="4.4" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 練 -->
+      <path d="M -39 -17 L -46 -7 L -36 -7"/>
+      <path d="M -34 -12 L -46 3 L -33 2"/>
+      <path d="M -45 9 L -47 16 M -40 9 L -40 16 M -35 8 L -33 15"/>
+      <path d="M -27 -13 L -7 -13"/>
+      <rect x="-25" y="-6" width="16" height="11" rx="1"/>
+      <path d="M -25 -0.5 L -9 -0.5"/>
+      <path d="M -17 -18 L -17 18"/>
+      <path d="M -17 6 L -28 16 M -17 6 L -6 16"/>
+      <!-- 習 -->
+      <path d="M 11 -16 L 24 -16 L 24 -2 L 20 -4"/>
+      <path d="M 13 -11 L 19 -9 M 13 -5 L 20 -7"/>
+      <path d="M 31 -16 L 44 -16 L 44 -2 L 40 -4"/>
+      <path d="M 33 -11 L 39 -9 M 33 -5 L 40 -7"/>
+      <path d="M 28 -1 L 25 3"/>
+      <rect x="15" y="3" width="25" height="14" rx="1"/>
+      <path d="M 15 10 L 40 10"/>
+    </g>
+
+    <!-- Crisp cream 「練習」 strokes -->
+    <g fill="none" stroke="#FFF8E4" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 練 (糸 + 東) -->
+      <path d="M -39 -17 L -46 -7 L -36 -7"/>
+      <path d="M -34 -12 L -46 3 L -33 2"/>
+      <path d="M -45 9 L -47 16 M -40 9 L -40 16 M -35 8 L -33 15"/>
+      <path d="M -27 -13 L -7 -13"/>
+      <rect x="-25" y="-6" width="16" height="11" rx="1"/>
+      <path d="M -25 -0.5 L -9 -0.5"/>
+      <path d="M -17 -18 L -17 18"/>
+      <path d="M -17 6 L -28 16 M -17 6 L -6 16"/>
+
+      <!-- 習 (羽 + 白) -->
+      <path d="M 11 -16 L 24 -16 L 24 -2 L 20 -4"/>
+      <path d="M 13 -11 L 19 -9 M 13 -5 L 20 -7"/>
+      <path d="M 31 -16 L 44 -16 L 44 -2 L 40 -4"/>
+      <path d="M 33 -11 L 39 -9 M 33 -5 L 40 -7"/>
+      <path d="M 28 -1 L 25 3"/>
+      <rect x="15" y="3" width="25" height="14" rx="1"/>
+      <path d="M 15 10 L 40 10"/>
+    </g>
+
+    <!-- Small flanking gold diamonds -->
+    <polygon points="-64,0 -59,-5 -54,0 -59,5" fill="#FFC854"/>
+    <polygon points="54,0 59,-5 64,0 59,5" fill="#FFC854"/>
+  </g>
+</svg>

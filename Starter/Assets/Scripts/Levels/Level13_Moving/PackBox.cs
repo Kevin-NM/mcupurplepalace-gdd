@@ -66,6 +66,13 @@ internal sealed class PackBox
 
     static readonly C[] Bar3=Cells(0,0,0,0,1,0,0,2,0), One=Cells(0,0,0);
 
+    /// 進關前的練習箱：和第一箱一樣大，兩件家當。瑜珈墊站著放不進去，一定要轉。
+    internal static PackBox Try()
+    {
+        var b=new PackBox{place=Place.Yard,owner="練習",title="練習箱",rule="",slip=new[]{"練習用","內容：兩件就好","備註：放錯沒關係"},w=3,h=2,d=2,things=new[]{ T("泡麵箱","Noodle",Block(2,1,2),Feel.Card,.7f,"宵夜的主食").At(-2.20f,.40f), T("瑜珈墊","Roll",Bar3,Feel.Soft,.3f,"買了一年，只鋪開過兩次").At(2.20f,.20f) }};
+        foreach(var t in b.things) t.tint=Tints[t.model]; return b;
+    }
+
     static PackBox[] Make() => new[]
     {
         // ---------------------------------------------------------------- 上午，宿舍前庭

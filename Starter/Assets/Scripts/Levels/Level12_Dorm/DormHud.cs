@@ -26,13 +26,13 @@ internal sealed class DormHud : MonoBehaviour
         hud.Build(Night,Ink,controls);
         hud.shoutHeight=120;
         var R=transform;
-        card=hud.Picture("LibCard",R,new(0,1),new(132,-60),new(240,96),Night);
+        card=hud.Picture("LibCard",R,new(0,1),new(132,-60),new(240,96),Night); card.gameObject.SetActive(!Drill.On);
         room=hud.Text("N 第一宿舍　312 室",card.transform,new(.5f,1),new(0,-16),new(216,18),13,new Color(.72f,.76f,.95f));
         time=hud.Text("23:58",card.transform,new(.5f,.5f),new(-52,-2),new(108,36),30,Moon,TextAlignmentOptions.Left);
         time.fontStyle=FontStyles.Bold;
         for(int i=0;i<3;i++) hearts[i]=hud.Picture("LibHeart",card.transform,new(.5f,.5f),new(36+i*28,-2),new(22,22),new Color(1,.55f,.70f));
         part=hud.Text("",card.transform,new(.5f,0),new(0,16),new(216,18),13,new Color(.80f,.84f,1));
-        batteryPlate=hud.Picture("LibCard",R,new(0,0),new(112,60),new(196,58),Night);  // bottom left, clear of the hand and the torch
+        batteryPlate=hud.Picture("LibCard",R,new(0,0),new(112,60),new(196,58),Night); batteryPlate.gameObject.SetActive(!Drill.On);  // bottom left, clear of the hand and the torch
         hud.Text("電量",batteryPlate.transform,new(0,.5f),new(26,0),new(40,20),14,new Color(.80f,.84f,1));
         for(int i=0;i<5;i++) bars[i]=hud.Picture("LibCard",batteryPlate.transform,new(0,.5f),new(56+i*19,0),new(14,24),Mint);
         battery=hud.Text("100%",batteryPlate.transform,new(1,.5f),new(-25,0),new(40,20),14,Ink);
@@ -138,7 +138,7 @@ internal sealed class DormHud : MonoBehaviour
         hud.Tick(dt);
         cardAge+=dt; lowBlink+=dt*2.5f;
         float a=Mathf.Clamp01(Mathf.Min(cardAge*6,(cardLife-cardAge)*3));
-        if(cardAge>cardLife) { Show(cardPlate,false); if(Thumbs.On) { card.gameObject.SetActive(true); batteryPlate.gameObject.SetActive(true); } }      // 段落牌出來時，左上的小卡先讓開
+        if(cardAge>cardLife) { Show(cardPlate,false); if(Thumbs.On) { card.gameObject.SetActive(!Drill.On); batteryPlate.gameObject.SetActive(!Drill.On); } }      // 段落牌出來時，左上的小卡先讓開
         cardPlate.rectTransform.localScale=cardEdge.rectTransform.localScale=Vector3.one*(1+.06f*Mathf.Exp(-cardAge*10));
         cardTitle.alpha=cardBody.alpha=a; cardPlate.color=new Color(.07f,.08f,.20f,a); var e=cardEdge.color; e.a=a; cardEdge.color=e;
         heartPop=Mathf.MoveTowards(heartPop,0,dt*3);

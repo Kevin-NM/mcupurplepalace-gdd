@@ -10,10 +10,10 @@ namespace MingChuan.Level04_Soccer
 {
 /// 04 中央足球場《曲球破防》：一場從下午踢到晚上的校園曲球盃。七場比賽，每場換位置、鏡頭與弧線的用法，最後對上章魚王。
 /// 一場裡失誤用完只重來那一場；中途離開，同一次遊戲裡會從那一場接著踢。
-public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
+public sealed partial class CupGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode2 { Intro, Ready, Play, Over, Outro }
-    [Kept] static int keptPart, keptTries, keptScore, keptPhase, keptBest, keptCorners, keptBananas, keptAgain; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => keptPart=keptTries=keptScore=keptPhase=keptBest=keptCorners=keptBananas=keptAgain=0;
+    [Kept] static int keptPart, keptTries, keptScore, keptPhase, keptBest, keptCorners, keptBananas, keptAgain; [Kept] static string moment; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => keptPart=keptTries=keptScore=keptPhase=keptBest=keptCorners=keptBananas=keptAgain=0;
     Action<bool> done; internal CupSim sim; internal CupStage stage; internal CupHud hud; internal SoundBoard sound; PalaceMusic music; internal Mode2 mode; internal bool finished; internal static Func<CupPad> Driver; internal static int Seed;      // 測試用：操作與抽籤
     float owed, freeze, slow, sayLeft, clock, bendKey, pressX, thunder=3; string saying; bool pressing, held; Vector2 locked; CupPad pad; readonly HashSet<string> told=new(); int note; float lastStep;
     /// 觸控放寬：對手慢一點、倒數長一點、蓄力條跑慢一點、踢回去的時機與守門的站位寬一點。
@@ -23,7 +23,7 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 
     public void Begin(Action<bool> finish)
     {
-        done=finish; sim=new CupSim{foe=Free.Times("foe")*Calmer,draw=Draw,grace=Grace,wide=Wide,gust=Free.Times("wind"),count=Free.Times(Free.Limit)*Longer,extra=Free.Num("hearts",0),calm=Free.Safe}; if(Free.On) keptPart=Free.Num("from",0); sim.Begin((Part)keptPart,Dice(),keptTries,keptPhase); sim.frozen=true; sound=SoundBoard.Open(transform,"Soccer"); stage=gameObject.AddComponent<CupStage>(); stage.Build(sim); hud=new GameObject("Cup HUD",typeof(RectTransform)).AddComponent<CupHud>(); hud.transform.SetParent(transform,false); hud.Build(Thumbs.Say("滑鼠瞄準　按住左鍵蓄力、放開射門　往旁邊拉（或 A／D）是弧線　WASD 跑　空白鍵 反擊　Esc 暫停",""));
+        done=finish; sim=new CupSim{foe=Free.Times("foe")*Calmer,draw=Draw,grace=Grace,wide=Wide,gust=Free.Times("wind"),count=Free.Times(Free.Limit)*Longer,extra=Free.Num("hearts",0),calm=Free.Safe,practice=Drill.On}; if(Free.On) keptPart=Free.Num("from",0); sim.Begin((Part)keptPart,Dice(),keptTries,keptPhase); sim.frozen=true; sound=SoundBoard.Open(transform,"Soccer"); stage=gameObject.AddComponent<CupStage>(); stage.Build(sim); hud=new GameObject("Cup HUD",typeof(RectTransform)).AddComponent<CupHud>(); hud.transform.SetParent(transform,false); hud.Build(Thumbs.Say("滑鼠瞄準　按住左鍵蓄力、放開射門　往旁邊拉（或 A／D）是弧線　WASD 跑　空白鍵 反擊　Esc 暫停",""));
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Confined; Cursor.visible=false; sound.Bed("crowd",.35f); StartCoroutine(Intro());
     }
     int Dice() => Seed!=0?Seed+keptPart*97+keptTries*13:Environment.TickCount&0xffff;
@@ -33,7 +33,7 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     static bool Skip() { var k=Keyboard.current; var m=Mouse.current; return !LevelPause.Frozen && (k!=null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame) || m!=null && m.leftButton.wasPressedThisFrame); }
     IEnumerator Intro()
     {
-        mode=Mode2.Intro; hud.Play(false); stage.hideAim=true; if(sim.part==Part.Warm)
+        mode=Mode2.Intro; hud.Play(false); stage.hideAim=true; if(Drill.On) { stage.bearFree=false; stage.Hour(0); stage.king.Restore(); stage.Release(); stage.Cut(); yield return Wait(.3f); Go(); yield break; } if(sim.part==Part.Warm && moment==null)
         {
             // 從草坡上的觀眾看下去，掠過計分板，落到罰球點後面的小熊
             hud.Title("中央足球場","曲球盃：直的不算，請轉彎再射門",CupHud.Green,3.6f); bool skip=false; stage.Shot(new V(31,13,-26),new V(-2,1,6),44,99); stage.Cut(); for(float t=0;t<2.0f && !skip;t+=Time.deltaTime) { stage.Shot(new V(31-3.2f*t,13-1.2f*t,-26+7*t),new V(-1,2,8),44-t*2,30); skip=t>.4f && Skip(); yield return null; }
@@ -43,9 +43,10 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     }
     IEnumerator Ready()
     {
-        mode=Mode2.Ready; sim.frozen=true; int p=(int)sim.part; stage.hideAim=true; stage.bearFree=false; stage.Hour(p); stage.king.Restore(); bool kings=sim.part==Part.King; if(kings && sim.phase==0 && keptTries==0) { yield return Arrival(); } else { stage.Release(); stage.Cut(); } hud.Play(true); hud.Status(sim,keptScore,default); hud.Title($"第 {p+1} 場　{CupSim.Names[p]}",Bodies[p],CupHud.Tints[p],3.0f); sound.Play("whistle"); sound.Bed("rain",p==4?1:0); sound.Bed("wind",p==4?.8f:0); yield return Wait(.35f); Go();
+        mode=Mode2.Ready; sim.frozen=true; int p=(int)sim.part; stage.hideAim=true; stage.bearFree=false; stage.Hour(p); stage.king.Restore(); bool kings=sim.part==Part.King; if(kings && sim.phase==0 && keptTries==0 && moment==null) { yield return Arrival(); } else { stage.Release(); stage.Cut(); } hud.Play(true); hud.Status(sim,keptScore,default); hud.Title($"第 {p+1} 場　{CupSim.Names[p]}",Bodies[p],CupHud.Tints[p],3.0f); sound.Play("whistle"); sound.Bed("rain",p==4?1:0); sound.Bed("wind",p==4?.8f:0); yield return Wait(.35f); Go();
     }
-    void Go() { sim.frozen=false; sim.news.Clear(); mode=Mode2.Play; stage.hideAim=false; clock=0; bendKey=0; sayLeft=0; pressing=held=false; }
+    static readonly string[] Fixed={"foe","gust","count","draw","grace","wide","calm","extra","practice","frozen","news"};
+    void Go() { if(moment!=null && !Drill.On) { Freeze.Pour(moment,sim,Fixed); moment=null; sim.holding=false; sim.hold=0; } sim.frozen=false; sim.news.Clear(); mode=Mode2.Play; stage.hideAim=false; clock=0; bendKey=0; sayLeft=0; pressing=held=false; }
     /// 章魚王登場：燈一盞盞亮，球門後面升起一團紫霧。
     IEnumerator Arrival()
     {
@@ -68,7 +69,7 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
                 case CupNews.Kick: stage.bear.Kick(); sound.Play(e.power>.75f?"kick":"kick_soft"); PaintedStage.Burst(stage.grass,at,7); stage.zoom=.4f; break; case CupNews.Fire: stage.bear.Kick(); sound.Play("kick_fire"); PaintedStage.Burst(stage.fire,at,22); PaintedStage.Burst(stage.grass,at,14); stage.kick=.45f; stage.zoom=1; Stop(.045f); break;
                 case CupNews.Bounce: if(e.power>1.5f) sound.Play("bounce",Mathf.Clamp(e.power*.10f,.2f,1),pan); if(sim.part==Part.Storm) PaintedStage.Burst(stage.splash,at,8); break; case CupNews.Post: sound.Play("post",1,pan); PaintedStage.Burst(stage.sparks,at,16); stage.kick=.5f; Stop(.05f); Shout("門柱！",Bad,.8f); break;
                 case CupNews.Block: sound.Play(e.id<sim.blocks.Length && sim.blocks[e.id].kind==BlockKind.Cone?"cone":"block",1,pan); PaintedStage.Burst(stage.dust,at,8); break; case CupNews.Topple: sound.Play("topple",1,pan); PaintedStage.Burst(stage.sparks,at,20); stage.kick=.5f; Stop(.05f); if(e.power>=3) Shout("全倒！",Win,.7f); Cheer(.6f); break;
-                case CupNews.Break: sound.Play("shield",1,pan); PaintedStage.Burst(stage.sparks,at,30); PaintedStage.Burst(stage.stars,at,8); stage.kick=.45f; Stop(.06f); Cheer(.7f); if(sim.part==Part.Save) Shout("踢回去了！",Win,.9f); break; case CupNews.Clang: sound.Play("clang",1,pan); PaintedStage.Burst(stage.sparks,at,8); if(e.id>=0) Tell("鐵盾要用火焰球：蓄力條停在橘色時放開",3); break;
+                case CupNews.Break: broken++; sound.Play("shield",1,pan); PaintedStage.Burst(stage.sparks,at,30); PaintedStage.Burst(stage.stars,at,8); stage.kick=.45f; Stop(.06f); Cheer(.7f); if(sim.part==Part.Save) Shout("踢回去了！",Win,.9f); break; case CupNews.Clang: sound.Play("clang",1,pan); PaintedStage.Burst(stage.sparks,at,8); if(e.id>=0) Tell("鐵盾要用火焰球：蓄力條停在橘色時放開",3); break;
                 case CupNews.Ring: sound.Play("ring",1,pan); PaintedStage.Burst(stage.sparks,at,24); break; case CupNews.Goal: Goal(e,at,pan); break;
                 case CupNews.Miss: sound.Play("miss",1,pan); if(sim.part!=Part.Save && sim.part!=Part.King) stage.cheer=0; break; case CupNews.Heart: if(sim.part is Part.Rush or Part.Save or Part.King) hud.hud.Flash(new Color(1,.2f,.16f,.26f)); break;
                 case CupNews.Pass: stage.passerKick=0; sound.Play("pass",1,pan); break; case CupNews.Slide: sound.Play("slide",.9f,Pan(-e.x)); break; case CupNews.Tackled: stage.bear.Hurt(); sound.Play("tackled",1,pan); stage.kick=.8f; PaintedStage.Burst(stage.grass,at,22); break; case CupNews.Receive: sound.Play("receive"); PaintedStage.Burst(stage.dust,at,6); slow=0; Once("volley","按住蓄力，往旁邊拉，繞過圍上來的企鵝！",2.4f); break; case CupNews.Lost: sound.Play("bounce",1,pan); Shout("沒接到",Bad,.7f); break;
@@ -97,7 +98,7 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     }
     IEnumerator Over()
     {
-        mode=Mode2.Over; keptTries++; keptAgain++; stage.hideAim=true; if(music) music.Duck(.5f); sound.Play("over"); stage.cheer=0; string tip=sim.part switch{Part.Warm=>"錐塔擋在中間時，按住後往旁邊拉，球會繞過去。",Part.Corner=>"往球門外側拉，讓球從企鵝外面彎回來。",Part.Wall=>"蓄力條停在橘色時放開，火焰球能撞飛整排。",Part.Rush=>"草皮上有滑鏟的影子時，先停一步再跑。",Part.Storm=>"預測線只到一半，剩下要替風留一點位置。",Part.Save=>"先看球往哪邊彎，再跑到紅圈的位置。",_=>"金球出手就站穩，等圈圈縮到剛好再按。"}; yield return Wait(.5f); hud.Fail("差一點！",$"{tip}\n下一次多一顆心，對手也會慢一點。"); yield return Wait(.3f); while(!Again()) yield return null; Retry();
+        mode=Mode2.Over; Ease.Failed(); keptTries++; keptAgain++; stage.hideAim=true; if(music) music.Duck(.5f); sound.Play("over"); stage.cheer=0; string tip=sim.part switch{Part.Warm=>"錐塔擋在中間時，按住後往旁邊拉，球會繞過去。",Part.Corner=>"往球門外側拉，讓球從企鵝外面彎回來。",Part.Wall=>"蓄力條停在橘色時放開，火焰球能撞飛整排。",Part.Rush=>"草皮上有滑鏟的影子時，先停一步再跑。",Part.Storm=>"預測線只到一半，剩下要替風留一點位置。",Part.Save=>"先看球往哪邊彎，再跑到紅圈的位置。",_=>"金球出手就站穩，等圈圈縮到剛好再按。"}; yield return Wait(.5f); hud.Fail("差一點！",$"{tip}\n下一次多一顆心，對手也會慢一點。"); yield return Wait(.3f); while(!Again()) yield return null; Retry();
     }
     static bool Again() { var k=Keyboard.current; var m=Mouse.current; return !LevelPause.Frozen && (k!=null && (k.spaceKey.wasPressedThisFrame || k.enterKey.wasPressedThisFrame || k.rKey.wasPressedThisFrame) || m!=null && m.leftButton.wasPressedThisFrame); }
     internal void Retry() { int from=sim.phase; sim.score=sim.corners=sim.bananas=0; sim.Begin((Part)keptPart,Dice(),keptTries,from); hud.Fail(null,null); if(music) music.Duck(1); stage.Release(); stage.Cut(); sound.Play("whistle"); Go(); }
@@ -115,7 +116,7 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         yield return Wait(.25f); hud.hud.Flash(new Color(1,.97f,.86f,1)); stage.Hour(7); sound.Play("purify"); stage.cheer=2.4f; stage.bearFree=true; stage.PlaceBear(new V(0,0,1.2f),180); stage.bearAt=new V(0,0,1.2f); stage.bearYaw=180; stage.bearRun=0; stage.bear.cheering=true; stage.Shot(new V(0,1.5f,-4.6f),new V(0,1.35f,3),44,99); stage.Cut(); yield return Wait(.5f); sound.Play("fanfare"); int total=keptScore+sim.score; string cup=keptAgain==0 && total>=Gold?"金盃！":keptAgain<=2?"銀盃":"銅盃"; hud.Title($"淨化完成！　{cup}",$"{total:N0} 分　最長連進 {Mathf.Max(keptBest,sim.bestStreak)} 球　死角 {keptCorners+sim.corners}　香蕉球 {keptBananas+sim.bananas}",CupHud.Orange,6.2f);
         for(float t=0;t<5.8f;t+=Time.deltaTime) { stage.cheer=1.6f; stage.Shot(new V(1.2f*Mathf.Sin(t*.4f),1.5f+t*.30f,-4.6f-t*.9f),new V(0,1.35f+t*.35f,3),44+t,3); if(Mathf.Repeat(t,.36f)<Time.deltaTime) PaintedStage.Burst(stage.confetti,stage.World(UnityEngine.Random.Range(-7f,7f),6,UnityEngine.Random.Range(1f,9f)),18); if(t>4.9f) hud.hud.dark=true; yield return null; } yield return Wait(.4f); Close(true);
     }
-    void Close(bool won) { if(finished) return; finished=true; sum=keptScore+sim.score; steady=keptAgain==0; if(won) Forget(); done(won); }
+    void Close(bool won) { if(finished) return; finished=true; moment=null; sum=keptScore+sim.score; steady=keptAgain==0; if(won) Forget(); done(won); }
     int sum; bool steady;     // 忘掉進度之前先記下來給紀念冊
     internal const int Gold=6200; (int,int) IKeepsake.Gathered => (sum,Gold); bool IKeepsake.Feat => steady; bool IKeepsake.Patchy => keptPart>0;
 
@@ -149,6 +150,7 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     // ---------------------------------------------------------------- 提示：第一次遇到才說，一次一句
     void Coach(float dt)
     {
+        if(Drill.On) return;
         clock+=dt; if(hud.Busy) { hud.hud.Say(""); return; } sayLeft-=dt; if(sayLeft>0) { hud.hud.Say(saying); return; } hud.hud.Say(""); if(sim.mode==Mode.Aim && !sim.holding) switch(sim.part)
         {
             case Part.Warm: if(sim.task==0) Once("aim",Thumbs.Say("滑鼠指著星盾，按住左鍵，差不多了就放開","右手按住「射門」，蓄力條有了就放開"),Thumbs.Pick(4,5)); else if(sim.task==1 && Thumbs.On) Once("drag","左手在畫面上拖曳，把準星移到星盾上",5); else if(sim.task==2) Once("bend",Thumbs.Say("按住後往旁邊拉，看著虛線繞過錐塔","按住「射門」往旁邊滑，讓虛線繞過錐塔"),5); else if(sim.task==3) Once("fire","鐵盾要火焰球：等蓄力條跑到橘色再放開",5); else if(sim.task==4) Once("both","兩招一起：火焰球也能轉彎",4); break; case Part.Corner: Once("corner","虛線要從企鵝外面繞過去，再彎進球門",4.5f); if(sim.task>0) Once("star","穿過星星圈再進球，加分",3); break;
@@ -158,7 +160,7 @@ public sealed class CupGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     }
 
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
-    bool ILevel.Ended => finished; bool ILevel.Cleared => mode==Mode2.Outro; string ILevel.LeaveNote => keptPart==0?"離開後要從熱身賽開始":$"再進來會從第 {keptPart+1} 場「{CupSim.Names[Mathf.Min(keptPart,6)]}」接著踢，關掉遊戲就要重來"; void ILevel.Leave() => Close(((ILevel)this).Cleared); float ILevel.Runway => mode==Mode2.Play?.9f:0; void ILevel.Paused() { }
+    bool ILevel.Ended => finished; bool ILevel.Cleared => mode==Mode2.Outro; string ILevel.LeaveNote => keptPart==0?"離開後要從熱身賽開始":$"再進來會從第 {keptPart+1} 場「{CupSim.Names[Mathf.Min(keptPart,6)]}」接著踢"; string ILevel.Here => $"第 {(int)sim.part+1} 場　{CupSim.Names[(int)sim.part]}"; void ILevel.Keep() { if(mode==Mode2.Play) { keptPart=(int)sim.part; keptPhase=sim.phase; moment=Freeze.Moment(sim,Fixed); } } void ILevel.Leave() => Close(((ILevel)this).Cleared); float ILevel.Runway => mode==Mode2.Play?.9f:0; void ILevel.Paused() { }
     void ILevel.Resumed() { var m=Mouse.current; var k=Keyboard.current; if(sim.holding && !(m!=null && m.leftButton.isPressed || k!=null && k.spaceKey.isPressed)) { sim.holding=false; sim.hold=0; held=pressing=false; } Cursor.lockState=CursorLockMode.Confined; Cursor.visible=false; }     // 蓄力途中放開了，當成取消，不射門
 
     void Update()

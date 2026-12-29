@@ -1,0 +1,122 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Celebratory gold sparkles & joy rays around the happy bear -->
+  <g stroke="#3A2658" stroke-width="6" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M 74 44 Q 78 72 106 76 Q 78 80 74 108 Q 70 80 42 76 Q 70 72 74 44 Z" fill="#FFC854"/>
+    <path d="M 442 40 Q 445 64 469 67 Q 445 70 442 94 Q 439 70 415 67 Q 439 64 442 40 Z" fill="#FFC854"/>
+    <circle cx="256" cy="38" r="10" fill="#FFC854"/>
+  </g>
+  <g stroke="#D6423E" stroke-width="8" stroke-linecap="round">
+    <line x1="214" y1="48" x2="206" y2="26"/>
+    <line x1="298" y1="48" x2="306" y2="26"/>
+  </g>
+
+  <!-- Hard paper-cut drop shadow silhouette -->
+  <g transform="translate(8 12)" opacity="0.24" fill="#26173D">
+    <circle cx="136" cy="134" r="68"/>
+    <circle cx="372" cy="126" r="68"/>
+    <ellipse cx="254" cy="246" rx="152" ry="130"/>
+    <circle cx="88" cy="306" r="46"/>
+    <circle cx="428" cy="296" r="46"/>
+    <path d="M 108 476 Q 118 374 254 374 Q 390 374 400 476 Q 254 498 108 476 Z"/>
+  </g>
+
+  <!-- Signature cream die-cut sticker border -->
+  <g fill="#FFF8E4" stroke="#FFF8E4" stroke-width="28" stroke-linejoin="round" stroke-linecap="round">
+    <circle cx="136" cy="134" r="60"/>
+    <circle cx="372" cy="126" r="60"/>
+    <path d="M 390 144 Q 456 114 476 150 Q 450 174 392 174 Z"/>
+    <path d="M 392 162 Q 456 164 468 198 Q 436 206 386 184 Z"/>
+    <ellipse cx="254" cy="246" rx="144" ry="124"/>
+    <path d="M 110 468 Q 120 368 254 368 Q 388 368 398 468 Q 254 490 110 468 Z"/>
+    <circle cx="88" cy="306" r="40"/>
+    <circle cx="428" cy="296" r="40"/>
+  </g>
+
+  <!-- Fluttering headband tails raised in joy -->
+  <path d="M 390 144 Q 456 114 474 148 Q 448 172 390 172 Z" fill="#D6423E" stroke="#3A2658" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M 392 164 Q 454 166 464 196 Q 434 204 386 184 Z" fill="#A6292A" stroke="#3A2658" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M 406 146 Q 436 134 454 144" fill="none" stroke="#EF5E56" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Blue Shirt / Torso -->
+  <path d="M 110 468 Q 120 376 182 366 L 326 366 Q 388 376 398 468 Q 254 490 110 468 Z" fill="#2E74B5" stroke="#3A2658" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M 168 410 L 158 468" stroke="#1F5387" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 340 410 L 350 468" stroke="#1F5387" stroke-width="8" stroke-linecap="round"/>
+  <path d="M 206 476 A 50 50 0 0 1 302 476 Q 254 486 206 476 Z" fill="#FFFDF5"/>
+
+  <!-- Both arms raised high in celebratory cheer -->
+  <g>
+    <!-- Left raised arm & paw -->
+    <path d="M 144 410 Q 98 388 86 334 L 124 324 Q 134 362 164 384 Z" fill="#E88E45" stroke="#3A2658" stroke-width="9" stroke-linejoin="round"/>
+    <circle cx="88" cy="306" r="38" fill="#E88E45" stroke="#3A2658" stroke-width="10"/>
+    <path d="M 66 282 A 28 28 0 0 1 112 284" fill="none" stroke="#F7B474" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="92" cy="314" rx="16" ry="12" fill="#FFF6DE"/>
+    <circle cx="76" cy="294" r="5.5" fill="#FFF6DE"/>
+    <circle cx="92" cy="288" r="6" fill="#FFF6DE"/>
+    <circle cx="107" cy="295" r="5.5" fill="#FFF6DE"/>
+
+    <!-- Right raised arm & paw -->
+    <path d="M 366 408 Q 412 384 426 326 L 388 316 Q 376 356 346 382 Z" fill="#E88E45" stroke="#3A2658" stroke-width="9" stroke-linejoin="round"/>
+    <circle cx="428" cy="296" r="38" fill="#E88E45" stroke="#3A2658" stroke-width="10"/>
+    <path d="M 404 272 A 28 28 0 0 1 450 274" fill="none" stroke="#F7B474" stroke-width="6" stroke-linecap="round"/>
+    <ellipse cx="424" cy="304" rx="16" ry="12" fill="#FFF6DE"/>
+    <circle cx="410" cy="284" r="5.5" fill="#FFF6DE"/>
+    <circle cx="426" cy="278" r="6" fill="#FFF6DE"/>
+    <circle cx="441" cy="285" r="5.5" fill="#FFF6DE"/>
+  </g>
+
+  <!-- Tilted joyful head group -->
+  <g transform="rotate(-3.5 254 248)">
+    <!-- Ears -->
+    <g stroke="#3A2658" stroke-width="10" stroke-linejoin="round">
+      <circle cx="138" cy="134" r="59" fill="#E88E45"/>
+      <path d="M 92 114 A 49 49 0 0 1 180 100" fill="none" stroke="#F7B474" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="142" cy="138" r="34" fill="#FFF6DE" stroke="#C56B2A" stroke-width="6"/>
+
+      <circle cx="370" cy="134" r="59" fill="#E88E45"/>
+      <path d="M 328 100 A 49 49 0 0 1 416 114" fill="none" stroke="#F7B474" stroke-width="9" stroke-linecap="round"/>
+      <circle cx="366" cy="138" r="34" fill="#FFF6DE" stroke="#C56B2A" stroke-width="6"/>
+    </g>
+
+    <!-- Head -->
+    <ellipse cx="254" cy="248" rx="142" ry="118" fill="#E88E45" stroke="#3A2658" stroke-width="10"/>
+    <path d="M 168 148 Q 254 124 340 148 Q 254 140 168 148 Z" fill="#F7B474"/>
+    <path d="M 138 302 Q 254 372 370 302 Q 350 360 254 362 Q 158 360 138 302 Z" fill="#C56B2A" opacity="0.52"/>
+    <path d="M 120 194 Q 254 180 388 194 L 386 208 Q 254 194 122 208 Z" fill="#C56B2A" opacity="0.45"/>
+
+    <!-- Plump Red Headband -->
+    <path d="M 102 174 Q 254 148 406 174 Q 418 188 402 204 Q 254 178 106 204 Q 90 188 102 174 Z" fill="#D6423E" stroke="#3A2658" stroke-width="10" stroke-linejoin="round"/>
+    <path d="M 112 194 Q 254 170 396 194" fill="none" stroke="#A6292A" stroke-width="7" stroke-linecap="round"/>
+    <path d="M 130 173 Q 254 154 378 173" fill="none" stroke="#EF5E56" stroke-width="6" stroke-linecap="round"/>
+    <path d="M 228 165 Q 264 162 298 166" fill="none" stroke="#FFFDF5" stroke-width="6.5" stroke-linecap="round"/>
+
+    <!-- Happy laughing crescent eyes (^ ^) -->
+    <path d="M 164 248 Q 194 214 224 248" fill="none" stroke="#26173D" stroke-width="13" stroke-linecap="round"/>
+    <path d="M 284 248 Q 314 214 344 248" fill="none" stroke="#26173D" stroke-width="13" stroke-linecap="round"/>
+
+    <!-- Extra rosy joyful cheeks with cute blush lines -->
+    <ellipse cx="148" cy="282" rx="27" ry="17" fill="#F38B7A"/>
+    <line x1="138" y1="278" x2="132" y2="288" stroke="#D6423E" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+    <line x1="152" y1="278" x2="146" y2="288" stroke="#D6423E" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+
+    <ellipse cx="360" cy="282" rx="27" ry="17" fill="#F38B7A"/>
+    <line x1="354" y1="278" x2="348" y2="288" stroke="#D6423E" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+    <line x1="368" y1="278" x2="362" y2="288" stroke="#D6423E" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
+
+    <!-- Cream Snout -->
+    <ellipse cx="254" cy="296" rx="70" ry="48" fill="#FFF6DE" stroke="#E4CCA0" stroke-width="4"/>
+    <!-- Glossy dark plum nose -->
+    <ellipse cx="254" cy="272" rx="24" ry="16" fill="#3D1F34"/>
+    <ellipse cx="246" cy="266" rx="8.5" ry="4" fill="#FFFFFF" opacity="0.72" transform="rotate(-12 246 266)"/>
+
+    <!-- Big open happy laugh mouth with cute tongue -->
+    <path d="M 218 296 Q 254 304 290 296 Q 286 340 254 340 Q 222 340 218 296 Z" fill="#3D1F34" stroke="#3A2658" stroke-width="6" stroke-linejoin="round"/>
+    <path d="M 232 328 Q 254 314 276 328 Q 268 338 254 338 Q 240 338 232 328 Z" fill="#EF5E56"/>
+  </g>
+
+  <!-- Plump Red Wrapped Scarf (sits crisply at neck) -->
+  <path d="M 152 378 L 198 388 L 186 442 Q 166 446 146 434 Z" fill="#D6423E" stroke="#3A2658" stroke-width="9" stroke-linejoin="round"/>
+  <line x1="162" y1="422" x2="182" y2="426" stroke="#FFC854" stroke-width="4" stroke-linecap="round"/>
+  <path d="M 146 356 Q 254 386 362 356 Q 378 378 358 400 Q 254 424 150 400 Q 130 378 146 356 Z" fill="#D6423E" stroke="#3A2658" stroke-width="10" stroke-linejoin="round"/>
+  <path d="M 158 389 Q 254 412 350 389" fill="none" stroke="#A6292A" stroke-width="7" stroke-linecap="round"/>
+  <path d="M 170 368 Q 254 388 338 368" fill="none" stroke="#EF5E56" stroke-width="5.5" stroke-linecap="round"/>
+</svg>

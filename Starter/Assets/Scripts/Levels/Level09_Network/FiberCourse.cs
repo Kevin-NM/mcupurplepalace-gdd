@@ -271,6 +271,13 @@ public static class FiberCourse
         for(int i=first;i<into.Count;i++) into[i].live=true;
         return at;
     }
+    /// 練習：0 擋在玩家這一條，旁邊有光點帶路；1 三條都擋住，要跳；2 一道和現在不同色的閘門。回傳擋路的那一件。
+    internal static Mark Practice(List<Mark> into,int step,float z,int lane,int color,float v)
+    {
+        list=into; route=0; int first=into.Count; var at=step==2?Add(Thing.Gate,z,0,1-color):Add(Thing.Crate,z,step==0?lane:0);
+        if(step==0) { int to=lane==0?1:0; Bits(z-8,z+8,to); } else if(step==1) { Crate(z,-1,1); Arc(z,lane,v); }
+        for(int i=first;i<into.Count;i++) into[i].live=true; into.Sort((a,b) => a.z.CompareTo(b.z)); return at;
+    }
     static void Slam(float z,params int[] lanes) { foreach(var l in lanes) Add(Thing.Slam,z,l); }
     static void Shock(float z) { for(int l=-1;l<=1;l++) Add(Thing.Shock,z,l); }
 }

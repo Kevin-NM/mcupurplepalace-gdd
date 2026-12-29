@@ -12,7 +12,7 @@ namespace MingChuan.Level12_Dorm
 /// 12 N 第一宿舍《手電筒守夜：怪談防線》。坐在下舖床尾不能走，只能轉頭。
 /// 聽聲音判斷紙鬼從哪裡來（前面陽台窗、左邊木門、右邊衣櫃、背後上舖），轉過去用手電筒照住它，它會僵住、發抖、縮回去。
 /// 手電筒按住才亮、會耗電；強光閃一次嚇退但很耗電。分三段撐到早上六點，天亮紫霧就散了。
-public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
+public sealed partial class NightWatchGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     internal enum Mode { Tutorial, Watch, Between, Fail, Dawn }
     internal sealed class Pace
@@ -38,6 +38,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     }
     internal const float Drain=.12f, Regen=.07f, RegenDelay=.6f, Wake=.25f, FlashCost=.30f, PeekNeed=.55f, CreepNeed=.9f, WindNeed=.3f;
 
+    [Kept] static int keptNight, keptDone, keptHearts, keptNerve, keptDark; [Kept] static float keptPower;      // 存檔時守到哪一段、過了幾隻、膽量與電量
     Action<bool> done;
     internal DormRoom room;
     internal DormHud hud;
@@ -80,6 +81,10 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         Cursor.lockState=CursorLockMode.Locked;
         Cursor.visible=false;
         if(Free.Num("from",0)>0) { StartSegment(Free.Num("from",0)); return; }
+        if(Drill.On) { StartTutorial(); return; }
+        if(keptNight>0 && !Free.On) { StartSegment(keptNight); (started,hearts,battery,nerve,blackouts)=(keptDone,Mathf.Max(1,keptHearts),Mathf.Max(.5f,keptPower),keptNerve,keptDark); hud.Hearts(hearts); segClock=night[segment].expect*started/Mathf.Max(1,night[segment].events); keptNight=0; return; }
+        // 剛練習過，或跳過了練習，就不用再教一次
+        if(!Free.On && Drill.Seen(ZoneId.Dorm)) { StartSegment(1); return; }
         StartTutorial();
         hud.Card("N 第一宿舍","手電筒守夜：怪談防線",DormHud.Moon,3.6f);
     }
@@ -165,6 +170,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     // ---------------------------------------------------------------- the tutorial before lights out
     void Tutorial(float dt)
     {
+        if(Drill.On) { Rehearse(dt); return; }
         tutClock+=dt;
         var door=haunts[(int)Spot.Door]; var win=haunts[(int)Spot.Window];
         switch(tut)
@@ -365,7 +371,7 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 
     void Fail()
     {
-        fails++; mode=Mode.Fail; failAge=0;
+        fails++; Ease.Failed(); mode=Mode.Fail; failAge=0;
         foreach(var x in haunts) if(x.Busy) { x.Enter(Stage.Idle,0); x.o=x.hint=0; }
         cat.Enter(Stage.Idle,0); room.Calm();
         hud.Fail("被紙鬼嚇破膽了！","三顆膽量都用完了，再撐一次",Thumbs.Say("按 R ","點一下，")+$"從 {Paces[segment].hour:00}:00 重來");
@@ -456,6 +462,8 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     bool ILevel.Ended => finished;
     bool ILevel.Cleared => mode==Mode.Dawn;
     string ILevel.LeaveNote => "離開的話，今晚要從頭守起";
+    string ILevel.Here => segment==0?"熄燈之前":Paces[segment].title;
+    void ILevel.Keep() { if(mode is Mode.Watch or Mode.Between && segment>0) { bool over=mode==Mode.Between && segment<3; int busy=0; foreach(var h in haunts) if(h.Busy) busy++; if(cat.Busy) busy++; (keptNight,keptDone,keptHearts,keptPower,keptNerve,keptDark)=over?(segment+1,0,3,1f,nerve,blackouts):(segment,Mathf.Max(0,started-busy),hearts,battery,nerve,blackouts); } }
     void ILevel.Leave() { bool won=((ILevel)this).Cleared; finished=true; done(won); }
     internal int nerve, blackouts;     // 紀念冊：每段守完剩下的膽量加起來、手電筒用到沒電幾次
     (int,int) IKeepsake.Gathered => (nerve,9); bool IKeepsake.Feat => blackouts==0;
@@ -466,13 +474,13 @@ public sealed class NightWatchGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         var k=Keyboard.current; var m=Mouse.current;
         if(k==null || finished) return;
         age+=dt;
-        if(k.rKey.wasPressedThisFrame && mode!=Mode.Dawn) { Restart(); return; }
+        if(k.rKey.wasPressedThisFrame && mode!=Mode.Dawn && !Drill.On) { Restart(); return; }
         if(mode!=Mode.Dawn)
         {
             Vector2 mouse=m?.delta.ReadValue()??Vector2.zero;
             float turn=(k.dKey.ReadValue()+k.rightArrowKey.ReadValue()-k.aKey.ReadValue()-k.leftArrowKey.ReadValue())*150;
             float tilt=(k.wKey.ReadValue()+k.upArrowKey.ReadValue()-k.sKey.ReadValue()-k.downArrowKey.ReadValue())*90;
-            yaw=Mathf.Repeat(yaw+mouse.x*.11f*Swing+turn*dt+180,360)-180;
+            if(on) swept+=Mathf.Abs(mouse.x*.11f*Swing+turn*dt); yaw=Mathf.Repeat(yaw+mouse.x*.11f*Swing+turn*dt+180,360)-180;
             pitch=Mathf.Clamp(pitch-mouse.y*.11f*Swing-tilt*dt,-72,62);
         }
         Look(dt);

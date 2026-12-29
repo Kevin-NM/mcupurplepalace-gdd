@@ -251,6 +251,9 @@ public sealed partial class PaperCourtGame
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => ended;
     bool ILevel.Cleared => settled;
+    string ILevel.Here => ChapterNo[Mathf.Clamp(chapter,0,3)]+"　"+TitleOf(Mathf.Clamp(chapter,1,3));
+    /// 記到最近的接續點（劇本裡的 @point）。
+    void ILevel.Keep() { if(mode==Mode.Menu) return; keptChapter=chapter; keptPoint=point; }
     string ILevel.LeaveNote => chapter<=1?"離開的話，第一章下次要從頭開始":$"演完的章節已經記下來了，下次從{ChapterNo[chapter]}接著演";
     void ILevel.Leave() => ExitLevel();
     void ILevel.Paused() { input=default; input.digit=-1; hold=false; }

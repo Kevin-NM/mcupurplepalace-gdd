@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="256" viewBox="0 0 512 256">
+  <!-- Hard offset drop shadow -->
+  <rect x="30" y="38" width="464" height="202" rx="46" fill="#26173D" opacity="0.25"/>
+
+  <!-- Outer cream die-cut sticker halo -->
+  <rect x="12" y="14" width="488" height="226" rx="54" fill="#FFF8E4"/>
+
+  <!-- 3D sculpted wide keycap base skirt -->
+  <rect x="24" y="26" width="464" height="202" rx="44" fill="#DFC9A4" stroke="#3A2658" stroke-width="12" stroke-linejoin="round"/>
+
+  <!-- Lower front face depth shading -->
+  <path d="M 32 164 L 480 164 L 480 184 Q 480 222 442 222 L 70 222 Q 32 222 32 184 Z" fill="#C9AE82"/>
+
+  <!-- Subtle corner bevel lines -->
+  <line x1="56" y1="166" x2="42" y2="204" stroke="#B69666" stroke-width="6" stroke-linecap="round"/>
+  <line x1="456" y1="166" x2="470" y2="204" stroke="#B69666" stroke-width="6" stroke-linecap="round"/>
+  <path d="M 74 214 L 438 214" stroke="#B69666" stroke-width="5" stroke-linecap="round"/>
+
+  <!-- Elevated blank cream wide keycap top face (center at y = 108 = 42.2% for code text) -->
+  <rect x="44" y="40" width="424" height="136" rx="30" fill="#FFF8E4" stroke="#3A2658" stroke-width="9" stroke-linejoin="round"/>
+
+  <!-- Top glossy highlight & lower soft rim -->
+  <path d="M 78 54 L 434 54" stroke="#FFFDF5" stroke-width="7.5" stroke-linecap="round"/>
+  <path d="M 76 164 L 436 164" stroke="#F3E2BE" stroke-width="6.5" stroke-linecap="round"/>
+
+  <!-- Delicate inner key-dish frame -->
+  <rect x="58" y="54" width="396" height="108" rx="20" fill="none" stroke="#F3E2BE" stroke-width="4.5"/>
+
+  <!-- Tactile bottom-center spacebar bar notch (low-contrast, clear of center text) -->
+  <rect x="218" y="152" width="76" height="7" rx="3.5" fill="#E4CCA0"/>
+</svg>

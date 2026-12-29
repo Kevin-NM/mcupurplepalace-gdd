@@ -12,7 +12,7 @@ namespace MingChuan.Level08_Tech
 /// 08 AA 科技大樓《電磁拔河：核心大回收》。磁束鉤住機器人的紫電池，跟牠拔河把電池拔出來，餵給回收機吞吞換成好電池，再射回去裝上。
 /// 修好阿推後拿到換極的磁吸槍，繞科技大樓一圈：走廊、倉庫、線圈井、測試跑道，最後帶著五台機器人回主機室拔出紫霧巨核。
 /// 規則全在 TugSim（純 C#，證明程式與自動玩家用同一份），這裡負責輸入、鏡頭、提示、聲音與演出。
-public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
+public sealed partial class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     [Kept] static int kept; [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=0;
     /// 紀念冊：十一段裡哪幾段一路平安（九段就算收齊）、磁力線斷過幾次。跟著 kept 一起算，從頭開始就清掉。
@@ -39,8 +39,9 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         ui=new GameObject("Tech HUD",typeof(RectTransform)).AddComponent<TechHud>(); ui.transform.SetParent(transform,false); ui.Build();
         var w=WeatherRuleHub.Instance; sim.hot=w && w.Latest!=null && w.Latest.temperature>=w.hotThreshold; ui.Badge(sim.hot?"高溫：電池微過熱，拔除速度 +10%":"");
         Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false;
+        bool taught=Drill.Graduated(ZoneId.Technology) && kept==0; if(taught) { kept=(int)Save.Teach; smooth=1; snapped=0; rough=false; }      // 練習時已經修好阿推了
         if(kept>0) { sim.Restart((Save)kept); sim.news.Clear(); } else { smooth=snapped=0; rough=false; } part=sim.save;
-        props.Build(lab,sim); lab.Warm(); Settle(); if(kept==0) { intro=3.4f; ui.hud.Shout("電磁拔河",new Color(1,.86f,.42f),2.0f); sound.Play("roar",.7f); Say("紫霧鑽進主機，機器人全都被紫電池弄壞了",3); } else Say(free?"這一段開始，磁力線準備好了":"從剛才那一段接著玩",2.5f);
+        props.Build(lab,sim); lab.Warm(); Settle(); if(Drill.On) return; if(kept==0) { intro=3.4f; ui.hud.Shout("電磁拔河",new Color(1,.86f,.42f),2.0f); sound.Play("roar",.7f); Say("紫霧鑽進主機，機器人全都被紫電池弄壞了",3); } else if(taught) Say(Touch("阿推修好了，送你換顏色的零件！按右鍵切換紅藍"),5); else Say(free?"這一段開始，磁力線準備好了":"從剛才那一段接著玩",2.5f);
     }
 
     /// 重來或接著玩之後，把畫面對到規則現在的樣子。
@@ -55,7 +56,9 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => ended;
     bool ILevel.Cleared => finale;
-    string ILevel.LeaveNote => sim.save==Save.Lab?"離開的話，要從頭開始":"這次遊戲裡再進來，會從這一段接著玩";
+    string ILevel.LeaveNote => sim.save==Save.Lab?"離開的話，要從頭開始":"再進來會從這一段接著玩";
+    string ILevel.Here => sim.save switch{ Save.Lab=>"實驗室", Save.Teach=>"磁力教室", Save.Ram=>"撞撞", Save.Crane=>"吊吊", Save.Well=>"線圈井", Save.Disc=>"轉轉", Save.Track=>"測試跑道", Save.Flip=>"翻翻", _=>"紫霧巨核" };
+    void ILevel.Keep() { kept=(int)sim.save; snapped+=sim.snaps; rough|=Scuffs>scuffs; }
     void ILevel.Leave() { ended=true; if(finale) kept=0; done(finale); if(!finale && !free) { rough|=Scuffs>scuffs; snapped+=sim.snaps; } }
     (int,int) IKeepsake.Gathered { get { int n=0; for(int i=0;i<=(int)Save.Boss3;i++) n+=smooth>>i&1; return (n,9); } } bool IKeepsake.Feat => snapped+sim.snaps==0;
     float ILevel.Runway => .9f;
@@ -187,13 +190,13 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         switch(e.what)
         {
             case News.BeamOn: sound.Play("beam_on"); break;
-            case News.Hook: sound.At(at,"hook",1.3f); if(e.id==0) Once(ref saidPull,"鉤住了！往箭頭的方向走，跟牠反方向拉",4); else if(e.id==1) Once(ref saidSpin,"轉轉會繞著你轉圈，往牠跑的反方向斜著拉",4); else if(e.id==3) Once(ref saidCrane,"吊吊只能沿著軌道左右跑，往反方向拉",4); else if(e.id==4) Once(ref saidFlip,"翻翻會換顏色！牠一換，你就按右鍵跟著換",4.5f); break;
+            case News.Hook: hooks++; sound.At(at,"hook",1.3f); if(e.id==0) Once(ref saidPull,"鉤住了！往箭頭的方向走，跟牠反方向拉",4); else if(e.id==1) Once(ref saidSpin,"轉轉會繞著你轉圈，往牠跑的反方向斜著拉",4); else if(e.id==3) Once(ref saidCrane,"吊吊只能沿著軌道左右跑，往反方向拉",4); else if(e.id==4) Once(ref saidFlip,"翻翻會換顏色！牠一換，你就按右鍵跟著換",4.5f); break;
             case News.Deflect: sound.At(at,"deflect",1.2f); Spark(lab.sparks,at,10); Say(e.id switch{1=>"磁束打在外殼上了，電池在阿推的背後",2=>"轉轉轉太快了，等它轉到頭暈再接",3=>"衝衝正在發飆，讓牠先撞上貨箱",4=>"吊吊躲在天花板上，拿貨箱引牠下來",_=>""},2.4f); break;
             case News.Repel: sound.At(at,"repel",1.2f); Spark(lab.sparks,at,8); shake=Mathf.Max(shake,.15f); Say(e.id==9?"同色會把牠推開！按右鍵換極":"同色會推開！按右鍵換極再試",2.4f); break;
             case News.Snap: gun.end=at; gun.Snap(); shake=.45f; sound.Play("snap"); Spark(lab.sparks,at,30); ui.hud.Flash(new Color(1,.25f,.2f,.35f)); Say(e.id switch{1=>"被線圈柱擋住，磁束斷了",2=>"視線離開太久，磁束斷了",4=>"極性沒跟著換，磁束被彈開了",_=>"張力太大，磁束斷了！牠暴衝時要放鬆"},3.2f); break;
             case News.Notch: sound.At(at,e.extra==1?"notch_1":"notch_2",1.4f); Spark(lab.sparks,at,24); gun.Kick(2); shake=.3f; Shout(e.extra==1?"喀！":"喀喀！",gold,.6f); break;
             case News.Yank: sound.Play("yank"); gun.Kick(1.4f); if(e.id==1) { Shout("猛拽！",new Color(1,.9f,.4f),.6f); Spark(lab.sparks,at,16); } break;
-            case News.Pop: sound.At(at,"pop",1.4f); Spark(lab.smoke,at,26); Spark(lab.stars,at,18); gun.Kick(3); shake=.5f; Shout("啵！",gold,1); if(who==Kind.Push) Say("拔出來了！對準回收機吞吞，按左鍵把紫電池丟給它",5); break;
+            case News.Pop: pops++; sound.At(at,"pop",1.4f); Spark(lab.smoke,at,26); Spark(lab.stars,at,18); gun.Kick(3); shake=.5f; Shout("啵！",gold,1); if(who==Kind.Push) Say("拔出來了！對準回收機吞吞，按左鍵把紫電池丟給它",5); break;
             case News.Tired: sound.At(at,"bot_tired",1.4f); Once(ref saidTired,"牠在喘氣！趁現在按空白鍵猛拽",3.5f); break;
             case News.Mad: sound.At(at,who==Kind.Core?"roar":"bot_mad",1.2f); break;
             case News.Warn: sound.At(at,"surge_warn",1.4f); Once(ref saidSurge,"牠要暴衝了！先放鬆，別讓光束變紅",3.5f); break;
@@ -206,9 +209,9 @@ public sealed class MagnetTugGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
             case News.Catch: sound.Play("catch"); break;
             case News.Drop: sound.At(at,"cell_drop",Mathf.Clamp(e.id*.18f,.3f,1.2f)); break;
             case News.OnPad: sound.At(at,"cell_drop",1.2f); if(!sim.Fixed(Kind.Push)) Say("吞吞把好電池吐到充電座上了，按住左鍵吸過來",5); break;
-            case News.Eat: gulp.Chew(1.1f); sound.At(at,"gulp",1.4f); Spark(lab.smoke,at,20); break;
+            case News.Eat: eats++; gulp.Chew(1.1f); sound.At(at,"gulp",1.4f); Spark(lab.smoke,at,20); break;
             case News.Spit: sound.At(at,"spit",1.4f); break;
-            case News.Fixed:
+            case News.Fixed: fixes++;
                 sound.Play("fixed"); Spark(lab.stars,at+Vector3.up*.5f,30); Shout(sim.bots[e.id].title+"修好了！",mint,1.6f); bots[e.id].Show(9,2.5f);
                 Say(who switch{Kind.Push=>"阿推送你換極的零件！右鍵切換紅藍。牠推開了左邊的門",Kind.Ram=>"衝衝修好了！天花板上還有一台吊吊在偷貨箱",Kind.Crane=>"吊吊修好了！衝衝要去撞開平台前的鐵門",Kind.Spin=>"轉轉修好了！吊吊放下吞吞，過來接你",_=>"翻翻修好了！大家一起回主機室"},5);
                 if(who==Kind.Push) { lab.lit[0]=1; ui.Keys(true); } if(who==Kind.Crane) lab.lit[1]=1; if(who==Kind.Flip) lab.lit[2]=1; break;

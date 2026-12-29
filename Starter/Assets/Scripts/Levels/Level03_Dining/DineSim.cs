@@ -37,7 +37,7 @@ public sealed class DineSim
     public readonly List<Entry> queue=new(); public int next; float gap;
     public int stage, tries, lane, open=1, dishes=3, hearts=Hearts, combo, best, served, caught, perfect, lost, ids; public float gag, mercy, bell, ringing, time; public bool over, done, lesson, bells, frozen;
     /// 自由模式的調整：每段幾顆心、客人與空碗的快慢、失誤不扣心。
-    public int full=Hearts; public float hurry=1, slide=1; public bool calm;
+    public bool endless; public int full=Hearts; public float hurry=1, slide=1; public bool calm;
     float carry, arrived=9; int again; int lastServe=-1; Dish lastDish; float sinceServe=9; public float walk=.6f, back=4; public float heldUp;   // heldUp：因為怕來不及而多等了多久
     DinePilot scout; DineSim scoutSim;
 
@@ -58,6 +58,11 @@ public sealed class DineSim
         var c=into??new DineSim(); c.guests.Clear(); c.plates.Clear(); c.bowls.Clear(); c.news.Clear(); c.queue.Clear(); c.next=0; foreach(var g in guests) c.guests.Add(g.Copy()); foreach(var p in plates) c.plates.Add(p.Copy()); foreach(var b in bowls) c.bowls.Add(b.Copy());
         c.stage=stage; c.lane=lane; c.open=open; c.dishes=dishes; c.hearts=1; c.gag=gag; c.mercy=0; c.bell=0; c.bells=false; c.ringing=ringing; c.lesson=false; c.over=c.done=false; c.walk=walk; c.back=back; c.ids=ids; c.carry=0; c.combo=0; c.arrived=arrived; c.sinceServe=9; c.time=0; return c;
     }
+
+    /// 練習：不照時段放人，要誰來就叫誰來，沒吃到的不扣也不催。
+    public void Practice() { endless=true; lesson=true; calm=true; bells=false; bell=0; queue.Clear(); next=0; gap=0; walk*=.8f; }
+    public void Call(int lane,Dish want,int look) { queue.Add(new Entry{gap=0,lane=lane,kind=GuestKind.Student,look=look,first=want,second=want}); gap=0; }
+    public bool Empty => next>=queue.Count && plates.Count==0 && bowls.Count==0 && !guests.Exists(g=>g.state is GuestState.Walk or GuestState.Push or GuestState.Eat);
 
     void Tell(DineNews what,int lane=0,float at=0,float power=0,Dish dish=0,Guest g=null,int id=0,Oops oops=0) => news.Add(new DineEvent{what=what,lane=lane,at=at,power=power,dish=dish,guest=g,id=id,oops=oops});
 
@@ -94,7 +99,7 @@ public sealed class DineSim
         Door(dt); Walk(dt); Slide(dt); Return(dt);
         for(int i=0;i<guests.Count && !over;i++) { var g=guests[i]; if(g.Waiting && g.x<=Reach) { g.state=GuestState.Bite; g.t=0; if(lesson) Again(g); Fail(Oops.Reached,g.lane,g.x,g.Want,g); } }
         guests.RemoveAll(g=>g.state==GuestState.Gone); if(over) return;
-        if(next>=queue.Count && plates.Count==0 && bowls.Count==0 && !guests.Exists(g=>g.state is GuestState.Walk or GuestState.Push or GuestState.Eat)) { done=true; Tell(DineNews.Stage,0,0,stage); }
+        if(!endless && next>=queue.Count && plates.Count==0 && bowls.Count==0 && !guests.Exists(g=>g.state is GuestState.Walk or GuestState.Push or GuestState.Eat)) { done=true; Tell(DineNews.Stage,0,0,stage); }
     }
 
     /// 門口：時間到、門口沒有擠著人、而且算過「加上這一位還應付得來」才放客人進來。場上沒事做的時候會來得快一點。

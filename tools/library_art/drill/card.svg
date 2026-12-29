@@ -1,0 +1,50 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="500" height="92" viewBox="0 0 500 92">
+  <!-- Hard paper-stack drop shadow -->
+  <rect x="14" y="13" width="478" height="75" rx="14" fill="#26173D" opacity="0.24"/>
+
+  <!-- Tilted kraft under-sheet peeking bottom-right -->
+  <g transform="rotate(1.15 250 48)">
+    <rect x="11" y="10" width="478" height="74" rx="13" fill="#F3E2BE" stroke="#3A2658" stroke-width="3.2" stroke-linejoin="round"/>
+    <path d="M 468 78 L 482 78 L 482 64" fill="none" stroke="#CFAF7C" stroke-width="2" stroke-linecap="round"/>
+  </g>
+
+  <!-- Outer cream die-cut sticker halo for dark-background legibility -->
+  <rect x="5" y="3" width="486" height="82" rx="15" fill="#FFFDF5"/>
+
+  <!-- Main cream cardstock body (x: 8..488, y: 6..82) -->
+  <rect x="8" y="6" width="480" height="76" rx="13" fill="#FFF8E4" stroke="#3A2658" stroke-width="3.5" stroke-linejoin="round"/>
+
+  <!-- Subtle top paper highlight & bottom warm bevel -->
+  <path d="M 22 9.5 L 474 9.5" stroke="#FFFDF5" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M 19 78.5 L 477 78.5" stroke="#F3E2BE" stroke-width="3" stroke-linecap="round"/>
+
+  <!-- Left decorative craft stripe (sits behind coach overlap) -->
+  <path d="M 21 8 L 35 8 L 35 80 L 21 80 Q 10 80 10 69 L 10 19 Q 10 8 21 8 Z" fill="#F3E2BE"/>
+  <line x1="35" y1="9" x2="35" y2="79" stroke="#E4CCA0" stroke-width="1.5" stroke-dasharray="3 3"/>
+
+  <!-- Subtle top-center-left gold masking tape tab -->
+  <g transform="rotate(-2.2 236 7)">
+    <rect x="208" y="2" width="56" height="9.5" rx="2.5" fill="#FFC854" stroke="#3A2658" stroke-width="2" stroke-linejoin="round"/>
+    <line x1="215" y1="5" x2="257" y2="5" stroke="#FFE18D" stroke-width="1.6" stroke-linecap="round"/>
+  </g>
+
+  <!-- Vertical stitched craft divider between text zone and input-demo pocket -->
+  <line x1="347" y1="14" x2="347" y2="74" stroke="#CFAF7C" stroke-width="2" stroke-linecap="round" stroke-dasharray="4 4.5"/>
+
+  <!-- Right recessed kraft pocket for animated key/mouse/touch demo (356..480, 12..76) -->
+  <rect x="356" y="12" width="124" height="64" rx="9" fill="#F3E2BE" stroke="#CFAF7C" stroke-width="1.8"/>
+  <!-- Inner recessed top-left shadow lip -->
+  <path d="M 365 14 L 471 14 Q 478 14 478 21 L 478 24 Q 478 18 471 18 L 365 18 Q 358 18 358 24 L 358 21 Q 358 14 365 14 Z" fill="#E4CCA0"/>
+  <!-- Inner dashed frame inside demo pocket -->
+  <rect x="361" y="17" width="114" height="54" rx="6" fill="none" stroke="#CFAF7C" stroke-width="1.4" stroke-dasharray="4 3.5"/>
+
+  <!-- Tiny corner registration dots for handmade stationery charm -->
+  <circle cx="43" cy="15" r="1.8" fill="#CFAF7C"/>
+  <circle cx="43" cy="73" r="1.8" fill="#CFAF7C"/>
+  <circle cx="339" cy="15" r="1.8" fill="#CFAF7C"/>
+  <circle cx="339" cy="73" r="1.8" fill="#CFAF7C"/>
+
+  <!-- Tiny decorative crimson corner bookmark notch on top-right of main card -->
+  <path d="M 469 8 L 477 8 Q 486 8 486 17 L 486 25 Z" fill="#D6423E"/>
+  <path d="M 469 8 L 486 25" stroke="#3A2658" stroke-width="2" stroke-linecap="round"/>
+</svg>

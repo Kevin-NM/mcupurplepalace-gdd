@@ -42,7 +42,7 @@ internal sealed class GardenHud : MonoBehaviour
     {
         if(!wheel) return; for(int i=0;i<4;i++) { bool on=i==now; var c=Color.Lerp(Tone[i],on?Color.white:Ink,on?.12f:.38f); c.a=on?1:.86f; slice[i].color=Color.Lerp(slice[i].color,c,1-Mathf.Exp(-14*dt)); slice[i].rectTransform.localScale=Vector3.Lerp(slice[i].rectTransform.localScale,Vector3.one*(on?1.12f:.94f),1-Mathf.Exp(-16*dt)); }
     }
-    internal void Show(bool on) { shown=on; card.gameObject.SetActive(on); side.gameObject.SetActive(on); aim.gameObject.SetActive(on); keys.gameObject.SetActive(on); strip.gameObject.SetActive(on); if(wheel) { wheel.gameObject.SetActive(on); foreach(var s in slice) s.gameObject.SetActive(on); } }
+    internal void Show(bool on) { shown=on; card.gameObject.SetActive(on && !Drill.On); side.gameObject.SetActive(on && !Drill.On); if(Drill.On) strip.enabled=false; aim.gameObject.SetActive(on); keys.gameObject.SetActive(on); strip.gameObject.SetActive(on); if(wheel) { wheel.gameObject.SetActive(on); foreach(var s in slice) s.gameObject.SetActive(on); } }
     internal void Title(string a,string b,float seconds) { big.text=a; small.text=b; titleAge=0; titleLife=seconds; wide=Mathf.Max(big.GetPreferredValues(a,1100,96).x,small.GetPreferredValues(b,1100,44).x)+90; board.rectTransform.sizeDelta=new(wide,b==""?100:138); board.rectTransform.anchoredPosition=new(0,b==""?-134:-154); }
     /// 0 還沒找到、1 帶在身上、2 已插回樹上。
     internal void Item(int k,int now) { if(state[k]==now) return; state[k]=now; pop[k]=1; var c=k<4?Tone[k]:new Color(.86f,.36f,.50f); icon[k].color=now==0?Empty:c; ring[k].color=now==2?new Color(c.r,c.g,c.b,.28f):Well; }

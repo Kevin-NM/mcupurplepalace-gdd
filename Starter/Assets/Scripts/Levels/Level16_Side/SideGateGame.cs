@@ -9,7 +9,7 @@ namespace MingChuan.Level16_Side
 /// 16 側門《紙片摺疊：2D／3D 翻轉》。側門外的街道是一座紙板舞台，Tab 隨時把它壓成一張插畫，再按一次撐開。
 /// 2D 沒有遠近：看起來相連就是相連，看起來擋住就是擋住；3D 有遠近：牆只有一張紙厚，後面還藏著東西。
 /// 整關是一本立體書：紙板街、夜市、公寓剖面、屋頂與高架，最後翻回側門。規則都在 FoldTrip，這裡管操作、鏡頭與演出。
-public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
+public sealed partial class SideGateGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
 {
     // 觸控：左手搖桿，右手跳與翻頁。右邊的數字只在觸控時用：燈籠看多久才算看到、捲紙的霧多快
     static float Patient => Thumbs.Pick(1,1.35f); static float Slower => Thumbs.Pick(1,.88f);
@@ -33,7 +33,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     internal int chapter, flips, blocked, falls, sewn, starsBefore, cranesBefore, starsAll, cranesAll; internal bool finished;
     internal int mark => trip.mark; internal int stars => starsBefore+trip.stars; internal int cranes => cranesBefore+trip.cranes; internal bool hasKey => trip.key;
     /// 同一次遊戲中途離開，再進來接著翻到的那一頁。不寫進存檔。
-    internal sealed class Bookmark { internal int chapter, stars, cranes; internal FoldTrip trip; } [Kept] internal static Bookmark kept;
+    internal sealed class Bookmark { internal int chapter, stars, cranes; internal FoldTrip trip; internal bool exact; } [Kept] internal static Bookmark kept;
     FoldLens lens; PalaceMusic music; SidePage page;
     float acc, clock, noFloor, snap, slapClock,  modeClock, sinceFlip=9, bonk=1, punch, yaw, side=1, card=1, stride, mouseIdle, ground, stay, sectionFalls, said, warnClock, bearRun; int combo, tipSection=-1; bool wantJump, carryA, carryD, skipped, wantSide, waiting; SideCat helper; int snapped;
     bool torn; bool AtGate => mode==Mode.Sew && skipped || mode==Mode.Win || mode==Mode.Intro && !skipped;
@@ -50,10 +50,11 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
         hud=new GameObject("Side HUD",typeof(RectTransform)).AddComponent<SideHud>(); hud.transform.SetParent(transform,false); hud.Build(Thumbs.Say("WASD 移動　滑鼠 轉視角　空白鍵 跳　Tab／右鍵 翻頁　R 回旗子　Esc 暫停","")); me=this; page=SidePage.Make(hud.transform);
         transform.position=Spot;
         music=FindFirstObjectByType<PalaceMusic>(); Cursor.lockState=CursorLockMode.Locked; Cursor.visible=false;
-        hud.Total(starsAll,cranesAll);
+        hud.Total(starsAll,cranesAll); taught=Drill.Graduated(CampusCore.ZoneId.Side) && kept==null;
+        if(Drill.On) { torn=skipped=true; Open(Trip(0)); Stand(0); raw=goal=0; mode=Mode.Play; Aim(0,true); hud.Show(false); Draw(0); return; }
         if(kept!=null)
         {
-            chapter=kept.chapter; starsBefore=kept.stars; cranesBefore=kept.cranes; Open(kept.trip); Stand(trip.mark); torn=true; skipped=true; mode=Mode.Play; hud.Show(true); hud.Stars(stars); hud.Cranes(cranes); Aim(0,true); hud.Title($"第 {chapter+1} 頁　{trip.plan.title}","接著上次的地方",2.4f);
+            chapter=kept.chapter; starsBefore=kept.stars; cranesBefore=kept.cranes; Open(kept.trip); if(kept.exact) Here(); else Stand(trip.mark); torn=true; skipped=true; mode=Mode.Play; hud.Show(true); hud.Stars(stars); hud.Cranes(cranes); Aim(0,true); hud.Title($"第 {chapter+1} 頁　{trip.plan.title}","接著上次的地方",2.4f);
             if(trip.pins>0 && trip.pins==trip.pulled.Length) Next();   // 三根霧釘都拔了才離開的，直接回到縫門
             Draw(0); return;
         }
@@ -71,7 +72,9 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     // ---------------------------------------------------------------- 暫停畫面（LevelPause）需要知道的事
     bool ILevel.Ended => done==null;
     bool ILevel.Cleared => finished;
-    string ILevel.LeaveNote => "這次遊戲還沒關掉以前，回來會從同一頁接著走";
+    string ILevel.LeaveNote => "再進來會從同一頁接著走";
+    string ILevel.Here => $"第 {chapter+1} 頁　{trip.plan.title}";
+    void ILevel.Keep() { if(mode is Mode.Intro or Mode.Win || finished) return; kept=new Bookmark{chapter=chapter,stars=starsBefore,cranes=cranesBefore,trip=trip,exact=mode==Mode.Play && raw==goal && body.grounded && !trip.hunting}; }
     void ILevel.Leave() { kept=finished || mode==Mode.Intro?null:new Bookmark{chapter=chapter,stars=starsBefore,cranes=cranesBefore,trip=trip}; Complete(finished); }
     float ILevel.Runway => .6f;
     (int,int) IKeepsake.Gathered => (cranes,cranesAll); bool IKeepsake.Feat => stars>=starsAll;
@@ -91,7 +94,7 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
                 if((turn || jump) && modeClock>.5f && !skipped) modeClock=Mathf.Max(modeClock,3.9f);
                 if(!torn && modeClock>1.5f) { torn=true; sewn=0; if(modeClock<3.8f) { sound.Play("rip",1); PaintedStage.Burst(stage.goo,World(Gate+new V(0,2.4f,-1)),30); hud.hud.Say("側門被紫霧撕成了六片！"); } }
                 if(goal>0 && modeClock>2.3f && modeClock<3.8f) { goal=0; sound.Turn(false,0); }
-                if(modeClock>4.0f && !skipped) { skipped=true; hud.hud.Flash(new Color(1,.97f,.89f,1)); chapter=Free.Num("from",0); Open(Trip(chapter)); Stand(0); raw=goal=0; Aim(0,true); sound.Play("flag",.4f); hud.hud.Say(""); hud.Title("第 1 頁　紙板街","一頁一頁翻過去，把側門縫回來",2.6f); }
+                if(modeClock>4.0f && !skipped) { skipped=true; hud.hud.Flash(new Color(1,.97f,.89f,1)); chapter=Free.Num("from",0); var street=Trip(chapter); if(taught) Walked(street); Open(street); Stand(taught?1:0); raw=goal=0; Aim(0,true); sound.Play("flag",.4f); hud.hud.Say(""); hud.Title("第 1 頁　紙板街",taught?"從早餐街接著走，把側門縫回來":"一頁一頁翻過去，把側門縫回來",2.6f); hud.Stars(stars); hud.Cranes(cranes); }
                 if(modeClock>4.25f) { mode=Mode.Play; hud.Show(true); stay=0; }
                 break;
             case Mode.Play: Play(dt,k,turn,jump); break;
@@ -229,19 +232,22 @@ public sealed class SideGateGame : MonoBehaviour, ILevel, IKeepsake, IThumbs
     }
 
     // ---------------------------------------------------------------- 檢查點、掉落與拾取
-    void Stand(int i)
+    void Stand(int i) { trip.over=false; trip.Stand(i); Here(); raw=goal=0; stage.aside=false; hud.Page(false,false); }
+    /// 鏡頭與畫面跟到小熊現在的位置；存檔時是攤平的，回來也是攤平的。
+    void Here()
     {
-        trip.notes.Clear(); trip.over=false; trip.Stand(i); trip.notes.Clear();
-        was=shown=At; slip=V.zero; acc=0; ground=body.y; yaw=90; side=1; lens.turn=0; lens.tilt=21; wantJump=carryA=carryD=waiting=false; carry=0; stage.aside=false; hud.Page(false,false);
+        trip.notes.Clear(); raw=goal=body.flat?1:0;
+        was=shown=At; slip=V.zero; acc=0; ground=body.y; yaw=90; side=1; lens.turn=0; lens.tilt=21; wantJump=carryA=carryD=waiting=false; carry=0; stage.aside=body.flat && body.aside; hud.Page(body.flat,body.aside);
     }
     void Drop(bool fell)
     {
-        waiting=false; if(fell) { falls++; sectionFalls++; sound.Play("fall",.8f); PaintedStage.Burst(stage.goo,World(At+V.up*.4f),26); stage.bear.Hurt(); }
+        waiting=false; if(fell) { Ease.Failed(.4f); falls++; sectionFalls++; sound.Play("fall",.8f); PaintedStage.Burst(stage.goo,World(At+V.up*.4f),26); stage.bear.Hurt(); }
         else sound.Play("rip",.6f);
         mode=Mode.Fall; modeClock=fell?0:.12f; skipped=false; hud.hud.Say("");
     }
     void Reach(int i)
     {
+        if(Drill.On) { sound.Play("flag",.7f); return; }
         stay=sectionFalls=0; sound.Play("flag",.7f); var f=stage.flags[i].localPosition; PaintedStage.Burst(stage.shine,World(f+V.up*2),14); if(!trip.hunting) hud.Title("",world.plan.flags[i].name,1.8f);
     }
     V Seen(FoldSpot s) => body.aside?new(body.X-1,s.y,s.z):new(s.x,s.y,body.flat?body.Z-1:s.z);

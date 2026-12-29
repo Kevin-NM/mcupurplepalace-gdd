@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <g transform="rotate(-8 128 128)">
+    <!-- Hard paper-stamp drop shadow -->
+    <circle cx="132" cy="135" r="108" fill="#26173D" opacity="0.24"/>
+
+    <!-- Cream paper sticker outer halo -->
+    <circle cx="128" cy="128" r="112" fill="#FFF8E4"/>
+
+    <!-- Bold ink-purple outer edge -->
+    <circle cx="128" cy="128" r="103" fill="#228A5C" stroke="#3A2658" stroke-width="8"/>
+
+    <!-- Subtle top emerald highlight arc -->
+    <path d="M 58 84 A 86 86 0 0 1 198 84" fill="none" stroke="#3EB57D" stroke-width="8" stroke-linecap="round" opacity="0.8"/>
+
+    <!-- Bottom emerald depth arc -->
+    <path d="M 60 176 A 86 86 0 0 0 196 176" fill="none" stroke="#166342" stroke-width="8" stroke-linecap="round" opacity="0.7"/>
+
+    <!-- Cream inner double-ring rubber stamp border -->
+    <circle cx="128" cy="128" r="85" fill="none" stroke="#FFF8E4" stroke-width="5.5"/>
+    <circle cx="128" cy="128" r="74" fill="none" stroke="#FFF8E4" stroke-width="2.5" stroke-dasharray="7 7" stroke-linecap="round"/>
+
+    <!-- Four cardinal accent dots along the stamp ring -->
+    <circle cx="128" cy="36" r="4.5" fill="#FFC854"/>
+    <circle cx="128" cy="220" r="4.5" fill="#FFC854"/>
+    <circle cx="36" cy="128" r="4.5" fill="#FFC854"/>
+    <circle cx="220" cy="128" r="4.5" fill="#FFC854"/>
+
+    <!-- Star shadow inside stamp -->
+    <polygon points="131,64 149,104 193,109 160,139 170,183 131,161 92,183 102,139 69,109 113,104" fill="#166342" opacity="0.55"/>
+
+    <!-- Chunky golden reward star -->
+    <polygon points="128,58 147,99 192,104 158,135 168,179 128,157 88,179 98,135 64,104 109,99" fill="#FFC854" stroke="#3A2658" stroke-width="7.5" stroke-linejoin="round"/>
+
+    <!-- Star upper-left warm bevel highlight -->
+    <polygon points="128,69 141,101 128,124 96,110 113,102" fill="#FFE18D"/>
+    <!-- Star lower-right golden depth facet -->
+    <polygon points="128,124 155,134 162,170 128,151" fill="#E09A24" opacity="0.45"/>
+    <!-- Crisp shine dot on star -->
+    <circle cx="121" cy="95" r="5" fill="#FFFDF5"/>
+
+    <!-- Tiny authentic hand-stamped ink texture specks -->
+    <circle cx="72" cy="70" r="2.6" fill="#FFF8E4" opacity="0.65"/>
+    <circle cx="192" cy="176" r="3" fill="#FFF8E4" opacity="0.6"/>
+    <circle cx="66" cy="178" r="2.2" fill="#FFF8E4" opacity="0.55"/>
+    <circle cx="186" cy="76" r="2.4" fill="#FFF8E4" opacity="0.55"/>
+  </g>
+</svg>

@@ -69,7 +69,7 @@ internal sealed class LibraryHud : MonoBehaviour
         for(int i=0;i<ring.Length;i++) { float a=(90-360f*i/ring.Length)*Mathf.Deg2Rad; ring[i]=Add<Image>("Progress",transform,Vector2.one*.5f,new Vector2(Mathf.Cos(a),Mathf.Sin(a))*25,new(4,8)); ring[i].rectTransform.localRotation=Quaternion.Euler(0,0,a*Mathf.Rad2Deg-90); }
         dot=Add<Image>("Aim",transform,Vector2.one*.5f,Vector2.zero,new(7,7)); dot.sprite=round;
         card=Box("Tip card",transform,new(.5f,0),new(0,64),new(520,46),.78f); tip=Text("Tip",card.transform,Vector2.one*.5f,new(0,1),new(1100,44),22,cream);
-        keys=Text("Keys",transform,new(.5f,0),new(0,24),new(1200,26),15,new(.86f,.89f,1,.72f)); keys.text=Thumbs.On?"":"WASD 移動　Shift 踮腳　按住左鍵 / 空白鍵 聚光　E 拿取　F 丟紙團　R 回到這一區入口　Esc 暫停";
+        keys=Text("Keys",transform,new(.5f,0),new(0,24),new(1200,26),15,new(.86f,.89f,1,.72f)); keys.text=Thumbs.On || Drill.On?"":"WASD 移動　Shift 踮腳　按住左鍵 / 空白鍵 聚光　E 拿取　F 丟紙團　R 回到這一區入口　Esc 暫停";
         shout=Text("Shout",transform,Vector2.one*.5f,new(0,130),new(1200,180),96,new(1,.86f,.50f)); shout.fontStyle=FontStyles.Bold;
         title=Text("Title",transform,Vector2.one*.5f,new(0,-165),new(1200,200),52,cream);
         // 過關字放在書桌前緣的底板上，不擋館長和歸位的書。

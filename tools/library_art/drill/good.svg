@@ -1,0 +1,90 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Decorative starburst sparkles bursting around the stamp -->
+  <g stroke="#3A2658" stroke-width="7" stroke-linejoin="round" stroke-linecap="round">
+    <!-- Top-left big gold 4-point star -->
+    <path d="M 62 42 Q 66 78 102 82 Q 66 86 62 122 Q 58 86 22 82 Q 58 78 62 42 Z" fill="#FFC854"/>
+    <!-- Bottom-right big gold 4-point star -->
+    <path d="M 454 384 Q 458 416 490 420 Q 458 424 454 456 Q 450 424 418 420 Q 450 416 454 384 Z" fill="#FFC854"/>
+    <!-- Top-right small sparkle -->
+    <path d="M 448 64 Q 450 82 468 84 Q 450 86 448 104 Q 446 86 428 84 Q 446 82 448 64 Z" fill="#FFF8E4"/>
+    <!-- Bottom-left celebratory dot -->
+    <circle cx="58" cy="432" r="14" fill="#FFC854"/>
+  </g>
+  <!-- Comic punch ticks -->
+  <g stroke="#FFC854" stroke-width="9" stroke-linecap="round">
+    <line x1="398" y1="38" x2="416" y2="18"/>
+    <line x1="468" y1="138" x2="492" y2="128"/>
+    <line x1="32" y1="364" x2="56" y2="356"/>
+  </g>
+
+  <!-- Main tilted woodblock/hanko reward stamp -->
+  <g transform="rotate(-7 256 256)">
+    <!-- Hard offset drop shadow -->
+    <rect x="64" y="82" width="396" height="366" rx="64" fill="#26173D" opacity="0.28"/>
+
+    <!-- Thick cream die-cut sticker border -->
+    <rect x="44" y="60" width="424" height="392" rx="74" fill="#FFF8E4"/>
+
+    <!-- Bold ink-purple outer seal frame -->
+    <rect x="58" y="74" width="396" height="364" rx="62" fill="#D6423E" stroke="#3A2658" stroke-width="13" stroke-linejoin="round"/>
+
+    <!-- Upper bevel warm red highlight & lower deep crimson depth -->
+    <path d="M 118 86 L 394 86 Q 436 86 438 128" fill="none" stroke="#EF5E56" stroke-width="11" stroke-linecap="round"/>
+    <path d="M 76 382 Q 80 424 122 424 L 392 424 Q 436 424 440 380" fill="none" stroke="#A6292A" stroke-width="12" stroke-linecap="round"/>
+
+    <!-- Inner cream hanko double border -->
+    <rect x="80" y="96" width="352" height="320" rx="46" fill="none" stroke="#FFF8E4" stroke-width="9"/>
+    <rect x="93" y="109" width="326" height="294" rx="36" fill="none" stroke="#FFC854" stroke-width="3.5" stroke-dasharray="14 10" stroke-linecap="round"/>
+
+    <!-- Subtle inner corner seal brackets -->
+    <circle cx="106" cy="122" r="5" fill="#FFF8E4"/>
+    <circle cx="406" cy="122" r="5" fill="#FFF8E4"/>
+    <circle cx="106" cy="390" r="5" fill="#FFF8E4"/>
+    <circle cx="406" cy="390" r="5" fill="#FFF8E4"/>
+
+    <!-- Carved depth shadow behind hand-drawn 「好！」 -->
+    <g transform="translate(6 8)" fill="none" stroke="#A6292A" stroke-width="24" stroke-linecap="round" stroke-linejoin="round">
+      <!-- 女 shadow -->
+      <path d="M 168 158 Q 154 218 134 266 L 210 324"/>
+      <path d="M 204 212 Q 190 296 126 350"/>
+      <path d="M 114 232 L 218 212"/>
+      <!-- 子 shadow -->
+      <path d="M 244 172 L 330 172 L 288 224"/>
+      <path d="M 288 224 Q 302 288 290 344 L 260 326"/>
+      <path d="M 230 256 L 344 248"/>
+      <!-- ！ shadow -->
+      <path d="M 380 166 L 376 284"/>
+      <circle cx="376" cy="336" r="15" fill="#A6292A" stroke="none"/>
+    </g>
+
+    <!-- Hand-crafted path lettering: 「好！」 (pure paths, zero <text>) -->
+    <g fill="none" stroke="#FFF8E4" stroke-width="23" stroke-linecap="round" stroke-linejoin="round">
+      <!-- Left radical: 女 -->
+      <!-- 撇點 -->
+      <path d="M 168 158 Q 154 218 134 266 L 210 324"/>
+      <!-- 撇 -->
+      <path d="M 204 212 Q 190 296 126 350"/>
+      <!-- 橫 -->
+      <path d="M 114 232 L 218 212"/>
+
+      <!-- Right radical: 子 -->
+      <!-- 橫撇 -->
+      <path d="M 244 172 L 330 172 L 288 224"/>
+      <!-- 彎鉤 -->
+      <path d="M 288 224 Q 302 288 290 344 L 260 326"/>
+      <!-- 橫 -->
+      <path d="M 230 256 L 344 248"/>
+    </g>
+
+    <!-- Exclamation mark 「！」 in warm bright gold-cream -->
+    <path d="M 366 164 Q 380 154 394 164 L 387 284 Q 378 295 369 284 Z" fill="#FFC854" stroke="#FFF8E4" stroke-width="5" stroke-linejoin="round"/>
+    <circle cx="378" cy="336" r="16" fill="#FFC854" stroke="#FFF8E4" stroke-width="5"/>
+
+    <!-- Authentic rubber-stamp paper texture specks -->
+    <circle cx="118" cy="162" r="3.5" fill="#FFF8E4" opacity="0.45"/>
+    <circle cx="394" cy="374" r="4" fill="#FFF8E4" opacity="0.45"/>
+    <circle cx="240" cy="118" r="3" fill="#FFF8E4" opacity="0.4"/>
+    <circle cx="152" cy="390" r="3.5" fill="#FFF8E4" opacity="0.4"/>
+    <circle cx="424" cy="240" r="3" fill="#FFF8E4" opacity="0.35"/>
+  </g>
+</svg>

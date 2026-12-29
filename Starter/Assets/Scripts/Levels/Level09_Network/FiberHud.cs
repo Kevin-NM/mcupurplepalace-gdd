@@ -69,6 +69,8 @@ internal sealed class FiberHud : MonoBehaviour
         var n=phaseName.rectTransform; n.anchorMin=n.anchorMax=new(.5f,0); n.anchoredPosition=new(0,26); n.sizeDelta=new(130,30); phaseName.fontSize=22; phaseName.fontStyle=FontStyles.Bold;
     }
 
+    /// 練習：只在練換色時留著相位的牌子。
+    internal void Bare(bool phase) { SetVisible(false); bar.gameObject.SetActive(false); phasePlate.gameObject.SetActive(phase); }
     internal void Badge(string text) => badge.text=text;
     internal void Pop(string text,Color color,float seconds=.8f) { pop.text=text; pop.color=color; popAge=0; popLife=seconds; }
 

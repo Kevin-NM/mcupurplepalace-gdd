@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="512" height="512" viewBox="0 0 512 512">
+  <!-- Hard offset drop shadow -->
+  <rect x="64" y="72" width="400" height="398" rx="68" fill="#26173D" opacity="0.25"/>
+
+  <!-- Outer cream die-cut sticker halo -->
+  <rect x="40" y="40" width="432" height="432" rx="78" fill="#FFF8E4"/>
+
+  <!-- 3D sculpted keycap base skirt -->
+  <rect x="54" y="54" width="404" height="404" rx="64" fill="#DFC9A4" stroke="#3A2658" stroke-width="14" stroke-linejoin="round"/>
+
+  <!-- Lower front face depth shading (tactile key thickness) -->
+  <path d="M 62 364 L 450 364 L 450 394 Q 450 450 394 450 L 118 450 Q 62 450 62 394 Z" fill="#C9AE82"/>
+
+  <!-- Subtle sculpted corner bevel lines connecting top face to skirt -->
+  <line x1="88" y1="364" x2="72" y2="420" stroke="#B69666" stroke-width="7" stroke-linecap="round"/>
+  <line x1="424" y1="364" x2="440" y2="420" stroke="#B69666" stroke-width="7" stroke-linecap="round"/>
+
+  <!-- Bottom crisp inner shadow edge -->
+  <path d="M 118 442 L 394 442" stroke="#B69666" stroke-width="6" stroke-linecap="round"/>
+
+  <!-- Elevated blank cream keycap top face (center at y = 224 = 43.7% for code text) -->
+  <rect x="78" y="72" width="356" height="304" rx="48" fill="#FFF8E4" stroke="#3A2658" stroke-width="10" stroke-linejoin="round"/>
+
+  <!-- Subtle top glossy highlight & bottom soft inner rim -->
+  <path d="M 122 88 L 390 88" stroke="#FFFDF5" stroke-width="9" stroke-linecap="round"/>
+  <path d="M 118 360 L 394 360" stroke="#F3E2BE" stroke-width="8" stroke-linecap="round"/>
+
+  <!-- Delicate inner recessed key-dish ring leaving center completely blank for glyph -->
+  <rect x="96" y="92" width="320" height="264" rx="34" fill="none" stroke="#F3E2BE" stroke-width="5"/>
+</svg>

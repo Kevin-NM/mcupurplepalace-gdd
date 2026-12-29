@@ -15,6 +15,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
 {
     enum Mode { Busy, Talk, Cross, Inspect, Choose, Walk, Spots, Aim, Fit, Gavel, Menu, Lost, Won }
     public event Action OnLevelCleared, OnLevelExited;
+    [Kept] static int keptChapter; [Kept] static string keptPoint;      // 存檔時演到哪一章的哪個接續點
     Action<bool> done;
     CourtStage stage; CourtHud hud; SoundBoard sound; CourtMusic music; EvidenceViewer viewer; BearRig bear;
     readonly Dictionary<Who,PaperActor> cast=new();
@@ -32,7 +33,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
     {
         done=finish;
         me=this; transform.position=PaintedStage.Anchor(new V(7600,120,0));
-        string play=Resources.Load<TextAsset>("CourtScript").text; if(Thumbs.On) play=play.Replace("隨時按 Tab，就可以翻開來看","隨時點「記錄」，就可以翻開來看").Replace("好。按 E，把它","好。點紅色的鍵，把它");
+        string play=Resources.Load<TextAsset>(Drill.On?"CourtDrill":"CourtScript").text; if(Thumbs.On) play=play.Replace("隨時按 Tab，就可以翻開來看","隨時點「記錄」，就可以翻開來看").Replace("好。按 E，把它","好。點紅色的鍵，把它");
         script=CourtScript.Parse(play);
         var w=WeatherRuleHub.Instance;
         bool wet=(w?.Latest?.weather ?? "").Contains("雨"), hot=w && w.Latest!=null && w.Latest.temperature>=w.hotThreshold;
@@ -59,6 +60,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
         Cursor.lockState=CursorLockMode.None;
         Cursor.visible=true;
         Clear(); Cut(C.First);
+        if(Drill.On) { chapter=1; FogFor(1); hud.Fade(0); ShowItems(); Cut(C.Wide); music.Play("trial"); StartCoroutine(Rehearse()); return; }
         StartCoroutine(Front());
     }
 
@@ -84,6 +86,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
     /// 演完過第一章的人，進來先問要從哪一章開始。
     IEnumerator Front()
     {
+        if(keptChapter>0 && !Free.On) { int from=keptChapter; string label=keptPoint ?? ""; keptChapter=0; keptPoint=null; Restart(from,label); yield break; }
         int have=Mathf.Clamp(CourtProgress.Done,0,3); int start=1;
         if(have>0)
         {
@@ -230,7 +233,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
     IEnumerator Inspect(string[] ids)
     {
         hud.ShowBox(false); foreach(var id in ids) file.Give(id); ShowItems();
-        Cut(C.Desk); hud.Title("把三件證物都轉過來看看"); mode=Mode.Inspect; yield return null;
+        Cut(C.Desk); if(!Drill.On) hud.Title("把三件證物都轉過來看看"); mode=Mode.Inspect; yield return null;
         while(true)
         {
             mode=Mode.Inspect; int count=0; foreach(var id in ids) if(file.turned.Contains(id)) count++;
@@ -253,6 +256,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
                 {
                     var e=script.items[viewer.open]; sound.Play("evidence"); PaintedStage.Burst(stage.glitter,stage.items[viewer.open].position,30); hud.hud.Shout("發現線索！",CourtHud.Gold,1.1f); hud.Info(e,true);
                     yield return Line(new Node{who=Who.Bear,thought=true,text=Found(viewer.open)},true); hud.ShowBox(false); if(Thumbs.On) Cut(C.Desk);      // 手指要點得到剩下的證物，鏡頭回到桌面
+                    if(Drill.On) { viewer.Close(); hud.Info(null,false); }      // 練習的下一步要去問話，替玩家放回桌上
                 }
                 else if(r==EvidenceViewer.Pick.Item) { sound.Play("tick"); Note(file.turned.Contains(viewer.open)?"這件已經看清楚了。":"這一面沒什麼特別的，轉到別的角度看看。"); }
             }
@@ -276,14 +280,14 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
         bool again=straight; straight=false; if(!again)
         {
         music.Play(c.music!=""?c.music:"witness"); Cut(C.Witness); who.Face(0);
-        hud.Title("～ 證詞　"+c.title+" ～"); sound.Play("testimony"); hud.hud.Shout("證　詞",CourtHud.Mint,1.2f); yield return Wait(1.0f);
+        if(!Drill.On) hud.Title("～ 證詞　"+c.title+" ～"); sound.Play("testimony"); hud.hud.Shout("證　詞",CourtHud.Mint,1.2f); yield return Wait(1.0f);
         for(int i=0;i<run.seen.Count;i++) { Cut(WitnessShot(i)); locked=target; yield return Line(new Node{who=c.witness,face=FaceFor(c,i),text=run.seen[i].text},true,true); }
         locked=null;
         yield return Play(c.before);
         }
         // 開始詰問
         mode=Mode.Busy; hud.ShowBox(false); music.Play(c.music!=""?c.music:"cross"); Cut(C.Witness); hud.hud.Shout("詰　問",CourtHud.Gold,1.1f); sound.Play("slam"); shake=.3f; yield return Wait(.85f);
-        hud.Title("～ 詰問　"+c.title+" ～"); hud.Trust(true); typed=0; string shown=null;
+        if(!Drill.On) { hud.Title("～ 詰問　"+c.title+" ～"); hud.Trust(true); } typed=0; string shown=null;
         while(true)
         {
             mode=Mode.Cross; hud.Cross(true,c.aim); hud.ShowBox(true); var s=run.Now;
@@ -305,7 +309,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
             if(item==null) { pending=null; OpenRecord("哪一件證物，和這句話有矛盾？",true); while(overlay!=Overlay.None) yield return null; item=pending; pending=offered=null; if(item==null) continue; }
             who.talking=false; shown=null; objections++; var reply=run.Present(item);
             yield return Objection();
-            if(reply.verdict==Verdict.Ok) { yield return Solve(c,reply); break; }
+            if(reply.verdict==Verdict.Ok) { if(Drill.On) { proved++; Drill.Pass(2); } yield return Solve(c,reply); break; }
             yield return Play(reply.body); pointPose=0;
             if(reply.verdict==Verdict.Wrong) { mistakes++; yield return Penalty(); if(broke) break; if(++wrongs%3==0) yield return Play(HintOf(c)); }
         }
@@ -373,7 +377,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
     /// 扣一把法槌。
     IEnumerator Penalty()
     {
-        hud.ShowBox(false); Cut(C.JudgeNear); Of(Who.Judge).Face(2); hud.Trust(true); StartCoroutine(Bang(1)); yield return Wait(.2f);
+        if(Drill.On) yield break; hud.ShowBox(false); Cut(C.JudgeNear); Of(Who.Judge).Face(2); hud.Trust(true); StartCoroutine(Bang(1)); yield return Wait(.2f);
         if(!Free.Safe) trust--; stained=true; sound.Play("wrong"); hud.hud.Flash(new Color(.9f,.1f,.2f,.35f)); shake=.4f; bear.Hurt(); yield return Wait(.75f);
         if(trust<=0) broke=true;
     }
@@ -433,7 +437,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
     // ---------------------------------------------------------------- 信賴度用完
     IEnumerator Lose()
     {
-        mode=Mode.Busy; music.Play("stop"); hud.Cross(false); hud.Title(""); broke=false;
+        mode=Mode.Busy; music.Play("stop"); hud.Cross(false); hud.Title(""); broke=false; CampusCore.Ease.Failed();
         yield return Line(new Node{who=Who.Judge,face="怒",text="辯方的主張毫無根據。本庭宣判——"},true);
         hud.ShowBox(false); Cut(C.Wide); StartCoroutine(Bang(1)); yield return Wait(.25f);
         hud.Stamp("LibGuilty"); shake=.8f; sound.Play("stamp"); sound.Play("lose"); bear.Hurt(); yield return Wait(1.7f);
@@ -447,7 +451,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
     public void ExitLevel() => Finish(settled);
 
     /// 紀念冊：一章從頭到尾沒扣過信賴度就記一段，三章可以分開做到。
-    void Trusted(int n) { if(!stained) Album.Part(CampusCore.ZoneId.Society,1<<(n-1),7); }
+    void Trusted(int n) { if(!stained && !CampusCore.Ease.On) Album.Part(CampusCore.ZoneId.Society,1<<(n-1),7); }
     /// 追問的話全部讀過，才算追問過那一句。跟已讀台詞一樣記在這台電腦上。
     (int,int) IKeepsake.Gathered
     {

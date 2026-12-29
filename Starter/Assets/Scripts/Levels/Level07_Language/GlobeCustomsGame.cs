@@ -39,7 +39,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel, IKeepsake,
     bool ended, timeout;
 
     /// 同一次遊戲裡離開再進來，從離開的那一班接著做。過關或重開遊戲就清掉。
-    [Kept] static CustomsSim kept;
+    [Kept] static CustomsSim kept; [Kept] static int keptAt;      // keptAt：存檔時正在處理第幾件事（從 1 數，0 是沒有），讀檔從它的開頭接著做
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Forget() => kept=null;
     internal static int Seed=0;                   // 測試用：固定旅客
 
@@ -67,18 +67,20 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel, IKeepsake,
         Cursor.visible=true;
         seen=eye=wideEye; faced=look=wideLook;
         sim=kept ??= new CustomsSim(Seed!=0?Seed:Environment.TickCount,DateTime.Today.Month);
-        if(Free.On) { sim.shift=Free.Num("from",0); sim.full=Free.Num("hearts",CustomsSim.Hearts); sim.leisure=Free.Times(Free.Limit); sim.rush=Free.Times("rush"); sim.calm=Free.Safe; }
-        if(Thumbs.On) { sim.leisure=(Free.On?Free.Times(Free.Limit):1)*Patient; sim.rush=(Free.On?Free.Times("rush"):1)*Calmer; }
+        if(Free.On) { sim.shift=Free.Num("from",0); sim.full=Free.Num("hearts",CustomsSim.Hearts); }
+        sim.leisure=Free.Times(Free.Limit)*Patient; sim.rush=Free.Times("rush")*Calmer; sim.calm=Free.Safe;
         sim.kind=(WeatherRuleHub.Instance?.Latest?.weather ?? "").Contains("雨")?5:0;
         globe.northWinter=new World{month=DateTime.Today.Month}.NorthWinter;
-        StartShift(sim.shift,true);
+        sim.practice=Drill.On;
+        int at=keptAt-1; keptAt=0; StartShift(sim.shift,!Drill.On,Drill.On?-1:at);
     }
 
-    void StartShift(int which,bool intro)
+    void StartShift(int which,bool intro,int at=-1)
     {
         StopAllCoroutines();
         Sweep();
-        sim.Open(which);
+        // 燈亮燈滅要從熄燈那一下接起
+        if(at>=0) { while(at>0 && sim.dark && sim.slots[at].kind!=Kind.Dark) at--; sim.at=at-1; sim.dark=false; sim.lost=false; intro=false; } else sim.Open(which);
         note=null; next=null; verdict=Answer.Ignored; timeout=false;
         freeze=shake=0;
         hand.Hold(-1);
@@ -149,6 +151,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel, IKeepsake,
         Climate(); globe.nightTo=s==2?1:0;
         LineUp();
         papers.Checklist(s==0?0:-1);
+        if(Drill.On) { eye=deskEye+V.back*.75f; look=deskLook+V.up*.33f; yield return Wait(.4f); yield break; }
         if(full) stage.Post("","","");
         if(s==4) { stage.alarm=.35f; }
         if(full)
@@ -363,7 +366,7 @@ public sealed partial class GlobeCustomsGame : MonoBehaviour, ILevel, IKeepsake,
         hud.Flash(new Color(.9f,.1f,.3f,.35f));
         Note(why,4.5f);
         if(!sim.lost) return;
-        mode=Mode.Lost;
+        mode=Mode.Lost; Ease.Failed();
         hand.Hold(-1);
         hud.Shout("海關大亂！",pink,2.2f);
     }
