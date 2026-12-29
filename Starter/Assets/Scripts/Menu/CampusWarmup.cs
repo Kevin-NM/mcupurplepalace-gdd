@@ -14,7 +14,7 @@ public sealed class CampusWarmup : MonoBehaviour
     internal static bool Calls(Key k) => me && me.asking && Array.IndexOf(me.now.touch,k)>=0;
 
     /// 沒做過才開始；回傳有沒有開始。
-    internal static bool Begin() { if(Seen || me || !PlayerContext.Root) return false; me=new GameObject("Campus warmup").AddComponent<CampusWarmup>(); return true; }
+    internal static bool Begin() { if(!Ease.Teach || Seen || me || !PlayerContext.Root) return false; me=new GameObject("Campus warmup").AddComponent<CampusWarmup>(); return true; }
 
     DrillCard card; DrillStep now; DrillStep[] steps; bool asking, leaving; int at, got; float yaw, turned, walked; Vector3 was; int maps; bool mapWas; CampusZoneRegistry registry;
     /// 測試用。

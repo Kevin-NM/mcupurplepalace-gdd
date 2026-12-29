@@ -58,8 +58,8 @@ public sealed class Drill : MonoBehaviour
     internal static bool Has(ZoneId id) => typeof(IDrill).IsAssignableFrom(CampusZoneRegistry.Game(id));
     internal static bool Seen(ZoneId id) => PlayerPrefs.GetInt(Slot+(int)id,0)==1;
     static void Mark(ZoneId id) { PlayerPrefs.SetInt(Slot+(int)id,1); PlayerPrefs.Save(); }
-    /// 這扇門要不要先練習：沒練過，也還沒過關。
-    internal static bool Due(ZoneRuntimeData z) => Has(z.id) && !Seen(z.id) && z.state!=ZoneState.Purified;
+    /// 這扇門要不要先練習：選了新手或簡單，沒練過，也還沒過關。困難的人自己從暫停畫面選。
+    internal static bool Due(ZoneRuntimeData z) => Ease.Teach && Has(z.id) && !Seen(z.id) && z.state!=ZoneState.Purified;
     /// 開新遊戲：下一個玩的人可能沒玩過。
     internal static void Forget() { for(int i=0;i<=17;i++) PlayerPrefs.DeleteKey(Slot+i); PlayerPrefs.Save(); }
 
@@ -98,7 +98,7 @@ public sealed class Drill : MonoBehaviour
                 if(!LevelPause.Frozen)
                 {
                     int n=Mathf.Clamp(Count(),0,s.times); if(n>got) { got=n; stuck=0; card.Stamp(got); DisplaySettingsMenu.Cue("pick"); }
-                    stuck+=Time.unscaledDeltaTime; if(stuck>Patience && s.hint!=null) card.Hint(s.hint);
+                    stuck+=Time.unscaledDeltaTime; if(stuck>(Ease.Now==Ease.Level.Novice?Soon:Patience) && s.hint!=null) card.Hint(s.hint);
                 }
                 yield return null;
             }
@@ -106,7 +106,7 @@ public sealed class Drill : MonoBehaviour
         }
         Finish(true);
     }
-    const float Patience=8, Praise=1.15f;
+    const float Patience=8, Soon=5, Praise=1.15f;
     static IEnumerator Rest(float s) { for(float t=0;t<s;) { if(!LevelPause.Frozen) t+=Time.unscaledDeltaTime; yield return null; } }
 
     /// 練習卡已經畫了要按的鍵，關卡最下面那條按鍵說明的底條就空著，收起來。

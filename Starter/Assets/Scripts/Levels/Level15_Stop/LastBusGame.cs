@@ -60,7 +60,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs, IPa
     IEnumerator Open()
     {
         hud.hud.Shout("末班車節拍",new Color(1,.86f,.46f),2.2f); yield return Wait(.9f); while(!band.Ready) yield return null; yield return Wait(1.2f); if(finished) yield break;
-        if(!StopTuner.Saved) StartTune(); else if(keptBus>0 && keptHits!=null && !global::Free.On) RideOn(); else if(!StopTuner.Practiced) StartPractice(0); else StartMenu();
+        if(!StopTuner.Saved) StartTune(); else if(keptBus>0 && keptHits!=null && !global::Free.On) RideOn(); else if(!StopTuner.Practiced && Ease.Teach) StartPractice(0); else StartMenu();
     }
     static IEnumerator Wait(float s) { for(float t=0;t<s;t+=Mathf.Min(Time.deltaTime,.05f)) yield return null; }
 
@@ -247,7 +247,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs, IPa
         if(k!=null && mode!=Mode.Load) { if(k.rKey.wasPressedThisFrame) Again(); else if(k.cKey.wasPressedThisFrame && mode!=Mode.Tune) StartTune(); else if(k.hKey.wasPressedThisFrame) FlipGuide(); else if(k.spaceKey.wasPressedThisFrame) { if(Switchable) FlipGuide(); else Skip(); } beat=BeatAt(clock.Now-latency); }
         switch(mode)
         {
-            case Mode.Tune: if(!tuner.done && clock.Now>tuner.At(StopTuner.Clicks-1)+.6) { tuner.Finish(); if(tuner.good) latency=tuner.value; hud.Tune(tuner.good?"記住了！":"拍子有點散",tuner.good?Thumbs.Say("這台電腦的延遲是","聲音慢")+$" {tuner.value*1000:F0} 毫秒":Thumbs.Say("沒關係，先用預設值，之後隨時可以按 C 再試","沒關係，先用預設值，之後隨時可以按「校正」再試"),tuner.good?Thumbs.Say("換喇叭或耳機時，按 C 再量一次","換喇叭或耳機時，按「校正」再量一次"):"",tuner.Heard); quietFor=0; } else if(tuner.done) { quietFor+=dt; if(quietFor>2.4f) { if(!tuner.good && !StopTuner.Saved) StopTuner.Latency=latency; if(!StopTuner.Practiced) StartPractice(0); else StartMenu(); } } break;
+            case Mode.Tune: if(!tuner.done && clock.Now>tuner.At(StopTuner.Clicks-1)+.6) { tuner.Finish(); if(tuner.good) latency=tuner.value; hud.Tune(tuner.good?"記住了！":"拍子有點散",tuner.good?Thumbs.Say("這台電腦的延遲是","聲音慢")+$" {tuner.value*1000:F0} 毫秒":Thumbs.Say("沒關係，先用預設值，之後隨時可以按 C 再試","沒關係，先用預設值，之後隨時可以按「校正」再試"),tuner.good?Thumbs.Say("換喇叭或耳機時，按 C 再量一次","換喇叭或耳機時，按「校正」再量一次"):"",tuner.Heard); quietFor=0; } else if(tuner.done) { quietFor+=dt; if(quietFor>2.4f) { if(!tuner.good && !StopTuner.Saved) StopTuner.Latency=latency; if(!StopTuner.Practiced && Ease.Teach) StartPractice(0); else StartMenu(); } } break;
             case Mode.Practice: Practice(); break;
             case Mode.Song: Sing(); break;
             case Mode.Result: judge.Expire(beat,live,_=>{},_=>{}); if(won) { quietFor+=dt; if(quietFor>8) { Leave(true); return; } } break;
@@ -262,7 +262,7 @@ public sealed class LastBusGame : MonoBehaviour, ILevel, IKeepsake, IThumbs, IPa
     string IPauseSwitch.Word => "跟著點的提示　"+(StopGuide.On?"開":"關"); void IPauseSwitch.Flip() => FlipGuide();
 
     void Again() { shown.Clear(); slimed.Clear(); zoomed=null; switch(mode) { case Mode.Song: case Mode.Result when !won: StartSong(false); break; case Mode.Practice: int l=lesson; StartPractice(l); break; case Mode.Tune: StartTune(); break; } }
-    void Skip() { if(mode==Mode.Practice) { StopTuner.Practiced=true; StartSong(true); hud.hud.Shout("上場！",new Color(1,.86f,.46f),1.4f); } else if(mode==Mode.Tune) { if(!StopTuner.Saved) StopTuner.Latency=latency; if(!StopTuner.Practiced) StartPractice(0); else StartMenu(); } }
+    void Skip() { if(mode==Mode.Practice) { StopTuner.Practiced=true; StartSong(true); hud.hud.Shout("上場！",new Color(1,.86f,.46f),1.4f); } else if(mode==Mode.Tune) { if(!StopTuner.Saved) StopTuner.Latency=latency; if(!StopTuner.Practiced && Ease.Teach) StartPractice(0); else StartMenu(); } }
 
     void Leave(bool win) { if(finished) return; guide.Show(false); if(!win) { finished=true; band.Silence(); done(false); return; } mode=Mode.End; finished=true; StartCoroutine(Fade()); }
     IEnumerator Fade() { hud.Hide(); hud.hud.dark=true; for(float t=0;t<.9f;t+=Time.unscaledDeltaTime) { clock.Sample(); beat=BeatAt(clock.Now-latency); stage.Tick(beat,Time.unscaledDeltaTime); hud.Tick(beat,Time.unscaledDeltaTime); yield return null; } band.Silence(); done(true); }

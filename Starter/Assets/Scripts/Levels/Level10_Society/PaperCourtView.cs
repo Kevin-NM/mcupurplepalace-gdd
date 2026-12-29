@@ -288,7 +288,7 @@ public sealed partial class PaperCourtGame
         stage.near=Mathf.MoveTowards(stage.near,close?.75f:0,real*3);
         stage.Tick(dt,view.transform.position);
         noteTime-=real; hud.Tick(real,trust,run?.at??0,run!=null&&mode==Mode.Cross?run.seen.Count:0);
-        hud.controls.text=Thumbs.On?"":overlay==Overlay.Holding?"拖曳或 WASD 轉動　滾輪 遠近　右鍵 放回　Esc 暫停":overlay!=Overlay.None?"":mode switch
+        hud.controls.text=Thumbs.On || Drill.On?"":overlay==Overlay.Holding?"拖曳或 WASD 轉動　滾輪 遠近　右鍵 放回　Esc 暫停":overlay!=Overlay.None?"":mode switch
         {
             Mode.Cross=>"空白鍵／D 下一句　A 上一句　Q 追問　E 出示　Tab 法庭記錄　H 對話紀錄　Esc 暫停",
             Mode.Talk=>"空白鍵／左鍵 往下　按住 Shift 快轉看過的　Tab 法庭記錄　H 對話紀錄　Esc 暫停",

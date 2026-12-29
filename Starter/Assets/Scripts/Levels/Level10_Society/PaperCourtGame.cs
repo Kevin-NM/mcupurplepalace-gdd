@@ -60,7 +60,7 @@ public sealed partial class PaperCourtGame : MonoBehaviour, ILevel, IKeepsake, I
         Cursor.lockState=CursorLockMode.None;
         Cursor.visible=true;
         Clear(); Cut(C.First);
-        if(Drill.On) { chapter=1; FogFor(1); hud.Fade(0); ShowItems(); Cut(C.Wide); music.Play("trial"); StartCoroutine(Rehearse()); return; }
+        if(Drill.On) { chapter=1; FogFor(1); hud.Fade(1); ShowItems(); Cut(C.Wide); music.Play("trial"); StartCoroutine(Rehearse()); return; }
         StartCoroutine(Front());
     }
 

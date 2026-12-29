@@ -194,7 +194,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
 
     TextMeshProUGUI Add(Transform parent, Vector2 at, Vector2 size, string text, string icon, Action go, float points = 22, float slide = -16)
     {
-        var (p, label) = paper.Tag(parent, at, size, text, icon, go, points, slide, parent == bookIn ? MenuPaper.Kraft : null);
+        var (p, label) = paper.Tag(parent, at, size, text, icon, go, points, slide, parent == bookIn || page == Page.Ask ? MenuPaper.Kraft : null);
         picks.Add(p);
         return label;
     }
@@ -320,23 +320,27 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         StartCoroutine(Across(() => { cover.Show(0); ShowAsk(); }));
     }
 
-    /// 開始之前問一次：很少玩遊戲的人直接打開「輕鬆玩」。
+    /// 開始之前選難度，也決定要不要自動開練習。
     void ShowAsk()
     {
         var s = Fresh(Page.Ask);
         paper.Veil(s, new Color(.13f, .08f, .22f, .72f));
-        var card = paper.Group(s, "Card", new(0, 0), new(760, 420));
-        paper.Box(card, new(5, -9), new(760, 420), new Color(.04f, .01f, .10f, .5f)); paper.Box(card, Vector2.zero, new(760, 420), MenuPaper.Cream); paper.Box(card, new(0, 210), new(170, 42), Color.white, "LibMenuTape", -2);
-        paper.Box(card, new(-262, 104), new(178, 178), Color.white, "LibDrillCoach");
-        paper.Text(card, "你平常會玩遊戲嗎？", new(66, 132), new(480, 52), 34, MenuPaper.Ink);
-        paper.Text(card, "每一關開始前都會先帶你練習", new(66, 86), new(480, 32), Thumbs.Pick(19, 22), new Color32(91, 68, 120, 255));
-        Add(card, new(0, -6), new(600, 82), "很少玩，輕鬆一點就好", "Paw", () => Choose(true), 27, -10);
-        Add(card, new(0, -100), new(600, 82), "常常玩，照原本的難度", "Play", () => Choose(false), 27, -10);
-        paper.Text(card, "選哪個都能過關，之後在關卡裡按暫停也能換", new(0, -172), new(700, 30), Thumbs.Pick(17, 21), new Color32(120, 98, 136, 255));
+        var card = paper.Group(s, "Card", new(0, 0), new(760, 480));
+        paper.Box(card, new(5, -9), new(760, 480), new Color(.04f, .01f, .10f, .5f)); paper.Box(card, Vector2.zero, new(760, 480), MenuPaper.Cream); paper.Box(card, new(0, 240), new(170, 42), Color.white, "LibMenuTape", -2);
+        paper.Box(card, new(-262, 146), new(160, 160), Color.white, "LibDrillCoach");
+        paper.Text(card, "選一個難度", new(66, 172), new(480, 52), 34, MenuPaper.Ink);
+        paper.Text(card, "第一次玩，或很少玩遊戲，就選新手", new(66, 126), new(480, 32), Thumbs.Pick(19, 22), new Color32(91, 68, 120, 255));
+        for (int i = 1; i <= 3; i++)
+        {
+            var level = (MingChuan.CampusCore.Ease.Level)i;
+            var label = Add(card, new(0, 130 - 84 * i), new(660, 76), MingChuan.CampusCore.Ease.Names[i], i == 1 ? "Paw" : i == 2 ? "Play" : "Star", () => Choose(level), 28, -10);
+            paper.Text(label.transform.parent, i == 1 ? "每一關先帶你練習，而且不會失敗" : i == 2 ? "每一關先帶你練習，對手和時間放寬" : "直接開始，原本的難度，有挑戰章", new(76, 1), new(420, 40), Thumbs.Pick(18, 21), new Color32(91, 68, 120, 255), TextAlignmentOptions.Left);
+        }
+        paper.Text(card, "之後在關卡裡按暫停也能換", new(0, -204), new(700, 30), Thumbs.Pick(17, 21), new Color32(120, 98, 136, 255));
     }
-    void Choose(bool easy)
+    void Choose(MingChuan.CampusCore.Ease.Level level)
     {
-        MingChuan.CampusCore.Ease.On = easy;
+        MingChuan.CampusCore.Ease.Now = level;
         StartCoroutine(Across(() => { beat = 0; ShowStory(); }));
     }
 
