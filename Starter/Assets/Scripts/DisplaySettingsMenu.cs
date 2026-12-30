@@ -57,6 +57,9 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         title = true;
         Hold(false);
         page = Page.Title;
+        // 封面要等字型，先蓋一張布，不然會看到沒有選單的校園閃一下
+        early = new MenuPaper("Opening curtain", 951);
+        early.Veil(null, Night);
 #if UNITY_STANDALONE && !UNITY_EDITOR
         // Explicit launch options take priority for automated runs.
         foreach (string arg in Environment.GetCommandLineArgs())
@@ -117,6 +120,10 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         Cursor.visible = cursorVisible;
     }
 
+    static readonly Color Night = new(.13f, .08f, .22f, 1);
+    MenuPaper early;
+    void DropCurtain() { early?.Release(); early = null; }
+
     void OnDisable() => Close();
 
     void OnDestroy()
@@ -124,6 +131,7 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         ReleaseSlots();
         if (latest != null && latest.thumbnail) Destroy(latest.thumbnail);
         paper?.Release();
+        DropCurtain();
     }
 
     void Ready()
@@ -134,11 +142,12 @@ public sealed partial class DisplaySettingsMenu : MonoBehaviour
         hint.anchorMin = hint.anchorMax = Vector2.one;
         paper.Box(hint, Vector2.zero, new(128, 38), new Color32(49, 30, 70, 240));
         paper.Text(hint, "Esc　暫停", Vector2.zero, new(120, 32), 16, MenuPaper.Cream);
-        veil = paper.Veil(null, new Color(.13f, .08f, .22f, 1));
+        veil = paper.Veil(null, Night);
         sound = SoundBoard.Open(transform, "Menu", true);      // 關卡暫停時選單照樣出聲
         cover = gameObject.AddComponent<TitleCover>();
         if (page == Page.Title) { ShowTitle(); StartCoroutine(Fade(0, .9f)); }
         else veil.color = Color.clear;
+        DropCurtain();
         if (!Application.isBatchMode && !Fidelity.Chosen) StartCoroutine(Detect());
     }
 

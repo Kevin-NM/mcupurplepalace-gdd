@@ -23,14 +23,14 @@ namespace MingChuan.CampusCore
             new(ZoneId.Gym,"Ally05",Act.Run,.74f,4.6f,3.8f,2.2f,"呼、呼……第九十九圈！"),
             new(ZoneId.Library,"Ally06",Act.Perch,.62f,3.7f,2.6f,1.9f,"噓。燈亮了，可以慢慢看書。"),
             new(ZoneId.Tourism,"Ally07",Act.Stamp,.68f,-3.8f,3.0f,2.3f,"歡迎光臨，護照蓋好囉。"),
-            new(ZoneId.Technology,"Ally08",Act.Push,.66f,-4.4f,3.6f,2.3f,"嗶。電池充飽，推土去。"),
+            new(ZoneId.Technology,"Ally08",Act.Push,.66f,-3.7f,3.6f,2.3f,"嗶。電池充飽，推土去。"),
             new(ZoneId.Network,"Ally09",Act.Surf,.70f,4.0f,3.6f,2.3f,"網路超順！浪頭來了！"),
             new(ZoneId.Society,"Ally10",Act.Judge,.76f,-3.6f,5.2f,2.2f,"本庭宣判：今天天氣很好。"),
-            new(ZoneId.Teaching,"Ally11",Act.Lecture,.78f,3.6f,2.8f,2.6f,"教室數過了，這次沒有少一間。"),
-            new(ZoneId.Dorm,"Ally12",Act.Haunt,.72f,3.8f,2.8f,2.2f,"昨晚敲門的不是我，是室友。"),
-            new(ZoneId.Housing,"Ally13",Act.Direct,.72f,3.2f,4.6f,2.2f,"那箱小心！裡面是貓。"),
+            new(ZoneId.Teaching,"Ally11",Act.Lecture,.78f,3.0f,2.8f,2.6f,"教室數過了，這次沒有少一間。"),
+            new(ZoneId.Dorm,"Ally12",Act.Haunt,.72f,3.0f,2.8f,2.2f,"昨晚敲門的不是我，是室友。"),
+            new(ZoneId.Housing,"Ally13",Act.Direct,.72f,4.7f,4.6f,2.2f,"那箱小心！裡面是貓。"),
             new(ZoneId.Garden,"Ally14",Act.Wade,.72f,-4.4f,2.0f,2.0f,"四季都在，慢慢逛。"),
-            new(ZoneId.Side,"Ally16",Act.Fold,.62f,4.4f,2.6f,1.7f,"摺好了，這次不會再散開。")
+            new(ZoneId.Side,"Ally16",Act.Fold,.62f,6.2f,3.4f,1.7f,"摺好了，這次不會再散開。")
         };
         sealed class Friend
         {
